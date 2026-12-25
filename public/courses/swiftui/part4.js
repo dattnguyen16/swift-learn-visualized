@@ -321,9 +321,11 @@ struct ContentView: View {
 }`, `
 «.trim» chỉ lấy một phần đường viền, nên một vòng tròn thành thanh tiến độ.`] },
     { t: 'Tự vẽ một hình', s: 'Path', g: 'm', d: [`
-Theo protocol «Shape» và trả về một «Path»: đi từng nét trong khung được giao. Đây là tấm vé có hai vết khuyết.`,
+Theo protocol «Shape» và trả về một «Path»: đi từng nét trong khung được giao. Đây là tấm vé có hai vết khuyết.
+
+SwiftUI có thể gọi «path» ngoài main thread. Dự án mới mặc định gắn mọi kiểu vào MainActor, nên phải ghi «nonisolated».`,
       ui`
-struct TicketShape: Shape {
+nonisolated struct TicketShape: Shape {
     func path(in rect: CGRect) -> Path {
         var card = Path(roundedRect: rect, cornerRadius: 16)
         for x in [rect.minX, rect.maxX] {

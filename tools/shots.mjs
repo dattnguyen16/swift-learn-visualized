@@ -15,8 +15,9 @@ const run = (cmd, ...a) => execFileSync(cmd, a, { encoding: 'utf8', maxBuffer: 1
 
 if (opt('--save')) {
   const { chromium } = (await import('node:module')).createRequire(import.meta.url)('playwright');
-  const got = {}; let name;
-  for (const l of fs.readFileSync(opt('--save'), 'utf8').split('\n')) { const m = l.match(/^IMG (\S+)$/); if (m) got[name = m[1]] = ''; else if (l === 'END') name = ''; else if (name) got[name] += l.trim(); }
+  const got = {}, whole = new Set(); let name;
+  for (const l of fs.readFileSync(opt('--save'), 'utf8').split('\n')) { const m = l.match(/^IMG (\S+)$/); if (m) got[name = m[1]] = ''; else if (l === 'END') { if (name) whole.add(name); name = ''; } else if (name) got[name] += l.trim(); }
+  for (const n in got) if (!whole.has(n)) { console.log(`Bỏ ảnh cụt: ${n}`); delete got[n]; }
   const dir = `${SITE}/courses/${id}/shots`, b = await chromium.launch(), page = await b.newPage(); fs.mkdirSync(dir, { recursive: true });
   for (const [n, data] of Object.entries(got)) {
     const url = await page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = 804; c.height = Math.round(804 * i.height / i.width); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/webp', .82); }, 'data:image/jpeg;base64,' + data);
@@ -81,4 +82,4 @@ for (const d of list) {
   } catch (e) { bad.push(`${d.shot}\n${e.stderr || e.message}`); }
 }
 bad.forEach(b => console.log('HỎNG ' + b));
-process.exit(bad.length ? 1 : 0);
+process.exitCode = bad.length ? 1 : 0;   // process.exit() ở đây làm cụt ảnh cuối khi in ra ống dẫn
