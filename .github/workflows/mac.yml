@@ -1,0 +1,34 @@
+# Chạy thử code của một khoá trên macOS có Xcode 27, cho những khung chỉ có trên máy Apple như SwiftData.
+# Chỉ chạy khi có người bấm Run workflow, hoặc khi chính tệp này đổi.
+name: Chạy thử code trên macOS
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: Tham số cho tools/check-code.mjs, ví dụ "swiftdata --only 5"
+        default: swiftdata
+      files:
+        description: Tệp chưa commit cần thử, dạng tar.gz mã hoá base64 (để trống cũng được)
+        default: ''
+  push:
+    paths: ['.github/workflows/mac.yml']
+permissions:
+  contents: read
+jobs:
+  code:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      ARGS: ${{ inputs.args }}
+      FILES: ${{ inputs.files }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Chép tệp chưa commit
+        if: inputs.files != ''
+        run: printf %s "$FILES" | base64 -d | tar xz
+      - name: Máy đang dùng
+        run: sw_vers; xcodebuild -version; swiftc --version; node --version
+      - name: Chạy thử
+        run: |
+          if [ -f probe.sh ]; then bash probe.sh; elif [ -n "$ARGS" ]; then node tools/check-code.mjs $ARGS; fi
