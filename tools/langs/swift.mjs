@@ -49,11 +49,12 @@ extension DispatchPredicate {
 export default {
   version: [...swiftc, '--version'],
   alt: 'app mới',
-  async build(dir, code, { exec, alt }) {
+  cannot: code => os.platform() !== 'darwin' && /^import (SwiftData|SwiftUI)$/m.test(code) && 'chỉ chạy trên macOS, xem .github/workflows/mac.yml',
+  async build(dir, code, { exec, alt, lib }) {
     const files = [`${dir}/main.swift`];
     fs.writeFileSync(files[0], (/URLSession|URLError/.test(code) ? NET : '') + code + '\n');
     if (os.platform() === 'linux') SHIMS.filter(([use]) => use.test(code)).forEach(([, text], k) => { files.push(`${dir}/Shim${k}.swift`); fs.writeFileSync(files.at(-1), text); });
-    const r = await exec([...swiftc, '-swift-version', '6', ...(alt ? ['-default-isolation', 'MainActor', ...APPROACHABLE] : []), '-o', view(`${dir}/run`), ...files.map(view)]);
+    const r = await exec([...swiftc, '-swift-version', '6', ...(alt ? ['-default-isolation', 'MainActor', ...APPROACHABLE] : []), ...(lib ? ['-parse-as-library', '-typecheck'] : ['-o', view(`${dir}/run`)]), ...files.map(view)]);
     return { ...r, warn: (r.log.match(/warning: .*/g) || []).filter(w => !w.includes('already enabled')), run: [...(process.env.RUN ? process.env.RUN.split(' ') : []), view(`${dir}/run`)] };
   }
 };

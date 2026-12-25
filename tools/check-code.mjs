@@ -24,8 +24,8 @@ const versions = {};
 const versionOf = lang => versions[lang] ||= RUNNERS[lang] ? exec(RUNNERS[lang].version).then(r => r.missing ? null : r.log.match(/\d+\.\d+/)?.[0]) : Promise.resolve(null);
 
 // ok: qua bước biên dịch; run: lệnh chạy chương trình, thiếu thì hiểu là chỉ có bước chạy
-async function build(L, dir, code) {
-  if (typeof L.build === 'function') return L.build(dir, code, { exec, alt });
+async function build(L, dir, code, lib) {
+  if (typeof L.build === 'function') return L.build(dir, code, { exec, alt, lib });
   const at = a => a.map(x => x.replace('DIR', dir));
   fs.writeFileSync(`${dir}/${L.file}`, code + '\n');
   if (!L.build) return { ok: true, script: true, log: '', run: at(L.run) };
@@ -36,9 +36,10 @@ async function build(L, dir, code) {
 // trả về lỗi, hoặc '' nếu đoạn code làm đúng như bài nói
 async function run(s, fullCode, dir) {
   fs.mkdirSync(dir);
-  const r = await build(RUNNERS[s.lang], dir, fullCode(s)), warn = [...new Set(r.warn || [])], has = log => [s.bad].flat().some(b => log.includes(b));
+  const r = await build(RUNNERS[s.lang], dir, fullCode(s), s.lib), warn = [...new Set(r.warn || [])], has = log => [s.bad].flat().some(b => log.includes(b));
   if (s.bad && !r.script) return { warn, no: r.ok ? 'biên dịch được, trong khi bài nói là lỗi' : alt || has(r.log) ? '' : 'lỗi khác với bài nói\n' + r.log };
   if (!r.ok) return { warn, no: 'không biên dịch được\n' + r.log };
+  if (s.lib) return { warn, no: '' };
   const x = await exec(r.run, s.hang ? 4000 : 60000), got = x.out.trim();
   if (s.bad) return { warn, no: x.ok ? 'chạy được, trong khi bài nói là lỗi' : has(x.log) ? '' : 'lỗi khác với bài nói\n' + x.log };
   const right = s.hang ? x.stopped && (s.hang === 1 || x.log.includes(s.hang)) : s.crash ? !x.ok && !x.stopped && x.log.includes(s.crash)
@@ -48,7 +49,7 @@ async function run(s, fullCode, dir) {
 
 async function check(s, fullCode, dir) {
   const name = `${s.at || '?'}: ${s.title || s.code.trim().split('\n').find(l => !/^(\/\/|#|import|@)/.test(l)) || s.code.split('\n')[0]}`, v = await versionOf(s.lang);
-  const why = s.log ? 'là nhật ký' : s.skip || (!RUNNERS[s.lang] ? `chưa có cách chạy ${s.lang}, xem tools/langs` : !v ? `máy này không có ${s.lang}` : s.min && older(v, s.min) ? `cần ${s.lang} ${s.min}` : alt && !RUNNERS[s.lang].alt ? `${s.lang} không có môi trường thứ hai` : '');
+  const why = s.log ? 'là nhật ký' : s.skip || RUNNERS[s.lang]?.cannot?.(fullCode(s)) || (!RUNNERS[s.lang] ? `chưa có cách chạy ${s.lang}, xem tools/langs` : !v ? `máy này không có ${s.lang}` : s.min && older(v, s.min) ? `cần ${s.lang} ${s.min}` : alt && !RUNNERS[s.lang].alt ? `${s.lang} không có môi trường thứ hai` : '');
   if (why) return { kind: 'bỏ qua', text: `BỎ QUA ${name} (${why})` };
   const { no, warn } = await run(s, fullCode, dir);
   // có alt thì ở môi trường thứ hai phải khác thật

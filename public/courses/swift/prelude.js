@@ -73,5 +73,3 @@ struct Cart {
 // dòng dẫn về trang gốc, đặt cuối mỗi chương: book('closures', 'Closures', …)
 const book = (...a) => `<p>Trang gốc: ${a.reduce((r, x, i) => i % 2 ? r : [...r, `<a href="${BOOK}${x}">${a[i + 1]}</a>`], []).join(', ')}</p>`;
 const BOOK = 'https://docs.swift.org/latest/documentation/the-swift-programming-language/';
-// bảng ba cột có số chương: table('Cột 1|Cột 2', [[ô, ô, số chương, '<mã>-<bước>'], …])
-const table = (head, rows) => `<div class="wrap"><table class="stack"><thead><tr>${[...head.split('|'), 'Chương'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([a, b, n, to]) => `<tr><td>${a}</td><td>${b}</td><td>${chap(n, to)}</td></tr>`).join('')}</tbody></table></div>`;
