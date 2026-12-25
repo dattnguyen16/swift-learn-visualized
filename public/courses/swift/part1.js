@@ -3,7 +3,9 @@ part('Nền tảng',
   id: 'bat-dau', name: 'Trước khi bắt đầu', sum: 'Toàn cảnh khoá học, những gì cần biết trước, và chỗ để chạy thử code.',
   steps: [
     { t: 'Swift trong một hình', s: 'Toàn cảnh', g: 'k', d: [`
-**Swift** là ngôn ngữ của Apple cho iPhone, Mac và cả server. Nó cố bắt lỗi từ lúc biên dịch, trước khi chương trình chạy. Khoá học xoay quanh năm thứ:
+**Swift** là ngôn ngữ của Apple cho iPhone, Mac và cả server. Ý tưởng xuyên suốt của nó: **lỗi bắt được lúc biên dịch thì đừng để tới lúc chạy**. Vì vậy Swift hay “khó tính” ở những chỗ ngôn ngữ khác bỏ qua. Mỗi lần khó tính đều có lý do, và khoá này sẽ nói rõ lý do đó.
+
+Mọi thứ xoay quanh năm ý:
 
 - **Optional**: giá trị có thể không có, và Swift bắt bạn xử lý chuyện đó.
 - **Hàm và closure**: đoạn code đặt tên hoặc không, chuyền tay nhau được.
@@ -40,6 +42,10 @@ func double(x: Int) -> Int {
 }
 print(double(x: 5))   // in ra 25`, yes: false, why: 'Hàm nhân đôi, nên 5 thành 10.' }] }] },
     { t: 'Một chương trình Swift đầu tiên', s: 'Chương trình đầu', g: 'c', d: [`
+Swift là ngôn ngữ **biên dịch**: «swiftc» đọc cả tệp, kiểm tra kiểu của từng dòng, rồi mới tạo ra chương trình. Sai một chỗ thì không dòng nào được chạy. Python hay JavaScript thì khác: dòng sai chỉ lộ ra khi chạy tới nó, có khi là trên máy của khách.
+
+~ Kiểm cả tờ đơn trước khi pha. Có món không tồn tại thì trả đơn lại ngay, không đợi pha được nửa ly mới biết.
+
 Không cần dấu chấm phẩy, không cần hàm «main». Trong «main.swift», code chạy từ dòng đầu tới dòng cuối.
 
 «\\(...)» đặt trong chuỗi sẽ được thay bằng giá trị bên trong. «print» in ra một dòng.`],
@@ -75,10 +81,16 @@ Không dùng Xcode thì mở Terminal và gõ «swiftc -swift-version 6 main.swi
   id: 'hang-bien', name: 'Hằng, biến và kiểu', sum: 'let, var, và cách Swift tự biết kiểu của giá trị.',
   steps: [
     { t: 'let là mặc định, var khi cần đổi', s: 'let và var', g: 'k', d: [`
+Rất nhiều lỗi khó tìm bắt đầu từ một giá trị bị đổi ở chỗ bạn không ngờ. Swift bắt bạn nói trước: thứ này có được đổi hay không.
+
 - «let» tạo **hằng**: gán một lần rồi thôi.
 - «var» tạo **biến**: gán lại được.
 
-Hãy viết «let» trước, chỉ đổi sang «var» khi thật sự phải sửa. Người đọc thấy «let» là biết giá trị này không đổi ở đâu nữa.`,
+Hãy viết «let» trước, chỉ đổi sang «var» khi thật sự phải sửa. Người đọc thấy «let» là biết giá trị này không đổi ở đâu nữa.
+
+Lỡ viết «var» mà không sửa lần nào, trình biên dịch sẽ nhắc bạn đổi sang «let».
+
+~ Tên tiệm khắc trên biển gỗ, số ly đã bán viết trên bảng phấn. Khắc hay viết phấn là chọn ngay từ đầu.`,
       swift({ title: 'Gán lại cho let', bad: "cannot assign to value: 'shop' is a 'let' constant" })`
 let shop = "Tiệm Mây"
 shop = "Tiệm Nắng"`],
@@ -96,10 +108,14 @@ print("\(shop): \(cups) ly")`, frames: [
     { t: 'Swift tự suy ra kiểu', s: 'Suy ra kiểu', g: 'c', d: [`
 Giá trị nào cũng có **kiểu**, xác định lúc biên dịch và không bao giờ đổi. Bạn thường không phải viết ra, vì Swift nhìn vế phải để đoán. Đó là **type inference**.
 
+Chỉ cần viết ra trong hai trường hợp: Swift đoán khác ý bạn, như dòng dưới, hoặc chưa có giá trị nào để đoán, như một mảng rỗng.
+
 Cần chỉ rõ thì viết sau dấu hai chấm:`,
       swift({ run: '4.0' })`
 let rating: Double = 4   // muốn Double, không phải Int
 print(rating)`, `
+! Đoán kiểu **không** có nghĩa là kiểu thay đổi được như trong JavaScript hay Python. «var cups = 3» là «Int» mãi mãi, chỉ là bạn khỏi phải viết ra.
+
 Kiểu đã định rồi thì không nhét kiểu khác vào được:`,
       swift({ bad: "cannot assign value of type 'String' to type 'Int'" })`
 var cups = 3
@@ -110,6 +126,8 @@ cups = "ba"`],
         { name: '"ba"', s: { v: '"ba"', t: 'String' }, n: 'Chữ trong nháy kép là «String». Một ký tự như «"a"» cũng vẫn là «String».' },
         { name: 'true', s: { v: 'true', t: 'Bool' }, n: 'Chỉ «true» và «false» là «Bool». Số 1 không thay cho «true» được.' }] }] },
     { t: 'Tuple: gộp vài giá trị', s: 'Tuple', g: 'k', d: [`
+Hàm chỉ trả về **một** giá trị. Nhưng “món rẻ nhất và món đắt nhất” là hai. Tạo hẳn một kiểu mới cho một lần dùng thì quá tay.
+
 **Tuple** gộp vài giá trị thành một, mỗi phần có thể một kiểu khác nhau. Tiện khi hàm muốn trả về hai thứ.`,
       swift({ run: 'Olong\n2\nOlong x2' })`
 let order = (name: "Olong", quantity: 2)
@@ -124,13 +142,16 @@ Không cần một phần nào đó thì thay bằng dấu gạch dưới: «let
   quiz: [
     { q: 'Tạo «let price = 35», rồi muốn tăng giá bằng «price += 5». Chuyện gì xảy ra?', a: ['Chạy bình thường', 'Lỗi biên dịch', 'Chạy tới đó thì crash'], c: 1, w: 'Swift phát hiện từ lúc biên dịch. Muốn sửa thì dùng «var».' },
     { q: '«let x = 5.0» có kiểu gì?', a: ['Int', 'Float', 'Double'], c: 2, w: 'Số thập phân mặc định là «Double».' },
-    { q: 'Vì sao nên viết «let» trước?', a: ['Vì chạy nhanh hơn hẳn', 'Vì người đọc biết ngay nó không đổi, và Swift giữ lời hứa đó', 'Vì «var» sắp bị bỏ'], c: 1, w: 'Ít thứ thay đổi thì ít chỗ phải dò khi có lỗi.' }]
+    { q: 'Vì sao nên viết «let» trước?', a: ['Vì chạy nhanh hơn hẳn', 'Vì người đọc biết ngay nó không đổi, và Swift giữ lời hứa đó', 'Vì «var» sắp bị bỏ'], c: 1, w: 'Ít thứ thay đổi thì ít chỗ phải dò khi có lỗi.' },
+    { q: '«var cups = 3», dòng sau viết «cups = 2.5». Kết quả?', a: ['«cups» thành 2.5', '«cups» thành 2', 'Lỗi biên dịch'], c: 2, w: '«cups» là «Int» từ lúc khai báo. «var» cho đổi **giá trị**, không cho đổi **kiểu**.' }]
 },
 {
   id: 'so', name: 'Số và toán tử', sum: 'Đổi kiểu số, chia lấy dư, khoảng giá trị và tràn số.',
   steps: [
     { t: 'Int và Double không tự trộn', s: 'Đổi kiểu số', g: 'v', d: [`
-Nhiều ngôn ngữ âm thầm đổi số nguyên thành số thập phân. Swift thì không, vì đổi ngầm dễ mất dữ liệu mà không ai biết.`,
+Nhiều ngôn ngữ âm thầm đổi số nguyên thành số thập phân. Swift thì không, vì đổi ngầm dễ mất dữ liệu mà không ai biết.
+
+Quy tắc cần nhớ: Swift chọn kiểu giúp **số viết thẳng** như 3 hay 2.5, nhưng không bao giờ tự đổi kiểu của **biến**. Muốn đổi thì viết ra, để người đọc thấy đúng chỗ có thể mất phần lẻ.`,
       swift({ bad: "binary operator '*' cannot be applied to operands of type 'Int' and 'Double'" })`
 let price = 35_000
 let rate = 0.9
@@ -141,7 +162,9 @@ let rate = 0.9
 let total = Double(price) * rate
 print(total)
 print(Int(total))   // bỏ phần thập phân`, `
-! «Int(3.9)» là 3: phần thập phân bị cắt, không làm tròn. Muốn làm tròn thì dùng «3.9.rounded()».`],
+! «Int(3.9)» là 3: phần thập phân bị cắt, không làm tròn. Muốn làm tròn thì dùng «3.9.rounded()».
+
+! Đừng giữ tiền bằng «Double». Máy lưu 0.1 không chính xác tuyệt đối, nên «0.1 + 0.2» ra «0.30000000000000004». Dùng số nguyên (đồng, xu) như trong khoá này, hoặc kiểu «Decimal».`],
       v: ['sorter', { title: 'Biên dịch được không?', ask: 'Đoạn này biên dịch được không?', yes: 'Được', no: 'Lỗi', items: [
         { code: swift({ solo: 1, run: '7.5' })`
 print(3 * 2.5)`, yes: true, why: 'Số viết thẳng chưa có kiểu cố định, nên «3» được hiểu luôn là «Double».' },
@@ -157,7 +180,9 @@ Phần lớn giống các ngôn ngữ khác. Vài điểm nên để ý:
 - «%» là số dư, mang dấu của số bị chia.
 - Không có «++» và «--». Viết «+= 1».
 - «=» không trả về giá trị, nên lỡ viết «if x = 5» sẽ bị báo lỗi ngay.
-- Phép toán ba ngôi «a ? b : c» và các phép «&&», «||», «!» như thường lệ.`],
+- Phép toán ba ngôi «a ? b : c» và các phép «&&», «||», «!» như thường lệ.
+
+Điểm đầu tiên gây lỗi nhiều nhất. Tính phần trăm bằng «done / total * 100» với hai «Int» sẽ ra 0 cho tới tận lúc xong, vì «3 / 10» đã là 0 rồi. Nhân trước, chia sau: «done * 100 / total».`],
       v: ['tabs', { title: 'Đoán trước kết quả', tabs: [
         { name: '7 / 2', s: { e: '7 / 2', r: '3' }, n: 'Hai vế đều là «Int» nên bỏ phần dư.' },
         { name: '7.0 / 2', s: { e: '7.0 / 2', r: '3.5' }, n: 'Có một vế là «Double», số 2 viết thẳng cũng thành «Double».' },
@@ -165,6 +190,8 @@ Phần lớn giống các ngôn ngữ khác. Vài điểm nên để ý:
         { name: '-7 % 2', s: { e: '-7 % 2', r: '-1' }, n: 'Dấu đi theo số bị chia. Python cho ra 1, Swift cho ra -1.' }] }] },
     { t: 'Tràn số thì dừng, không sai âm thầm', s: 'Tràn số', g: 'v', d: [`
 «Int» chứa được số tới khoảng 9 tỉ tỉ, nên hiếm khi tràn. Các kiểu nhỏ như «UInt8» chỉ tới 255. Vượt quá thì Swift **dừng chương trình** thay vì cho ra một số vô lý.
+
+Vì sao dừng lại tốt hơn? Chương trình dừng thì bạn biết ngay hôm nay. Còn một số tiền âm vô lý lặng lẽ lưu xuống thì có khi mấy tháng sau mới lộ ra, và không ai nhớ nó từ đâu tới.
 
 Nếu thật sự muốn quay vòng, dùng toán tử có dấu «&»: «&+», «&-», «&*».
 
@@ -186,13 +213,16 @@ print("Không bao giờ tới đây")`, frames: [
   quiz: [
     { q: '«let a = 10, b = 4». «a / b» bằng mấy?', a: ['2.5', '2', '3'], c: 1, w: 'Hai «Int» chia nhau cho ra «Int», phần dư bị bỏ.' },
     { q: 'Có «cups: Int» và «price: Double». Viết thế nào để nhân?', a: ['cups * price', 'Double(cups) * price', '(Double) cups * price'], c: 1, w: 'Đổi kiểu bằng cách gọi tên kiểu như một hàm.' },
-    { q: '«0..<3» gồm những số nào?', a: ['0, 1, 2', '0, 1, 2, 3', '1, 2'], c: 0, w: 'Dấu «<» nghĩa là không lấy số cuối.' }]
+    { q: '«0..<3» gồm những số nào?', a: ['0, 1, 2', '0, 1, 2, 3', '1, 2'], c: 0, w: 'Dấu «<» nghĩa là không lấy số cuối.' },
+    { q: '«let done = 3, total = 10» (đều là «Int»). «done / total * 100» bằng mấy?', a: ['30', '0', '0.3'], c: 1, w: '«3 / 10» chia nguyên ra 0, rồi 0 × 100 vẫn là 0. Viết «done * 100 / total» thì ra 30.' }]
 },
 {
   id: 'chuoi', name: 'Chuỗi và ký tự', sum: 'Ghép chuỗi, đếm ký tự, và vì sao không viết được s[0].',
   steps: [
     { t: 'Ghép giá trị vào chuỗi', s: 'Ghép chuỗi', g: 'm', d: [`
-Cách thường dùng nhất là «\\(...)», gọi là **string interpolation**. Trong ngoặc đặt được cả phép tính.`,
+Cách thường dùng nhất là «\\(...)», gọi là **string interpolation**. Trong ngoặc đặt được cả phép tính.
+
+Dấu «+» chỉ nối «String» với «String», đúng quy tắc “không đổi ngầm” ở chương trước. «"Hết " + 70000» là lỗi biên dịch, còn «\\(...)» thì nhận mọi kiểu.`,
       swift({ run: 'Olong size L\nHết 70000đ\nOlong!' })`
 let name = "Olong"
 var label = name + " size L"
@@ -218,7 +248,9 @@ let word = "Trà"
 print(word.count)
 print(word.utf8.count)
 print(word.contains("à"))`, `
-«Array(word)» hoặc «for ch in word» cho bạn từng ký tự một.`],
+«Array(word)» hoặc «for ch in word» cho bạn từng ký tự một.
+
+Hỏi độ dài của «"👨‍👩‍👧"», JavaScript trả lời 8, Python trả lời 5, Swift trả lời 1, đúng như người dùng nhìn thấy. Cái giá phải trả: «count» phải đi từ đầu tới cuối chuỗi mới biết. Chỉ muốn biết chuỗi có rỗng không thì dùng «isEmpty».`],
       v: ['tabs', { title: 'Số chữ và số byte', tabs: [
         { name: 'Tra', s: { v: 'Tra', n: 3, b: 3 }, n: 'Chữ không dấu: mỗi chữ một byte.' },
         { name: 'Trà', s: { v: 'Trà', n: 3, b: 4 }, n: 'Chữ «à» tốn 2 byte, nhưng vẫn là một ký tự.' },
@@ -226,6 +258,8 @@ print(word.contains("à"))`, `
         { name: '👨‍👩‍👧', s: { v: '👨‍👩‍👧', n: 1, b: 18 }, n: 'Ba người ghép bằng ký tự nối vô hình: 18 byte, vẫn đếm là 1.' }] }] },
     { t: 'Vì sao không có s[0]', s: 'String.Index', g: 'c', d: [`
 Các ký tự dài ngắn khác nhau, nên muốn tới ký tự thứ năm thì phải đi qua bốn ký tự trước. Swift không giấu chi phí đó: bạn phải xin một **String.Index** thay vì viết số.
+
+~ Kệ xếp ly cùng cỡ thì tính được ngay ly thứ năm nằm ở đâu. Kệ ly to nhỏ lẫn lộn thì chỉ có cách đếm từ đầu.
 
 Phần cắt ra là «Substring», dùng chung bộ nhớ với chuỗi gốc. Muốn giữ lâu thì đổi thành «String(...)».
 
@@ -251,6 +285,10 @@ print(rest)`, frames: [
   id: 'optional', name: 'Optional', sum: 'Giá trị có thể không có, và các cách mở ra an toàn.',
   steps: [
     { t: 'Có thể không có', s: 'nil là gì', g: 'k', d: [`
+Khách không gọi topping. Bạn lưu gì vào ô topping? Chuỗi rỗng, số -1, hay chữ “không”? Mỗi người một quy ước, và chỉ cần một chỗ quên kiểm tra là chương trình sai.
+
+Swift đưa chuyện “không có” vào thẳng **kiểu**, để không ai quên được.
+
 Kiểu thường như «Int» **luôn** có giá trị. Muốn nói “có thể không có”, thêm dấu hỏi: «Int?». Lúc đó nó là số, hoặc là «nil».`,
       swift({ run: 'nil' })`
 var topping: String? = "Trân châu"
@@ -262,9 +300,13 @@ let discount: Int? = 5
 print(discount + 1)`, `
 ~ Ly nào cũng có size. Topping thì có ly có, có ly không. «size» là «String», «topping» là «String?».
 
-Ở nhiều ngôn ngữ khác, biến nào cũng có thể rỗng và bạn chỉ biết khi chương trình crash. Ở Swift, kiểu nói rõ cái nào có thể rỗng.`] },
+Ở nhiều ngôn ngữ, biến nào cũng có thể rỗng và bạn chỉ biết khi chương trình crash. Swift chia hẳn thành hai loại: không có dấu hỏi thì **chắc chắn** có giá trị, có dấu hỏi thì trình biên dịch bắt bạn xử lý trường hợp rỗng.`] },
     { t: 'Mở hộp bằng if let', s: 'if let', g: 'm', d: [`
 «if let» làm hai việc cùng lúc: hỏi xem có giá trị không, và nếu có thì đưa nó ra thành một hằng bình thường.
+
+Vì sao phải đưa ra một hằng mới? Vì trong khối đó Swift cần một thứ chắc chắn có giá trị. «cups» ở bên trong là «Int» chứ không phải «Int?», nên cộng trừ thoải mái, không phải kiểm tra lại lần nào.
+
+~ Mở nắp hộp xem. Có đồ thì lấy ra đặt lên bàn, từ đó dùng món đồ chứ không dùng cái hộp nữa.
 
 Tên mới trùng tên cũ thì viết gọn: «if let topping { ... }».`],
       v: ['trace', { title: 'Đọc số từ chữ', at: 1, code: swift({ run: 'Mua 3 ly\nKhông phải số' })`
@@ -293,14 +335,16 @@ print(topping ?? "Không topping")`,
       swift({ title: 'Mở ép một hộp rỗng', crash: 'Unexpectedly found nil' })`
 let topping: String? = nil
 print(topping!)`, `
-! Mỗi dấu «!» là một lời hứa mà trình biên dịch không kiểm tra giúp. Chỉ dùng khi nó rỗng nghĩa là bạn đã viết sai chương trình.`],
+! Mỗi dấu «!» là một lời hứa mà trình biên dịch không kiểm tra giúp. “Chỗ này chắc chắn có mà” đúng hôm nay, nhưng mai có người sửa chỗ khác là sai, và chương trình dừng trước mặt khách. Có «??» hoặc «if let» thay được thì luôn thay.`],
       v: ['tabs', { title: 'Một hộp, hai cách mở', tabs: [
         { name: 'có, ??', s: { box: 'Thạch', r: 'Thạch' }, n: 'Có giá trị thì vế phải không được dùng tới.' },
         { name: 'nil, ??', s: { box: 'nil', r: 'Không topping' }, n: 'Rỗng thì lấy giá trị thay thế.' },
         { name: 'có, !', s: { box: 'Thạch', r: 'Thạch' }, n: 'Lần này đúng, nhưng chỉ vì may mắn.' },
         { name: 'nil, !', s: { box: 'nil', r: 'crash' }, n: 'Chương trình dừng ngay: «Unexpectedly found nil while unwrapping an Optional value».' }] }] },
     { t: 'Chọn cách mở nào', s: 'Chọn cách mở', g: 't', d: [`
-Trả lời vài câu bên cạnh là ra. Hai cách bạn sẽ học sau cũng có trong cây:
+Trả lời vài câu bên cạnh là ra. Trong code thật, hai cách gặp nhiều nhất là «??» khi có giá trị mặc định hợp lý, và «guard let» ở đầu hàm.
+
+Hai cách bạn sẽ học sau cũng có trong cây:
 
 - «guard let» ở chương Hàm, để thoát sớm khi thiếu.
 - «?.» ở chương Optional chaining, để gọi tiếp nếu có.`, book('thebasics#Optionals', 'Optionals')],
@@ -312,7 +356,8 @@ Trả lời vài câu bên cạnh là ra. Hai cách bạn sẽ học sau cũng c
   quiz: [
     { q: '«Int("12a")» trả về gì?', a: ['12', 'nil', 'Lỗi biên dịch'], c: 1, w: 'Chữ có một phần không phải số nên đổi không được.' },
     { q: '«let a: Int? = 4». «a ?? 0» có kiểu gì?', a: ['Int?', 'Int', 'Any'], c: 1, w: 'Đã có giá trị thay thế nên chắc chắn có số, không còn dấu hỏi.' },
-    { q: 'Khi nào «a!» làm chương trình dừng?', a: ['Khi «a» bằng 0', 'Khi «a» là «nil»', 'Khi «a» là «let»'], c: 1, w: 'Số 0 vẫn là một giá trị. «nil» mới là không có gì.' }]
+    { q: 'Khi nào «a!» làm chương trình dừng?', a: ['Khi «a» bằng 0', 'Khi «a» là «nil»', 'Khi «a» là «let»'], c: 1, w: 'Số 0 vẫn là một giá trị. «nil» mới là không có gì.' },
+    { q: '«var name: String?». Muốn in tên, rỗng thì in “Khách lạ”. Cách nào hợp nhất?', a: ['print(name!)', 'print(name ?? "Khách lạ")', 'print(name)'], c: 1, w: 'Có giá trị thay thế hợp lý thì «??» ngắn và không thể crash. «print(name)» in ra cả chữ «Optional(...)».' }]
 },
 {
   id: 'bo-suu-tap', name: 'Array, Set, Dictionary', sum: 'Ba loại bộ sưu tập và khi nào chọn loại nào.',
@@ -323,6 +368,8 @@ Trả lời vài câu bên cạnh là ra. Hai cách bạn sẽ học sau cũng c
 let menu = ["Olong", "Đào"]
 print(menu[2])`, `
 Không chắc có phần tử không thì dùng «menu.first», «menu.last»: chúng trả về optional.
+
+Vì sao crash mà không trả về «nil»? Vì vị trí thường do **chính code của bạn** tính ra. Sai vị trí nghĩa là code sai, và Swift muốn bạn thấy ngay chỗ sai đó.
 
 Mảng rỗng không có gì để Swift đoán kiểu, nên phải viết rõ: «var orders: [String] = []».`],
       v: ['trace', { title: 'Sửa thực đơn', at: 1, code: swift({ run: '3\nOlong\n["Trà sữa", "Đào"]' })`
@@ -339,7 +386,11 @@ print(menu)`, frames: [
         { l: [5], s: { menu: ['Trà sữa', 'Đào', 'Dâu'] }, n: 'Thay phần tử ở vị trí 0.' },
         { l: [6, 7], s: { menu: ['Trà sữa', 'Đào'] }, o: '["Trà sữa", "Đào"]', n: 'Bỏ phần tử cuối.' }] }] },
     { t: 'Set: không trùng', s: 'Set', g: 'k', d: [`
-**Set** giữ các phần tử **không trùng nhau** và **không có thứ tự**. Hỏi “có trong đó không” rất nhanh, dù có hàng triệu phần tử.`,
+**Set** giữ các phần tử **không trùng nhau** và **không có thứ tự**. Đổi lại, hỏi “có trong đó không” rất nhanh, dù có hàng triệu phần tử.
+
+~ Danh sách khách quen dán ở quầy. An tới mười lần vẫn chỉ một cái tên, và liếc một cái là biết An có trong đó không.
+
+Array cũng có «contains», nhưng nó dò **từng phần tử một**. Mảng 10.000 món mà hỏi 10.000 lần là tới 100 triệu lần so sánh. Với Set, mỗi lần hỏi gần như tức thì. Điều kiện là phần tử phải «Hashable» (chương 23), số và chuỗi có sẵn.`,
       swift({ run: '2\ntrue' })`
 var fans: Set = ["An", "Bình", "An"]
 print(fans.count)          // An chỉ tính một lần
@@ -358,7 +409,11 @@ Swift hiểu «["An", "Bình"]» là Array nếu bạn không ghi «Set».
 
 Tra một khoá luôn trả về **optional**, vì khoá có thể không tồn tại. Gán «nil» là xoá khoá đó.
 
-«prices["Đào", default: 0]» cho giá trị thay thế ngay khi tra, rất tiện để đếm: «count[name, default: 0] += 1».`],
+Array thì crash, Dictionary thì ra optional, vì khoá thường đến **từ bên ngoài**, như chữ khách gõ. Không có khoá đó là chuyện bình thường, không phải lỗi của bạn.
+
+«prices["Đào", default: 0]» cho giá trị thay thế ngay khi tra, rất tiện để đếm: «count[name, default: 0] += 1».
+
+! Dictionary cũng không có thứ tự. Duyệt bằng «for» thì mỗi lần chạy có thể ra một thứ tự khác.`],
       v: ['trace', { title: 'Bảng giá', code: swift({ run: 'Optional(35)\nnil\n40' })`
 var prices = ["Olong": 35, "Đào": 40]
 print(prices["Olong"] as Any)
@@ -383,13 +438,16 @@ Cả ba đều là **giá trị**: gán sang biến khác là có một bản ri
   quiz: [
     { q: 'Tra một khoá không có trong Dictionary thì sao?', a: ['Crash', 'Nhận «nil»', 'Nhận chuỗi rỗng'], c: 1, w: 'Khác với Array: lấy quá cuối mảng thì crash.' },
     { q: 'Muốn bỏ các món trùng trong một mảng, nhanh nhất là?', a: ['Set(menu)', 'menu.removeAll()', 'menu.first'], c: 0, w: 'Đưa vào Set thì phần trùng tự mất. Thứ tự cũng mất theo.' },
-    { q: 'Vì sao «let menu = []» bị báo lỗi?', a: ['Mảng không được rỗng', 'Swift không biết phần tử thuộc kiểu gì', 'Phải dùng «var»'], c: 1, w: 'Viết rõ kiểu: «let menu: [String] = []».' }]
+    { q: 'Vì sao «let menu = []» bị báo lỗi?', a: ['Mảng không được rỗng', 'Swift không biết phần tử thuộc kiểu gì', 'Phải dùng «var»'], c: 1, w: 'Viết rõ kiểu: «let menu: [String] = []».' },
+    { q: 'Có 50.000 mã giảm giá đã dùng. Mỗi đơn hàng phải hỏi “mã này dùng chưa?”. Lưu bằng gì?', a: ['Array, vì có «contains»', 'Set', 'Dictionary, giá trị để trống'], c: 1, w: 'Chỉ cần biết có hay không, không cần thứ tự. Set trả lời gần như tức thì, Array phải dò từng mã.' }]
 },
 {
   id: 're-nhanh', name: 'Điều kiện và vòng lặp', sum: 'if trả về giá trị, for đi qua mọi thứ, và cách dừng giữa chừng.',
   steps: [
     { t: 'if cũng trả về giá trị', s: 'if', g: 'k', d: [`
-Điều kiện không cần ngoặc tròn, nhưng **bắt buộc** có ngoặc nhọn. Điều kiện phải là «Bool»: «if cups» với «cups» là số sẽ báo lỗi.
+Điều kiện không cần ngoặc tròn, nhưng **bắt buộc** có ngoặc nhọn. Điều kiện phải là «Bool»: viết «if cups» với «cups» là số sẽ báo lỗi. “Số 0 là sai, số khác là đúng” là một quy ước ngầm, còn Swift muốn bạn viết ra điều mình hỏi: «if cups > 0».
+
+Viết thế này thì không nhánh nào quên gán, và «rank» vẫn là «let».
 
 «if» có thể đứng ở vế phải phép gán. Khi đó mỗi nhánh là một giá trị cùng kiểu, và phải có «else»:`,
       swift({ run: 'Vàng' })`
@@ -410,6 +468,8 @@ if let coupon, points >= 100 {
     { t: 'for đi qua mọi thứ', s: 'for-in', g: 'k', d: [`
 «for ... in» đi qua khoảng số, mảng, set, dictionary, chuỗi. Không có kiểu «for (i = 0; i < n; i++)».
 
+Gần như mọi lỗi của vòng «for» kiểu cũ nằm ở chỗ «<» hay «<=», bắt đầu từ 0 hay từ 1. «for ... in» bỏ hẳn phần đó: bạn nói “với mỗi phần tử”, không phải “với mỗi vị trí”.
+
 - Không cần biến đếm thì viết «for _ in 1...3».
 - Cần cả vị trí lẫn phần tử: «for (i, name) in menu.enumerated()».
 - Nhảy cách quãng: «stride(from: 0, to: 10, by: 2)».
@@ -426,9 +486,13 @@ print("Xong")`, frames: [
         { l: [1], s: { cup: 5, done: ['Ly 2', 'Ly 4'] }, n: 'Bỏ qua 5, và cũng hết khoảng.' },
         { l: [4], s: { done: ['Ly 2', 'Ly 4'] }, o: 'Xong', n: '«cup» chỉ sống trong vòng lặp, ra ngoài là hết.' }] }] },
     { t: 'while, break và continue', s: 'while', g: 'm', d: [`
+Biết trước sẽ đi qua những gì thì dùng «for». Lặp **tới khi** một điều kiện đổi thì dùng «while».
+
 - «while» kiểm tra trước rồi mới chạy. «repeat { } while» chạy ít nhất một lần.
 - «break» thoát hẳn vòng lặp.
 - «continue» bỏ lượt này, sang lượt sau.
+
+! Vòng «while» nào cũng cần một dòng đưa nó tới gần lúc dừng. Bỏ dòng «stock -= 1» trong mô phỏng là nó lặp mãi.
 
 Vòng lặp lồng nhau thì đặt **nhãn** để nói rõ thoát vòng nào:`,
       swift({ run: 'Bàn 1 ghế 2' })`
@@ -473,13 +537,17 @@ switch status {
 case "ready": print("Mời nhận trà")
 case "brewing", "shaking": print("Đang làm")
 }`, `
-«switch» cũng đứng được ở vế phải phép gán, giống «if».`],
+«switch» cũng đứng được ở vế phải phép gán, giống «if».
+
+Xét đủ nghe phiền, nhưng đó là phần đáng giá nhất của «switch». Mai này thêm một trạng thái mới, trình biên dịch dẫn bạn tới đúng những chỗ chưa xử lý.
+
+! Vì vậy, liệt kê hết được thì đừng viết «default» cho nhanh. Đã có «default» thì trình biên dịch không còn gì để nhắc.`],
       v: ['tabs', { title: 'Vào case nào?', tabs: [
         { name: 'ready', s: { v: 'ready', c: 'Mời nhận trà' }, n: 'Khớp case đầu, chạy xong thoát luôn.' },
         { name: 'shaking', s: { v: 'shaking', c: 'Đang làm' }, n: 'Một case nhận nhiều giá trị, cách nhau bằng dấu phẩy.' },
         { name: 'lost', s: { v: 'lost', c: 'default' }, n: 'Không khớp gì thì vào «default». Không có «default» thì đã không biên dịch được.' }] }] },
     { t: 'Khớp khoảng, tuple và điều kiện', s: 'Các loại mẫu', g: 'm', d: [`
-Mỗi «case» là một **mẫu** (pattern). Mẫu không chỉ là một giá trị:`,
+Một chuỗi «if ... else if ...» dài thường hỏi hai thứ cùng lúc: dữ liệu **có dạng gì**, và **lấy phần nào** ra dùng. Mỗi «case» là một **mẫu** (pattern) làm cả hai việc trong một dòng:`,
       swift({ run: 'Size L giảm giá' })`
 let cup = (size: "L", ml: 700)
 switch cup {
@@ -509,6 +577,8 @@ Chỉ quan tâm một mẫu thì không cần cả «switch»:
 - «if case 1...3 = cups { }»: vào khối nếu khớp.
 - «for case let x? in list»: chỉ lặp qua phần tử khớp.
 
+Cú pháp này lạ mắt vì mẫu đứng trước, dữ liệu đứng sau, và ở giữa là «=» chứ không phải «==». Hãy đọc thành “nếu «cups» khớp với mẫu 1...3”.
+
 «let x?» là mẫu khớp với optional **có** giá trị.`, book('controlflow#Patterns', 'Patterns')],
       v: ['trace', { title: 'Bỏ qua đơn trống', code: swift({ run: 'Đơn 5 ly\nĐơn 2 ly\nĐơn cuối nhỏ' })`
 let orders: [Int?] = [5, nil, 2]
@@ -526,5 +596,6 @@ if case 1...3 = orders[2] ?? 0 {
   quiz: [
     { q: 'Chạy xong một «case» thì sao?', a: ['Chạy tiếp case dưới', 'Thoát khỏi switch', 'Lỗi nếu thiếu break'], c: 1, w: 'Muốn chạy tiếp thật thì viết «fallthrough», rất hiếm khi cần.' },
     { q: 'Vì sao switch trên «String» hầu như luôn cần «default»?', a: ['Vì có vô số chuỗi, không liệt kê hết được', 'Vì chuỗi so sánh chậm', 'Vì chuỗi là optional'], c: 0, w: 'Với «Bool» hay enum (chương 11) thì liệt kê đủ được, không cần «default».' },
-    { q: 'Hai case cùng khớp thì chạy case nào?', a: ['Cả hai', 'Case đứng trên', 'Case cụ thể hơn'], c: 1, w: 'Swift thử từ trên xuống, nên đặt case cụ thể lên trước.' }]
+    { q: 'Hai case cùng khớp thì chạy case nào?', a: ['Cả hai', 'Case đứng trên', 'Case cụ thể hơn'], c: 1, w: 'Swift thử từ trên xuống, nên đặt case cụ thể lên trước.' },
+    { q: 'Một «switch» trên enum có đủ mọi case. Vì sao không nên thêm «default»?', a: ['Vì «default» chạy chậm', 'Vì sau này thêm case mới, trình biên dịch sẽ không nhắc bạn xử lý', 'Vì Swift không cho phép'], c: 1, w: 'Case mới sẽ lặng lẽ rơi vào «default». Không có «default» thì nó thành lỗi biên dịch, chỉ đúng chỗ phải sửa.' }]
 });

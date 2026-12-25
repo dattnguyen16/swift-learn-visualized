@@ -28,7 +28,9 @@ print(100 -% 10)`, `
     { t: 'OptionSet: nhiều lựa chọn trong một số', s: 'OptionSet', g: 't', d: [`
 Mỗi lựa chọn chiếm **một bit**. «1 << 2» là số 1 dịch sang trái 2 chỗ, tức nhị phân «100». Gộp nhiều lựa chọn là bật nhiều bit trong cùng một số.
 
-Bạn dùng nó như một Set, với cú pháp «[.pearl, .jelly]». Nhiều API của Apple nhận tham số kiểu này.`,
+Bạn dùng nó như một Set, với cú pháp «[.pearl, .jelly]». Nhiều API của Apple nhận tham số kiểu này.
+
+Trong code của riêng bạn, «Set» của enum thường dễ đọc hơn. «OptionSet» đáng dùng khi cần gộp hết vào **một con số**: lưu gọn, gửi đi, hoặc làm việc với API viết theo kiểu C.`,
       swift({ run: '5\ntrue\nfalse' })`
 struct Toppings: OptionSet {
     let rawValue: Int
@@ -67,7 +69,9 @@ receipt {
     }
     "Cảm ơn"
 }`, `
-Bạn ít khi phải tự viết builder. Hiểu nó để biết vì sao trong khối của SwiftUI, mỗi dòng phải là một view.`, book('advancedoperators', 'Advanced Operators')],
+Bạn ít khi phải tự viết builder. Hiểu nó để biết vì sao trong khối của SwiftUI, mỗi dòng phải là một view.
+
+! Vì vậy đặt «print("...")» thẳng vào giữa một «VStack» là lỗi: «print» không trả về view nào. Báo lỗi trong builder thường khó hiểu và chỉ sai chỗ, nên khi gặp, hãy xoá bớt từng dòng để tìm dòng gây lỗi.`, book('advancedoperators', 'Advanced Operators')],
       v: ['tabs', { title: 'Swift đổi khối thành lời gọi hàm', tabs: [
         { name: 'từng dòng', s: { p: ['Olong', '?', 'Cảm ơn'], f: 'buildExpression' }, n: 'Mỗi dòng thành một phần.' },
         { name: 'if', s: { p: ['Olong', '- giảm 5', 'Cảm ơn'], f: 'buildOptional' }, n: '«if» không có «else» thành một phần có thể trống.' },
@@ -81,7 +85,11 @@ Bạn ít khi phải tự viết builder. Hiểu nó để biết vì sao trong 
   id: 'macro', name: 'Macro', sum: 'Code viết ra code, lúc biên dịch.',
   steps: [
     { t: 'Dấu # và dấu @', s: 'Hai loại macro', g: 'k', d: [`
+Có những đoạn code phải lặp lại mà hàm hay generics không gói được, ví dụ thêm «get» và «set» cho từng property của một class. Trước đây chỉ có cách chép tay.
+
 **Macro** chạy lúc biên dịch và **viết thêm code** cho bạn. Nó chỉ thêm, không xoá hay sửa những gì bạn đã viết, và code sinh ra vẫn được kiểm tra kiểu như thường.
+
+Khác với macro của C, vốn chỉ thay chữ này bằng chữ kia: macro của Swift làm việc trên code đã được phân tích, nên không thể để lại một nửa dấu ngoặc, và kết quả vẫn được kiểm tra kiểu.
 
 - **Freestanding**, bắt đầu bằng «#»: đứng một mình, như «#function», «#warning("...")», «#Preview».
 - **Attached**, bắt đầu bằng «@»: gắn vào một khai báo và thêm thứ gì đó cho nó, như «@Observable», «@Test».
@@ -163,6 +171,8 @@ Trước khi viết macro, thử hàm, generics, property wrapper trước. Macr
     { t: 'async và await', s: 'async, await', g: 'k', d: [`
 Hàm «async» có thể **tạm dừng** giữa chừng để chờ, ví dụ chờ mạng. Lúc nó chờ, thread đi làm việc khác, app không bị đứng. Nơi gọi viết «await» để đánh dấu chỗ có thể dừng.
 
+! «await» không có nghĩa là “chạy ở nền”, cũng không làm gì nhanh hơn. Nó chỉ đánh dấu: hàm này **có thể dừng ở đây**, và trong lúc đó người khác được làm việc.
+
 Có thể hỏng nữa thì thêm «throws», và gọi bằng «try await».
 
 ~ Đặt ly xuống máy pha rồi đi thu tiền khách khác. Máy kêu thì quay lại làm tiếp.`],
@@ -181,7 +191,9 @@ print("Giao", cup)`, frames: [
         { l: [4, 7], s: { m: 'nhận lại', k: 'xong' }, n: 'Pha xong, chạy tiếp từ đúng chỗ đã dừng.' },
         { l: [8], s: { m: 'giao', k: 'xong' }, o: 'Giao Olong', n: 'Các dòng vẫn theo thứ tự trên xuống dưới, dễ đọc.' }] }] },
     { t: 'async let: làm cùng lúc', s: 'async let', g: 'm', d: [`
-«await» lần lượt thì mất tổng thời gian. Hai việc không phụ thuộc nhau thì cho bắt đầu cùng lúc bằng «async let», tới khi cần kết quả mới «await».`,
+«await» lần lượt thì mất tổng thời gian. Hai việc không phụ thuộc nhau thì cho bắt đầu cùng lúc bằng «async let», tới khi cần kết quả mới «await».
+
+! Chỉ dùng khi hai việc **không cần nhau**. Phải có mã đơn rồi mới giao hàng thì vẫn «await» lần lượt.`,
       swift({ run: 'Olong Đào' })`
 func brew(_ name: String) async -> String {
     try? await Task.sleep(for: .milliseconds(50))
@@ -194,7 +206,9 @@ print(await a, await b)`],
         { name: 'Lần lượt', note: 'Ly thứ hai chỉ bắt đầu khi ly đầu xong.', lanes: [{ n: 'Olong', segs: [[0, 3, 'pha', 'run']] }, { n: 'Đào', segs: [[3, 2, 'pha', 'run']] }] },
         { name: 'async let', note: 'Cả hai bắt đầu ngay. Tổng thời gian bằng việc lâu nhất.', lanes: [{ n: 'Olong', segs: [[0, 3, 'pha', 'run']] }, { n: 'Đào', segs: [[0, 2, 'pha', 'run']] }] }] }] },
     { t: 'Actor: mỗi lúc một người sửa', s: 'actor', g: 'k', d: [`
-Nhiều việc chạy cùng lúc mà sửa chung một chỗ thì số liệu sai, gọi là **data race**. Swift 6 chặn phần lớn lỗi này **lúc biên dịch**. Cách sửa hay dùng là **actor**: viết giống class, nhưng mỗi lúc chỉ cho một việc vào, và người ngoài phải «await».`,
+Nhiều việc chạy cùng lúc mà sửa chung một chỗ thì số liệu sai, gọi là **data race**. Swift 6 chặn phần lớn lỗi này **lúc biên dịch**. Cách sửa hay dùng là **actor**: viết giống class, nhưng mỗi lúc chỉ cho một việc vào, và người ngoài phải «await».
+
+~ Két có một cửa sổ nhỏ và mọi người xếp hàng. Đông tới đâu thì mỗi lúc cũng chỉ một người nộp tiền.`,
       swift({ run: '100' })`
 actor Till {
     private(set) var cash = 0
@@ -214,7 +228,8 @@ print(await till.cash)`, `
   quiz: [
     { q: '«await» làm gì với thread đang chạy?', a: ['Bắt nó đứng chờ', 'Có thể nhả nó ra để làm việc khác', 'Tạo thread mới'], c: 1, w: 'Vì vậy chờ mạng không làm app đứng hình.' },
     { q: 'Hai việc độc lập, 3 giây và 2 giây, chạy bằng «async let» mất khoảng?', a: ['5 giây', '3 giây', '2,5 giây'], c: 1, w: 'Bằng việc lâu nhất.' },
-    { q: 'Dữ liệu nhiều task cùng sửa nên đặt trong gì?', a: ['struct', 'actor', 'enum'], c: 1, w: 'Struct thì mỗi nơi một bản, không dùng chung được.' }]
+    { q: 'Dữ liệu nhiều task cùng sửa nên đặt trong gì?', a: ['struct', 'actor', 'enum'], c: 1, w: 'Struct thì mỗi nơi một bản, không dùng chung được.' },
+    { q: 'Cần lấy thông tin khách rồi dùng mã khách để lấy đơn hàng. Dùng «async let» cho cả hai có nhanh hơn không?', a: ['Có, luôn nhanh hơn', 'Không được, việc sau cần kết quả của việc trước', 'Chỉ nhanh hơn trên máy nhiều nhân'], c: 1, w: 'Hai việc phụ thuộc nhau thì phải lần lượt. «async let» chỉ giúp khi chúng độc lập.' }]
 },
 {
   id: 'du-an', name: 'Dự án: máy tính tiền', sum: 'Ghép mọi thứ đã học thành một chương trình nhỏ, từng phần một.',
@@ -224,7 +239,9 @@ Tiệm cần tính tiền: nhiều món, hai size, có phiếu giảm giá, in r
 
 - Size chỉ có hai khả năng: **enum**, raw value là tiền phụ thu.
 - Món và dòng đơn là dữ liệu thuần: **struct**.
-- Tổng của một dòng tính được từ thứ khác: **computed property**.`,
+- Tổng của một dòng tính được từ thứ khác: **computed property**.
+
+Bắt đầu từ dữ liệu chứ không từ hàm, vì chọn đúng kiểu thì nhiều lỗi không còn chỗ để xảy ra. Size thứ ba không tồn tại, và tổng tiền không bao giờ lệch với số lượng.`,
       swift({ title: 'Phần 1', go: 'let olong = MenuItem(name: "Olong", price: 35)\nlet line = OrderLine(item: olong, size: .large, count: 2)\nprint(line.total)', run: '90' })`
 enum CupSize: Int, CaseIterable {
     case medium = 0, large = 10   // raw value là phụ thu
@@ -243,7 +260,9 @@ struct OrderLine {
 }`, `
 <p>Ôn lại: <a href="#enum-3">chương 11</a>, <a href="#struct-class-1">chương 12</a>, <a href="#property-2">chương 13</a>.</p>`] },
     { t: 'Phiếu giảm giá là một protocol', s: 'Phiếu giảm giá', g: 'm', d: [`
-Mỗi loại phiếu tính một kiểu, và mai mốt chắc chắn có thêm loại mới. Máy tính tiền chỉ cần biết: cho tổng tiền, trả về số được giảm. Đó là một **protocol**.`,
+Mỗi loại phiếu tính một kiểu, và mai mốt chắc chắn có thêm loại mới. Máy tính tiền chỉ cần biết: cho tổng tiền, trả về số được giảm. Đó là một **protocol**.
+
+Cách còn lại là viết một «switch» lớn trong giỏ hàng. Nó chạy được, nhưng mỗi loại phiếu mới lại phải mở giỏ hàng ra sửa, và dễ làm hỏng những phiếu cũ.`,
       swift({ title: 'Phần 2', go: 'let vouchers: [any Voucher] = [\n    PercentOff(percent: 10, limit: 20),\n    AmountOff(amount: 15, from: 100),\n]\nfor v in vouchers { print(v.name, v.discount(for: 90)) }', run: 'Giảm 10% 9\nBớt 15 0' })`
 protocol Voucher {
     var name: String { get }
@@ -273,7 +292,9 @@ struct AmountOff: Voucher {
         { name: 'đơn 120', s: { t: 120, a: 12, b: 15 }, n: 'Bớt 15 lợi hơn 10%.' },
         { name: 'đơn 300', s: { t: 300, a: 20, b: 15 }, n: '10% là 30, nhưng tối đa chỉ giảm 20.' }] }] },
     { t: 'Giỏ hàng giữ luật của nó', s: 'Giỏ hàng', g: 'm', d: [`
-Giỏ hàng là **struct** với «private(set)»: ai cũng xem được các dòng, nhưng chỉ thêm được qua «add», nơi kiểm tra số lượng. Sai thì **ném lỗi** nói rõ sai gì.`,
+Giỏ hàng là **struct** với «private(set)»: ai cũng xem được các dòng, nhưng chỉ thêm được qua «add», nơi kiểm tra số lượng. Sai thì **ném lỗi** nói rõ sai gì.
+
+Kiểm tra ngay ở «add» thì mọi hàm phía sau được yên tâm. «pay» không phải hỏi có dòng nào số lượng âm không, vì dòng như vậy không thể lọt vào.`,
       swift({ title: 'Phần 3', go: 'var cart = Cart()\ntry cart.add(MenuItem(name: "Olong", price: 35), count: 2)\ntry print(cart.pay([PercentOff(percent: 10, limit: 20)]))', run: '63' })`
 enum CartError: Error {
     case empty
@@ -335,7 +356,8 @@ do {
   quiz: [
     { q: 'Thêm loại phiếu “mua 2 tặng 1” thì phải sửa «Cart» không?', a: ['Có, thêm một nhánh if', 'Không, viết struct mới cam kết Voucher', 'Phải đổi Cart sang class'], c: 1, w: 'Với điều kiện phiếu chỉ cần biết tổng tiền. Cần biết từng dòng thì phải mở rộng protocol, đó là bài tập 3.' },
     { q: 'Vì sao «total» của dòng đơn không phải stored property?', a: ['Vì tính được từ thứ khác, lưu lại thì dễ lệch', 'Vì tốn bộ nhớ', 'Vì struct không cho'], c: 0, w: 'Đổi «count» là «total» đúng ngay.' },
-    { q: '«add» ném lỗi giữa chừng thì giỏ hàng thế nào?', a: ['Mất hết', 'Giữ nguyên như trước', 'Có một dòng hỏng'], c: 1, w: '«guard» đứng trước khi sửa «lines».' }]
+    { q: '«add» ném lỗi giữa chừng thì giỏ hàng thế nào?', a: ['Mất hết', 'Giữ nguyên như trước', 'Có một dòng hỏng'], c: 1, w: '«guard» đứng trước khi sửa «lines».' },
+    { q: 'Muốn đổi luật thành “được dùng cộng dồn mọi phiếu”. Phải sửa ở đâu?', a: ['Chỉ hàm «discount» của «Cart»', 'Mọi struct phiếu', 'Mọi nơi gọi «pay»'], c: 0, w: 'Mỗi phiếu chỉ biết phần mình giảm bao nhiêu. Gộp thế nào là việc của giỏ hàng, nằm gọn trong một hàm.' }]
 },
 {
   id: 'tra-cuu', name: 'Tra cứu nhanh', sum: 'Thuật ngữ, lỗi biên dịch hay gặp, và bài nào ứng với trang nào của sách.',

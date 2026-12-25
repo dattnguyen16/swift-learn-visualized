@@ -953,7 +953,37 @@ struct Vip: Guest {
     func greet() -> String { "Chào khách quý" }
 }
 let guest: any Guest = Vip()
-print(guest.greet())`)],
+print(guest.greet())`),
+  ex('Thực đơn từ server', MID, `
+Server gửi về một **mảng** món, tên khoá viết kiểu «sold_count». Đọc thành «[Drink]» rồi in tổng số ly đã bán.`,
+    '«[Drink].self» là kiểu mảng. Việc đổi tên khoá có sẵn một lựa chọn trong «JSONDecoder».', `
+Mảng của thứ «Codable» cũng là «Codable», nên không phải viết vòng lặp. «convertFromSnakeCase» đổi «sold_count» thành «soldCount» trước khi khớp tên.`,
+    swift({ title: 'Đề bài', bad: "conform to 'Decodable'" })`
+import Foundation
+
+struct Drink {
+    let name: String
+    let soldCount: Int
+}
+let json = #"[{"name": "Olong", "sold_count": 12},"#
+    + #"{"name": "Đào", "sold_count": 30}]"#
+let menu = try JSONDecoder()
+    .decode([Drink].self, from: Data(json.utf8))
+print(menu.reduce(0) { $0 + $1.soldCount })`,
+    swift({ title: 'Lời giải', run: '42' })`
+import Foundation
+
+struct Drink: Codable {
+    let name: String
+    let soldCount: Int
+}
+let json = #"[{"name": "Olong", "sold_count": 12},"#
+    + #"{"name": "Đào", "sold_count": 30}]"#
+let decoder = JSONDecoder()
+decoder.keyDecodingStrategy = .convertFromSnakeCase
+let menu = try decoder
+    .decode([Drink].self, from: Data(json.utf8))
+print(menu.reduce(0) { $0 + $1.soldCount })`)],
 'generics': [
   ex('Đếm cho mọi kiểu', MID, `
 Viết hàm generic «count(_:in:)» đếm một giá trị xuất hiện mấy lần trong mảng. Dùng được với cả số lẫn chuỗi.`,
