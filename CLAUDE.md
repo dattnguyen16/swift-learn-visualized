@@ -21,7 +21,12 @@ tools/                     tạo khoá và kiểm tra
 
 ## Cách viết
 
-- Chính xác trước, rồi dễ hiểu, rồi ngắn. Câu ngắn, nói thẳng ý chính, thuật ngữ giữ tiếng Anh và giải thích ở lần đầu gặp.
+- Chính xác trước, rồi dễ hiểu, rồi ngắn. Nói thẳng ý chính, thuật ngữ giữ tiếng Anh và giải thích ở lần đầu gặp.
+- Viết như một người quen giỏi nghề đang giảng cho một người nghe, đọc to lên phải thấy xuôi tai. Tránh những kiểu câu làm lời văn máy móc:
+  - Chuỗi câu cụt, thiếu chủ ngữ. Hãy nối các ý bằng "nên", "mà", "còn", "vì", "chẳng hạn", và để câu dài ngắn xen nhau (trung bình khoảng 16 chữ).
+  - Kiểu "X: Y" lặp đi lặp lại, kể cả trong danh sách. Hãy viết thành câu trọn vẹn.
+  - Tự hỏi "Vì sao X?" rồi tự trả lời, hoặc mở câu bằng "Nói gọn:", "Để ý:", "Quy tắc:".
+  - Từ mơ hồ như "thứ", "món", "chỗ" khi có thể gọi đúng tên, và cách nói dịch từ tiếng Anh như "lời hứa", "miễn phí".
 - Chương 0 nói rõ cần biết gì trước và cho người học tự thử. Không dùng khái niệm nào trước khi dạy nó.
 - Mỗi bước một ý, kèm một hình. Bước nào phải giải thích nhiều hơn một ý thì tách đôi.
 - Ví dụ lấy từ một chỗ quen thuộc ngoài đời và giữ nguyên suốt khoá.

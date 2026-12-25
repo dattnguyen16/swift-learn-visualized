@@ -4,35 +4,35 @@
 Object.assign(EX, {
 'vi-sao': [
   ex('Chờ hay tính?', EASY, `
-Với mỗi việc dưới đây, thứ giúp nhanh hơn là **concurrency** (tận dụng lúc chờ) hay **parallelism** (thêm nhân CPU)?
+Với mỗi việc dưới đây, cách làm nhanh hơn là **concurrency** (tận dụng lúc chờ) hay **parallelism** (thêm nhân CPU)?
 
 - Tải 20 ảnh đại diện từ server.
 - Làm mờ 20 ảnh đã nằm trong bộ nhớ.
 - Gửi cùng một câu hỏi tới ba server, lấy câu trả lời đầu tiên.
 - Tìm số nguyên tố trong 100 triệu số.`,
-    'Tự hỏi: trong lúc việc đó diễn ra, CPU đang bận hay đang rảnh?', `
-- **Tải ảnh**: concurrency. CPU gần như rảnh, chỉ chờ mạng.
-- **Làm mờ ảnh**: parallelism. CPU bận từ đầu tới cuối.
-- **Hỏi ba server**: concurrency. Ba lần chờ chồng lên nhau, một thread cũng đủ.
-- **Tìm số nguyên tố**: parallelism. Chia khoảng số cho nhiều nhân.`),
+    'Bạn tự hỏi xem trong lúc việc đó diễn ra, CPU đang bận hay đang rảnh.', `
+- **Tải ảnh** cần concurrency, vì CPU gần như rảnh, chỉ chờ mạng.
+- **Làm mờ ảnh** cần parallelism, vì CPU bận từ đầu tới cuối.
+- **Hỏi ba server** cần concurrency. Ba lần chờ chồng lên nhau nên một thread cũng đủ.
+- **Tìm số nguyên tố** cần parallelism, bằng cách chia khoảng số cho nhiều nhân.`),
   ex('Lên lịch cho bếp', EASY, `
-Hâm nước dùng mất 4 phút, trần bánh 3 phút, thái thịt 2 phút. Bày tô mất 1 phút và **cần đủ cả ba thứ trên**.
+Hâm nước dùng mất 4 phút, trần bánh 3 phút, thái thịt 2 phút. Bày tô mất 1 phút và **phải đợi xong cả ba việc trên**.
 
 - Làm tuần tự mất bao lâu?
 - Nhanh nhất có thể là bao lâu, nếu ba việc đầu chạy cùng lúc được?
 - Mua bếp nhanh gấp đôi cho nồi **bánh** thì tổng thời gian giảm bao nhiêu?`,
-    'Vẽ các việc thành thanh ngang như ở mô phỏng dòng thời gian. Tổng thời gian do chuỗi việc dài nhất quyết định.', `
-- Tuần tự: 4 + 3 + 2 + 1 = **10 phút**.
-- Nhanh nhất: lâu nhất trong ba việc rồi mới bày, 4 + 1 = **5 phút**.
-- Giảm **0 phút**. Nồi bánh không nằm trên chuỗi dài nhất. Muốn nhanh hơn phải tối ưu nước dùng.
+    'Bạn vẽ các việc thành thanh ngang như ở mô phỏng dòng thời gian. Tổng thời gian do chuỗi việc dài nhất quyết định.', `
+- Làm tuần tự mất 4 + 3 + 2 + 1 = **10 phút**.
+- Nhanh nhất là đợi việc lâu nhất trong ba việc rồi mới bày, tức 4 + 1 = **5 phút**.
+- Tổng giảm **0 phút**, vì nồi bánh không nằm trên chuỗi dài nhất. Muốn nhanh hơn thì phải tối ưu nước dùng.
 
-Đây là lý do nên đo trước khi tối ưu: làm nhanh một việc không phải nút thắt thì vô ích.`)],
+Vì vậy bạn nên đo trước khi tối ưu. Làm nhanh một việc không phải nút thắt thì vô ích.`)],
 
 'async-await': [
   ex('Gỡ callback lồng nhau', EASY, `
 Viết hàm «loadSummary()» làm đúng việc của «loadSummary(completion:)», dùng hai hàm async có sẵn. Lỗi phải được ném ra cho nơi gọi.`,
     '«fetchOrderCount» cần tên người dùng, nên hai «await» phải nối tiếp nhau.',
-    'Không còn nhánh «switch» nào để quên. «throws» lo phần lỗi, và thứ tự đọc từ trên xuống đúng bằng thứ tự chạy.',
+    'Bạn không còn nhánh «switch» nào để quên. «throws» lo phần lỗi, và thứ tự đọc từ trên xuống đúng bằng thứ tự chạy.',
     swift({ solo: 1, bad: "cannot find 'loadSummary'", title: 'Đề bài' })`
 func fetchName() async throws -> String { "An" }
 func fetchOrderCount(of name: String) async throws -> Int { 3 }
@@ -68,10 +68,10 @@ print(try await loadSummary())`),
   ex('Phương án dự phòng', MID, `
 Sửa «loadMenu()» để:
 
-- Mất mạng («MenuError.offline»): trả về menu đã lưu.
-- Lỗi khác: **ném tiếp** cho nơi gọi xử lý, không được giấu.`,
+- Khi mất mạng («MenuError.offline») thì trả về menu đã lưu.
+- Với lỗi khác thì **ném tiếp** cho nơi gọi xử lý, không được giấu.`,
     'Bắt riêng một trường hợp bằng «catch MenuError.offline». Khi có «catch» không bao hết mọi lỗi thì hàm vẫn phải là «throws».',
-    '«try?» gọn nhưng gộp mọi lỗi thành «nil», nên lỗi dữ liệu hỏng cũng bị coi như mất mạng. Chỉ bắt đúng lỗi mà bạn biết cách xử lý.',
+    '«try?» gọn nhưng gộp mọi lỗi thành «nil», nên lỗi dữ liệu hỏng cũng bị coi như mất mạng. Bạn chỉ nên bắt đúng lỗi mà mình biết cách xử lý.',
     swift({ solo: 1, run: 'Menu đã lưu\nMenu đã lưu', title: 'Đề bài: lỗi dữ liệu hỏng đang bị giấu' })`
 enum MenuError: Error { case offline, corrupted }
 
@@ -124,17 +124,17 @@ Các dòng dưới đây đều nằm trong một hàm «async». Dòng nào **c
 - «try await URLSession.shared.data(from: url)»
 - «try Data(contentsOf: fileURL)», file nặng 500 MB
 - Vòng lặp cộng một tỉ con số`,
-    'Tìm chữ «await». Không có «await» thì thread không có dịp nào được trả lại.', `
-- «Task.sleep»: **tạm dừng**. Thread đi làm việc khác trong một giây đó.
-- «Thread.sleep»: **chặn**. Swift 6 báo lỗi khi gặp nó trong hàm async.
-- «semaphore.wait()»: **chặn**, và dễ deadlock nhất.
-- «URLSession … data(from:)»: **tạm dừng**. Hệ điều hành lo việc chờ mạng.
-- «Data(contentsOf:)»: **chặn** tới khi đọc xong file.
-- Vòng lặp: **chiếm** thread tới khi tính xong. Nó không chờ ai, nhưng hậu quả như nhau: việc khác phải đợi.`),
+    'Bạn tìm chữ «await». Không có «await» thì thread không có dịp nào được trả lại.', `
+- «Task.sleep» chỉ **tạm dừng**, nên thread đi làm việc khác trong một giây đó.
+- «Thread.sleep» **chặn**. Swift 6 báo lỗi khi gặp nó trong hàm async.
+- «semaphore.wait()» **chặn**, và dễ deadlock nhất.
+- «URLSession … data(from:)» chỉ **tạm dừng**, hệ điều hành lo việc chờ mạng.
+- «Data(contentsOf:)» **chặn** tới khi đọc xong file.
+- Vòng lặp **chiếm** thread tới khi tính xong. Nó không chờ ai, nhưng hậu quả như nhau vì việc khác vẫn phải đợi.`),
   ex('Nhường đường', EASY, `
 «heavy()» chiếm main thread một mạch nên giao diện chỉ phản hồi sau khi tính xong. Thêm **một dòng** vào «heavy()» để giao diện được chen vào giữa.`,
     'Có một hàm của «Task» chỉ để nói “ai đang chờ thì chạy trước đi”.',
-    '«Task.yield()» tạo một điểm tạm dừng. Đây là cách chữa nhanh; nếu việc thật sự nặng, tốt hơn là đưa hẳn nó ra khỏi main thread (chương 10 và 12).',
+    '«Task.yield()» tạo một điểm tạm dừng. Đây chỉ là cách chữa nhanh. Nếu việc thật sự nặng, tốt hơn là đưa hẳn nó ra khỏi main thread (chương 10 và 12).',
     swift({ solo: 1, run: 'Tính xong\nGiao diện phản hồi', title: 'Đề bài' })`
 // @MainActor: luôn chạy trên main thread (chương 10)
 @MainActor func heavy() async {
@@ -180,14 +180,14 @@ Máy có 4 nhân nên pool có 4 thread. Tám task bắt đầu cùng lúc, mỗ
 - Chờ bằng «await» thì task cuối cùng xong ở giây thứ mấy?
 - Chờ bằng cách chặn thread thì sao?
 - Trong trường hợp chặn, CPU ngồi không bao nhiêu phần thời gian?`,
-    'Vẽ bốn hàng ngang cho bốn thread. Với «await», thread chỉ bận trong lúc tính.', `
-- **Giây thứ 5.** Bốn task đầu tính xong ở giây 1 và trả thread. Bốn task sau tính từ giây 1 tới giây 2, rồi chờ thêm 3 giây.
-- **Giây thứ 8.** Mỗi task giữ một thread suốt 4 giây, nên bốn task sau tới giây thứ 4 mới được bắt đầu.
-- **Ba phần tư.** Mỗi thread chỉ tính 2 trong 8 giây, còn lại là đứng chờ.`)],
+    'Bạn vẽ bốn hàng ngang cho bốn thread. Với «await», thread chỉ bận trong lúc tính.', `
+- Với «await» là **giây thứ 5**. Bốn task đầu tính xong ở giây 1 và trả thread. Bốn task sau tính từ giây 1 tới giây 2, rồi chờ thêm 3 giây.
+- Khi chặn thread là **giây thứ 8**. Mỗi task giữ một thread suốt 4 giây, nên bốn task sau tới giây thứ 4 mới được bắt đầu.
+- CPU ngồi không **ba phần tư** thời gian, vì mỗi thread chỉ tính 2 trong 8 giây, còn lại là đứng chờ.`)],
 
 'async-let': [
   ex('Từ 3 giây xuống 1 giây', EASY, `
-Màn hình buổi sáng tải ba thứ **không liên quan** tới nhau, mỗi thứ 1 giây. Sửa «loadMorning()» để tổng chỉ còn khoảng 1 giây.`,
+Màn hình buổi sáng tải ba phần **không liên quan** tới nhau, mỗi phần 1 giây. Sửa «loadMorning()» để tổng chỉ còn khoảng 1 giây.`,
     'Bắt đầu cả ba bằng «async let», rồi «await» một lần ở cuối.',
     'Ba task con chạy cùng lúc, nên tổng thời gian bằng việc lâu nhất.',
     swift({ solo: 1, run: 'Nắng, Thông thoáng, 2 cuộc họp\nMất 3 giây', title: 'Đề bài' })`
@@ -227,9 +227,9 @@ print(try await loadMorning())
 let seconds = (ContinuousClock.now - start) / .seconds(1)
 print("Mất \(Int(seconds)) giây")`),
   ex('Vừa tuần tự vừa song song', MID, `
-Giờ có phụ thuộc: «orders» và «coupons» đều cần «userID». Mỗi lời gọi 1 giây. Viết «loadProfile()» sao cho chỉ mất khoảng **2 giây**.`,
-    'Việc nào không chờ được ai thì «await» trước. Hai việc còn lại độc lập với nhau.',
-    'Vẽ phụ thuộc trước khi viết: userID, rồi tới hai nhánh song song. Chuỗi dài nhất có hai mắt xích nên không thể dưới 2 giây.',
+Lần này các việc phụ thuộc nhau: «orders» và «coupons» đều cần «userID», và mỗi lời gọi mất 1 giây. Viết «loadProfile()» sao cho chỉ mất khoảng **2 giây**.`,
+    'Việc nào mà việc khác phải đợi thì «await» trước. Hai việc còn lại độc lập với nhau.',
+    'Bạn nên vẽ phụ thuộc trước khi viết: userID trước, rồi tới hai nhánh song song. Chuỗi dài nhất có hai mắt xích nên không thể dưới 2 giây.',
     swift({ solo: 1, run: 'User 7: 3 đơn, 5 mã\nMất 3 giây', title: 'Đề bài' })`
 func call(_ value: Int) async throws -> Int {
     try await Task.sleep(for: .seconds(1))
@@ -286,8 +286,8 @@ print("Mất \(Int(seconds)) giây")`)],
 'task-group': [
   ex('Giữ đúng thứ tự', MID, `
 Kết quả đang ra theo thứ tự hoàn thành. Sửa «translate(_:)» để trả về **đúng thứ tự đầu vào**, vẫn dịch song song.`,
-    'Cho mỗi task con trả về cả chỉ số lẫn kết quả: «(Int, String)». «enumerated()» cho bạn chỉ số.',
-    'Task group không hứa thứ tự. Mang theo chỉ số rồi đặt vào đúng ô là cách rẻ nhất, không cần sắp xếp lại.',
+    'Bạn cho mỗi task con trả về cả chỉ số lẫn kết quả, kiểu «(Int, String)». «enumerated()» cho bạn chỉ số.',
+    'Task group không bảo đảm thứ tự. Mang theo chỉ số rồi đặt vào đúng ô là cách rẻ nhất, không cần sắp xếp lại.',
     swift({ solo: 1, run: '["BA", "HAI", "MỘT"]', title: 'Đề bài' })`
 func translate(_ word: String, delay: Int) async -> String {
     try? await Task.sleep(for: .milliseconds(delay))
@@ -331,7 +331,7 @@ print(await translate(["một", "hai", "ba"]))`),
   ex('Không quá hai việc cùng lúc', HARD, `
 Server chỉ cho hai kết nối. Sửa «uploadAll» để không lúc nào có quá **2** lượt tải lên cùng chạy. «Meter» sẽ báo số lượt cao nhất.`,
     'Thêm trước 2 việc. Sau đó cứ «await group.next()» xong một việc thì thêm một việc mới.',
-    'Mẫu “xong một thì thêm một” giữ các suất luôn bận. Đừng chia mảng thành từng cặp rồi chờ cả cặp: cặp nào cũng phải đợi người chậm nhất.',
+    'Mẫu “xong một thì thêm một” giữ các suất luôn bận. Bạn đừng chia mảng thành từng cặp rồi chờ cả cặp, vì cặp nào cũng phải đợi người chậm nhất.',
     swift({ solo: 1, run: 'Cao nhất 6 lượt cùng lúc', title: 'Đề bài' })`
 // Máy đếm số lượt đang chạy. Chưa cần hiểu actor (chương 9).
 actor Meter {
@@ -393,7 +393,7 @@ print("Cao nhất \(await meter.peak) lượt cùng lúc")`)],
 
 'task': [
   ex('Đoán thứ tự in ra', EASY, `
-Không chạy vội. Viết ra giấy bốn chữ cái theo thứ tự bạn nghĩ, rồi mới mở lời giải.`,
+Bạn đừng chạy vội. Hãy viết ra giấy bốn chữ cái theo thứ tự mình nghĩ, rồi mới mở lời giải.`,
     '«Task { }» ở đây thuộc MainActor. Main thread có rảnh để chạy nó ngay không?',
     'In ra **A, C, B, D**. «Task { }» chỉ xếp hàng trên MainActor. Hàm «demo» vẫn đang chiếm MainActor nên in C trước. Tới «await task.value», nó tạm dừng và nhường chỗ, lúc đó B mới chạy.',
     swift({ solo: 1, run: 'A\nC\nB\nD', title: 'Đề bài' })`
@@ -409,7 +409,7 @@ await demo()`),
   ex('Lỗi mất tích', MID, `
 Lưu thất bại mà app vẫn báo “Đã lưu”. Tìm nguyên nhân và sửa để nơi gọi nhận được lỗi.`,
     'Ai đang đọc kết quả của «Task { }»? Hàm này có cần tạo task mới không?',
-    '«Task { }» tách công việc khỏi nơi gọi, nên lỗi không có đường ra và hàm trả về trước khi lưu xong. Hàm đã là «async» thì cứ «await» thẳng.',
+    '«Task { }» tách công việc khỏi nơi gọi, nên lỗi không có đường ra và hàm trả về trước khi lưu xong. Hàm đã là «async» thì bạn cứ «await» thẳng.',
     swift({ solo: 1, run: 'Đã lưu', title: 'Đề bài' })`
 enum DiskError: Error { case full }
 
@@ -441,7 +441,7 @@ do {
   ex('Huỷ mà không chịu dừng', MID, `
 Task bị huỷ sau 100 ms nhưng vẫn làm đủ 50 bước. Vì sao? Sửa để nó dừng sớm và vẫn báo được số bước đã làm.`,
     'Khi bị huỷ, «Task.sleep» ném lỗi. Dấu «?» sau «try» đang làm gì với lỗi đó?',
-    '«try?» nuốt mất «CancellationError», nên vòng lặp chạy tiếp, và còn nhanh hơn vì «sleep» trả về ngay lập tức. Hãy kiểm tra cờ ở đầu mỗi vòng, hoặc dùng «try» để lỗi thoát ra.',
+    '«try?» nuốt mất «CancellationError» nên vòng lặp chạy tiếp, và còn nhanh hơn vì «sleep» trả về ngay lập tức. Bạn kiểm tra cờ ở đầu mỗi vòng, hoặc dùng «try» để lỗi thoát ra.',
     swift({ solo: 1, run: 'Dừng sớm: false', title: 'Đề bài' })`
 func bake() async -> Int {
     var steps = 0
@@ -475,7 +475,7 @@ try await Task.sleep(for: .milliseconds(100))
 task.cancel()
 print("Dừng sớm:", await task.value < 50)`),
   ex('Ai nhanh thì lấy', HARD, `
-Hỏi hai server cùng lúc, lấy câu trả lời **đầu tiên** và huỷ người còn lại. Cả hàm không được đợi server chậm (3 giây).`,
+Hỏi hai server cùng lúc, lấy câu trả lời **đầu tiên** và huỷ lượt còn lại. Cả hàm không được đợi server chậm (3 giây).`,
     'Thêm hai task vào «withThrowingTaskGroup», gọi «next()» đúng một lần, rồi «cancelAll()».',
     'Group luôn chờ mọi task con trước khi trả về. Nếu quên «cancelAll()», bạn vẫn nhận đúng kết quả nhưng phải đợi đủ 3 giây. Việc huỷ có tác dụng vì «Task.sleep» (cũng như «URLSession») biết nghe cờ huỷ.',
     swift({ solo: 1, bad: "cannot find 'fastest'", title: 'Đề bài' })`
@@ -517,8 +517,8 @@ print("Mất \(Int(seconds)) giây")`)],
 'data-race': [
   ex('Cộng tiền không cần khoá', EASY, `
 Trình biên dịch từ chối đoạn này. Sửa để tính đúng tổng, **không** dùng actor hay khoá.`,
-    'Nhiều task cùng sửa «total» là vấn đề. Nếu mỗi task chỉ **trả về** phần của nó thì sao?',
-    'Không chia sẻ thì không cần bảo vệ. Mỗi task con trả về một con số, chỉ có thân group cộng lại, và nó chạy tuần tự.',
+    'Lỗi nằm ở chỗ nhiều task cùng sửa «total». Nếu mỗi task chỉ **trả về** phần của nó thì sao?',
+    'Không chia sẻ thì không cần bảo vệ. Mỗi task con trả về một con số, chỉ thân group cộng lại, mà thân group thì chạy tuần tự.',
     swift({ solo: 1, bad: 'risks causing data races', title: 'Đề bài: lỗi biên dịch' })`
 func price(of dish: String) async -> Int { dish.count * 10_000 }
 
@@ -555,17 +555,17 @@ Phân loại từng tình huống: **data race**, **race condition**, hay **an t
 - Actor kiểm tra còn vé, «await» thanh toán, rồi trừ vé. Bán lố một vé.
 - Mười task cùng đọc một «let config».
 - Gõ “ph” rồi “phở”. Kết quả của “ph” về sau và đè lên kết quả của “phở”.`,
-    'Data race là chuyện **bộ nhớ**: hai bên cùng chạm một chỗ, có bên ghi. Race condition là chuyện **thứ tự**.', `
-- **Data race**, rất dễ làm app crash. Swift 6 chặn khi biên dịch.
-- **Race condition**. Actor đã loại data race, nhưng dữ liệu đổi trong lúc «await».
-- **An toàn**. Không ai ghi.
-- **Race condition**. Mọi thứ chạy trên MainActor, chỉ là đến sai thứ tự. Trình biên dịch không giúp được; bạn phải huỷ lượt tìm cũ.`)],
+    'Data race là chuyện **bộ nhớ**, khi hai bên cùng chạm một chỗ và có bên ghi. Race condition là chuyện **thứ tự**.', `
+- Đây là **data race**, rất dễ làm app crash. Swift 6 chặn ngay khi biên dịch.
+- Đây là **race condition**. Actor đã loại data race, nhưng dữ liệu đổi trong lúc «await».
+- Trường hợp này **an toàn**, vì không ai ghi.
+- Đây là **race condition**. Mọi đoạn code chạy trên MainActor, chỉ là kết quả đến sai thứ tự. Trình biên dịch không giúp được, bạn phải huỷ lượt tìm cũ.`)],
 
 'actor': [
   ex('Tài khoản dùng chung', EASY, `
-Viết actor «Account» có số dư ban đầu và hàm «withdraw(_:)» trả về «true» nếu rút được. Mười task cùng rút 30 từ số dư 100: chỉ ba task được thành công.`,
+Viết actor «Account» có số dư ban đầu và hàm «withdraw(_:)» trả về «true» nếu rút được. Mười task cùng rút 30 từ số dư 100, nên chỉ ba task được thành công.`,
     'Kiểm tra và trừ tiền trong cùng một hàm, không có «await» ở giữa.',
-    'Actor cho từng lời gọi vào một. Vì giữa «guard» và phép trừ không có «await», không ai chen vào được.',
+    'Actor cho từng lời gọi vào một. Giữa «guard» và phép trừ không có «await», nên không ai chen vào được.',
     swift({ solo: 1, bad: "cannot find 'Account'", title: 'Đề bài' })`
 // Viết actor Account ở đây
 
@@ -614,7 +614,7 @@ print("Rút được \(times) lần, còn \(await account.balance)")`),
   ex('Vé cuối cùng', HARD, `
 Còn đúng một vé mà bán được cho cả hai người. Sửa «buy()» để chỉ bán một vé, và **trả lại vé** nếu thanh toán hỏng.`,
     'Sau «await», điều bạn kiểm tra trước đó không còn chắc đúng. Trừ vé **trước** khi «await».',
-    'Đây là reentrancy. Mẹo chung: thay đổi trạng thái trước điểm tạm dừng, và hoàn tác nếu bước sau thất bại.',
+    'Đây là reentrancy. Cách chung là thay đổi trạng thái trước điểm tạm dừng, và hoàn tác nếu bước sau thất bại.',
     swift({ solo: 1, run: 'Bán 2 vé, còn -1', title: 'Đề bài' })`
 actor BoxOffice {
     var tickets = 1
@@ -668,8 +668,8 @@ print("Bán \(sold) vé, còn \(await office.tickets)")`)],
 'main-actor': [
   ex('Về lại quầy', EASY, `
 «download()» không thuộc actor nào nên không được chạm vào «label». Sửa để cập nhật đúng cách, giữ «download()» ngoài MainActor.`,
-    'Bạn cần nhảy sang MainActor cho một đoạn ngắn. Có hàm «run» dành cho việc này.',
-    '«MainActor.run» hợp khi chỉ có một đoạn ngắn. Nếu lặp lại nhiều nơi, hãy viết hẳn một hàm «@MainActor func setLabel(_:)» rồi «await» nó.',
+    'Bạn cần chuyển sang MainActor cho một đoạn ngắn, và có hàm «run» dành cho việc này.',
+    '«MainActor.run» hợp khi chỉ có một đoạn ngắn. Nếu phải lặp lại ở nhiều nơi, bạn hãy viết hẳn một hàm «@MainActor func setLabel(_:)» rồi «await» nó.',
     swift({ solo: 1, bad: "main actor-isolated", title: 'Đề bài: lỗi biên dịch' })`
 // biến ở main.swift tự thuộc MainActor
 var label = "Đang tải"
@@ -695,7 +695,7 @@ print(label)`),
   ex('Giữ giao diện sống', MID, `
 «ticker» giả làm giao diện, mỗi 20 ms cập nhật một lần. «crunch()» chiếm main thread 300 ms nên giao diện đứng. Sửa **chỉ hàm «open()»** để giao diện vẫn chạy.`,
     '«Task { }» trong lớp này vẫn thuộc MainActor. Bạn cần loại task không thừa hưởng gì cả, rồi «await» giá trị của nó.',
-    '«Task.detached» đưa «crunch()» sang thread pool, còn «open()» tạm dừng nên main thread rảnh. Chương 12 có cách gọn hơn từ Swift 6.2: «@concurrent».',
+    '«Task.detached» đưa «crunch()» sang thread pool, còn «open()» tạm dừng nên main thread rảnh. Chương 12 có cách gọn hơn từ Swift 6.2 là «@concurrent».',
     swift({ solo: 1, run: 'Kết quả 42, giao diện sống: false', title: 'Đề bài' })`
 nonisolated func crunch() -> Int {   // nặng CPU, 300 ms
     let end = ContinuousClock.now + .milliseconds(300)
@@ -751,9 +751,9 @@ let answer = await screen.open()
 print("Kết quả \(answer), giao diện sống: \(screen.frames > 3)")
 ticker.cancel()`),
   ex('Vì sao app đứng hình?', MID, `
-Đoạn này biên dịch được nhưng **treo vĩnh viễn**. Giải thích vì sao, rồi sửa lại. (Chạy thử thì bấm Ctrl+C để thoát.)`,
+Đoạn này biên dịch được nhưng **treo vĩnh viễn**. Bạn giải thích vì sao, rồi sửa lại. (Nếu chạy thử thì bấm Ctrl+C để thoát.)`,
     '«Task { }» tạo trong hàm «@MainActor» sẽ chạy ở đâu? Lúc đó main thread đang làm gì?',
-    'Main thread đứng ở «wait()» để đợi «signal()». Nhưng task sẽ gọi «signal()» lại cần chính main thread để chạy. Hai bên đợi nhau: **deadlock**. Không có cách nào biến async thành đồng bộ an toàn; hãy để hàm là «async» và «await» nó.',
+    'Main thread đứng ở «wait()» để đợi «signal()». Nhưng task sẽ gọi «signal()» lại cần chính main thread để chạy, nên hai bên đợi nhau mãi: **deadlock**. Không có cách nào biến async thành đồng bộ một cách an toàn, vì vậy bạn để hàm là «async» và «await» nó.',
     swift({ solo: 1, hang: 1, title: 'Đề bài: chương trình này treo' })`
 import Dispatch
 
@@ -790,8 +790,8 @@ print("Giá:", price)`)],
 'sendable': [
   ex('Đóng hộp mang đi', EASY, `
 «Receipt» không gửi được sang task khác. Sửa **khai báo kiểu** để đoạn này biên dịch, không dùng «@unchecked».`,
-    'Hoá đơn chỉ là dữ liệu. Nó có cần là class không?',
-    'Struct gồm toàn thành phần Sendable thì tự động Sendable, vì mỗi bên giữ một bản sao. Nếu buộc phải là class: «final class» với toàn «let», và khai báo «Sendable».',
+    'Hoá đơn chỉ là dữ liệu. Vậy nó có cần là class không?',
+    'Struct gồm toàn thành phần Sendable thì tự động Sendable, vì mỗi bên giữ một bản sao. Nếu buộc phải là class thì dùng «final class» với toàn «let», và khai báo «Sendable».',
     swift({ solo: 1, bad: 'data race', title: 'Đề bài: lỗi biên dịch' })`
 class Receipt {
     var dish: String
@@ -886,17 +886,17 @@ Dự án **đã bật** «NonisolatedNonsendingByDefault». Từ một hàm «@M
 - «func d()» nằm trong «actor Store»
 - Thân của «Task.detached { … }»`,
     'Mở lại mô phỏng “f() chạy ở đâu?” ở bước 1, bật ô cờ rồi thử từng dòng.', `
-- **a**: main thread. Với cờ này, nó ở lại nơi gọi.
-- **b**: thread pool, luôn luôn.
-- **c**: main thread. Hàm đồng bộ không bao giờ tự đổi chỗ.
-- **d**: trong actor «Store», tức là trên thread pool chứ không phải main thread.
-- **detached**: thread pool, không thừa hưởng gì.
+- **a** chạy ở main thread, vì với cờ này nó ở lại nơi gọi.
+- **b** luôn chạy ở thread pool.
+- **c** chạy ở main thread, vì hàm đồng bộ không bao giờ tự đổi chỗ.
+- **d** chạy trong actor «Store», tức là trên thread pool chứ không phải main thread.
+- **detached** chạy ở thread pool, vì không thừa hưởng gì.
 
-Nếu **tắt** cờ, chỉ có **a** đổi: nó chuyển sang thread pool.`),
+Nếu **tắt** cờ, chỉ có **a** đổi, chuyển sang thread pool.`),
   ex('Một từ khoá để hết đơ', MID, `
-«decode()» đang ở lại MainActor vì là «nonisolated(nonsending)». Đổi **một** từ khoá ở khai báo của nó để giao diện sống lại. Không sửa chỗ khác.`,
-    'Từ khoá có từ Swift 6.2, nghĩa là “luôn chạy trên thread pool”.',
-    'So với «Task.detached» ở chương 10, cách này đặt quyết định ở **nơi khai báo**: ai gọi cũng đúng, vẫn giữ ưu tiên, và vẫn nhận được lệnh huỷ.',
+«decode()» đang ở lại MainActor vì là «nonisolated(nonsending)». Bạn đổi **một** từ khoá ở khai báo của nó để giao diện sống lại, không sửa chỗ khác.`,
+    'Từ khoá này có từ Swift 6.2, nghĩa là “luôn chạy trên thread pool”.',
+    'So với «Task.detached» ở chương 10, cách này đặt quyết định ở **nơi khai báo**. Nhờ vậy ai gọi cũng đúng, task vẫn giữ ưu tiên và vẫn nhận được lệnh huỷ.',
     swift({ solo: 1, min: 6.2, run: 'Kết quả 42, giao diện sống: false', title: 'Đề bài (Swift 6.2 trở lên)' })`
 nonisolated(nonsending) func decode() async -> Int {
     let end = ContinuousClock.now + .milliseconds(300)
@@ -941,8 +941,8 @@ ticker.cancel()`)],
 'ke-thua': [
   ex('Đếm bàn không trùng', MID, `
 Code nền muốn đếm số bàn khác nhau bằng «Set», nhưng «Table» không khớp được «Hashable». Sửa **trong lớp Table** cho chạy.`,
-    'Bước 2 có bốn cách. «countUnique» chạy ở thread nền, và hai bàn bằng nhau khi cùng «id». Mà «id» là «let».',
-    '«==» và «hash(into:)» chỉ đọc «id», một «let» kiểu Sendable, nên ghi «nonisolated» là gọi được ở mọi nơi. Đừng đưa «guests» vào «hash»: vừa không biên dịch được, vừa làm «Set» lạc mất phần tử khi số khách đổi.',
+    'Bước 2 có bốn cách. Ở đây «countUnique» chạy ở thread nền, và hai bàn bằng nhau khi cùng «id», mà «id» là «let».',
+    '«==» và «hash(into:)» chỉ đọc «id», một «let» kiểu Sendable, nên ghi «nonisolated» là gọi được ở mọi nơi. Bạn đừng đưa «guests» vào «hash», vì vừa không biên dịch được, vừa làm «Set» lạc mất phần tử khi số khách đổi.',
     swift({ solo: 1, bad: 'main actor-isolated', title: 'Đề bài: lỗi biên dịch' })`
 @MainActor final class Table: Hashable {
     let id: Int
@@ -992,7 +992,7 @@ print(count, "bàn khác nhau")`),
   ex('Bếp giả để test', MID, `
 «OrderScreen» gọi thẳng bếp thật, nên lần test nào cũng phải chờ 3 giây. Viết protocol «Kitchen» để bếp thật (actor) và «FakeKitchen» (struct, trả lời ngay) cùng khớp, rồi cho «OrderScreen» nhận bếp từ bên ngoài.`,
     'Hàm trong protocol phải là «async» thì actor mới khớp được. Màn hình gửi lời gọi sang bếp ở vùng khác, nên bếp phải Sendable.',
-    'Yêu cầu «async» nhận cả hàm đồng bộ của struct lẫn hàm của actor. Đây là cách phổ biến để test code dùng actor mà không cần mạng, không cần chờ. «FakeKitchen» còn có thể trả lỗi hoặc món sai theo ý bạn.',
+    'Yêu cầu «async» nhận cả hàm đồng bộ của struct lẫn hàm của actor. Đây là cách phổ biến để test code dùng actor mà không cần mạng hay phải chờ. «FakeKitchen» còn có thể trả lỗi hoặc món sai theo ý bạn.',
     swift({ solo: 1, bad: "cannot find 'FakeKitchen'", title: 'Đề bài' })`
 actor RealKitchen {
     private var served = 0
@@ -1054,9 +1054,9 @@ let screen = OrderScreen(kitchen: FakeKitchen())
 await screen.order("Phở")
 print(screen.text)`),
   ex('Crash khi đóng màn hình', HARD, `
-Đoạn này biên dịch được nhưng thỉnh thoảng crash lúc đóng màn hình. Khung chạy thử dựng lại đúng tình huống đó. Vì sao crash? Sửa cho hết, không dùng «assumeIsolated» hay «nonisolated(unsafe)».`,
+Đoạn này biên dịch được nhưng thỉnh thoảng crash lúc đóng màn hình, và khung chạy thử dựng lại đúng tình huống đó. Vì sao crash? Bạn sửa cho hết, không dùng «assumeIsolated» hay «nonisolated(unsafe)».`,
     'Ai là người buông «screen» sau cùng, và người đó đang ở thread nào?',
-    '«assumeIsolated» chỉ là một lời hứa. Task nền buông tay sau cùng thì «deinit» chạy ngay trên thread nền, lời hứa sai và app dừng. «isolated deinit» không hứa mà làm thật: đưa việc dọn về MainActor rồi mới chạy. App còn chạy trên máy cũ hơn iOS 18.4 thì viết hàm «close()» và gọi nó lúc màn hình biến mất.',
+    '«assumeIsolated» chỉ là một lời cam kết của bạn. Khi task nền buông tay sau cùng, «deinit» chạy ngay trên thread nền, cam kết đó sai và app dừng. Còn «isolated deinit» thật sự đưa việc dọn về MainActor rồi mới chạy. Nếu app còn chạy trên máy cũ hơn iOS 18.4 thì viết hàm «close()» và gọi nó lúc màn hình biến mất.',
     swift({ solo: 1, min: 6.2, crash: 'crashed', title: 'Đề bài: crash lúc chạy' })`
 class Speaker {
     func stop() { print("Đã tắt nhạc") }
@@ -1112,7 +1112,7 @@ print("App vẫn chạy")`)],
   ex('Bọc máy dịch cũ', EASY, `
 Viết «translate(_:)» dạng «async throws», bọc quanh «legacyTranslate».`,
     'Dùng «withCheckedThrowingContinuation». Callback đưa sẵn một «Result», và continuation có hàm nhận thẳng «Result».',
-    '«resume(with:)» nhận «Result» nên chỉ có một dòng, không thể quên nhánh nào.',
+    '«resume(with:)» nhận thẳng «Result» nên chỉ cần một dòng, không thể quên nhánh nào.',
     swift({ solo: 1, bad: "cannot find 'translate'", title: 'Đề bài' })`
 import Dispatch
 
@@ -1169,10 +1169,10 @@ do {
 } catch {
     print("Không dịch được")
 }`),
-  ex('Lời hứa bị quên', MID, `
-Đoạn này treo khi không tìm thấy món. Tìm nhánh bị bỏ sót và sửa để ném «NotFound». (Khi chạy, để ý dòng cảnh báo in ra console.)`,
-    'API cũ gọi lại với «(nil, nil)» khi không có kết quả. Nhánh nào xử lý trường hợp đó?',
-    'Luật là đúng một lần trên **mọi** nhánh. Viết kiểu «if … else if …» mà thiếu «else» cuối là lỗi kinh điển. Bản checked in ra “leaked its continuation” để bạn lần ra.',
+  ex('Nhánh quên trả lời', MID, `
+Đoạn này treo khi không tìm thấy món. Bạn tìm nhánh bị bỏ sót và sửa để ném «NotFound». (Khi chạy, console sẽ in ra một dòng cảnh báo.)`,
+    'API cũ gọi lại với «(nil, nil)» khi không có kết quả. Nhánh nào đang xử lý trường hợp đó?',
+    'Phải «resume» đúng một lần trên **mọi** nhánh. Viết kiểu «if … else if …» mà thiếu «else» cuối là lỗi kinh điển. Bản checked in ra “leaked its continuation” để bạn lần ra.',
     swift({ solo: 1, hang: 'leaked its continuation', title: 'Đề bài: chương trình này treo' })`
 struct NotFound: Error {}
 
@@ -1235,8 +1235,8 @@ do {
 'async-stream': [
   ex('Đếm ngược', EASY, `
 Viết «countdown(from:)» trả về «AsyncStream<Int>», phát ra n, n-1, …, 1, mỗi 100 ms một số, rồi kết thúc.`,
-    'Trong closure của «AsyncStream { continuation in … }», tạo một «Task» để «yield» từng số. Đừng quên báo hết.',
-    'Thiếu «finish()» thì vòng «for await» đợi mãi và “Hết giờ” không bao giờ được in. «onTermination» dừng task bên trong khi người nghe bỏ đi giữa chừng.',
+    'Trong closure của «AsyncStream { continuation in … }», bạn tạo một «Task» để «yield» từng số, và đừng quên báo hết.',
+    'Nếu thiếu «finish()», vòng «for await» đợi mãi và “Hết giờ” không bao giờ được in. «onTermination» dừng task bên trong khi người nghe bỏ đi giữa chừng.',
     swift({ solo: 1, bad: "cannot find 'countdown'", title: 'Đề bài' })`
 // Viết countdown(from:) ở đây
 
@@ -1259,9 +1259,9 @@ func countdown(from start: Int) -> AsyncStream<Int> {
 for await number in countdown(from: 3) { print(number) }
 print("Hết giờ")`),
   ex('Đồng hồ không chịu tắt', MID, `
-Người nghe chỉ lấy hai số rồi «break», nhưng «Ticker» vẫn chạy ngầm và tốn pin. Sửa «ticks(of:)».`,
+Người nghe chỉ lấy hai số rồi «break», nhưng «Ticker» vẫn chạy ngầm và tốn pin. Bạn sửa «ticks(of:)».`,
     'Continuation có một thuộc tính là closure, được gọi khi stream kết thúc vì **bất kỳ** lý do gì.',
-    'Rời vòng lặp thì không còn ai giữ stream, nên nó kết thúc và gọi «onTermination». Nếu bạn cất stream vào một biến sống lâu hơn, nguồn sẽ chạy tới khi biến đó được giải phóng. Mọi stream bọc một nguồn bên ngoài (GPS, thông báo, socket) đều cần dòng này.',
+    'Khi rời vòng lặp thì không còn ai giữ stream, nên nó kết thúc và gọi «onTermination». Nếu bạn cất stream vào một biến sống lâu hơn, nguồn sẽ chạy tới khi biến đó được giải phóng. Mọi stream bọc một nguồn bên ngoài (GPS, thông báo, socket) đều cần dòng này.',
     swift({ solo: 1, run: '1\n2\nCòn chạy: true', title: 'Đề bài' })`
 import Synchronization
 
@@ -1348,7 +1348,7 @@ print("Còn chạy:", ticker.isRunning)`)],
 'cau-noi': [
   ex('Đếm ngược mở cửa', MID, `
 Viết «Countdown» để vòng for bên dưới lần lượt nhận 3, 2, 1, mỗi số cách nhau 100 mili giây.`,
-    'Cần hai kiểu: «Countdown» có «makeAsyncIterator()», và iterator có «mutating func next() async -> Int?». Trả về «nil» là hết.',
+    'Bạn cần hai kiểu. «Countdown» có «makeAsyncIterator()», còn iterator có «mutating func next() async -> Int?». Trả về «nil» nghĩa là hết.',
     'Trạng thái (còn mấy giây) nằm trong iterator chứ không nằm trong «Countdown», nên hai vòng for trên cùng một «Countdown» vẫn đếm riêng. «isCancelled» giúp vòng for dừng khi task bị huỷ, vì «try?» đã nuốt mất lỗi huỷ của «sleep».',
     swift({ solo: 1, bad: "cannot find 'Countdown'", title: 'Đề bài' })`
 // Viết Countdown ở đây
@@ -1386,7 +1386,7 @@ print("Mở cửa!")`),
   ex('Màn hình mở muộn', HARD, `
 «OrderBoard» phát đơn cho nhiều màn hình. Thu ngân mở màn hình muộn nên thiếu những đơn đã tới trước. Sửa để **ai mở lúc nào cũng nhận đủ**, theo đúng thứ tự.`,
     'Actor phải nhớ các đơn đã phát. Lúc có người nghe mới, đẩy các đơn cũ vào stream của họ trước khi ghi tên.',
-    'Trong «orders()» không có «await» nào, nên không đơn mới nào chen được vào giữa lúc phát lại đơn cũ và lúc ghi tên. Thêm một «await» ở giữa là có ngay lỗi reentrancy của chương 9: sót đơn hoặc sai thứ tự.',
+    'Trong «orders()» không có «await» nào, nên không đơn mới nào chen được vào giữa lúc phát lại đơn cũ và lúc ghi tên. Nếu thêm một «await» ở giữa thì gặp ngay lỗi reentrancy của chương 9, tức là sót đơn hoặc sai thứ tự.',
     swift({ solo: 1, run: 'Bếp: [1, 2, 3]\nThu ngân: [3]', title: 'Đề bài: thu ngân thiếu đơn' })`
 import Foundation
 
@@ -1475,7 +1475,7 @@ print("Thu ngân:", await cashier.value)`)],
   ex('Vòng xoay không chịu tắt', EASY, `
 Khi tải lỗi, vòng xoay quay mãi vì «isLoading» không bao giờ về «false». Sửa «load()» sao cho đúng ở **mọi** đường thoát.`,
     'Có một từ khoá Swift chạy một đoạn code khi rời hàm, dù rời bằng cách nào.',
-    '«defer» đặt cạnh dòng bật lên thì không thể quên tắt, kể cả khi sau này có thêm «return» hay «throw».',
+    'Khi đặt «defer» cạnh dòng bật lên, bạn không thể quên tắt, kể cả khi sau này có thêm «return» hay «throw».',
     swift({ solo: 1, run: 'Đang xoay: true', title: 'Đề bài' })`
 struct Offline: Error {}
 func fetchDishes() async throws -> [String] { throw Offline() }
@@ -1514,8 +1514,8 @@ try? await model.load()
 print("Đang xoay:", model.isLoading)`),
   ex('Debounce không cần SwiftUI', HARD, `
 Đôi khi logic tìm kiếm nằm ở view model, không dùng được «.task(id:)». Sửa «type(_:)» để gõ nhanh bốn lần chỉ gửi **một** request, chờ 100 ms sau phím cuối.`,
-    'Giữ lại «Task» của lần gõ trước để «cancel()». Trong task mới, ngủ trước rồi mới gửi.',
-    'Phải dùng «try await Task.sleep» để việc huỷ thoát ra khỏi task. Viết «try?» thì các task bị huỷ tỉnh dậy ngay và **vẫn** gửi request, tức là debounce mất tác dụng.',
+    'Bạn giữ lại «Task» của lần gõ trước để «cancel()». Trong task mới, ngủ trước rồi mới gửi.',
+    'Phải dùng «try await Task.sleep» để việc huỷ thoát ra khỏi task. Nếu viết «try?», các task bị huỷ tỉnh dậy ngay và **vẫn** gửi request, tức là debounce mất tác dụng.',
     swift({ solo: 1, run: 'Đã gửi: ["p", "ph", "phở", "phở bò"]', title: 'Đề bài' })`
 @MainActor final class SearchModel {
     private(set) var requests: [String] = []
@@ -1559,9 +1559,9 @@ print("Đã gửi:", model.requests)`)],
 
 'migration': [
   ex('Singleton kiểu cũ', MID, `
-Lên Swift 6, lớp nhật ký này bị báo lỗi. Nó được gọi từ mọi nơi, kể cả code đồng bộ, nên **không** thể đổi thành actor. Sửa nó.`,
+Khi lên Swift 6, lớp nhật ký này bị báo lỗi. Nó được gọi từ mọi nơi, kể cả code đồng bộ, nên **không** thể đổi thành actor. Bạn hãy sửa nó.`,
     'Lỗi nói kiểu này không «Sendable». Bạn đã có công cụ cho “trạng thái dùng chung, gọi đồng bộ” ở chương 11.',
-    '«static let» chưa đủ: bản thân đối tượng cũng phải an toàn khi dùng chung. «Mutex» cho phép giữ nguyên cách gọi «Log.shared.add(…)» ở khắp nơi, nên thay đổi gói gọn trong một file.',
+    '«static let» chưa đủ, vì bản thân đối tượng cũng phải an toàn khi dùng chung. «Mutex» cho phép giữ nguyên cách gọi «Log.shared.add(…)» ở khắp nơi, nên thay đổi gói gọn trong một file.',
     swift({ solo: 1, bad: 'not concurrency-safe', title: 'Đề bài: lỗi biên dịch' })`
 class Log {
     static let shared = Log()
@@ -1597,9 +1597,9 @@ await withTaskGroup(of: Void.self) { group in
 }
 print("Có \(Log.shared.count) dòng")`),
   ex('Làm cho test được', EASY, `
-Test của «refresh()» luôn thấy 0 món, và đồng nghiệp định thêm «sleep(1)» vào test. Hãy sửa **hàm** thay vì sửa test.`,
-    'Nơi gọi không có cách nào biết khi nào việc bên trong xong. Hãy cho nó một thứ để «await».',
-    'Hàm giấu «Task { }» bên trong thì không ai chờ được. Để hàm là «async», còn «Task { }» chỉ xuất hiện ở lớp ngoài cùng, chẳng hạn trong nút bấm.',
+Test của «refresh()» luôn thấy 0 món, và đồng nghiệp định thêm «sleep(1)» vào test. Bạn hãy sửa **hàm** thay vì sửa test.`,
+    'Nơi gọi không có cách nào biết khi nào việc bên trong xong. Bạn hãy sửa để nơi gọi «await» được.',
+    'Hàm giấu «Task { }» bên trong thì không ai chờ được. Bạn để hàm là «async», còn «Task { }» chỉ xuất hiện ở lớp ngoài cùng, chẳng hạn trong nút bấm.',
     swift({ solo: 1, run: 'Có 0 món', title: 'Đề bài' })`
 func fetchDishes() async -> [String] { ["Phở", "Bún", "Nem"] }
 
@@ -1631,12 +1631,12 @@ print("Có \(model.dishes.count) món")`)],
 
 'doc-loi': [
   ex('Ba lỗi, rồi thêm một', MID, `
-Đoạn này có **bốn** lỗi, nhưng lần biên dịch đầu chỉ báo ba. Sửa từng lỗi, biên dịch lại sau mỗi lần sửa, cho tới khi in đúng kết quả. Trước khi sửa mỗi lỗi, hãy trả lời ba câu hỏi ở bước 1.`,
-    'Ba lỗi đầu: một biến toàn cục, một thuộc tính của MainActor bị sửa từ bên ngoài, một lời gọi actor thiếu «await». Lỗi thứ tư là lỗi «sending».', `
-- «currency» không bao giờ đổi nên thành «let».
+Đoạn này có **bốn** lỗi, nhưng lần biên dịch đầu chỉ báo ba. Bạn sửa từng lỗi, biên dịch lại sau mỗi lần sửa, cho tới khi in đúng kết quả. Trước khi sửa mỗi lỗi, hãy trả lời ba câu hỏi ở bước 1.`,
+    'Ba lỗi đầu là một biến toàn cục, một thuộc tính của MainActor bị sửa từ bên ngoài, và một lời gọi actor thiếu «await». Lỗi thứ tư là lỗi «sending».', `
+- «currency» không bao giờ đổi nên chuyển thành «let».
 - «title» phải do MainActor sửa, nên đưa việc đó vào «show(_:)».
 - «cashier.add(50)» cần «await».
-- Hết ba lỗi đó thì hiện ra lỗi thứ tư: «cart» đã gửi cho «cashier» mà vẫn được thêm món. Đổi «Cart» thành struct là mỗi bên giữ một bản.`,
+- Hết ba lỗi đó thì hiện ra lỗi thứ tư là «cart» đã gửi cho «cashier» mà vẫn được thêm món. Bạn đổi «Cart» thành struct để mỗi bên giữ một bản.`,
     swift({ solo: 1, bad: 'global shared mutable state', title: 'Đề bài: lỗi biên dịch' })`
 class Cart {
     var items: [String] = []
@@ -1714,11 +1714,11 @@ Người dùng gửi về bản crash này. Chưa cần viết code, trả lời
 - App dừng vì lý do gì?
 - Mở hàm nào ra xem trước?
 - Ai đã làm hàm đó chạy, và sửa thế nào?`,
-    'Đọc tên hàng đợi trước. Dòng 3 tuy mang tên app nhưng «assumeIsolated» là hàm của Swift, được chép vào app lúc biên dịch.', `
-- **Thread nền**: tên hàng đợi có chữ «cooperative», tức là thread pool của Swift.
-- Dòng 0 đến 2: Swift hỏi “có đang ở đúng actor không?”, và câu trả lời là không. Dòng 3 cho biết câu hỏi đó đến từ «assumeIsolated», một lời hứa đã sai.
-- Mở «CartScreen.deinit», hàm đầu tiên do bạn viết.
-- Dòng 5 và 6: một task nền vừa chạy xong và buông tham chiếu cuối cùng, nên «deinit» chạy luôn trên thread của nó. Đổi sang «isolated deinit» như chương 13.`,
+    'Bạn đọc tên hàng đợi trước. Dòng 3 tuy mang tên app nhưng «assumeIsolated» là hàm của Swift, được chép vào app lúc biên dịch.', `
+- Đoạn này chạy ở **thread nền**. Tên hàng đợi có chữ «cooperative», tức là thread pool của Swift.
+- Ở dòng 0 đến 2, Swift hỏi “có đang ở đúng actor không?” và câu trả lời là không. Dòng 3 cho biết câu hỏi đó đến từ «assumeIsolated», nơi người viết đã cam kết sai.
+- Bạn mở «CartScreen.deinit», hàm đầu tiên do bạn viết.
+- Dòng 5 và 6 cho thấy một task nền vừa chạy xong và buông tham chiếu cuối cùng, nên «deinit» chạy luôn trên thread của nó. Bạn đổi sang «isolated deinit» như chương 13.`,
     swift({ solo: 1, log: 1, skip: 'nhật ký crash', title: 'Nhật ký crash, đã lược bớt' })`
 Thread 7 name:  Dispatch queue:
     com.apple.root.default-qos.cooperative
@@ -1735,9 +1735,9 @@ Thread 7 Crashed:
               completeTaskWithClosure`)],
 'loi-thuong-gap': [
   ex('Đọc code như người review', MID, `
-Hàm này chạy được nhưng có **hai** vấn đề. Tìm ra và viết lại. Ảnh hỏng vẫn được bỏ qua, thứ tự ảnh không quan trọng.`,
-    'Một vấn đề về **tốc độ** nằm ở vòng «for». Một vấn đề về **vòng đời** nằm ở dòng «Task».',
-    'Tải tuần tự các ảnh độc lập là lãng phí. Còn «Task { }» khiến hàm trả về trước khi ghi nhật ký xong, nên nơi gọi thấy 0 dòng. Nếu thật sự muốn bắn rồi quên (chẳng hạn gửi thống kê), hãy ghi chú rõ đó là chủ ý.',
+Hàm này chạy được nhưng có **hai** vấn đề. Bạn tìm ra và viết lại. Ảnh hỏng vẫn được bỏ qua, còn thứ tự ảnh không quan trọng.`,
+    'Vấn đề về **tốc độ** nằm ở vòng «for», còn vấn đề về **vòng đời** nằm ở dòng «Task».',
+    'Tải tuần tự các ảnh độc lập là lãng phí. Còn «Task { }» khiến hàm trả về trước khi ghi nhật ký xong, nên nơi gọi thấy 0 dòng. Nếu thật sự muốn bắn rồi quên (chẳng hạn gửi thống kê), bạn hãy ghi chú rõ đó là chủ ý.',
     swift({ solo: 1, run: '4 ảnh, chậm, nhật ký 0 dòng', title: 'Đề bài' })`
 actor Journal {
     var lines = 0
@@ -1811,7 +1811,7 @@ print("\(photos.count) ảnh, \(speed), nhật ký \(lines) dòng")`),
   ex('Màn hình không được giải phóng', HARD, `
 Đóng màn hình rồi mà đối tượng vẫn nằm trong bộ nhớ, dù đã viết «[weak self]». Vì sao? Sửa bằng cách di chuyển **một dòng**.`,
     '«guard let self» tạo ra một tham chiếu mạnh. Nó sống bao lâu nếu đặt trước vòng lặp vô hạn?',
-    'Đặt trước vòng lặp, «self» mạnh sống bằng cả vòng lặp, tức là mãi mãi. Đặt bên trong, nó được nhả sau mỗi lượt. Cách khác: giữ «Task» và «cancel()» khi đóng màn hình, hoặc dùng «.task» của SwiftUI.',
+    'Khi đặt trước vòng lặp, «self» mạnh sống bằng cả vòng lặp, tức là mãi mãi. Khi đặt bên trong, nó được nhả sau mỗi lượt. Bạn cũng có thể giữ «Task» và «cancel()» khi đóng màn hình, hoặc dùng «.task» của SwiftUI.',
     swift({ solo: 1, run: 'Còn trong bộ nhớ: true', title: 'Đề bài' })`
 @MainActor final class PlaceScreen {
     var last = 0
@@ -1869,8 +1869,8 @@ print("Còn trong bộ nhớ:", leaked != nil)`)],
 'du-an': [
   ex('Cache có giới hạn', MID, `
 Viết actor «PhotoCache» chỉ giữ tối đa «limit» ảnh. Khi đầy, bỏ ảnh **lâu chưa được dùng nhất**. Đọc một ảnh cũng tính là vừa dùng.`,
-    'Giữ thêm một mảng khoá theo thứ tự dùng: vừa dùng thì đưa xuống cuối, cần bỏ thì lấy phần tử đầu.',
-    'Mảng khoá đủ tốt cho vài trăm ảnh. Trong app thật có thể dùng «NSCache», nó còn tự dọn khi máy thiếu bộ nhớ, nhưng không hứa bỏ theo thứ tự nào.',
+    'Bạn giữ thêm một mảng khoá theo thứ tự dùng. Khoá vừa dùng thì đưa xuống cuối, còn khi cần bỏ thì lấy phần tử đầu.',
+    'Mảng khoá đủ tốt cho vài trăm ảnh. Trong app thật, bạn có thể dùng «NSCache». Nó còn tự dọn khi máy thiếu bộ nhớ, nhưng không bảo đảm bỏ theo thứ tự nào.',
     swift({ solo: 1, bad: "cannot find 'PhotoCache'", title: 'Đề bài' })`
 // Viết actor PhotoCache ở đây
 
@@ -1921,8 +1921,8 @@ for key in ["phở", "bún", "nem"] {
     print(key, await cache.photo(for: key) ?? "không có")
 }`),
   ex('Thanh tiến độ', MID, `
-Viết «download(_:)» tải song song mọi ảnh và trả về «AsyncStream<Int>» phát ra **số ảnh đã xong** sau mỗi ảnh. Người nghe bỏ đi thì phải dừng tải.`,
-    'Ghép ba thứ đã học: «AsyncStream», một «Task» bên trong, và task group trong task đó.',
+Viết «download(_:)» tải song song mọi ảnh và trả về «AsyncStream<Int>» phát ra **số ảnh đã xong** sau mỗi ảnh. Khi người nghe bỏ đi thì phải dừng tải.`,
+    'Bạn ghép ba công cụ đã học: «AsyncStream», một «Task» bên trong, và task group trong task đó.',
     'Chỉ thân group tăng biến đếm nên không cần khoá. «onTermination» huỷ task ngoài, và nhờ có cấu trúc, lệnh huỷ lan tới mọi lượt tải trong group.',
     swift({ solo: 1, bad: "cannot find 'download'", title: 'Đề bài' })`
 func fetchPhoto(_ id: Int) async {
@@ -1966,9 +1966,9 @@ for await done in download(ids) {
 }
 print("Xong")`),
   ex('Huỷ khi không còn ai chờ', HARD, `
-Hai ô ảnh cùng chờ một lượt tải. Một ô bị huỷ thì tải tiếp; **cả hai** bị huỷ thì phải dừng tải. Hoàn thiện «SharedDownload»: hiện nó không bao giờ dừng.`,
-    'Đếm số người đang chờ. «onCancel» không phải «async» nên không gọi thẳng vào actor được; tạo một «Task» nhỏ để gọi.',
-    'Đây là phần “đánh đổi” đã nhắc ở bước 2. Lời giải này còn hai giới hạn: lượt tải đã dừng thì không tải lại được, và người bị huỷ vẫn phải đợi tới khi lượt tải kết thúc. Muốn họ rời đi ngay, bạn phải tự giữ continuation cho từng người chờ. Thử làm nếu còn hứng!',
+Hai ô ảnh cùng chờ một lượt tải. Một ô bị huỷ thì vẫn tải tiếp, còn **cả hai** bị huỷ thì phải dừng tải. Hiện giờ lượt tải không bao giờ dừng, bạn hãy hoàn thiện «SharedDownload».`,
+    'Bạn đếm số người đang chờ. «onCancel» không phải «async» nên không gọi thẳng vào actor được, vì vậy phải tạo một «Task» nhỏ để gọi.',
+    'Bước 2 đã nhắc trước tới bài này. Lời giải còn hai giới hạn: lượt tải đã dừng thì không tải lại được, và người bị huỷ vẫn phải đợi tới khi lượt tải kết thúc. Muốn họ rời đi ngay, bạn phải tự giữ continuation cho từng người chờ. Bạn thử làm nếu còn hứng nhé!',
     swift({ solo: 1, run: 'Huỷ một: xong\nHuỷ cả hai: xong', title: 'Đề bài' })`
 actor SharedDownload {
     private var task: Task<String, Never>?
@@ -2045,8 +2045,8 @@ print("Huỷ một:", await demo(cancelBoth: false))
 print("Huỷ cả hai:", await demo(cancelBoth: true))`)],
 'executor': [
   ex('Ai theo sang bếp khác?', MID, `
-«here()» cho biết code đang chạy trên hàng đợi của «DiskExecutor» hay ở nơi khác. **Đoán** bốn dòng in ra trước, rồi chạy thử để so. Bài này cần macOS 15 trở lên.`,
-    'Task executor là một **sở thích** gửi kèm task. Ai đã có nơi chạy riêng, hoặc không phải là một phần của task này, thì không theo.', `
+«here()» cho biết code đang chạy trên hàng đợi của «DiskExecutor» hay ở nơi khác. Bạn **đoán** trước bốn dòng in ra, rồi chạy thử để so. Bài này cần macOS 15 trở lên.`,
+    'Task executor là một **sở thích** gửi kèm task. Đoạn code nào đã có nơi chạy riêng, hoặc không phải là một phần của task này, thì không theo.', `
 Kết quả là: 1 ổ cứng, 2 ổ cứng, 3 nơi khác, 4 nơi khác.
 
 - **1.** Hàm «@concurrent» không thuộc actor nào nên đi theo sở thích của task.
@@ -2092,9 +2092,9 @@ nonisolated func demo() async {
 
 await demo()`),
   ex('Máy in khó tính', HARD, `
-«OldPrinter» là thư viện cũ: gọi «send» ở sai hàng đợi là nó dừng app ngay. Actor «Printer» đang chạy trên pool chung nên crash ở lệnh đầu tiên.
+«OldPrinter» là một thư viện cũ, gọi «send» ở sai hàng đợi là nó dừng app ngay. Actor «Printer» đang chạy trên pool chung nên crash ở lệnh đầu tiên.
 
-Sửa «Printer» để mọi hàm của nó chạy trên hàng đợi của máy in. Không dùng «queue.async», không sửa «OldPrinter». Bài này cần macOS 14 trở lên.`,
+Sửa «Printer» để mọi hàm của nó chạy trên hàng đợi của máy in. Bạn không dùng «queue.async» và không sửa «OldPrinter». Bài này cần macOS 14 trở lên.`,
     'Hàng đợi đã có sẵn trong «device.queue», và «DispatchSerialQueue» tự nó đã là một executor. Actor chỉ thiếu một thuộc tính để nói với Swift điều đó.', `
 Actor hỏi «unownedExecutor» mỗi khi có việc, nên chỉ cần trỏ nó vào hàng đợi của máy in là cả «printBill» lẫn mọi hàm viết sau này đều chạy đúng chỗ.
 

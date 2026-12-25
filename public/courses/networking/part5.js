@@ -200,7 +200,7 @@ Với HTTP, client luôn phải hỏi trước. Nếu tiệm muốn **chủ đ�
 Khi app điện thoại đang tắt thì không giữ được kênh nào cả, nên phải dùng push notification của Apple hoặc Google.`, from(rfcs(9110, 'HTTP, ý nghĩa', 9111, 'cache', 9112, 'HTTP/1.1', 9113, 'HTTP/2', 9114, 'HTTP/3', 6455, 'WebSocket'), links('https://developer.mozilla.org/en-US/docs/Web/HTTP', 'MDN: HTTP'))],
       v: ['decide', { title: 'Chọn kênh nào?', nodes: {
         start: { q: 'Server có cần chủ động gửi tin không?', y: 'two', n: 'in' },
-        two: { q: 'Client có cũng gửi liên tục qua cùng kênh đó không?', y: 'ws', n: 'sse' },
+        two: { q: 'Client cũng cần gửi liên tục qua kênh đó không?', y: 'ws', n: 'sse' },
         in: { q: 'Đây có phải là gọi giữa các service của bạn, và cần kiểu dữ liệu chặt không?', y: 'grpc', n: 'http' },
         ws: { r: 'WebSocket', d: 'Kênh này hợp với chat, bảng vẽ chung, game. Bạn nhớ tự nối lại khi đứt.' },
         sse: { r: 'SSE', d: 'Kênh này hợp với thông báo, tiến độ, chữ hiện dần. Nó chạy trên HTTP thường và trình duyệt tự nối lại.' },
