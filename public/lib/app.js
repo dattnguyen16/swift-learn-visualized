@@ -77,7 +77,7 @@ function drawLesson(x) {
     const kind = s ? s.g || 'k' : 'q';
     main.innerHTML = `<section class="stage">${heading(c)}<div class="sim" style="display:contents"></div></section>
       <div class="side"><section class="card step"><header><span>${s ? `Bước ${k}<span class="of"> trên ${c.steps.length}</span>` : `${c.quiz.length} câu hỏi`}</span><label class="tick-l"><input type="checkbox" class="ck" id="buoc-nay">Đã học</label><span class="kind ${kind === 'q' ? 't' : kind}">${s ? KIND[kind] : 'Ôn tập'}</span></header>
-      <h2>${s ? esc(s.t) : 'Bạn nhớ được bao nhiêu?'}</h2>${s ? `<div class="text">${renderBody(s.d)}</div>` : `<div class="quiz">${c.quiz.map((q, a) => `<fieldset data-q="${a}"><legend>${a + 1}. ${esc(q.q)}</legend>${shuffle(q.a.map((t, b) => `<button type="button" data-a="${b}">${esc(t)}</button>`)).join('')}<p aria-live="polite"></p></fieldset>`).join('')}</div>`}</section>${learnCard(x)}</div>${pager(x)}`;
+      <h2>${s ? esc(s.t) : 'Bạn nhớ được bao nhiêu?'}</h2>${s ? `<div class="text">${renderBody(s.d)}</div>` : `<div class="quiz">${c.quiz.map((q, a) => `<fieldset data-q="${a}"><legend>${a + 1}. ${inline(q.q)}</legend>${shuffle(q.a.map((t, b) => `<button type="button" data-a="${b}">${inline(t)}</button>`)).join('')}<p aria-live="polite"></p></fieldset>`).join('')}</div>`}</section>${learnCard(x)}</div>${pager(x)}`;
     const sim = main.querySelector('.sim');
     if (s) (s.v ? VIZ[s.v[0]](sim, { key: `${c.id}-${k}`, ...s.v[1] }) : sim.innerHTML = `<div class="scene">${SCENES[`${c.id}-${k}`]()}</div>`);
     else {
@@ -87,7 +87,7 @@ function drawLesson(x) {
         if (!b) return;
         f.querySelectorAll('button').forEach(y => { y.disabled = true; if (+y.dataset.a === q.c) y.classList.add('right'); });
         const ok = +b.dataset.a === q.c; if (!ok) b.classList.add('wrong');
-        f.querySelector('p').innerHTML = `<span class="${ok ? 'good' : 'no'}">${ok ? 'Đúng.' : 'Chưa đúng.'}</span> ${esc(q.w)}`;
+        f.querySelector('p').innerHTML = `<span class="${ok ? 'good' : 'no'}">${ok ? 'Đúng.' : 'Chưa đúng.'}</span> ${inline(q.w)}`;
         got[f.dataset.q] = ok; show(got);
         if (got.filter(y => y !== undefined).length === c.quiz.length) mark([x], true);
       });

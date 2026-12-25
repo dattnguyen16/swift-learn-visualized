@@ -6,6 +6,7 @@ Học tại: https://swift-learn-visualized.dattnguyen16.workers.dev
 
 | Khoá | Nội dung | Cần biết trước |
 | --- | --- | --- |
+| [Swift từ gốc](public/courses/swift) | Toàn bộ phần hướng dẫn trong sách Swift của Apple, Swift 6.4, 31 chương | Đã biết một ngôn ngữ khác |
 | [Swift Concurrency](public/courses/swift-concurrency) | Từ `async/await` tới Swift 6, 23 chương | Đã viết Swift cơ bản |
 
 ## Thêm khoá mới

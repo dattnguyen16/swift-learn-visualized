@@ -39,7 +39,7 @@ async function walk(size, dark, touch) {
     const r = await p.evaluate(() => {
       const wide = document.documentElement.scrollWidth - innerWidth, main = document.querySelector('main'), text = main.innerText, stage = document.querySelector('.stage');
       const empty = [...document.querySelectorAll('.scene')].some(s => { const b = s.querySelector('svg')?.getBBox(); return !b || b.width < 50; });
-      return { wide, empty, odd: text.match(/\bundefined\b|\bNaN\b|\[object/)?.[0], blank: text.length < 40, scroll: stage ? stage.scrollHeight - stage.clientHeight : 0 };
+      return { wide, empty, odd: text.match(/\bundefined\b|\bNaN\b|\[object|[«»]/)?.[0], blank: text.length < 40, scroll: stage ? stage.scrollHeight - stage.clientHeight : 0 };
     });
     if (r.wide > 1) bad.push(`${p.where}: tràn ngang ${r.wide}px`);
     if (r.empty) bad.push(`${p.where}: hình trống`);

@@ -91,6 +91,8 @@ Mô phỏng dùng chung trong `lib/viz.js`:
 | `sorter` | Đoán đúng hay sai | `title, ask, yes, no, items: [{ code hoặc txt, yes, why }]` |
 | `decide` | Chọn cách làm | `title, nodes: { start: { q, y, n }, ...: { r, d } }` |
 
+Mô phỏng `tabs` (vài nút, mỗi nút một trạng thái của cùng một hình) nằm trong `courses/swift/viz.js`: `title, tabs: [{ name, s: trạng thái, o: in ra, n: lời }]`, cần `SCENES[key] = (s, h, i)` và `.vb`. Các hàm dựng cảnh nhanh `still` và `stage` ở đầu `courses/swift/scenes.js`. Khoá khác cần thì chuyển vào `lib/`.
+
 Chủ đề cần thứ khác (cây, bộ nhớ, gói tin, hàng đợi…) thì viết mô phỏng riêng trong `viz.js` của khoá: `VIZ.ten = (el, c) => {...}` với `lay`, `live`, `walk`, `every`. Khi khoá thứ hai cũng cần thì chuyển vào `lib/`. Xem `courses/swift-concurrency/viz.js` làm mẫu.
 
 Hình vẽ trong `lib/iso.js`: bệ `pad` và `pads`, nối bằng `rod` hoặc `arc`, vật đặt trên bệ (`pawn`, `card`, `crate`, `tower`, `chip`, `key`, `phone`, `mon`, `board`, `lock`, `flag`, `mark`, `cyl`, `box`…), màu trong `C`. Hình vẽ ở khung khoảng 600 × 400, tâm ở 0, 0.
