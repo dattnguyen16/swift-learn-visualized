@@ -12,10 +12,10 @@ Mọi việc bảo mật đều nhằm giữ một trong ba tính chất sau:
 Khi gặp một mối nguy, bạn hãy xem nó đánh vào tính chất nào, vì điều đó thường gợi luôn ra cách phòng.
 
 ! Chương này chỉ dạy để **phòng thủ**. Mọi thử nghiệm phải làm trên mạng của chính bạn, hoặc ở nơi đã cho phép bằng văn bản.`],
-      v: ['sorter', { title: 'Đánh vào thứ nào?', ask: 'Chuyện này làm mất tính bí mật?', yes: 'Bí mật', no: 'Thứ khác', items: [
-        { txt: 'Có người ngồi cùng quán cà phê đọc được trang HTTP bạn đang mở.', yes: true, why: 'Dữ liệu bị đọc trộm. Phòng bằng mã hoá.' },
+      v: ['sorter', { title: 'Đánh vào thứ nào?', ask: 'Chuyện này có làm mất tính bí mật không?', yes: 'Bí mật', no: 'Thứ khác', items: [
+        { txt: 'Có người ngồi cùng quán cà phê đọc được trang HTTP bạn đang mở.', yes: true, why: 'Dữ liệu bị đọc trộm, và cách phòng là mã hoá.' },
         { txt: 'Trang đặt bánh bị hàng triệu yêu cầu rác làm cho sập.', yes: false, why: 'Mất **sẵn sàng**.' },
-        { txt: 'Số tài khoản trong hoá đơn bị đổi dọc đường.', yes: false, why: 'Mất **toàn vẹn**. Phòng bằng mã hoá có xác thực và chữ ký.' },
+        { txt: 'Số tài khoản trong hoá đơn bị đổi dọc đường.', yes: false, why: 'Đây là mất **toàn vẹn**, và cách phòng là mã hoá có xác thực cùng với chữ ký.' },
         { txt: 'Cơ sở dữ liệu khách hàng bị tải lên mạng.', yes: true, why: 'Lộ dữ liệu.' }] }] },
     { t: 'Kẻ đứng giữa', s: 'Kẻ đứng giữa', g: 'v', d: [`
 Ở chương 7 bạn đã thấy ARP tin mọi câu trả lời. Kẻ xấu **trong cùng mạng** chỉ cần nói “tôi là gateway” là lưu lượng chạy qua máy nó. DHCP giả, hay Wi-Fi giả trùng tên với Wi-Fi của tiệm cũng là biến thể của cùng một ý.
@@ -29,8 +29,8 @@ Cách phòng là xếp nhiều lớp:
 Vì vậy bạn đừng bao giờ bấm “vẫn tiếp tục” khi trình duyệt cảnh báo chứng chỉ ở một mạng lạ.`],
       v: ['net', { title: 'Khách mở trang web từ Wi-Fi của tiệm', nodes: { a: [-200, -30, 'phone', 'Khách'], x: [-20, 100, 'pc', 'Kẻ xấu', '#f1c0b0'], r: [20, -70, 'router', 'Router'], w: [206, 0, 'server', 'Web server'] }, links: ['a-r', 'r-w', 'a-x', 'x-r'], modes: [
         { name: 'Bình thường', frames: [{ p: [['a>r', 'mật khẩu', 'data']], run: ['a-r', 'r-w'], hot: 'r', n: 'Khách gửi thẳng cho router.', kv: [['Khách nghĩ gateway là', 'router']] }] },
-        { name: 'Giả ARP, HTTP', frames: [{ p: [['a>x', 'mật khẩu', 'bad']], run: ['a-x', 'x-r', 'r-w'], hot: 'x', n: 'Kẻ xấu nói “gateway là tôi”, đọc hết rồi chuyển tiếp. Khách không thấy gì lạ.', kv: [['Khách nghĩ gateway là', 'máy kẻ xấu', 1]] }] },
-        { name: 'Giả ARP, có TLS', frames: [{ p: [['a>x', '7f a2 9c…', 'safe']], run: ['a-x', 'x-r', 'r-w'], hot: 'x', n: 'Gói vẫn đi qua kẻ xấu, nhưng chỉ là dữ liệu đã mã hoá. Muốn chen vào thì nó phải có chứng chỉ thật của trang.', kv: [['Khách nghĩ gateway là', 'máy kẻ xấu'], ['Đọc được', 'không', 1]] }] }] }] },
+        { name: 'Giả ARP, HTTP', frames: [{ p: [['a>x', 'mật khẩu', 'bad']], run: ['a-x', 'x-r', 'r-w'], hot: 'x', n: 'Kẻ xấu nói “gateway là tôi”, đọc hết rồi chuyển tiếp, nên khách không thấy gì lạ.', kv: [['Khách nghĩ gateway là', 'máy kẻ xấu', 1]] }] },
+        { name: 'Giả ARP, có TLS', frames: [{ p: [['a>x', '7f a2 9c…', 'safe']], run: ['a-x', 'x-r', 'r-w'], hot: 'x', n: 'Gói vẫn đi qua kẻ xấu nhưng chỉ là dữ liệu đã mã hoá. Muốn chen vào thì nó phải có chứng chỉ thật của trang.', kv: [['Khách nghĩ gateway là', 'máy kẻ xấu'], ['Đọc được', 'không', 1]] }] }] }] },
     { t: 'Làm quá tải', s: 'DDoS', g: 'v', d: [`
 Kẻ xấu không cần đột nhập, chỉ cần làm cho dịch vụ quá bận. Có ba kiểu thường gặp:
 
@@ -63,17 +63,17 @@ Mỗi lớp phòng thủ chỉ nhìn thấy tầng của nó. Firewall tầng 4 
         ['SQL injection, XSS', '7', 'Sửa code. WAF chỉ là lớp đỡ thêm'],
         ['Đoán mật khẩu SSH', '7', 'Chỉ dùng khoá, tắt đăng nhập bằng mật khẩu']]), `
 Không lớp nào hoàn hảo nên phải xếp **nhiều lớp**. Với một hệ thống nhỏ, bốn việc đáng làm nhất là cập nhật đều, chặn mặc định, bật xác thực hai lớp, và có bản sao lưu mà bạn đã **thử khôi phục**.`, from(rfcs(4987, 'SYN flood', 2827, 'BCP 38, lọc nguồn giả'), links('https://owasp.org/www-project-top-ten/', 'OWASP Top 10'))],
-      v: ['sorter', { title: 'TLS có chặn được không?', ask: 'Chỉ riêng HTTPS có đủ ngăn chuyện này?', yes: 'Đủ', no: 'Không đủ', items: [
+      v: ['sorter', { title: 'TLS có chặn được không?', ask: 'Chỉ riêng HTTPS có đủ để ngăn chuyện này không?', yes: 'Đủ', no: 'Không đủ', items: [
         { txt: 'Người cùng Wi-Fi đọc trộm nội dung trang.', yes: true, why: 'Dữ liệu đã mã hoá.' },
-        { txt: 'Kẻ xấu chèn quảng cáo vào trang dọc đường.', yes: true, why: 'Sửa một bit là bị phát hiện.' },
-        { txt: 'SQL injection vào ô tìm kiếm.', yes: false, why: 'TLS chở cả yêu cầu xấu lẫn tốt. Phải sửa code.' },
-        { txt: 'DDoS 100 Gbps.', yes: false, why: 'Đường truyền đầy trước khi tới TLS.' }] }] }],
+        { txt: 'Kẻ xấu chèn quảng cáo vào trang dọc đường.', yes: true, why: 'Chỉ cần sửa một bit là bị phát hiện.' },
+        { txt: 'SQL injection vào ô tìm kiếm.', yes: false, why: 'TLS chở cả yêu cầu xấu lẫn yêu cầu tốt, nên bạn phải sửa code.' },
+        { txt: 'DDoS 100 Gbps.', yes: false, why: 'Đường truyền đã đầy trước khi tới lượt TLS.' }] }] }],
   quiz: [
-    { q: 'DDoS đánh vào mục tiêu nào?', a: ['Bí mật', 'Toàn vẹn', 'Sẵn sàng'], c: 2, w: 'Không lấy gì, chỉ làm cho không dùng được.' },
-    { q: 'Vì sao giả ARP chỉ làm được trong cùng mạng?', a: ['Vì ARP không đi qua router', 'Vì ARP có mã hoá', 'Vì cần quyền quản trị router'], c: 0, w: 'ARP là broadcast của tầng 2, dừng lại ở router.' },
-    { q: 'SYN cookies chống SYN flood bằng cách nào?', a: ['Chặn IP lạ', 'Không giữ chỗ cho tới khi có ACK đúng', 'Tăng RAM'], c: 1, w: 'Thông tin nằm trong số thứ tự, không nằm trong bộ nhớ.' },
-    { q: 'Nhật ký cho thấy 5.000 lần đoán mật khẩu SSH mỗi ngày. Cách nào dứt điểm?', a: ['Đổi SSH sang cổng 2222', 'Tắt đăng nhập bằng mật khẩu, chỉ dùng khoá', 'Đặt mật khẩu dài hơn một chút'], c: 1, w: 'Đổi cổng chỉ làm nhật ký bớt ồn, máy quét vẫn tìm ra. Không còn mật khẩu thì không còn gì để đoán.' },
-    { q: 'Trang đăng nhập có HTTPS. Khách vẫn mất tài khoản vì dùng chung mật khẩu với một trang khác bị lộ. HTTPS có lỗi không?', a: ['Có, mã hoá đã bị phá', 'Không, HTTPS chỉ bảo vệ dữ liệu trên đường đi', 'Có, vì thiếu DNSSEC'], c: 1, w: 'Kẻ xấu đăng nhập bằng đúng mật khẩu, qua đúng cửa. Thứ chặn được chuyện này là xác thực hai lớp.' }]
+    { q: 'DDoS đánh vào mục tiêu nào?', a: ['Bí mật', 'Toàn vẹn', 'Sẵn sàng'], c: 2, w: 'Kiểu này không lấy đi gì, chỉ làm cho dịch vụ không dùng được.' },
+    { q: 'Vì sao giả ARP chỉ làm được trong cùng mạng?', a: ['Vì ARP không đi qua router', 'Vì ARP có mã hoá', 'Vì cần quyền quản trị router'], c: 0, w: 'ARP là broadcast của tầng 2 nên dừng lại ở router.' },
+    { q: 'SYN cookies chống SYN flood bằng cách nào?', a: ['Chặn IP lạ', 'Không giữ chỗ cho tới khi có ACK đúng', 'Tăng RAM'], c: 1, w: 'Thông tin nằm trong số thứ tự chứ không nằm trong bộ nhớ của server.' },
+    { q: 'Nhật ký cho thấy 5.000 lần đoán mật khẩu SSH mỗi ngày. Cách nào dứt điểm?', a: ['Đổi SSH sang cổng 2222', 'Tắt đăng nhập bằng mật khẩu, chỉ dùng khoá', 'Đặt mật khẩu dài hơn một chút'], c: 1, w: 'Đổi cổng chỉ làm nhật ký bớt ồn, máy quét vẫn tìm ra. Khi không còn mật khẩu thì không còn gì để đoán.' },
+    { q: 'Trang đăng nhập có HTTPS. Khách vẫn mất tài khoản vì dùng chung mật khẩu với một trang khác bị lộ. Đây có phải lỗi của HTTPS không?', a: ['Có, mã hoá đã bị phá', 'Không, HTTPS chỉ bảo vệ dữ liệu trên đường đi', 'Có, vì thiếu DNSSEC'], c: 1, w: 'Kẻ xấu đăng nhập bằng đúng mật khẩu, đi vào bằng đúng cửa. Muốn chặn chuyện này thì phải có xác thực hai lớp.' }]
 },
 {
   id: 'firewall', name: 'Firewall', sum: 'Chặn hết, rồi chỉ mở đúng những gì cần dùng.',
@@ -103,10 +103,10 @@ def check(src, port):
 print("khách vào web:", check("203.0.113.5", 443))
 print("khách vào SSH:", check("203.0.113.5", 22))
 print("quản trị SSH:", check("10.0.9.7", 22))`, frames: [
-        { l: [3, 4, 5], s: { r: -1 }, n: 'Ba luật. Dòng cuối khớp mọi thứ: đó là **chặn mặc định**.' },
-        { l: [13], s: { who: 'khách :443', r: 0, ok: 1 }, o: 'khách vào web: cho', n: 'Khớp ngay dòng một. Không xét tiếp.' },
-        { l: [14], s: { who: 'khách :22', r: 2, ok: 0 }, o: 'khách vào SSH: chặn', n: 'Dòng một sai cổng, dòng hai sai địa chỉ, rơi xuống dòng cuối.' },
-        { l: [15], s: { who: 'quản trị :22', r: 1, ok: 1 }, o: 'quản trị SSH: cho', n: 'Khớp dòng hai. Nếu dòng chặn nằm trên cùng thì cả hai luật kia vô dụng.' }] }] },
+        { l: [3, 4, 5], s: { r: -1 }, n: 'Đây là ba luật. Dòng cuối khớp với mọi gói, và đó chính là **chặn mặc định**.' },
+        { l: [13], s: { who: 'khách :443', r: 0, ok: 1 }, o: 'khách vào web: cho', n: 'Gói khớp ngay dòng một nên không xét tiếp.' },
+        { l: [14], s: { who: 'khách :22', r: 2, ok: 0 }, o: 'khách vào SSH: chặn', n: 'Dòng một sai cổng, dòng hai sai địa chỉ, nên gói rơi xuống dòng cuối.' },
+        { l: [15], s: { who: 'quản trị :22', r: 1, ok: 1 }, o: 'quản trị SSH: cho', n: 'Gói khớp dòng hai. Nếu dòng chặn nằm trên cùng thì hai luật kia thành vô dụng.' }] }] },
     { t: 'Nhớ hay không nhớ kết nối', s: 'Có trạng thái', g: 'c', d: [`
 Server của bạn gọi ra ngoài để tải bản cập nhật, và câu trả lời phải **đi vào**. Nếu chặn mọi gói đi vào thì câu trả lời cũng bị chặn theo. Mỗi loại firewall xử lý chuyện này một cách:
 
@@ -184,16 +184,16 @@ Cách chia kinh điển có ba vùng: **Internet**, **DMZ** (nơi đặt các se
 
 ~ Khách vào được quầy bán. Muốn vào bếp thì phải qua một cửa nhỏ, và chỉ nhân viên mới có chìa.`, from(links('https://wiki.nftables.org/wiki-nftables/index.php/Simple_ruleset_for_a_server', 'nftables: bộ luật mẫu cho server', 'https://csrc.nist.gov/pubs/sp/800/41/r1/final', 'NIST SP 800-41'))],
       v: ['net', { title: 'Ba vùng', size: [92, 72], walls: [[-206, -96, 128, 112, '', C.stone], [0, 0, 140, 120, '', C.amber], [206, 96, 128, 112, '', C.sage]], nodes: { i: [-206, -96, 'cloud', 'Internet'], w: [0, 0, 'server', 'DMZ: web'], d: [206, 96, 'db', 'Nội bộ: db'] }, links: ['i-w', 'w-d'], frames: [
-        { p: [['i>w', 'cổng 443', 'eth']], run: ['i-w'], hot: 'w', n: 'Khách vào web qua 443: được.' },
-        { p: [['i>w', 'cổng 22', 'bad']], cut: ['i-w'], n: 'Gõ cổng SSH từ Internet: bị bỏ.' },
-        { p: [['w>d', 'cổng 5432', 'eth']], run: ['w-d'], hot: 'd', n: 'Web gọi cơ sở dữ liệu, đúng cổng 5432: được.' },
-        { p: [['w>d', 'cổng 22', 'bad']], cut: ['w-d'], tag: { w: ['đã bị chiếm', 'bad'] }, n: 'Giả sử web bị chiếm. Kẻ xấu vẫn **không** vào được máy dữ liệu bằng đường khác, bạn có thời gian phát hiện.' }] }] }],
+        { p: [['i>w', 'cổng 443', 'eth']], run: ['i-w'], hot: 'w', n: 'Khách vào web qua cổng 443 thì được.' },
+        { p: [['i>w', 'cổng 22', 'bad']], cut: ['i-w'], n: 'Người từ Internet gõ vào cổng SSH thì bị bỏ.' },
+        { p: [['w>d', 'cổng 5432', 'eth']], run: ['w-d'], hot: 'd', n: 'Web gọi cơ sở dữ liệu đúng cổng 5432 thì được.' },
+        { p: [['w>d', 'cổng 22', 'bad']], cut: ['w-d'], tag: { w: ['đã bị chiếm', 'bad'] }, n: 'Giả sử web bị chiếm, kẻ xấu vẫn **không** vào được máy dữ liệu bằng đường khác, nên bạn có thời gian để phát hiện.' }] }] }],
   quiz: [
-    { q: 'Luật nào nên nằm cuối danh sách?', a: ['Cho tất cả', 'Chặn tất cả', 'Cho SSH'], c: 1, w: 'Đó là chặn mặc định.' },
-    { q: 'Firewall có trạng thái giúp gì?', a: ['Tự cho gói trả lời đi vào', 'Mã hoá dữ liệu', 'Tăng tốc mạng'], c: 0, w: 'Nó nhớ kết nối nào do bên trong mở.' },
-    { q: 'Cổng bị drop trông thế nào từ bên ngoài?', a: ['Refused ngay', 'Chờ mãi tới hết giờ', 'Trả về 403'], c: 1, w: 'Không có lời nào về cả.' },
-    { q: 'Vì sao đặt web server trong DMZ?', a: ['Cho nhanh', 'Để khi nó bị chiếm, phần nội bộ vẫn an toàn', 'Vì HTTPS bắt buộc'], c: 1, w: 'Khoanh thiệt hại lại một chỗ.' },
-    { q: 'Bạn thêm luật “cho cổng 8080” vào cuối danh sách, nạp lại, mà bên ngoài vẫn chờ tới hết giờ. Vì sao?', a: ['Luật cần một lúc mới có hiệu lực', 'Nó nằm sau dòng “chặn tất cả” nên không bao giờ được xét tới', 'Cổng 8080 bị cấm'], c: 1, w: 'Dòng khớp đầu tiên quyết định. Luật cho phép phải đứng **trước** dòng chặn tất cả.' }]
+    { q: 'Luật nào nên nằm cuối danh sách?', a: ['Cho tất cả', 'Chặn tất cả', 'Cho SSH'], c: 1, w: 'Đó chính là chặn mặc định.' },
+    { q: 'Firewall có trạng thái giúp gì?', a: ['Tự cho gói trả lời đi vào', 'Mã hoá dữ liệu', 'Tăng tốc mạng'], c: 0, w: 'Firewall nhớ những kết nối do bên trong mở ra.' },
+    { q: 'Nhìn từ bên ngoài, một cổng bị drop trông thế nào?', a: ['Refused ngay', 'Chờ mãi tới hết giờ', 'Trả về 403'], c: 1, w: 'Không có lời đáp nào quay về cả.' },
+    { q: 'Vì sao đặt web server trong DMZ?', a: ['Cho nhanh', 'Để khi nó bị chiếm, phần nội bộ vẫn an toàn', 'Vì HTTPS bắt buộc'], c: 1, w: 'Nhờ vậy thiệt hại được khoanh lại ở một chỗ.' },
+    { q: 'Bạn thêm luật “cho cổng 8080” vào cuối danh sách, nạp lại, mà bên ngoài vẫn chờ tới hết giờ. Vì sao?', a: ['Luật cần một lúc mới có hiệu lực', 'Nó nằm sau dòng “chặn tất cả” nên không bao giờ được xét tới', 'Cổng 8080 bị cấm'], c: 1, w: 'Dòng khớp đầu tiên quyết định, nên luật cho phép phải đứng **trước** dòng chặn tất cả.' }]
 },
 {
   id: 'vpn', name: 'VPN và Zero Trust', sum: 'Đường hầm mã hoá qua mạng công cộng, và vì sao vào được mạng nội bộ vẫn chưa đủ để được tin.',
@@ -207,10 +207,10 @@ Tiệm vừa mở chi nhánh hai. Máy ở hai nơi muốn nói chuyện như ch
 
 Lớp bọc tốn chỗ nên MTU trong đường hầm nhỏ hơn. WireGuard mặc định dùng **1.420** byte thay vì 1.500.`],
       v: ['net', { title: 'Từ chi nhánh 1 sang chi nhánh 2', nodes: { a: [-220, 60, 'pc', '10.1.0.5'], r: [-96, -14, 'key', 'VPN 1'], s: [96, -14, 'key', 'VPN 2'], b: [220, 60, 'db', '10.2.0.9'], i: [0, -118, 'cloud', 'Internet'] }, links: ['a-r', 'r-i', 'i-s', 's-b'], frames: [
-        { p: [['a>r', 'gói nội bộ', 'data']], hot: 'a', run: ['a-r'], n: 'Máy ở chi nhánh 1 gửi gói bình thường, địa chỉ nội bộ.', kv: [['Nguồn', '10.1.0.5'], ['Đích', '10.2.0.9'], ['Nội dung', 'đọc được']] },
+        { p: [['a>r', 'gói nội bộ', 'data']], hot: 'a', run: ['a-r'], n: 'Máy ở chi nhánh 1 gửi gói như bình thường, với địa chỉ nội bộ.', kv: [['Nguồn', '10.1.0.5'], ['Đích', '10.2.0.9'], ['Nội dung', 'đọc được']] },
         { p: [['r', 'mã hoá rồi bọc', 'safe']], hot: 'r', n: 'Cổng VPN mã hoá cả gói và bọc thêm một lớp IP mới.', kv: [['Nguồn', '203.0.113.1', 1], ['Đích', '198.51.100.1', 1], ['Nội dung', 'đã mã hoá', 1]] },
         { p: [['i', 'UDP, đã mã hoá', 'safe']], hot: 'i', run: ['r-i', 'i-s'], n: 'Trên Internet, nó chỉ là gói UDP giữa hai địa chỉ công cộng.', kv: [['Nguồn', '203.0.113.1'], ['Đích', '198.51.100.1'], ['Nội dung', 'đã mã hoá']] },
-        { p: [['s>b', 'gói nội bộ', 'data']], hot: 's b', run: ['s-b'], n: 'Đầu kia mở lớp bọc, kiểm tra, rồi thả gói gốc vào mạng.', kv: [['Nguồn', '10.1.0.5'], ['Đích', '10.2.0.9'], ['Nội dung', 'đọc được']] }] }] },
+        { p: [['s>b', 'gói nội bộ', 'data']], hot: 's b', run: ['s-b'], n: 'Đầu kia mở lớp bọc, kiểm tra, rồi thả gói gốc vào mạng của mình.', kv: [['Nguồn', '10.1.0.5'], ['Đích', '10.2.0.9'], ['Nội dung', 'đọc được']] }] }] },
     { t: 'Chọn loại nào', s: 'Các loại VPN', g: 't', d: [`
 Loại VPN nào cũng làm đúng việc ở bước trước là mã hoá rồi bọc. Chúng khác nhau ở chỗ cấu hình dài hay ngắn, và có **đi lọt** qua những mạng khó tính không.`, grid('Loại|Đặc điểm|Hợp với', [
         ['IPsec', 'Chuẩn lâu đời, thiết bị nào cũng có, cấu hình dài', 'Nối hai văn phòng'],
@@ -282,14 +282,14 @@ Giữa các service với nhau thì dùng **mTLS**. Hai bên cùng đưa chứng
 
 Trong thực tế, hai cách này sống chung với nhau: VPN để tới được nơi cần tới, còn Zero Trust quyết định bạn được làm gì ở đó.`, from(links('https://www.wireguard.com/quickstart/', 'WireGuard: Quick Start', 'https://csrc.nist.gov/pubs/sp/800/207/final', 'NIST SP 800-207: Zero Trust'), rfcs(4301, 'IPsec'))],
       v: ['tabs', { title: 'Máy của Lan nhiễm mã độc', tabs: [
-        { name: 'Tin mạng nội bộ', s: { k: 0 }, n: 'Qua được cửa VPN là chạm tới mọi thứ. Một máy hỏng, cả công ty hỏng.' },
-        { name: 'Zero Trust', s: { k: 1 }, n: 'Mỗi ứng dụng hỏi lại từ đầu. Máy của Lan không đạt yêu cầu nên bị từ chối ở mọi cửa.' }] }] }],
+        { name: 'Tin mạng nội bộ', s: { k: 0 }, n: 'Qua được cửa VPN là chạm tới mọi nơi, nên một máy hỏng thì cả công ty bị ảnh hưởng.' },
+        { name: 'Zero Trust', s: { k: 1 }, n: 'Ứng dụng nào cũng kiểm tra lại từ đầu. Máy của Lan không đạt yêu cầu nên bị từ chối ở mọi cửa.' }] }] }],
   quiz: [
-    { q: 'Người đứng giữa Internet thấy gì của một gói VPN?', a: ['Địa chỉ nội bộ', 'Chỉ địa chỉ công cộng của hai đầu và dữ liệu đã mã hoá', 'Mọi thứ'], c: 1, w: 'Gói gốc nằm trọn bên trong.' },
+    { q: 'Người đứng giữa Internet thấy gì của một gói VPN?', a: ['Địa chỉ nội bộ', 'Chỉ địa chỉ công cộng của hai đầu và dữ liệu đã mã hoá', 'Mọi thứ'], c: 1, w: 'Gói gốc nằm trọn bên trong lớp bọc.' },
     { q: 'Split tunnel khác full tunnel ở đâu?', a: ['Ở mật khẩu', 'Ở những dòng thêm vào bảng định tuyến', 'Ở loại cáp'], c: 1, w: 'Chỉ dải nội bộ được dẫn vào đường hầm.' },
-    { q: 'Bật VPN thì trang lớn bị treo. Nghi gì?', a: ['MTU', 'DHCP', 'VLAN'], c: 0, w: 'Lớp bọc làm gói to quá cỡ.' },
-    { q: 'Ý chính của Zero Trust?', a: ['Không dùng mạng', 'Ở trong mạng nội bộ không có nghĩa là được tin', 'Không ai được đăng nhập'], c: 1, w: 'Mỗi lần truy cập đều phải kiểm tra.' },
-    { q: 'Ở nhà Lan, mạng Wi-Fi là 192.168.1.0/24. Văn phòng cũng vậy. Nối VPN xong, Lan không in được ra máy in 192.168.1.50 ở văn phòng. Vì sao?', a: ['VPN chặn máy in', 'Máy của Lan cho rằng địa chỉ đó nằm ngay trong nhà nên không gửi vào đường hầm', 'Máy in không hỗ trợ mã hoá'], c: 1, w: 'Hai mạng trùng dải thì bảng định tuyến không phân biệt được. Vì vậy công ty nên tránh các dải hay gặp ở nhà như 192.168.0.0/24 và 192.168.1.0/24.' }]
+    { q: 'Bật VPN lên thì trang lớn bị treo. Bạn nghi điều gì?', a: ['MTU', 'DHCP', 'VLAN'], c: 0, w: 'Lớp bọc thêm vào làm gói to quá cỡ.' },
+    { q: 'Ý chính của Zero Trust là gì?', a: ['Không dùng mạng', 'Ở trong mạng nội bộ không có nghĩa là được tin', 'Không ai được đăng nhập'], c: 1, w: 'Mỗi lần truy cập đều phải được kiểm tra.' },
+    { q: 'Mạng Wi-Fi ở nhà Lan là 192.168.1.0/24, và văn phòng cũng vậy. Nối VPN xong, Lan không in được ra máy in 192.168.1.50 ở văn phòng. Vì sao?', a: ['VPN chặn máy in', 'Máy của Lan cho rằng địa chỉ đó nằm ngay trong nhà nên không gửi vào đường hầm', 'Máy in không hỗ trợ mã hoá'], c: 1, w: 'Hai mạng trùng dải thì bảng định tuyến không phân biệt được. Vì vậy công ty nên tránh những dải hay gặp ở nhà như 192.168.0.0/24 và 192.168.1.0/24.' }]
 },
 {
   id: 'cloud', name: 'Mạng trong cloud', sum: 'VPC gồm toàn những kiến thức bạn đã học, chỉ khác là làm bằng phần mềm.',
@@ -311,8 +311,8 @@ Mỗi lớp nên có mặt ở ít nhất hai **Availability Zone** (các khu nh
           { p: [['a>d', 'SQL', 'ans']], run: ['a-d'], hot: 'd', n: 'App A hỏi cơ sở dữ liệu. Internet không có đường nào tới đây.', kv: [['Public', '10.0.1.0/24'], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24', 1]] }] },
         { name: 'App ra ngoài', frames: [
           { p: [['b>n', 'tải bản vá', 'ask']], run: ['n-b'], hot: 'n', n: 'App B cần tải thư viện. Nó đi qua NAT gateway.', kv: [['Public', '10.0.1.0/24', 1], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24']] },
-          { p: [['n>i', 'từ IP của NAT', 'ask']], run: ['i-n', 'n-b'], hot: 'i', n: 'Ra được, nhưng chiều ngược lại thì không ai tự vào được. Đúng như router nhà bạn.', kv: [['Public', '10.0.1.0/24', 1], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24']] }] },
-        { name: 'Kẻ xấu thử', frames: [{ p: [['i', 'tới 10.0.3.7', 'bad']], dim: '', hot: 'd', n: 'Địa chỉ riêng không đi được trên Internet, subnet dữ liệu không có đường ra vào. Muốn tới đây phải chiếm được app server trước.', kv: [['Public', '10.0.1.0/24'], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24', 1]] }] }] }] },
+          { p: [['n>i', 'từ IP của NAT', 'ask']], run: ['i-n', 'n-b'], hot: 'i', n: 'Máy ra được Internet, nhưng chiều ngược lại thì không ai tự vào được, giống hệt router nhà bạn.', kv: [['Public', '10.0.1.0/24', 1], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24']] }] },
+        { name: 'Kẻ xấu thử', frames: [{ p: [['i', 'tới 10.0.3.7', 'bad']], dim: '', hot: 'd', n: 'Địa chỉ riêng không đi được trên Internet, và subnet dữ liệu không có đường ra vào. Muốn tới đây thì phải chiếm được app server trước.', kv: [['Public', '10.0.1.0/24'], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24', 1]] }] }] }] },
     { t: 'Dịch từ cloud sang những gì đã học', s: 'Bảng dịch', g: 't', d: [`
 Nhìn tên mới, người ta dễ tưởng phải học lại từ đầu. Thật ra mỗi tên ứng với một khái niệm cũ, chỉ khác là làm bằng phần mềm và đổi được trong vài giây. Bảng dưới dùng tên gọi của AWS, còn Google Cloud và Azure đều có phần tương đương.`, grid('Trong cloud|Bạn đã biết là|Nhớ điều này', [
         ['VPC', 'Mạng riêng của công ty', 'Chọn dải IP không trùng với nơi sẽ nối tới sau này'],
@@ -324,10 +324,10 @@ Nhìn tên mới, người ta dễ tưởng phải học lại từ đầu. Th�
 Trên AWS không có công tắc nào tên là “public”. Một subnet là public hay private **chỉ do bảng định tuyến** của nó.
 
 Từ cuối 2025, AWS có thêm NAT gateway kiểu **regional**, tự trải khắp các zone và không cần đặt trong public subnet. Kiểu cũ (zonal) thì vẫn phải nằm ở public subnet như trong hình.`],
-      v: ['sorter', { title: 'Public hay private?', ask: 'Subnet có bảng định tuyến này là loại nào?', yes: 'Public', no: 'Private', items: [
+      v: ['sorter', { title: 'Public hay private?', ask: 'Subnet có bảng định tuyến này thuộc loại nào?', yes: 'Public', no: 'Private', items: [
         { txt: '«10.0.0.0/16 → local», «0.0.0.0/0 → igw-1a2b»', yes: true, why: 'Có đường ra internet gateway.' },
-        { txt: '«10.0.0.0/16 → local», «0.0.0.0/0 → nat-9f8e»', yes: false, why: 'Ra được qua NAT, nhưng không ai vào được.' },
-        { txt: '«10.0.0.0/16 → local»', yes: false, why: 'Chỉ nói chuyện được trong VPC. Hợp cho cơ sở dữ liệu.' }] }] },
+        { txt: '«10.0.0.0/16 → local», «0.0.0.0/0 → nat-9f8e»', yes: false, why: 'Máy ra được Internet qua NAT, nhưng không ai vào được.' },
+        { txt: '«10.0.0.0/16 → local»', yes: false, why: 'Subnet này chỉ nói chuyện được trong VPC, hợp cho cơ sở dữ liệu.' }] }] },
     { t: 'Security group trỏ vào nhau', s: 'Security group', g: 'm', d: [`
 App server tự thêm bớt theo tải nên IP thay đổi liên tục. Nếu viết luật theo IP thì bạn sửa không kịp.
 
@@ -346,7 +346,7 @@ Với mô hình ba lớp, bạn có ba nhóm:
         { run: ['i-l'], hot: 'l', p: [['i', '443', 'eth']], n: 'Mọi nơi vào được **lb** ở cổng 443.' },
         { run: ['l-a'], hot: 'a', p: [['l', '8080', 'eth']], n: 'Chỉ máy trong nhóm **lb** vào được **app**.' },
         { run: ['a-d'], hot: 'd', p: [['a', '5432', 'eth']], n: 'Chỉ máy trong nhóm **app** vào được **db**.' },
-        { cut: ['a-d'], hot: 'l', p: [['l', '5432', 'bad']], n: 'Load balancer gọi thẳng cơ sở dữ liệu? Không có luật nào cho, nên bị bỏ.' }] }] },
+        { cut: ['a-d'], hot: 'l', p: [['l', '5432', 'bad']], n: 'Load balancer gọi thẳng cơ sở dữ liệu thì không có luật nào cho phép, nên bị bỏ.' }] }] },
     { t: 'Nối nhiều mạng lại', s: 'Nối các VPC', g: 'k', d: [`
 Tới lúc nào đó bạn sẽ có nhiều VPC và cần nối chúng lại. Có ba cách:
 
@@ -364,16 +364,16 @@ others = {"dữ liệu": net("10.1.0.0/16"),
 for name, other in others.items():
     bad = web.overlaps(other)
     print(f"web và {name}:", "TRÙNG" if bad else "ổn")`, from(links('https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html', 'AWS: Amazon VPC', 'https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html', 'AWS: regional NAT gateway', 'https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html', 'AWS: VPC peering'))],
-      v: ['tabs', { title: 'A nói chuyện với C được không?', tabs: [
-        { name: 'Peering A–B, B–C', s: { k: 0 }, n: 'Không. Peering không bắc cầu, B không chuyển tiếp hộ.' },
-        { name: 'Thêm peering A–C', s: { k: 1 }, n: 'Được. Nhưng 10 VPC thì cần tới 45 đường nối.' },
-        { name: 'Transit gateway', s: { k: 2 }, n: 'Được. Mỗi VPC chỉ cần một đường nối tới giữa.' }] }] }],
+      v: ['tabs', { title: 'A có nói chuyện với C được không?', tabs: [
+        { name: 'Peering A–B, B–C', s: { k: 0 }, n: 'Không được. Peering không bắc cầu nên B không chuyển tiếp hộ.' },
+        { name: 'Thêm peering A–C', s: { k: 1 }, n: 'Được, nhưng nếu có 10 VPC thì cần tới 45 đường nối.' },
+        { name: 'Transit gateway', s: { k: 2 }, n: 'Được, và mỗi VPC chỉ cần một đường nối tới giữa.' }] }] }],
   quiz: [
-    { q: 'Điều gì làm một subnet thành public?', a: ['Tên của nó', 'Dòng 0.0.0.0/0 trỏ tới internet gateway', 'Security group'], c: 1, w: 'Chỉ bảng định tuyến quyết định.' },
-    { q: 'Security group và network ACL khác nhau chỗ nào?', a: ['Security group nhớ kết nối, ACL thì không', 'Không khác', 'ACL gắn vào từng máy'], c: 0, w: 'Với ACL phải tự mở chiều trả lời.' },
-    { q: 'VPC A peer với B, B peer với C. A tới C?', a: ['Được', 'Không', 'Chỉ chiều đi'], c: 1, w: 'Peering không bắc cầu.' },
-    { q: 'Máy ở private subnet cần tải bản vá. Dùng gì?', a: ['Gán IP công cộng', 'NAT gateway', 'Mở security group cho mọi nơi'], c: 1, w: 'Ra được mà không cho ai vào.' },
-    { q: 'Máy nằm trong subnet có đường ra internet gateway, security group đã mở 443, chương trình đang nghe. Từ Internet vẫn không tới được. Còn thiếu gì?', a: ['Một NAT gateway', 'Địa chỉ công cộng cho máy đó', 'Thêm một route table'], c: 1, w: 'Internet gateway chỉ là cửa. Máy chỉ có địa chỉ riêng thì bên ngoài không có gì để gọi tới.' }]
+    { q: 'Điều gì làm một subnet thành public?', a: ['Tên của nó', 'Dòng 0.0.0.0/0 trỏ tới internet gateway', 'Security group'], c: 1, w: 'Chỉ bảng định tuyến quyết định điều này.' },
+    { q: 'Security group và network ACL khác nhau chỗ nào?', a: ['Security group nhớ kết nối, ACL thì không', 'Không khác', 'ACL gắn vào từng máy'], c: 0, w: 'Với ACL, bạn phải tự mở cho chiều trả lời.' },
+    { q: 'VPC A peer với B, B peer với C. Vậy A có tới được C không?', a: ['Được', 'Không', 'Chỉ chiều đi'], c: 1, w: 'Peering không bắc cầu qua mạng thứ ba.' },
+    { q: 'Máy ở private subnet cần tải bản vá. Dùng gì?', a: ['Gán IP công cộng', 'NAT gateway', 'Mở security group cho mọi nơi'], c: 1, w: 'Nhờ nó, máy ra được Internet mà bên ngoài không vào được.' },
+    { q: 'Máy nằm trong subnet có đường ra internet gateway, security group đã mở 443, chương trình đang nghe. Từ Internet vẫn không tới được. Còn thiếu gì?', a: ['Một NAT gateway', 'Địa chỉ công cộng cho máy đó', 'Thêm một route table'], c: 1, w: 'Internet gateway chỉ là cửa. Máy chỉ có địa chỉ riêng thì bên ngoài không có địa chỉ nào để gọi tới.' }]
 },
 {
   id: 'load-balancer', name: 'Load balancer và CDN', sum: 'Nhiều server đứng sau một địa chỉ, và nội dung được đặt gần người dùng.',
@@ -389,10 +389,10 @@ LB có vài cách chia: **lần lượt** (round robin), **ít việc nhất** (
 
 ! Server phải **không giữ trạng thái** riêng. Nếu giỏ hàng nằm trong bộ nhớ của server A thì khách sang B là mất, nên bạn để nó ở cơ sở dữ liệu hoặc Redis.`],
       v: ['net', { title: 'Một server chết giữa chừng', nodes: { u: [-216, 0, 'phone', 'Khách'], l: [-66, 0, 'lb', 'Load balancer'], a: [84, -116, 'server', 'App A'], b: [214, 0, 'server', 'App B'], c: [84, 116, 'server', 'App C'] }, links: ['u-l', 'l-a', 'l-b', 'l-c'], frames: [
-        { p: [['l>a', 'khách 1', 'eth']], run: ['u-l', 'l-a'], hot: 'a', tag: { a: ['khoẻ', 'fin'], b: ['khoẻ', 'fin'], c: ['khoẻ', 'fin'] }, n: 'Lần lượt: khách 1 vào A.' },
+        { p: [['l>a', 'khách 1', 'eth']], run: ['u-l', 'l-a'], hot: 'a', tag: { a: ['khoẻ', 'fin'], b: ['khoẻ', 'fin'], c: ['khoẻ', 'fin'] }, n: 'LB chia lần lượt nên khách 1 vào A.' },
         { p: [['l>b', 'khách 2', 'eth']], run: ['u-l', 'l-b'], hot: 'b', tag: { a: ['khoẻ', 'fin'], b: ['khoẻ', 'fin'], c: ['khoẻ', 'fin'] }, n: 'Khách 2 vào B.' },
-        { p: [['l>b', 'còn đó không?', 'ask']], hot: 'l', tag: { a: ['khoẻ', 'fin'], b: ['không trả lời', 'bad'], c: ['khoẻ', 'fin'] }, n: 'B sập. Health check hỏi vài lần không thấy trả lời.' },
-        { p: [['l>c', 'khách 3', 'eth']], run: ['u-l', 'l-c'], cut: ['l-b'], dim: 'b', hot: 'c', tag: { a: ['khoẻ', 'fin'], b: ['đã rút ra', 'bad'], c: ['khoẻ', 'fin'] }, n: 'LB bỏ B khỏi danh sách. Khách 3 vào C, không hay biết gì.' }] }] },
+        { p: [['l>b', 'còn đó không?', 'ask']], hot: 'l', tag: { a: ['khoẻ', 'fin'], b: ['không trả lời', 'bad'], c: ['khoẻ', 'fin'] }, n: 'B sập. Health check hỏi vài lần mà không thấy trả lời.' },
+        { p: [['l>c', 'khách 3', 'eth']], run: ['u-l', 'l-c'], cut: ['l-b'], dim: 'b', hot: 'c', tag: { a: ['khoẻ', 'fin'], b: ['đã rút ra', 'bad'], c: ['khoẻ', 'fin'] }, n: 'LB bỏ B khỏi danh sách. Khách 3 vào C mà không hay biết gì.' }] }] },
     { t: 'Tầng 4 hay tầng 7', s: 'Tầng 4, tầng 7', g: 'k', d: [`
 Hai loại LB khác nhau ở chỗ **mở gói ra tới đâu**. Loại mở ít thì nhanh và chở được mọi giao thức. Loại mở nhiều thì chia khéo hơn, nhưng phải hiểu HTTP và phải giải mã TLS.`, grid('|Tầng 4|Tầng 7', [
         ['Nhìn thấy', 'IP và cổng', 'Đường dẫn, header, cookie'],
@@ -402,11 +402,11 @@ LB tầng 7 thật ra là một **reverse proxy**. Nó nói chuyện HTTP với 
 
 - Server thấy địa chỉ của LB chứ không phải của khách. Địa chỉ thật nằm trong header «X-Forwarded-For», nhưng khách cũng tự gửi được header này, nên bạn chỉ tin phần do LB của mình thêm vào.
 - Lỗi **502** và **504** là do LB tạo ra khi server phía sau hỏng hoặc chậm.`],
-      v: ['sorter', { title: 'Cần tầng nào?', ask: 'Yêu cầu này cần LB tầng 7?', yes: 'Tầng 7', no: 'Tầng 4 là đủ', items: [
+      v: ['sorter', { title: 'Cần tầng nào?', ask: 'Yêu cầu này có cần LB tầng 7 không?', yes: 'Tầng 7', no: 'Tầng 4 là đủ', items: [
         { txt: '«/api» sang nhóm server này, «/anh» sang nhóm kia.', yes: true, why: 'Phải đọc được đường dẫn.' },
-        { txt: 'Chia kết nối PostgreSQL cho hai bản chỉ đọc.', yes: false, why: 'Không phải HTTP, chỉ cần IP và cổng.' },
-        { txt: 'Một chứng chỉ TLS cho mười server.', yes: true, why: 'LB kết thúc TLS rồi gọi vào trong.' },
-        { txt: 'Hàng triệu gói UDP mỗi giây cho máy chủ game.', yes: false, why: 'Cần nhanh, không cần hiểu nội dung.' }] }] },
+        { txt: 'Chia kết nối PostgreSQL cho hai bản chỉ đọc.', yes: false, why: 'Đây không phải HTTP, LB chỉ cần nhìn IP và cổng.' },
+        { txt: 'Một chứng chỉ TLS cho mười server.', yes: true, why: 'LB giải mã TLS rồi mới gọi vào trong.' },
+        { txt: 'Hàng triệu gói UDP mỗi giây cho máy chủ game.', yes: false, why: 'Việc này cần nhanh và không cần hiểu nội dung.' }] }] },
     { t: 'Load balancer tí hon', s: 'Tự viết LB', g: 'm', d: [`
 Toàn bộ ý tưởng nằm gọn trong một vòng lặp: lấy server kế tiếp, gọi thử, hỏng thì sang server sau. «open_shop» là hàm phụ mở một server nhỏ trên máy bạn, có sẵn trong bản sao chép.`, python({ title: 'Lần lượt, bỏ qua server chết', run: 'A B A B' })`
 from itertools import cycle
@@ -445,9 +445,9 @@ Mẹo quan trọng nhất là đặt **tên tệp theo nội dung**, như «app.
 ! Đừng để CDN cache trang có thông tin riêng. Trang cá nhân phải có «Cache-Control: private, no-store».`],
       v: ['net', { title: 'Khách ở Hà Nội, server gốc ở California', nodes: { u: [-210, 60, 'phone', 'Khách 1'], v: [-150, -90, 'phone', 'Khách 2'], c: [10, 10, 'server', 'CDN Hà Nội', '#fbe3d3'], o: [210, -50, 'server', 'Server gốc'] }, links: ['u-c', 'v-c', 'c-o'], frames: [
         { p: [['u>c', 'logo.png?', 'ask']], hot: 'c', run: ['u-c'], n: 'Khách 1 hỏi CDN ở ngay trong thành phố.', kv: [['Mất', '5 ms'], ['CDN giữ', 'chưa có gì']] },
-        { p: [['c>o', 'logo.png?', 'ask']], hot: 'o', run: ['c-o'], n: '**Miss**: CDN phải sang California lấy.', kv: [['Mất', '205 ms', 1], ['CDN giữ', 'chưa có gì']] },
-        { p: [['u', 'logo.png', 'ans']], hot: 'c', run: ['u-c'], n: 'Trả cho khách 1 và giữ lại một bản.', kv: [['Mất', '205 ms'], ['CDN giữ', 'logo.png', 1]] },
-        { p: [['v', 'logo.png', 'safe']], hot: 'c v', run: ['v-c'], n: '**Hit**: khách 2 nhận ngay. Server gốc không hề biết có khách này.', kv: [['Mất', '5 ms', 1], ['CDN giữ', 'logo.png']] }] }] },
+        { p: [['c>o', 'logo.png?', 'ask']], hot: 'o', run: ['c-o'], n: '**Miss**: CDN chưa có nên phải sang California lấy.', kv: [['Mất', '205 ms', 1], ['CDN giữ', 'chưa có gì']] },
+        { p: [['u', 'logo.png', 'ans']], hot: 'c', run: ['u-c'], n: 'CDN trả cho khách 1 và giữ lại một bản.', kv: [['Mất', '205 ms'], ['CDN giữ', 'logo.png', 1]] },
+        { p: [['v', 'logo.png', 'safe']], hot: 'c v', run: ['v-c'], n: '**Hit**: khách 2 nhận được ngay, còn server gốc không hề biết có khách này.', kv: [['Mất', '5 ms', 1], ['CDN giữ', 'logo.png']] }] }] },
     { t: 'Anycast: một địa chỉ, nhiều nơi', s: 'Anycast', g: 'c', d: [`
 «1.1.1.1» có mặt ở hàng trăm thành phố mà vẫn chỉ là **một** địa chỉ IP. Làm được vậy là nhờ nhiều nơi cùng **báo một prefix** qua BGP. Mỗi mạng tự chọn đường “gần” nhất, nên khách ở đâu thì tới nơi gần đó.
 
@@ -456,13 +456,13 @@ Kỹ thuật này gọi là **anycast**. DNS root, CDN và các dịch vụ ch�
 “Gần” ở đây là gần **theo đường BGP** chứ không phải theo cây số. Thỉnh thoảng khách ở Hà Nội lại được dẫn sang Singapore, vì hợp đồng giữa các nhà mạng là như vậy.`, from(rfcs(4786, 'BCP 126, anycast', 9111, 'cache của HTTP'), links('https://www.cloudflare.com/learning/cdn/glossary/anycast-network/', 'Cloudflare: anycast', 'https://nginx.org/en/docs/http/load_balancing.html', 'nginx: load balancing'))],
       v: ['net', { title: 'Cùng hỏi 1.1.1.1', nodes: { a: [-210, -70, 'phone', 'Hà Nội'], b: [-210, 84, 'phone', 'Paris'], h: [150, -110, 'db', '1.1.1.1 Hà Nội'], s: [206, 0, 'db', '1.1.1.1 Singapore'], p: [150, 110, 'db', '1.1.1.1 Paris'], m: [-20, 0, 'cloud', 'BGP'] }, links: ['a-m', 'b-m', 'm-h', 'm-s', 'm-p'], modes: [
         { name: 'Mọi nơi khoẻ', frames: [{ run: ['a-m', 'm-h', 'b-m', 'm-p'], hot: 'h p', n: 'Mỗi người tới nơi gần mình. Hai người dùng cùng một địa chỉ mà gặp hai máy khác nhau.' }] },
-        { name: 'Hà Nội hỏng', frames: [{ run: ['a-m', 'm-s', 'b-m', 'm-p'], cut: ['m-h'], dim: 'h', hot: 's p', n: 'Hà Nội ngừng báo prefix. BGP dẫn khách sang Singapore, không ai phải đổi gì.' }] }] }] }],
+        { name: 'Hà Nội hỏng', frames: [{ run: ['a-m', 'm-s', 'b-m', 'm-p'], cut: ['m-h'], dim: 'h', hot: 's p', n: 'Hà Nội ngừng báo prefix, BGP dẫn khách sang Singapore, và không ai phải đổi gì.' }] }] }] }],
   quiz: [
-    { q: 'Health check để làm gì?', a: ['Đo tốc độ mạng', 'Tự rút server hỏng khỏi danh sách', 'Kiểm tra virus'], c: 1, w: 'Khách không bị đưa vào server đã chết.' },
-    { q: 'Muốn chia theo đường dẫn /api và /anh cần LB loại nào?', a: ['Tầng 4', 'Tầng 7'], c: 1, w: 'Phải đọc được HTTP.' },
-    { q: 'Vì sao CDN làm trang nhanh hơn?', a: ['Vì có RTT ngắn hơn tới khách', 'Vì nén ảnh', 'Vì bỏ TLS'], c: 0, w: 'Bản sao ở gần nên mỗi lượt đi về ngắn lại.' },
-    { q: 'Anycast hoạt động nhờ giao thức nào?', a: ['DHCP', 'BGP', 'ARP'], c: 1, w: 'Nhiều nơi cùng báo một prefix.' },
-    { q: 'Server chặn IP nào gọi quá 100 lượt mỗi phút. Đặt load balancer tầng 7 ở trước xong thì mọi khách đều bị chặn. Vì sao?', a: ['Load balancer gửi trùng yêu cầu', 'Server thấy mọi khách chung một IP, là IP của load balancer', 'Health check gọi quá nhiều'], c: 1, w: 'Địa chỉ thật nằm trong «X-Forwarded-For». Đọc phần do load balancer của bạn thêm vào, đừng tin phần khách tự gửi.' }]
+    { q: 'Health check để làm gì?', a: ['Đo tốc độ mạng', 'Tự rút server hỏng khỏi danh sách', 'Kiểm tra virus'], c: 1, w: 'Nhờ vậy khách không bị đưa vào một server đã chết.' },
+    { q: 'Muốn chia theo đường dẫn /api và /anh cần LB loại nào?', a: ['Tầng 4', 'Tầng 7'], c: 1, w: 'Muốn thấy đường dẫn thì phải đọc được HTTP.' },
+    { q: 'Vì sao CDN làm trang nhanh hơn?', a: ['Vì có RTT ngắn hơn tới khách', 'Vì nén ảnh', 'Vì bỏ TLS'], c: 0, w: 'Bản sao ở gần nên mỗi lượt đi về đều ngắn lại.' },
+    { q: 'Anycast hoạt động nhờ giao thức nào?', a: ['DHCP', 'BGP', 'ARP'], c: 1, w: 'Nhiều nơi cùng báo một prefix qua BGP.' },
+    { q: 'Server chặn IP nào gọi quá 100 lượt mỗi phút. Sau khi đặt load balancer tầng 7 ở trước thì mọi khách đều bị chặn. Vì sao?', a: ['Load balancer gửi trùng yêu cầu', 'Server thấy mọi khách chung một IP, là IP của load balancer', 'Health check gọi quá nhiều'], c: 1, w: 'Địa chỉ thật nằm trong «X-Forwarded-For». Bạn đọc phần do load balancer của mình thêm vào, đừng tin phần khách tự gửi.' }]
 },
 {
   id: 'container', name: 'Mạng container', sum: 'Tự dựng mạng của Docker bằng vài lệnh Linux, rồi nhìn sang Kubernetes.',
@@ -479,9 +479,9 @@ Khi bạn gõ «docker run -p 8080:80», Docker chỉ thêm một luật **đổ
 
 ! Container không phải máy ảo. Nó là một chương trình bình thường của máy chủ, chỉ được cho nhìn thấy một bộ mạng và một bộ tệp riêng. Vì vậy «localhost» trong container là **chính container đó**, không phải máy chủ.`],
       v: ['net', { title: 'Một máy chủ, hai container', size: [92, 72], walls: [[56, 8, 330, 260, 'Máy chủ', C.stone]], nodes: { i: [-236, -84, 'cloud', 'Internet'], h: [-84, -20, 'router', 'NAT'], b: [54, 40, 'switch', 'bridge'], a: [150, -56, 'server', 'web'], d: [200, 66, 'db', 'data'] }, links: ['i-h', 'h-b', 'b-a', 'b-d'], frames: [
-        { p: [['a>b', 'tới data', 'eth']], run: ['b-a', 'b-d'], hot: 'd', n: '**Container với container**: qua bridge, không ra khỏi máy.', kv: [['Nguồn', '172.17.0.2'], ['Đích', '172.17.0.3']] },
-        { p: [['h>i', 'từ IP máy chủ', 'ask']], run: ['i-h', 'h-b', 'b-a'], hot: 'h', n: '**Ra Internet**: NAT thay địa chỉ nguồn bằng IP của máy chủ.', kv: [['Nguồn', '172.17.0.2 → 203.0.113.10', 1], ['Đích', '198.51.100.7']] },
-        { p: [['i>h', 'tới :8080', 'ans']], run: ['i-h', 'h-b', 'b-a'], hot: 'a', n: '**Từ ngoài vào**: luật «-p 8080:80» đổi **đích** thành container web.', kv: [['Nguồn', '198.51.100.9'], ['Đích', '203.0.113.10:8080 → 172.17.0.2:80', 1]] }] }] },
+        { p: [['a>b', 'tới data', 'eth']], run: ['b-a', 'b-d'], hot: 'd', n: '**Container với container** đi qua bridge, không ra khỏi máy.', kv: [['Nguồn', '172.17.0.2'], ['Đích', '172.17.0.3']] },
+        { p: [['h>i', 'từ IP máy chủ', 'ask']], run: ['i-h', 'h-b', 'b-a'], hot: 'h', n: '**Ra Internet** thì NAT thay địa chỉ nguồn bằng IP của máy chủ.', kv: [['Nguồn', '172.17.0.2 → 203.0.113.10', 1], ['Đích', '198.51.100.7']] },
+        { p: [['i>h', 'tới :8080', 'ans']], run: ['i-h', 'h-b', 'b-a'], hot: 'a', n: '**Từ ngoài vào** thì luật «-p 8080:80» đổi **đích** thành container web.', kv: [['Nguồn', '198.51.100.9'], ['Đích', '203.0.113.10:8080 → 172.17.0.2:80', 1]] }] }] },
     { t: 'Lab: tự làm “docker run -p”', s: 'Lab: docker tự chế', g: 'm', d: [`
 Lab này không cần cài Docker. Nó tạo bridge, hai “container”, rồi mở cổng 8080 bằng một luật NAT:`, bash({ title: 'Container tự chế', solo: 1, run: 'data gọi web: Chào từ web\nmở cổng 8080: Chào từ web' })`
 sudo ip link add shop0 type bridge
@@ -537,10 +537,10 @@ Kubernetes chạy container trên nhiều máy. Nó đặt ra một luật đơn
 
 Ingress vẫn dùng được nhưng không được phát triển thêm nữa, riêng bộ **ingress-nginx** của cộng đồng đã ngừng bảo trì từ tháng 3/2026. Vì vậy dự án mới nên dùng Gateway API.`],
       v: ['net', { title: 'Từ ngoài vào một Pod', size: [88, 68], nodes: { i: [-232, -70, 'cloud', 'Internet'], g: [-112, 0, 'lb', 'Gateway'], s: [16, 0, 'shop', 'Service'], a: [96, -116, 'server', '10.4.1.7'], b: [226, 0, 'server', '10.4.2.3'], c: [96, 116, 'server', '10.4.2.9'] }, links: ['i-g', 'g-s', 's-a', 's-b', 's-c'], frames: [
-        { p: [['i>g', 'tiembanh.example', 'eth']], run: ['i-g'], hot: 'g', n: 'Gateway nhận HTTPS, xem tên miền và đường dẫn.' },
-        { p: [['g>s', 'web:80', 'eth']], run: ['g-s'], hot: 's', n: 'Chuyển tới Service «web». Địa chỉ này không đổi dù Pod thay liên tục.' },
+        { p: [['i>g', 'tiembanh.example', 'eth']], run: ['i-g'], hot: 'g', n: 'Gateway nhận HTTPS rồi xem tên miền và đường dẫn.' },
+        { p: [['g>s', 'web:80', 'eth']], run: ['g-s'], hot: 's', n: 'Gateway chuyển tới Service «web». Địa chỉ này không đổi dù Pod thay liên tục.' },
         { p: [['s>b', '10.4.2.3', 'eth']], run: ['s-b'], hot: 'b', n: 'Service chọn một Pod còn sống.' },
-        { cut: ['s-b'], dim: 'b', run: ['s-a', 's-c'], hot: 'a c', n: 'Pod đó bị thay. Danh sách phía sau Service tự cập nhật, bên gọi không biết gì.' }] }] },
+        { cut: ['s-b'], dim: 'b', run: ['s-a', 's-c'], hot: 'a c', n: 'Pod đó bị thay. Danh sách phía sau Service tự cập nhật nên bên gọi không biết gì.' }] }] },
     { t: 'VXLAN: mạng ảo trên mạng thật', s: 'VXLAN', g: 'c', d: [`
 Pod ở máy 1 gọi Pod ở máy 2, nhưng router ở giữa không hề biết dải IP của Pod. Một cách giải quyết là **bọc**, tức là lấy cả frame của Pod bỏ vào một gói UDP giữa hai máy thật. Đó là **VXLAN**, dùng cổng UDP 4789.
 
@@ -558,11 +558,11 @@ Lớp bọc tốn khoảng **50 byte**, nên MTU bên trong phải là 1.450. Qu
         ['IP', 36, '10.4.1.7 → 10.4.2.3', 'Lớp trong: IP của hai Pod.', 'ip', '20 byte', 'IP của Pod'],
         ['Dữ liệu', 36, 'HTTP', 'Thứ ứng dụng thật sự gửi.', 'data', 'tối đa 1.430 byte']] }] }],
   quiz: [
-    { q: 'Thứ gì cho container một card mạng và bảng định tuyến riêng?', a: ['Máy ảo', 'Network namespace', 'VLAN'], c: 1, w: 'Chính là «ip netns» trong các lab.' },
-    { q: '«docker run -p 8080:80» thực chất là gì?', a: ['Mở thêm một card mạng', 'Một luật NAT đổi địa chỉ đích', 'Một VPN'], c: 1, w: 'Ai tới 8080 thì chuyển vào cổng 80 của container.' },
-    { q: 'Vì sao cần Service trong Kubernetes?', a: ['Vì IP của Pod hay đổi', 'Vì Pod không có IP', 'Để mã hoá'], c: 0, w: 'Service cho một địa chỉ và một tên ổn định.' },
-    { q: 'Mặc định trong Kubernetes, Pod nào gọi được Pod nào?', a: ['Chỉ cùng máy', 'Mọi Pod gọi được nhau', 'Không ai gọi được ai'], c: 1, w: 'Muốn chặn phải viết NetworkPolicy.' },
-    { q: 'App trong container gọi «localhost:5432», còn PostgreSQL chạy ở container bên cạnh. Kết quả là «Connection refused». Vì sao?', a: ['PostgreSQL chưa mở cổng ra ngoài máy chủ', '«localhost» là chính container của app, ở đó không có PostgreSQL', 'Hai container không bao giờ gọi được nhau'], c: 1, w: 'Mỗi container có loopback riêng. Phải gọi bằng tên hoặc IP của container kia, đi qua bridge.' }]
+    { q: 'Nhờ đâu container có card mạng và bảng định tuyến riêng?', a: ['Máy ảo', 'Network namespace', 'VLAN'], c: 1, w: 'Đây chính là «ip netns» mà bạn dùng trong các lab.' },
+    { q: '«docker run -p 8080:80» thực chất là gì?', a: ['Mở thêm một card mạng', 'Một luật NAT đổi địa chỉ đích', 'Một VPN'], c: 1, w: 'Ai tới cổng 8080 thì được chuyển vào cổng 80 của container.' },
+    { q: 'Vì sao cần Service trong Kubernetes?', a: ['Vì IP của Pod hay đổi', 'Vì Pod không có IP', 'Để mã hoá'], c: 0, w: 'Service cho bạn một địa chỉ và một tên không thay đổi.' },
+    { q: 'Mặc định trong Kubernetes, Pod nào gọi được Pod nào?', a: ['Chỉ cùng máy', 'Mọi Pod gọi được nhau', 'Không ai gọi được ai'], c: 1, w: 'Muốn chặn thì bạn phải viết NetworkPolicy.' },
+    { q: 'App trong container gọi «localhost:5432», còn PostgreSQL chạy ở container bên cạnh. Kết quả là «Connection refused». Vì sao?', a: ['PostgreSQL chưa mở cổng ra ngoài máy chủ', '«localhost» là chính container của app, ở đó không có PostgreSQL', 'Hai container không bao giờ gọi được nhau'], c: 1, w: 'Mỗi container có loopback riêng. Bạn phải gọi bằng tên hoặc IP của container kia, đi qua bridge.' }]
 },
 {
   id: 'giam-sat', name: 'Tự động hoá và giám sát', sum: 'Mạng viết bằng code, và biết hỏng trước khi khách gọi điện.',
@@ -577,8 +577,8 @@ Theo kiểu cũ, mỗi thiết bị tự làm cả hai, và bạn phải đăng 
 
 ~ Ở hãng xe đời cũ, tài xế nào tự chọn đường nấy. Hãng đời mới có tổng đài điều phối, tài xế chỉ lái, muốn đổi tuyến thì báo một chỗ là đủ.`],
       v: ['net', { title: 'Đổi luật cho ba switch', nodes: { c: [0, -120, 'pc', 'Bộ điều khiển', '#fbe3d3'], a: [-190, 56, 'switch', 'Switch 1'], b: [0, 96, 'switch', 'Switch 2'], d: [190, 56, 'switch', 'Switch 3'] }, links: ['c-a', 'c-b', 'c-d', 'a-b', 'b-d'], modes: [
-        { name: 'Kiểu cũ', frames: [{ cut: ['c-a', 'c-b', 'c-d'], dim: 'c', tag: { a: ['gõ tay', 'amber'], b: ['gõ tay', 'amber'], d: ['quên!', 'bad'] }, n: 'Đăng nhập từng máy, gõ cùng một thứ ba lần. Quên một máy là mạng chạy lệch.' }] },
-        { name: 'SDN', frames: [{ run: ['c-a', 'c-b', 'c-d'], hot: 'c', p: [['c>a', 'luật mới', 'ask'], ['c>b', 'luật mới', 'ask'], ['c>d', 'luật mới', 'ask']], n: 'Khai báo một lần ở bộ điều khiển. Các switch chỉ còn việc chuyển gói.' }] }] }] },
+        { name: 'Kiểu cũ', frames: [{ cut: ['c-a', 'c-b', 'c-d'], dim: 'c', tag: { a: ['gõ tay', 'amber'], b: ['gõ tay', 'amber'], d: ['quên!', 'bad'] }, n: 'Bạn đăng nhập từng máy và gõ cùng một cấu hình ba lần. Quên một máy là mạng chạy lệch.' }] },
+        { name: 'SDN', frames: [{ run: ['c-a', 'c-b', 'c-d'], hot: 'c', p: [['c>a', 'luật mới', 'ask'], ['c>b', 'luật mới', 'ask'], ['c>d', 'luật mới', 'ask']], n: 'Bạn khai báo một lần ở bộ điều khiển, còn các switch chỉ việc chuyển gói.' }] }] }] },
     { t: 'Hạ tầng viết bằng code', s: 'Hạ tầng dạng code', g: 'k', d: [`
 Bấm chuột trên trang quản trị thì nhanh, nhưng sáu tháng sau không ai nhớ đã bấm những gì. **Hạ tầng dạng code** ghi mọi thứ vào tệp và để trong Git, nhờ vậy có lịch sử, có người duyệt, và dựng lại được khi cần.
 
@@ -592,9 +592,9 @@ resource "aws_vpc_security_group_ingress_rule" "db" {
 }`, `
 Trước khi «apply», bạn luôn đọc kỹ «terraform plan», nhất là những dòng có chữ **destroy** và **replace**.`],
       v: ['tabs', { title: 'plan rồi mới apply', tabs: [
-        { name: 'Muốn có', s: { k: 0 }, n: 'Tệp trong Git nói: ba subnet, cổng 443 mở.' },
-        { name: 'Đang có', s: { k: 1 }, n: 'Ngoài thực tế: hai subnet, và ai đó đã mở tay cổng 22.' },
-        { name: 'plan', s: { k: 2 }, n: 'Khác nhau hai chỗ: **thêm** một subnet, **gỡ** cổng 22. Đọc, gật đầu, rồi mới «apply».' }] }] },
+        { name: 'Muốn có', s: { k: 0 }, n: 'Tệp trong Git mô tả ba subnet và mở cổng 443.' },
+        { name: 'Đang có', s: { k: 1 }, n: 'Ngoài thực tế chỉ có hai subnet, và ai đó đã mở tay cổng 22.' },
+        { name: 'plan', s: { k: 2 }, n: 'Hai bên khác nhau ở hai điểm nên plan đề nghị **thêm** một subnet và **gỡ** cổng 22. Bạn đọc kỹ, thấy đúng rồi mới «apply».' }] }] },
     { t: 'Đo gì', s: 'Đo gì', g: 't', d: [`
 Đợi khách gọi điện mới biết hỏng thì đã muộn, nhưng đo hết mọi thứ rồi không ai xem cũng vô ích. Chỉ vài con số dưới đây là đủ để biết người dùng **có đang gặp khó không**, và khó **vì đâu**.`, grid('Con số|Cho biết', [
         ['Độ trễ p50, p95, p99', 'Người dùng điển hình và người dùng kém may mắn'],
@@ -612,10 +612,10 @@ print(f"trung bình {mean(ms):.0f} ms")
 print(f"p50 {cuts[49]:.0f} ms")
 print(f"p95 {cuts[94]:.0f} ms")`],
       v: ['tabs', { title: '100 yêu cầu', tabs: [
-        { name: 'Từng yêu cầu', s: { k: 0 }, n: '90 yêu cầu mất 50 ms, 10 yêu cầu mất 2 giây.' },
-        { name: 'Trung bình', s: { k: 1 }, n: '**245 ms**. Không một ai thật sự gặp con số này.' },
-        { name: 'p50', s: { k: 2 }, n: '**50 ms**: người ở giữa hàng thấy nhanh.' },
-        { name: 'p95', s: { k: 3 }, n: '**2.000 ms**: số này mới cho thấy có chuyện.' }] }] },
+        { name: 'Từng yêu cầu', s: { k: 0 }, n: 'Có 90 yêu cầu mất 50 ms và 10 yêu cầu mất 2 giây.' },
+        { name: 'Trung bình', s: { k: 1 }, n: 'Trung bình là **245 ms**, mà không một ai thật sự gặp con số này.' },
+        { name: 'p50', s: { k: 2 }, n: 'p50 là **50 ms**, tức là người ở giữa hàng thấy nhanh.' },
+        { name: 'p95', s: { k: 3 }, n: 'p95 là **2.000 ms**, và con số này mới cho thấy có chuyện.' }] }] },
     { t: 'Lấy số từ đâu, và khi nào thì báo', s: 'Nguồn số và cảnh báo', g: 'k', d: [`
 Số liệu có thể lấy từ bốn nguồn:
 
@@ -625,15 +625,15 @@ Số liệu có thể lấy từ bốn nguồn:
 - **Kiểm tra từ ngoài** là đặt một máy ở nơi khác, cứ mỗi phút mở trang của bạn như khách thật. Cách này rẻ và đáng làm nhất.
 
 Một cảnh báo tốt có ba điều kiện: **người dùng đang bị ảnh hưởng**, **cần người xử lý ngay**, và **có hướng dẫn phải làm gì**. Nếu báo quá nhiều thì sau một tuần không ai đọc nữa.`, from(rfcs(7426, 'SDN', 7011, 'IPFIX'), links('https://sre.google/sre-book/monitoring-distributed-systems/', 'Google SRE: giám sát', 'https://developer.hashicorp.com/terraform/intro', 'Terraform'))],
-      v: ['sorter', { title: 'Có nên gọi người dậy lúc 3 giờ sáng?', ask: 'Cảnh báo này đáng gọi ngay?', yes: 'Gọi ngay', no: 'Để sáng mai', items: [
+      v: ['sorter', { title: 'Có nên gọi người dậy lúc 3 giờ sáng?', ask: 'Cảnh báo này có đáng gọi ngay không?', yes: 'Gọi ngay', no: 'Để sáng mai', items: [
         { txt: '20% khách đặt bánh gặp lỗi trong 5 phút qua.', yes: true, why: 'Khách đang bị ảnh hưởng và cần xử lý ngay.' },
-        { txt: 'CPU một app server lên 85%.', yes: false, why: 'Khách chưa thấy gì. Ghi lại để xem ban ngày.' },
-        { txt: 'Chứng chỉ còn 12 ngày.', yes: false, why: 'Cần làm, nhưng không phải lúc 3 giờ sáng.' },
+        { txt: 'CPU một app server lên 85%.', yes: false, why: 'Khách chưa thấy gì, nên chỉ cần ghi lại để xem ban ngày.' },
+        { txt: 'Chứng chỉ còn 12 ngày.', yes: false, why: 'Việc này cần làm, nhưng không phải lúc 3 giờ sáng.' },
         { txt: 'Trang không mở được từ mọi điểm kiểm tra bên ngoài.', yes: true, why: 'Không ai vào được cả.' }] }] }],
   quiz: [
-    { q: 'Control plane làm gì?', a: ['Chuyển gói thật nhanh', 'Quyết định gói nên đi đâu', 'Cấp điện'], c: 1, w: 'Chuyển gói là việc của data plane.' },
-    { q: 'p95 là 2 giây nghĩa là gì?', a: ['Trung bình 2 giây', '95% yêu cầu nhanh hơn 2 giây, 5% chậm hơn', '95 yêu cầu bị lỗi'], c: 1, w: 'Nó cho thấy phần đuôi mà trung bình che mất.' },
-    { q: 'Trước khi «terraform apply» phải làm gì?', a: ['Khởi động lại máy', 'Đọc kỹ plan, nhất là dòng destroy', 'Xoá Git'], c: 1, w: 'Plan cho biết chính xác sẽ đổi gì.' },
-    { q: 'Mỗi lần mở trang app gọi 50 API, API nào cũng có p99 là 2 giây. Cứ mười lần mở trang thì khoảng mấy lần dính ít nhất một API chậm hơn 2 giây?', a: ['Gần như không lần nào', 'Khoảng 4 lần', 'Cả mười lần'], c: 1, w: 'Khả năng cả 50 đều nhanh là 0,99 mũ 50, chừng 60%. Còn lại 40% là có một cái chậm. Càng gọi nhiều, phần “1%” càng thành chuyện thường.' },
-    { q: 'Đêm qua có người mở tay cổng 22 trên trang quản trị cloud. Hạ tầng quản lý bằng Terraform. Sáng nay chạy «plan» thì thấy gì?', a: ['Không thấy gì', 'Đề nghị gỡ cổng 22, vì thực tế khác với tệp trong Git', 'Terraform tự thêm cổng 22 vào tệp'], c: 1, w: 'Tệp trong Git là chuẩn. Muốn giữ thay đổi thì phải ghi vào tệp, có người duyệt.' }]
+    { q: 'Control plane làm gì?', a: ['Chuyển gói thật nhanh', 'Quyết định gói nên đi đâu', 'Cấp điện'], c: 1, w: 'Còn chuyển gói thật nhanh là việc của data plane.' },
+    { q: 'p95 là 2 giây nghĩa là gì?', a: ['Trung bình 2 giây', '95% yêu cầu nhanh hơn 2 giây, 5% chậm hơn', '95 yêu cầu bị lỗi'], c: 1, w: 'Con số này cho thấy phần đuôi mà trung bình che mất.' },
+    { q: 'Trước khi «terraform apply» phải làm gì?', a: ['Khởi động lại máy', 'Đọc kỹ plan, nhất là dòng destroy', 'Xoá Git'], c: 1, w: 'Plan cho biết chính xác sẽ có gì thay đổi.' },
+    { q: 'Mỗi lần mở trang app gọi 50 API, API nào cũng có p99 là 2 giây. Cứ mười lần mở trang thì khoảng mấy lần dính ít nhất một API chậm hơn 2 giây?', a: ['Gần như không lần nào', 'Khoảng 4 lần', 'Cả mười lần'], c: 1, w: 'Khả năng cả 50 API đều nhanh là 0,99 mũ 50, chừng 60%. Còn lại 40% là có ít nhất một API chậm. Càng gọi nhiều thì phần “1%” càng thành chuyện thường.' },
+    { q: 'Đêm qua có người mở tay cổng 22 trên trang quản trị cloud, trong khi hạ tầng được quản lý bằng Terraform. Sáng nay chạy «plan» thì thấy gì?', a: ['Không thấy gì', 'Đề nghị gỡ cổng 22, vì thực tế khác với tệp trong Git', 'Terraform tự thêm cổng 22 vào tệp'], c: 1, w: 'Tệp trong Git là chuẩn. Muốn giữ thay đổi này thì bạn phải ghi vào tệp và có người duyệt.' }]
 });

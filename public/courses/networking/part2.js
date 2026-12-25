@@ -11,13 +11,13 @@ Tầng dưới cùng biến bit thành tín hiệu: điện trong dây đồng, 
         ['Quang đơn mode', '10 tới 400 Gbps và hơn', 'Hàng chục km', 'Giữa các toà nhà, nhà mạng']]), `
 Với dây đồng, quá 100 m thì tín hiệu yếu dần và lỗi nhiều hơn. Muốn đi xa hơn, bạn phải đặt thêm switch ở giữa hoặc chuyển sang cáp quang.`],
       v: ['decide', { title: 'Chọn dây cho tiệm', nodes: {
-        start: { q: 'Đoạn dây dài hơn 100 m?', y: 'far', n: 'near' },
-        far: { q: 'Dài hơn khoảng nửa cây số, hoặc sang toà nhà khác ở xa?', y: 'sm', n: 'mm' },
-        sm: { r: 'Quang đơn mode', d: 'Chạy được hàng chục km. Nhà mạng kéo tới tiệm cũng bằng loại này.' },
-        mm: { r: 'Quang đa mode', d: 'Vài trăm mét, thiết bị hai đầu rẻ hơn đơn mode.' },
+        start: { q: 'Đoạn dây có dài hơn 100 m không?', y: 'far', n: 'near' },
+        far: { q: 'Đoạn dây có dài hơn khoảng nửa cây số, hoặc sang một toà nhà khác ở xa không?', y: 'sm', n: 'mm' },
+        sm: { r: 'Quang đơn mode', d: 'Loại này chạy được hàng chục km. Nhà mạng kéo tới tiệm cũng bằng loại này.' },
+        mm: { r: 'Quang đa mode', d: 'Loại này đi được vài trăm mét, và thiết bị hai đầu rẻ hơn đơn mode.' },
         near: { q: 'Cần tới 10 Gbps?', y: 'c6a', n: 'c5e' },
-        c6a: { r: 'Cat6a', d: 'Giữ được 10 Gbps đủ 100 m. Đoạn ngắn thì Cat6 cũng đạt.' },
-        c5e: { r: 'Cat5e hoặc Cat6', d: 'Đủ cho 1 Gbps. Đi dây mới trong tường thì nên chọn Cat6 trở lên, vì công kéo dây đắt hơn dây.' } } }] },
+        c6a: { r: 'Cat6a', d: 'Cáp này giữ được 10 Gbps đủ 100 m. Nếu đoạn dây ngắn thì Cat6 cũng đạt.' },
+        c5e: { r: 'Cat5e hoặc Cat6', d: 'Cáp này đủ cho 1 Gbps. Nếu đi dây mới trong tường thì bạn nên chọn Cat6 trở lên, vì công kéo dây đắt hơn dây.' } } }] },
     { t: 'Địa chỉ MAC', s: 'Địa chỉ MAC', g: 'k', d: [`
 Mỗi card mạng có một **địa chỉ MAC** dài 48 bit, viết thành sáu cặp hex như «3c:22:fb:12:34:56». Trong một mạng cục bộ, frame được giao theo địa chỉ này.
 
@@ -30,8 +30,8 @@ Mỗi card mạng có một **địa chỉ MAC** dài 48 bit, viết thành sáu
 Có thể bạn thắc mắc đã có IP rồi sao còn cần MAC. IP cho biết **đích cuối cùng**, còn MAC chỉ ra thiết bị nhận ở **chặng này**, và nó có sẵn từ lúc máy chưa có IP. Nhờ tách đôi như vậy, cùng một gói IP đi được qua Wi-Fi, dây đồng rồi cáp quang, mỗi chặng giao theo cách riêng. Khi gói đã ra khỏi router đầu tiên thì không ai còn thấy địa chỉ MAC của bạn nữa.`],
       v: ['tabs', { title: 'Đọc một địa chỉ MAC', tabs: [
         { name: 'Card thật', s: { a: '3c:22:fb', b: '12:34:56', t: 'Hãng' }, n: 'Nửa đầu là mã hãng, nửa sau là số riêng của card.' },
-        { name: 'Ngẫu nhiên', s: { a: 'da:a1:19', b: '7e:02:c4', t: 'Tự đặt' }, n: 'Chữ số thứ hai là **2, 6, a** hoặc **e** thì địa chỉ do phần mềm tự đặt, không phải của hãng.' },
-        { name: 'Broadcast', s: { a: 'ff:ff:ff', b: 'ff:ff:ff', t: 'Mọi máy' }, n: 'Cả 48 bit đều là 1. Máy nào nhận được cũng phải đọc.' }] }] },
+        { name: 'Ngẫu nhiên', s: { a: 'da:a1:19', b: '7e:02:c4', t: 'Tự đặt' }, n: 'Khi chữ số thứ hai là **2, 6, a** hoặc **e**, địa chỉ này do phần mềm tự đặt chứ không phải của hãng.' },
+        { name: 'Broadcast', s: { a: 'ff:ff:ff', b: 'ff:ff:ff', t: 'Mọi máy' }, n: 'Cả 48 bit đều là 1, và máy nào nhận được cũng phải đọc.' }] }] },
     { t: 'Bên trong một frame', s: 'Một frame', g: 'c', d: [`
 Một frame Ethernet có năm phần, bạn bấm vào từng ô để xem.
 
@@ -58,17 +58,17 @@ names = {0x0800: "IPv4", 0x86DD: "IPv6", 0x0806: "ARP"}
 print("đến ", dst.hex(":"))
 print("từ  ", src.hex(":"))
 print("kiểu", names[kind])`, frames: [
-        { l: [3, 4], s: { cut: 0 }, n: 'Đây là đầu của một frame thật, viết bằng hex. Chưa biết đâu là đâu.' },
-        { l: [5], s: { cut: 3 }, n: 'Cắt theo quy ước: 6 byte, 6 byte, 2 byte. Tổng 14 byte.' },
+        { l: [3, 4], s: { cut: 0 }, n: 'Đây là phần đầu của một frame thật viết bằng hex, nhìn vào chưa biết đâu là đâu.' },
+        { l: [5], s: { cut: 3 }, n: 'Ta cắt theo quy ước 6 byte, 6 byte, 2 byte, tổng cộng 14 byte.' },
         { l: [7], s: { cut: 3, on: 0 }, o: 'đến  3c:22:fb:12:34:56', n: 'Sáu byte đầu là MAC đích.' },
         { l: [8], s: { cut: 3, on: 1 }, o: 'từ   a4:83:e7:9b:01:22', n: 'Sáu byte tiếp là MAC nguồn.' },
-        { l: [6, 9], s: { cut: 3, on: 2 }, o: 'kiểu IPv4', n: '«0800» nghĩa là phần còn lại là một gói IPv4. Byte tiếp theo «45» bắt đầu bằng 4, đúng là phiên bản 4.' }] }] }],
+        { l: [6, 9], s: { cut: 3, on: 2 }, o: 'kiểu IPv4', n: '«0800» nghĩa là phần còn lại là một gói IPv4. Byte tiếp theo là «45», bắt đầu bằng 4, đúng là phiên bản 4.' }] }] }],
   quiz: [
-    { q: 'Frame bị hỏng dọc đường thì Ethernet làm gì?', a: ['Gửi lại', 'Tự sửa bằng FCS', 'Bỏ đi, không báo ai'], c: 2, w: 'FCS chỉ giúp phát hiện. Tầng trên như TCP mới lo gửi lại.' },
-    { q: 'Địa chỉ «ff:ff:ff:ff:ff:ff» dùng để làm gì?', a: ['Gửi cho router', 'Gửi cho mọi máy trong mạng cục bộ', 'Gửi cho chính mình'], c: 1, w: 'Đó là địa chỉ broadcast.' },
-    { q: 'Web server ở nước ngoài có biết MAC của máy bạn không?', a: ['Có, trong header', 'Không, router đầu tiên đã thay lớp Ethernet'], c: 1, w: 'MAC chỉ sống trong một mạng cục bộ.' },
-    { q: 'EtherType là «0x0806». Bên trong là gì?', a: ['IPv4', 'IPv6', 'ARP'], c: 2, w: 'Chương 7 nói về ARP.' },
-    { q: 'Cửa hàng đếm khách quen bằng MAC của điện thoại. Mấy năm nay số “khách mới” tăng vọt. Vì sao?', a: ['Điện thoại đời mới dùng MAC ngẫu nhiên', 'Hết địa chỉ MAC nên hãng phải dùng lại', 'Router đổi MAC của khách'], c: 0, w: 'Cùng một điện thoại nhưng hiện ra với địa chỉ khác. Đó chính là mục đích: không cho nhận ra người dùng qua card mạng.' }]
+    { q: 'Frame bị hỏng dọc đường thì Ethernet làm gì?', a: ['Gửi lại', 'Tự sửa bằng FCS', 'Bỏ đi, không báo ai'], c: 2, w: 'FCS chỉ giúp phát hiện lỗi, còn gửi lại là việc của tầng trên như TCP.' },
+    { q: 'Địa chỉ «ff:ff:ff:ff:ff:ff» dùng để làm gì?', a: ['Gửi cho router', 'Gửi cho mọi máy trong mạng cục bộ', 'Gửi cho chính mình'], c: 1, w: 'Đó là địa chỉ broadcast, máy nào trong mạng cục bộ cũng nhận.' },
+    { q: 'Web server ở nước ngoài có biết MAC của máy bạn không?', a: ['Có, trong header', 'Không, router đầu tiên đã thay lớp Ethernet'], c: 1, w: 'Địa chỉ MAC chỉ được dùng trong một mạng cục bộ.' },
+    { q: 'EtherType là «0x0806». Bên trong là gì?', a: ['IPv4', 'IPv6', 'ARP'], c: 2, w: 'Đây là giao thức giúp tìm MAC từ IP, bạn sẽ học ở chương 7.' },
+    { q: 'Cửa hàng đếm khách quen bằng MAC của điện thoại. Mấy năm nay số “khách mới” tăng vọt. Vì sao?', a: ['Điện thoại đời mới dùng MAC ngẫu nhiên', 'Hết địa chỉ MAC nên hãng phải dùng lại', 'Router đổi MAC của khách'], c: 0, w: 'Vẫn là điện thoại đó nhưng hiện ra với địa chỉ khác. Mục đích chính là không cho ai nhận ra người dùng qua card mạng.' }]
 },
 {
   id: 'switch', name: 'Switch', sum: 'Switch tự học máy nào nằm ở cổng nào mà không cần ai cấu hình.',
@@ -103,10 +103,10 @@ print(sw.receive(1, "A", "B"))
 print(sw.receive(2, "B", "A"))
 print(sw.receive(1, "A", "B"))`, frames: [
         { l: [12], s: { t: [], out: [] }, n: 'Switch bốn cổng, bảng trống.' },
-        { l: [13, 7], s: { t: ['A:1'], out: [] }, n: 'A gửi cho B từ cổng 1. Việc đầu tiên: ghi A ở cổng 1.' },
-        { l: [10], s: { t: ['A:1'], out: [2, 3, 4] }, o: '[2, 3, 4]', n: 'Chưa biết B ở đâu nên flood.' },
-        { l: [14, 7, 8, 9], s: { t: ['A:1', 'B:2'], out: [1] }, o: '[1]', n: 'B trả lời. Switch học thêm B ở cổng 2, và đã biết A nên gửi đúng cổng 1.' },
-        { l: [15, 8, 9], s: { t: ['A:1', 'B:2'], out: [2] }, o: '[2]', n: 'Lần này biết cả hai, không làm phiền ai.' }] }] },
+        { l: [13, 7], s: { t: ['A:1'], out: [] }, n: 'A gửi cho B từ cổng 1. Việc đầu tiên là ghi lại A ở cổng 1.' },
+        { l: [10], s: { t: ['A:1'], out: [2, 3, 4] }, o: '[2, 3, 4]', n: 'Switch chưa biết B ở đâu nên flood.' },
+        { l: [14, 7, 8, 9], s: { t: ['A:1', 'B:2'], out: [1] }, o: '[1]', n: 'B trả lời. Switch học thêm được B ở cổng 2, và vì đã biết A nên chỉ gửi ra cổng 1.' },
+        { l: [15, 8, 9], s: { t: ['A:1', 'B:2'], out: [2] }, o: '[2]', n: 'Lần này switch biết cả hai nên không làm phiền ai.' }] }] },
     { t: 'Hub, switch và miền broadcast', s: 'Miền broadcast', g: 'k', d: [`
 Thiết bị đời cũ tên là **hub** luôn gửi ra mọi cổng, và khi hai máy nói cùng lúc thì tín hiệu đụng nhau. Switch cho mỗi cổng một đường riêng nên hết va chạm, và người ta nói mỗi cổng là một **miền va chạm**.
 
@@ -116,14 +116,14 @@ Nhưng broadcast thì vẫn đi tới mọi máy. Nhóm máy cùng nhận một 
 
 Vì switch chỉ gửi ra đúng cổng, nên khi mở Wireshark ở máy C, bạn **không thấy** A và B nói chuyện với nhau. Bạn chỉ thấy gói của chính mình và broadcast.`],
       v: ['net', { title: 'Broadcast đi tới đâu', size: [98, 78], nodes: { a: [-212, -82, 'pc', 'Máy A'], b: [-212, 86, 'pc', 'Máy B'], s: [-92, 2, 'switch', 'Switch 1'], r: [30, 2, 'router', 'Router'], t: [132, -78, 'switch', 'Switch 2'], c: [214, 40, 'pc', 'Máy C'] }, links: ['a-s', 'b-s', 's-r', 'r-t', 't-c'], modes: [
-        { name: 'Broadcast từ A', frames: [{ p: [['b', 'broadcast', 'ask'], ['r', 'broadcast', 'ask']], hot: 'a b r s', run: ['a-s', 'b-s', 's-r'], n: 'Máy B và router đều nhận. **Router chặn lại**, nên máy C không nghe thấy gì.', kv: [['Miền broadcast', 'A, B, cổng trái của router']] }] },
-        { name: 'A gửi cho B', frames: [{ p: [['b', 'frame', 'eth']], hot: 'a b s', run: ['a-s', 'b-s'], n: 'Switch đã học B ở đâu nên chỉ B nhận.', kv: [['Nhận được', 'chỉ máy B']] }] },
-        { name: 'A gửi cho C', frames: [{ p: [['c', 'packet', 'ip']], hot: 'a s r t c', run: ['a-s', 's-r', 'r-t', 't-c'], n: 'C ở miền broadcast khác, nên phải đi qua router bằng địa chỉ IP.', kv: [['Nhận được', 'máy C, qua router']] }] }] }] }],
+        { name: 'Broadcast từ A', frames: [{ p: [['b', 'broadcast', 'ask'], ['r', 'broadcast', 'ask']], hot: 'a b r s', run: ['a-s', 'b-s', 's-r'], n: 'Máy B và router đều nhận được. **Router chặn lại**, nên máy C không nghe thấy gì.', kv: [['Miền broadcast', 'A, B, cổng trái của router']] }] },
+        { name: 'A gửi cho B', frames: [{ p: [['b', 'frame', 'eth']], hot: 'a b s', run: ['a-s', 'b-s'], n: 'Switch đã học được B ở đâu nên chỉ B nhận.', kv: [['Nhận được', 'chỉ máy B']] }] },
+        { name: 'A gửi cho C', frames: [{ p: [['c', 'packet', 'ip']], hot: 'a s r t c', run: ['a-s', 's-r', 'r-t', 't-c'], n: 'C nằm ở miền broadcast khác nên phải đi qua router bằng địa chỉ IP.', kv: [['Nhận được', 'máy C, qua router']] }] }] }] }],
   quiz: [
-    { q: 'Switch học từ ô nào của frame?', a: ['MAC đích', 'MAC nguồn', 'IP nguồn'], c: 1, w: 'Frame từ cổng 3 có MAC nguồn X thì chắc chắn X nằm phía cổng 3.' },
-    { q: 'Switch chưa biết MAC đích thì làm gì?', a: ['Bỏ frame', 'Hỏi router', 'Gửi ra mọi cổng trừ cổng vừa nhận'], c: 2, w: 'Máy đích sẽ trả lời, và switch học được nó ở đâu.' },
-    { q: 'Thiết bị nào chặn broadcast?', a: ['Hub', 'Switch thường', 'Router'], c: 2, w: 'Broadcast không đi qua router, nên mỗi cổng router là một miền broadcast.' },
-    { q: 'Mở Wireshark trên laptop cắm chung switch để xem máy tính tiền gửi gì, nhưng chỉ thấy broadcast. Vì sao?', a: ['Wireshark hỏng', 'Switch đã học máy tính tiền ở cổng nào, nên không gửi sang cổng của laptop', 'Máy tính tiền không gửi gì'], c: 1, w: 'Muốn xem thì bắt gói ngay trên máy đó, hoặc nhờ switch chép lưu lượng sang một cổng khác (port mirroring).' }]
+    { q: 'Switch học từ ô nào của frame?', a: ['MAC đích', 'MAC nguồn', 'IP nguồn'], c: 1, w: 'Frame đi vào từ cổng 3 có MAC nguồn X thì chắc chắn X nằm phía cổng 3.' },
+    { q: 'Switch chưa biết MAC đích thì làm gì?', a: ['Bỏ frame', 'Hỏi router', 'Gửi ra mọi cổng trừ cổng vừa nhận'], c: 2, w: 'Khi máy đích trả lời, switch cũng học được nó nằm ở cổng nào.' },
+    { q: 'Thiết bị nào chặn broadcast?', a: ['Hub', 'Switch thường', 'Router'], c: 2, w: 'Broadcast không đi qua được router, nên mỗi cổng router là một miền broadcast riêng.' },
+    { q: 'Bạn mở Wireshark trên laptop cắm chung switch để xem máy tính tiền gửi gì, nhưng chỉ thấy broadcast. Vì sao?', a: ['Wireshark hỏng', 'Switch đã học máy tính tiền ở cổng nào, nên không gửi sang cổng của laptop', 'Máy tính tiền không gửi gì'], c: 1, w: 'Muốn xem, bạn bắt gói ngay trên máy đó, hoặc nhờ switch chép lưu lượng sang một cổng khác (port mirroring).' }]
 },
 {
   id: 'arp', name: 'ARP và gateway', sum: 'Đã biết IP rồi thì làm sao tìm ra MAC để gửi frame.',
@@ -138,7 +138,7 @@ Chương trình chỉ biết **IP** của máy kia, nhưng muốn gửi frame th
 ~ Có thùng bánh gửi “chị Lan”, người giao đứng giữa tiệm hỏi to “Ai là Lan?”, và chỉ Lan giơ tay.`],
       v: ['net', { title: 'A muốn gửi cho B', nodes: { a: [-200, -70, 'pc', '192.168.1.10'], b: [200, -70, 'pc', '192.168.1.20'], c: [0, 104, 'pc', '192.168.1.30'], s: [0, -26, 'switch', 'Switch'] }, links: ['a-s', 's-b', 's-c'], frames: [
         { hot: 'a', n: 'A có gói cho 192.168.1.20 nhưng bảng ARP trống.', kv: [['Bảng ARP của A', 'trống']] },
-        { p: [['s>b', 'Ai là .20?', 'ask'], ['s>c', 'Ai là .20?', 'ask']], hot: 'a s', run: ['a-s', 's-b', 's-c'], n: 'A gửi **broadcast**. Switch gửi ra mọi cổng.', kv: [['MAC đích', 'ff:ff:ff:ff:ff:ff', 1], ['Bảng ARP của A', 'trống']] },
+        { p: [['s>b', 'Ai là .20?', 'ask'], ['s>c', 'Ai là .20?', 'ask']], hot: 'a s', run: ['a-s', 's-b', 's-c'], n: 'A gửi **broadcast**, và switch chuyển ra mọi cổng.', kv: [['MAC đích', 'ff:ff:ff:ff:ff:ff', 1], ['Bảng ARP của A', 'trống']] },
         { p: [['s>a', 'Là tôi: 3c:22…', 'ans']], hot: 'b', run: ['a-s', 's-b'], n: 'B nhận ra IP của mình và trả lời riêng cho A. C bỏ qua.', kv: [['MAC đích', 'của máy A', 1], ['Bảng ARP của A', 'trống']] },
         { p: [['b', 'frame', 'eth']], hot: 'a b', run: ['a-s', 's-b'], n: 'A ghi vào bảng rồi gửi frame thật. Lần sau không cần hỏi nữa, cho tới khi mục này hết hạn.', kv: [['Bảng ARP của A', '192.168.1.20 → 3c:22:fb:12:34:56', 1]] }] }] },
     { t: 'Khi máy kia ở mạng khác', s: 'Hỏi gateway', g: 'c', d: [`
@@ -164,8 +164,8 @@ def ask_who(target):
 for ip in ["192.168.1.20", "203.0.113.10"]:
     print(ip, ": hỏi MAC của", ask_who(ip))`, frames: [
         { l: [3, 4], s: { ip: '', to: '' }, n: 'Máy này là 192.168.1.10 trong mạng 192.168.1.0/24, gateway là 192.168.1.1.' },
-        { l: [7, 8], s: { ip: '.1.20', to: 'B', who: '192.168.1.20' }, o: '192.168.1.20 : hỏi MAC của 192.168.1.20', n: 'Cùng mạng: hỏi thẳng máy đó.' },
-        { l: [7, 9], s: { ip: '203.0.113.10', to: 'R', who: '192.168.1.1' }, o: '203.0.113.10 : hỏi MAC của 192.168.1.1', n: 'Khác mạng: hỏi MAC của gateway.' }] }] },
+        { l: [7, 8], s: { ip: '.1.20', to: 'B', who: '192.168.1.20' }, o: '192.168.1.20 : hỏi MAC của 192.168.1.20', n: 'Đích ở cùng mạng nên máy hỏi thẳng MAC của máy đó.' },
+        { l: [7, 9], s: { ip: '203.0.113.10', to: 'R', who: '192.168.1.1' }, o: '203.0.113.10 : hỏi MAC của 192.168.1.1', n: 'Đích ở khác mạng nên máy hỏi MAC của gateway.' }] }] },
     { t: 'Lab: xem ARP làm việc', s: 'Lab: xem ARP', g: 'm', d: [`
 Lab này dựng hai “máy” ngay trong một máy Linux. Lệnh «ip netns» tạo ra một **network namespace**, tức là một bộ mạng riêng có card, IP và bảng ARP của nó. Chương 34 sẽ giải thích kỹ, còn bây giờ bạn cứ coi mỗi namespace là một máy.
 
@@ -191,10 +191,10 @@ Trên máy thật, bạn xem bảng ARP bằng «arp -a» (macOS, Windows) hoặ
 
 ! ARP tin bất kỳ ai trả lời mà không kiểm tra gì, nên kẻ xấu trong cùng mạng có thể nhận bừa mình là router. Chương 29 sẽ nói về kiểu tấn công này.`, from(rfcs(826, 'ARP'))] }],
   quiz: [
-    { q: 'Máy A gửi gói tới server ở mạng khác. MAC đích của frame là của ai?', a: ['Server', 'Default gateway', 'Switch'], c: 1, w: 'IP đích vẫn là server, còn MAC đích là router đứng ở cửa ra.' },
-    { q: 'Vì sao câu hỏi ARP phải gửi broadcast?', a: ['Để cho nhanh', 'Vì chưa biết MAC của máy cần hỏi', 'Vì switch yêu cầu'], c: 1, w: 'Chưa biết gửi riêng cho ai thì đành hỏi cả mạng.' },
-    { q: 'Bảng ARP ghi lại điều gì?', a: ['Tên miền và IP', 'MAC và số cổng switch', 'IP và MAC'], c: 2, w: 'MAC với số cổng là bảng của switch. Tên miền với IP là việc của DNS.' },
-    { q: 'Thay router mới, vẫn đặt IP 192.168.1.1. Vài máy mất Internet một lúc rồi tự hết. Vì sao?', a: ['Router mới khởi động chậm', 'Bảng ARP của chúng còn ghi MAC của router cũ', 'IP bị trùng'], c: 1, w: 'IP giống nhau nhưng card khác nên MAC khác. Mục cũ hết hạn thì máy hỏi lại và có MAC đúng.' }]
+    { q: 'Máy A gửi gói tới server ở mạng khác. MAC đích của frame là của ai?', a: ['Server', 'Default gateway', 'Switch'], c: 1, w: 'IP đích vẫn là của server, còn MAC đích là của router đứng ở cửa ra.' },
+    { q: 'Vì sao câu hỏi ARP phải gửi broadcast?', a: ['Để cho nhanh', 'Vì chưa biết MAC của máy cần hỏi', 'Vì switch yêu cầu'], c: 1, w: 'Chưa biết phải gửi riêng cho ai nên đành hỏi cả mạng.' },
+    { q: 'Bảng ARP ghi lại điều gì?', a: ['Tên miền và IP', 'MAC và số cổng switch', 'IP và MAC'], c: 2, w: 'MAC với số cổng nằm trong bảng của switch, còn tên miền với IP là việc của DNS.' },
+    { q: 'Tiệm thay router mới và vẫn đặt IP 192.168.1.1. Vài máy mất Internet một lúc rồi tự hết. Vì sao?', a: ['Router mới khởi động chậm', 'Bảng ARP của chúng còn ghi MAC của router cũ', 'IP bị trùng'], c: 1, w: 'IP giống nhau nhưng card khác nên MAC khác. Khi mục cũ hết hạn, máy hỏi lại và nhận được MAC đúng.' }]
 },
 {
   id: 'vlan', name: 'VLAN và vòng lặp', sum: 'Chia một switch thành nhiều mạng, và tránh để frame chạy vòng mãi.',
@@ -207,7 +207,7 @@ Tiệm muốn cho khách dùng Wi-Fi mà không để họ nhìn thấy máy tí
 Máy ở VLAN 10 không gửi trực tiếp được gì cho máy ở VLAN 20, kể cả broadcast, dù cả hai cắm chung một switch. Muốn sang nhau thì phải đi qua **router**, và đó là nơi bạn đặt luật cho phép hay chặn.`],
       v: ['net', { title: 'Tách máy của tiệm và máy của khách', size: [104, 80], nodes: { a: [-204, -64, 'pc', 'Máy tính tiền', '#d5e4cf'], b: [-104, 92, 'pc', 'Máy in', '#d5e4cf'], s: [0, -40, 'switch', 'Switch'], c: [104, 92, 'phone', 'Khách 1', '#f6e2bd'], d: [204, -64, 'phone', 'Khách 2', '#f6e2bd'] }, links: ['a-s', 'b-s', 's-c', 's-d'], modes: [
         { name: 'Chưa có VLAN', frames: [{ p: [['b', 'broadcast', 'ask'], ['c', 'broadcast', 'ask'], ['d', 'broadcast', 'ask']], hot: 'a', run: ['a-s', 'b-s', 's-c', 's-d'], n: 'Máy tính tiền gửi broadcast, **khách cũng nhận được**. Khách cũng gửi được tới máy tính tiền.' }] },
-        { name: 'Chia VLAN 10 và 20', frames: [{ p: [['b', 'broadcast', 'eth']], hot: 'a b', run: ['a-s', 'b-s'], tag: { s: 'VLAN 10 | 20' }, n: 'Broadcast chỉ đi trong VLAN 10. Với khách, máy tính tiền coi như không tồn tại.' }] }] }] },
+        { name: 'Chia VLAN 10 và 20', frames: [{ p: [['b', 'broadcast', 'eth']], hot: 'a b', run: ['a-s', 'b-s'], tag: { s: 'VLAN 10 | 20' }, n: 'Broadcast chỉ đi trong VLAN 10, nên với khách thì máy tính tiền coi như không tồn tại.' }] }] }] },
     { t: 'Cổng access và cổng trunk', s: 'Access và trunk', g: 'c', d: [`
 Khi dùng VLAN, cổng của switch chia thành hai loại:
 
@@ -219,8 +219,8 @@ Thẻ này cần thiết vì cả hai VLAN đi chung một sợi dây. Nếu fra
 Số VLAN dài 12 bit, và bạn dùng được từ **1 tới 4094**.`],
       v: ['net', { title: 'Thẻ chỉ có trên trunk', size: [106, 82], nodes: { a: [-210, 56, 'pc', 'VLAN 10', '#d5e4cf'], s: [-76, -50, 'switch', 'Switch 1'], t: [76, 50, 'switch', 'Switch 2'], b: [210, -56, 'pc', 'VLAN 10', '#d5e4cf'] }, links: ['a-s', ['s-t', 'trunk'], 't-b'], frames: [
         { p: [['a>s', 'frame', 'eth']], hot: 'a', run: ['a-s'], n: 'Máy gửi frame bình thường, không có thẻ.', kv: [['Thẻ VLAN', 'không có']] },
-        { p: [['s>t', 'frame + 10', 'ask']], hot: 's', run: ['s-t'], n: 'Frame vào từ cổng access của VLAN 10, nên switch gắn thẻ **10** trước khi đưa lên trunk.', kv: [['Thẻ VLAN', '10', 1]] },
-        { p: [['b', 'frame', 'eth']], hot: 'b t', run: ['t-b'], n: 'Switch 2 đọc thẻ, chỉ gửi ra các cổng thuộc VLAN 10, và gỡ thẻ trước khi giao.', kv: [['Thẻ VLAN', 'đã gỡ']] }] }] },
+        { p: [['s>t', 'frame + 10', 'ask']], hot: 's', run: ['s-t'], n: 'Frame vào từ cổng access của VLAN 10 nên switch gắn thẻ **10** trước khi đưa lên trunk.', kv: [['Thẻ VLAN', '10', 1]] },
+        { p: [['b', 'frame', 'eth']], hot: 'b t', run: ['t-b'], n: 'Switch 2 đọc thẻ, chỉ gửi ra các cổng thuộc VLAN 10, và gỡ thẻ trước khi giao cho máy.', kv: [['Thẻ VLAN', 'đã gỡ']] }] }] },
     { t: 'Lab: hai VLAN trong Packet Tracer', s: 'Lab: Cisco', g: 'm', d: [`
 Bạn đặt một switch 2960, một router 2911 và bốn máy. Máy ở cổng «fa0/1», «fa0/2» thuộc VLAN 10 (nhân viên), còn máy ở «fa0/3», «fa0/4» thuộc VLAN 20 (khách). Cổng «gi0/1» của switch nối vào «gi0/0» của router.
 
@@ -264,17 +264,17 @@ Loại switch quản lý được thường bật sẵn STP. Còn switch rẻ ti
         { name: 'Không có STP', frames: [
           { p: [['a>s', '1 broadcast', 'ask']], hot: 'a', run: ['a-s'], n: 'Máy A gửi **một** frame broadcast.' },
           { p: [['s>t', 'bản sao', 'ask'], ['s>u', 'bản sao', 'ask']], hot: 's', run: ['s-t', 's-u'], n: 'Switch 1 flood ra hai đường.' },
-          { p: [['s>t', 'bản sao', 'bad'], ['t>u', 'bản sao', 'bad'], ['u>s', 'bản sao', 'bad']], hot: 's t u', run: ['s-t', 's-u', 'u-t'], n: 'Bản sao chạy vòng theo cả hai chiều, **không bao giờ dừng**. Mỗi broadcast mới lại thêm vào. Vài giây sau mạng nghẽn cứng.' }] },
+          { p: [['s>t', 'bản sao', 'bad'], ['t>u', 'bản sao', 'bad'], ['u>s', 'bản sao', 'bad']], hot: 's t u', run: ['s-t', 's-u', 'u-t'], n: 'Các bản sao chạy vòng theo cả hai chiều và **không bao giờ dừng**. Mỗi broadcast mới lại thêm vào, nên vài giây sau mạng nghẽn cứng.' }] },
         { name: 'Có STP', frames: [
-          { cut: ['u-t'], hot: 's', tag: { s: 'switch gốc' }, n: 'Các switch bầu Switch 1 làm gốc, rồi khoá đường giữa 3 và 2. Dây vẫn cắm, chỉ là không chuyển dữ liệu.' },
-          { p: [['t', 'bản sao', 'eth'], ['u', 'bản sao', 'eth']], cut: ['u-t'], hot: 't u', run: ['a-s', 's-t', 's-u'], n: 'Broadcast tới mỗi switch đúng một lần rồi hết.' },
-          { p: [['u>t', 'frame', 'eth']], cut: ['s-t'], run: ['s-u', 'u-t'], hot: 'u', n: 'Dây 1–2 đứt. STP mở đường dự phòng 3–2, mạng chạy tiếp.' }] }] }] }],
+          { cut: ['u-t'], hot: 's', tag: { s: 'switch gốc' }, n: 'Các switch bầu Switch 1 làm gốc rồi khoá đường giữa 3 và 2. Dây vẫn cắm, chỉ là không chuyển dữ liệu.' },
+          { p: [['t', 'bản sao', 'eth'], ['u', 'bản sao', 'eth']], cut: ['u-t'], hot: 't u', run: ['a-s', 's-t', 's-u'], n: 'Broadcast tới mỗi switch đúng một lần rồi dừng.' },
+          { p: [['u>t', 'frame', 'eth']], cut: ['s-t'], run: ['s-u', 'u-t'], hot: 'u', n: 'Dây 1–2 đứt, STP mở đường dự phòng 3–2 và mạng chạy tiếp.' }] }] }] }],
   quiz: [
-    { q: 'Hai máy khác VLAN cắm chung switch. Muốn nói chuyện thì cần gì?', a: ['Không cần gì', 'Router hoặc switch tầng 3', 'Đổi địa chỉ MAC'], c: 1, w: 'Khác VLAN là khác mạng, nên phải định tuyến.' },
-    { q: 'Thẻ 802.1Q xuất hiện ở đâu?', a: ['Trên dây nối máy tính với switch', 'Trên cổng trunk', 'Trong header IP'], c: 1, w: 'Cổng access gỡ thẻ trước khi giao cho máy.' },
-    { q: 'Vì sao vòng lặp ở tầng 2 nguy hiểm hơn ở tầng 3?', a: ['Vì tầng 2 nhanh hơn', 'Vì frame không có bộ đếm để tự bị bỏ', 'Vì switch không có điện dự phòng'], c: 1, w: 'Gói IP có TTL, đi vòng mãi cũng về 0 rồi bị bỏ. Frame thì không.' },
-    { q: 'Muốn dùng cả hai dây cùng lúc giữa hai switch thì sao?', a: ['Tắt STP', 'Gộp bằng LACP', 'Không thể'], c: 1, w: 'LACP làm hai dây trông như một, nên không có vòng.' },
-    { q: 'Máy in mới cắm vào switch, đèn sáng, IP đặt đúng dải của nhân viên, mà không máy nào của nhân viên in được. Kiểm tra gì trước?', a: ['Thay dây mạng', 'Cổng của máy in đang thuộc VLAN nào', 'Cấu hình DNS'], c: 1, w: 'Cắm chung switch không có nghĩa là chung mạng. Cổng nằm sai VLAN thì ngay cả câu hỏi ARP cũng không tới được máy in.' }]
+    { q: 'Hai máy khác VLAN cắm chung switch. Muốn nói chuyện thì cần gì?', a: ['Không cần gì', 'Router hoặc switch tầng 3', 'Đổi địa chỉ MAC'], c: 1, w: 'Khác VLAN tức là khác mạng, nên phải có thiết bị định tuyến.' },
+    { q: 'Thẻ 802.1Q xuất hiện ở đâu?', a: ['Trên dây nối máy tính với switch', 'Trên cổng trunk', 'Trong header IP'], c: 1, w: 'Cổng access gỡ thẻ ra trước khi giao frame cho máy.' },
+    { q: 'Vì sao vòng lặp ở tầng 2 nguy hiểm hơn ở tầng 3?', a: ['Vì tầng 2 nhanh hơn', 'Vì frame không có bộ đếm để tự bị bỏ', 'Vì switch không có điện dự phòng'], c: 1, w: 'Gói IP có TTL nên đi vòng mãi cũng về 0 rồi bị bỏ, còn frame thì không.' },
+    { q: 'Bạn muốn dùng cả hai dây cùng lúc giữa hai switch thì làm thế nào?', a: ['Tắt STP', 'Gộp bằng LACP', 'Không thể'], c: 1, w: 'LACP làm hai dây trông như một nên không tạo ra vòng.' },
+    { q: 'Máy in mới cắm vào switch, đèn sáng, IP đặt đúng dải của nhân viên, mà không máy nào của nhân viên in được. Bạn kiểm tra gì trước?', a: ['Thay dây mạng', 'Cổng của máy in đang thuộc VLAN nào', 'Cấu hình DNS'], c: 1, w: 'Cắm chung switch không có nghĩa là chung mạng. Khi cổng nằm sai VLAN, ngay cả câu hỏi ARP cũng không tới được máy in.' }]
 },
 {
   id: 'wifi', name: 'Wi-Fi', sum: 'Mọi máy dùng chung một khoảng không nên phải nhường nhau.',
@@ -292,8 +292,8 @@ Vì vậy Wi-Fi phải tránh va chạm từ trước, bằng cách gọi là **
 
 Cũng vì phải nhường nhau như vậy, Wi-Fi chậm hẳn khi đông người, dù máy vẫn báo sóng đầy vạch.`],
       v: ['timeline', { title: 'Hai máy cùng muốn gửi', unit: 'nhịp', keys: { run: 'Đang phát', wait: 'Nghe và chờ', other: 'ACK', block: 'Đụng nhau' }, modes: [
-        { name: 'Có chờ ngẫu nhiên', lanes: [{ n: 'An', segs: [[0, 1, 'chờ', 'wait'], [1, 3, 'phát', 'run'], [4, 1, 'ACK', 'other']] }, { n: 'Bình', segs: [[0, 5, 'chờ', 'wait'], [5, 3, 'phát', 'run'], [8, 1, 'ACK', 'other']] }], note: 'An rút trúng thời gian chờ ngắn hơn nên phát trước. Bình nghe thấy kênh bận thì đợi.' },
-        { name: 'Không chờ', lanes: [{ n: 'An', segs: [[0, 3, 'hỏng', 'block'], [3, 3, 'hỏng', 'block']] }, { n: 'Bình', segs: [[0, 3, 'hỏng', 'block'], [3, 3, 'hỏng', 'block']] }], note: 'Cả hai thấy kênh rảnh là phát ngay, đụng nhau, rồi lại phát ngay. Không ai xong việc.' }] }] },
+        { name: 'Có chờ ngẫu nhiên', lanes: [{ n: 'An', segs: [[0, 1, 'chờ', 'wait'], [1, 3, 'phát', 'run'], [4, 1, 'ACK', 'other']] }, { n: 'Bình', segs: [[0, 5, 'chờ', 'wait'], [5, 3, 'phát', 'run'], [8, 1, 'ACK', 'other']] }], note: 'An rút trúng thời gian chờ ngắn hơn nên phát trước, còn Bình nghe thấy kênh bận thì đợi.' },
+        { name: 'Không chờ', lanes: [{ n: 'An', segs: [[0, 3, 'hỏng', 'block'], [3, 3, 'hỏng', 'block']] }, { n: 'Bình', segs: [[0, 3, 'hỏng', 'block'], [3, 3, 'hỏng', 'block']] }], note: 'Cả hai cứ thấy kênh rảnh là phát ngay, đụng nhau, rồi lại phát ngay. Không ai gửi xong được.' }] }] },
     { t: 'Băng tần và kênh', s: 'Băng tần, kênh', g: 'k', d: [`
 Wi-Fi dùng ba băng tần, mỗi băng có điểm mạnh riêng:
 
@@ -303,9 +303,9 @@ Wi-Fi dùng ba băng tần, mỗi băng có điểm mạnh riêng:
 
 Mỗi băng lại chia thành các **kênh**. Ở 2,4 GHz, các kênh **chồng lên nhau**, chỉ có bộ **1, 6, 11** là tách rời. Hai tiệm cạnh nhau cùng dùng kênh 6 thì phải chia nhau tốc độ. Nhưng một tiệm dùng kênh 3, một tiệm dùng kênh 5 thì còn tệ hơn, vì hai bên không nghe rõ nhau để nhường mà vẫn làm nhiễu nhau.`],
       v: ['tabs', { title: 'Ba tiệm cạnh nhau ở 2,4 GHz', tabs: [
-        { name: 'Kênh 1, 6, 11', s: { ch: [1, 6, 11] }, n: 'Ba kênh tách rời, không ai làm phiền ai.' },
-        { name: 'Cùng kênh 6', s: { ch: [6, 6, 6] }, n: 'Trùng hẳn: ba tiệm nghe thấy nhau và **nhường nhau**, mỗi tiệm được khoảng một phần ba.' },
-        { name: 'Kênh 3, 5, 8', s: { ch: [3, 5, 8] }, n: 'Chồng một phần: máy này coi tiếng của máy kia là **nhiễu**, gửi hỏng rồi phải gửi lại.' }] }] },
+        { name: 'Kênh 1, 6, 11', s: { ch: [1, 6, 11] }, n: 'Ba kênh tách rời nhau nên không ai làm phiền ai.' },
+        { name: 'Cùng kênh 6', s: { ch: [6, 6, 6] }, n: 'Ba tiệm dùng trùng kênh nên nghe thấy nhau và **nhường nhau**, mỗi tiệm được khoảng một phần ba.' },
+        { name: 'Kênh 3, 5, 8', s: { ch: [3, 5, 8] }, n: 'Các kênh chồng nhau một phần. Máy này coi tiếng của máy kia là **nhiễu**, gửi hỏng rồi lại phải gửi lại.' }] }] },
     { t: 'Các đời Wi-Fi', s: 'Các đời Wi-Fi', g: 't', d: [`
 Tên bằng số cho dễ nhớ là do Wi-Fi Alliance đặt, còn tên 802.11 là của IEEE. Khi kết nối, hai bên dùng đời mới nhất mà **cả hai** cùng hỗ trợ.`, grid('Tên|Chuẩn|Băng tần', [
         ['Wi-Fi 4', '802.11n', '2,4 và 5 GHz'],
@@ -316,16 +316,16 @@ Về bảo mật, bạn nên chọn **WPA3**, máy cũ không dùng được th�
 
 ! Tốc độ ghi trên hộp là tổng lý thuyết của mọi băng cộng lại. Một chiếc điện thoại đứng cách một bức tường thường chỉ đạt được một phần nhỏ của con số đó.`, from(links('https://www.wi-fi.org/discover-wi-fi', 'Wi-Fi Alliance'))],
       v: ['decide', { title: 'Wi-Fi ở tiệm chậm', nodes: {
-        start: { q: 'Cắm dây vào router thì vẫn chậm?', y: 'isp', n: 'near' },
-        isp: { r: 'Không phải tại Wi-Fi', d: 'Lỗi ở đường truyền hoặc nhà mạng. Xem chương 36.' },
-        near: { q: 'Đứng ngay cạnh router thì nhanh?', y: 'far', n: 'busy' },
+        start: { q: 'Cắm dây vào router thì có còn chậm không?', y: 'isp', n: 'near' },
+        isp: { r: 'Không phải tại Wi-Fi', d: 'Vậy lỗi ở đường truyền hoặc nhà mạng, bạn xem tiếp ở chương 36.' },
+        near: { q: 'Đứng ngay cạnh router thì có nhanh không?', y: 'far', n: 'busy' },
         far: { r: 'Sóng yếu ở xa', d: 'Đặt router ở giữa nhà, hoặc thêm bộ phát thứ hai **nối bằng dây**.' },
-        busy: { q: 'Máy đang bắt sóng 2,4 GHz?', y: 'band', n: 'crowd' },
-        band: { r: 'Chuyển sang 5 GHz', d: 'Hoặc 6 GHz nếu máy và router hỗ trợ. Nếu buộc phải dùng 2,4 thì chọn kênh 1, 6 hoặc 11 đang vắng nhất.' },
-        crowd: { r: 'Quá đông máy', d: 'Mọi máy chia nhau một kênh. Cắm dây cho máy đứng yên như tivi, máy tính tiền, và thêm bộ phát ở kênh khác.' } } }] }],
+        busy: { q: 'Máy có đang bắt sóng 2,4 GHz không?', y: 'band', n: 'crowd' },
+        band: { r: 'Chuyển sang 5 GHz', d: 'Dùng 6 GHz cũng được nếu máy và router đều hỗ trợ. Nếu buộc phải ở 2,4 GHz thì bạn chọn kênh vắng nhất trong 1, 6 và 11.' },
+        crowd: { r: 'Quá đông máy', d: 'Mọi máy đang chia nhau một kênh. Bạn cắm dây cho những máy đứng yên như tivi, máy tính tiền, và thêm bộ phát ở kênh khác.' } } }] }],
   quiz: [
-    { q: 'Vì sao Wi-Fi chậm khi đông người dù sóng vẫn mạnh?', a: ['Router bị nóng', 'Mọi máy chung một kênh, mỗi lúc chỉ một máy phát', 'Mật khẩu bị lộ'], c: 1, w: 'Sóng mạnh không có nghĩa là kênh rảnh.' },
-    { q: 'Ở 2,4 GHz nên chọn kênh nào?', a: ['Bất kỳ', '1, 6 hoặc 11', '3, 5 hoặc 8'], c: 1, w: 'Chỉ bộ ba này không chồng lên nhau.' },
-    { q: 'Băng nào xuyên tường tốt nhất?', a: ['2,4 GHz', '5 GHz', '6 GHz'], c: 0, w: 'Tần số càng thấp càng đi xa, đổi lại ít chỗ và chậm hơn.' },
-    { q: 'Quán đông, Wi-Fi chậm. Chủ quán đặt thêm một bộ phát cùng kênh ngay cạnh bộ cũ. Kết quả?', a: ['Nhanh gấp đôi', 'Gần như không khá hơn, vì vẫn chung một kênh', 'Mỗi khách được hai kết nối'], c: 1, w: 'Thứ khan hiếm là thời gian phát trên kênh, không phải số bộ phát. Đặt bộ mới ở kênh khác thì mới có thêm chỗ.' }]
+    { q: 'Vì sao Wi-Fi chậm khi đông người dù sóng vẫn mạnh?', a: ['Router bị nóng', 'Mọi máy chung một kênh, mỗi lúc chỉ một máy phát', 'Mật khẩu bị lộ'], c: 1, w: 'Sóng mạnh không có nghĩa là kênh đang rảnh.' },
+    { q: 'Ở 2,4 GHz nên chọn kênh nào?', a: ['Bất kỳ', '1, 6 hoặc 11', '3, 5 hoặc 8'], c: 1, w: 'Chỉ có bộ ba này là không chồng lên nhau.' },
+    { q: 'Băng nào xuyên tường tốt nhất?', a: ['2,4 GHz', '5 GHz', '6 GHz'], c: 0, w: 'Tần số càng thấp thì sóng càng đi xa, nhưng băng hẹp hơn và chậm hơn.' },
+    { q: 'Quán đông, Wi-Fi chậm. Chủ quán đặt thêm một bộ phát cùng kênh ngay cạnh bộ cũ. Kết quả?', a: ['Nhanh gấp đôi', 'Gần như không khá hơn, vì vẫn chung một kênh', 'Mỗi khách được hai kết nối'], c: 1, w: 'Cái thiếu là thời gian phát trên kênh chứ không phải số bộ phát. Phải đặt bộ mới ở kênh khác thì mới có thêm chỗ.' }]
 });

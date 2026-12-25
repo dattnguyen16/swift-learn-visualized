@@ -3,9 +3,9 @@
 Object.assign(EX, {
 'bit-byte': [
   ex('Gói cước nào đủ', EASY, `
-Tiệm muốn tải bản sao lưu 5 GB trong **tối đa 10 phút**. Sửa hàm để in ra tốc độ tối thiểu tính bằng Mbps. Hàm đang quên đổi đơn vị.`,
-    'GB là byte, Mbps là bit.', `
-5 GB là 40.000 megabit, chia cho 600 giây được khoảng 67 Mbps. Quên nhân 8 thì mua thiếu tám lần.`,
+Tiệm muốn tải bản sao lưu 5 GB trong **tối đa 10 phút**. Hàm đang quên đổi đơn vị, bạn sửa để in ra tốc độ tối thiểu tính bằng Mbps.`,
+    'GB tính bằng byte, còn Mbps tính bằng bit.', `
+5 GB là 40.000 megabit, chia cho 600 giây được khoảng 67 Mbps. Nếu quên nhân 8, bạn sẽ mua thiếu tám lần.`,
     python({ title: 'Đề bài', run: '8.3 Mbps' })`
 def need_mbps(gigabytes, minutes):
     megabytes = gigabytes * 1000
@@ -20,8 +20,8 @@ def need_mbps(gigabytes, minutes):
 print(f"{need_mbps(5, 10):.1f} Mbps")`),
   ex('Nhìn địa chỉ IP bằng mắt của máy', MID, `
 Viết «to_bits» để đổi địa chỉ IP thành 32 bit, chia thành bốn nhóm cách nhau bằng dấu chấm.`,
-    '«split(".")» rồi định dạng từng số bằng «:08b».', `
-Bốn số trong địa chỉ IP chỉ là bốn byte viết cho người đọc. Máy luôn thấy một dãy 32 bit. Chương 10 sẽ cắt dãy này làm đôi.`,
+    'Dùng «split(".")» rồi định dạng từng số bằng «:08b».', `
+Bốn số trong địa chỉ IP chỉ là bốn byte viết cho người đọc, còn máy luôn thấy một dãy 32 bit. Chương 10 sẽ cắt dãy này làm đôi.`,
     python({ title: 'Đề bài', run: '192.168.1.10' })`
 def to_bits(ip):
     return ip   # viết ở đây
@@ -34,9 +34,9 @@ def to_bits(ip):
 print(to_bits("192.168.1.10"))`)],
 'internet': [
   ex('Gói tới lộn xộn', MID, `
-Gói có thể đi những đường khác nhau nên tới không đúng thứ tự. Mỗi gói mang theo số thứ tự. Ghép lại cho đúng câu chào.`,
+Các gói có thể đi những đường khác nhau nên tới không đúng thứ tự, nhưng gói nào cũng mang theo số thứ tự. Bạn ghép lại cho đúng câu chào.`,
     'Sắp xếp theo phần tử đầu của mỗi cặp trước khi ghép.', `
-Tầng mạng không hứa giữ thứ tự, nên bên nhận phải tự xếp. TCP làm đúng việc này cho bạn, bằng số thứ tự trong header.`,
+Tầng mạng không bảo đảm giữ thứ tự nên bên nhận phải tự xếp. TCP làm đúng việc này cho bạn, bằng số thứ tự trong header.`,
     python({ title: 'Đề bài', run: 'bánh Mây Tiệm chào xin' })`
 packets = [(2, "bánh"), (3, "Mây"), (1, "Tiệm"),
            (4, "chào"), (5, "xin")]
@@ -47,9 +47,9 @@ packets = [(2, "bánh"), (3, "Mây"), (1, "Tiệm"),
            (4, "chào"), (5, "xin")]
 print(" ".join(word for _, word in sorted(packets)))`),
   ex('Cắt thành gói', EASY, `
-Một tấm ảnh 4.000 byte, mỗi gói chở tối đa 1.500 byte. Sửa «cut» để cắt đủ, gói cuối ngắn hơn cũng được.`,
+Một tấm ảnh dài 4.000 byte, mà mỗi gói chỉ chở tối đa 1.500 byte. Sửa «cut» để cắt đủ, gói cuối ngắn hơn cũng được.`,
     '«range(0, len(data), size)» cho vị trí đầu của từng gói.', `
-Gói cuối gần như luôn ngắn hơn. Bên nhận biết được nhờ độ dài ghi trong header.`,
+Gói cuối gần như luôn ngắn hơn, và bên nhận biết được điều đó nhờ độ dài ghi trong header.`,
     python({ title: 'Đề bài', run: '[1500]' })`
 def cut(data, size):
     return [data[:size]]
@@ -62,8 +62,8 @@ def cut(data, size):
 print([len(p) for p in cut(bytes(4000), 1500)])`)],
 'cac-tang': [
   ex('Bọc rồi gỡ', EASY, `
-«wrap» bọc ba lớp quanh dữ liệu. Viết «unwrap» để lấy lại dữ liệu gốc. Nhớ gỡ từ ngoài vào trong.`,
-    'Lớp bọc sau cùng thì gỡ đầu tiên.', `
+«wrap» bọc ba lớp quanh dữ liệu. Bạn viết «unwrap» để lấy lại dữ liệu gốc, nhớ gỡ từ ngoài vào trong.`,
+    'Lớp nào bọc sau cùng thì gỡ đầu tiên.', `
 Bên nhận luôn làm ngược thứ tự của bên gửi. Nếu gỡ sai thứ tự, «removeprefix» không thấy gì để gỡ và dữ liệu vẫn còn nguyên các lớp.`,
     python({ title: 'Đề bài', run: 'ETH|IP|TCP|1 bánh su' })`
 LAYERS = ["TCP|", "IP|", "ETH|"]
@@ -92,9 +92,9 @@ def unwrap(frame):
 
 print(unwrap(wrap("1 bánh su")))`),
   ex('Router đổi gì, giữ gì', MID, `
-Gói đi từ khách qua hai router tới tiệm. Hàm «forward» đang sửa nhầm địa chỉ IP. Sửa để mỗi chặng chỉ đổi đúng lớp cần đổi.`,
-    'Chương 3 bước 3: MAC đổi, IP giữ nguyên.', `
-Nếu router đổi IP đích thành router kế tiếp thì router kế tiếp sẽ tưởng gói dành cho mình, và gói không bao giờ tới nơi.`,
+Gói đi từ khách qua hai router tới tiệm, nhưng hàm «forward» đang sửa nhầm địa chỉ IP. Sửa để mỗi chặng chỉ đổi đúng lớp cần đổi.`,
+    'Xem lại chương 3 bước 3: MAC thì đổi, còn IP giữ nguyên.', `
+Nếu router đổi IP đích thành router kế tiếp thì router đó sẽ tưởng gói dành cho mình, và gói không bao giờ tới nơi.`,
     python({ title: 'Đề bài', run: "{'mac': 'R1', 'ip': 'tiem'}\n{'mac': 'R1', 'ip': 'R2'}\n{'mac': 'R1', 'ip': 'tiem-mac'}" })`
 def forward(packet, next_mac):
     return {**packet, "ip": next_mac}
@@ -115,9 +115,9 @@ for hop in ["R2", "tiem-mac"]:
     print(p)`)],
 'do-tre': [
   ex('Đo chỗ hẹp nhất', EASY, `
-Cho tốc độ từng chặng, in ra tên chặng đang giới hạn cả đường đi.`,
-    '«min» nhận thêm tham số «key».', `
-Cộng hay lấy trung bình đều sai. Dữ liệu phải lọt qua mọi chặng, nên chặng hẹp nhất quyết định.`,
+Có sẵn tốc độ của từng chặng, bạn in ra tên chặng đang giới hạn cả đường đi.`,
+    'Hàm «min» nhận thêm tham số «key».', `
+Cộng lại hay lấy trung bình đều sai. Dữ liệu phải lọt qua mọi chặng, nên chặng hẹp nhất quyết định.`,
     python({ title: 'Đề bài', run: 'Trung bình 580' })`
 hops = {"Wi-Fi": 240, "Cáp quang": 1000, "Server": 500}
 print("Trung bình", sum(hops.values()) // len(hops))`,
@@ -127,8 +127,8 @@ name = min(hops, key=hops.get)
 print(name, hops[name])`),
   ex('Ảnh nhỏ hay server gần?', HARD, `
 Trang tiệm tải một ảnh 200 KB từ server cách 10.000 km, đường 50 Mbps. Tính xem cách nào nhanh hơn: **giảm ảnh còn một nửa** hay **đưa server lại gần còn 1.000 km**? Giả sử một lượt hỏi và một lượt trả lời.`,
-    'Tổng = một RTT + thời gian đẩy ảnh lên dây.', `
-Đẩy 200 KB mất 32 ms, còn đi về 20.000 km mất 100 ms. Với tệp nhỏ, khoảng cách quan trọng hơn kích thước. Với tệp vài trăm MB thì ngược lại.`,
+    'Tổng thời gian bằng một RTT cộng với thời gian đẩy ảnh lên dây.', `
+Đẩy 200 KB chỉ mất 32 ms, còn đi về 20.000 km mất 100 ms. Với tệp nhỏ thì khoảng cách quan trọng hơn kích thước, còn với tệp vài trăm MB thì ngược lại.`,
     python({ title: 'Đề bài', run: 'hiện tại 32 ms' })`
 def total_ms(kilobytes, km, mbps=50):
     send = kilobytes * 8 / mbps   # KB*8/Mbps ra ms
@@ -150,9 +150,9 @@ print(f"server gần {total_ms(200, 1_000):.0f} ms")`)]
 Object.assign(EX, {
 'ethernet': [
   ex('MAC thật hay MAC tự đặt', MID, `
-Bit có giá trị 2 trong byte đầu của MAC cho biết địa chỉ do phần mềm tự đặt. Viết «is_random» kiểm tra bit đó.`,
+Trong byte đầu của MAC, bit có giá trị 2 cho biết địa chỉ do phần mềm tự đặt. Viết «is_random» để kiểm tra bit đó.`,
     'Phép «&» giữ lại đúng bit bạn muốn xem.', `
-«0xda» là «11011010», bit giá trị 2 đang bật. Đó cũng là lý do chữ số hex thứ hai của MAC ngẫu nhiên luôn là 2, 6, a hoặc e.`,
+«0xda» là «11011010», trong đó bit giá trị 2 đang bật. Đó cũng là lý do chữ số hex thứ hai của MAC ngẫu nhiên luôn là 2, 6, a hoặc e.`,
     python({ title: 'Đề bài', run: 'False\nFalse' })`
 def is_random(mac):
     first = int(mac.split(":")[0], 16)
@@ -170,7 +170,7 @@ print(is_random("da:a1:19:7e:02:c4"))`),
   ex('Phát hiện frame hỏng', MID, `
 Ethernet dùng mã CRC-32 cho FCS, trong Python là «zlib.crc32». Viết «ok» để nhận ra frame bị lật một bit.`,
     'Tính lại mã từ dữ liệu nhận được rồi so với mã đi kèm.', `
-Chỉ cần sai một bit là mã khác hẳn. Bên nhận không biết sai ở đâu nên cũng không sửa, chỉ bỏ đi.`,
+Chỉ cần sai một bit là mã khác hẳn. Bên nhận không biết sai ở đâu nên không sửa được, chỉ bỏ đi.`,
     python({ title: 'Đề bài', run: 'True True' })`
 import zlib
 
@@ -195,9 +195,9 @@ def ok(data, fcs):
 print(ok(data, fcs), ok(broken, fcs))`)],
 'switch': [
   ex('Broadcast thì sao?', EASY, `
-Đoạn này học luôn cả địa chỉ broadcast nếu có máy gửi bậy với MAC nguồn đó, rồi từ đó mọi broadcast chỉ ra một cổng. Sửa để broadcast **luôn** ra mọi cổng.`,
-    'Kiểm tra đích là broadcast trước khi tra bảng.', `
-Broadcast không phải địa chỉ của máy nào, nên không bao giờ được chuyển tiếp như địa chỉ thường.`,
+Nếu có máy gửi bậy với MAC nguồn là địa chỉ broadcast, đoạn này học luôn địa chỉ đó, và từ đó mọi broadcast chỉ ra một cổng. Sửa để broadcast **luôn** ra mọi cổng.`,
+    'Kiểm tra xem đích có phải broadcast không, rồi mới tra bảng.', `
+Broadcast không phải địa chỉ của máy nào nên không bao giờ được chuyển tiếp như địa chỉ thường.`,
     python({ title: 'Đề bài', run: '[2]' })`
 ALL = "ff:ff:ff:ff:ff:ff"
 ports, table = [1, 2, 3], {ALL: 2}
@@ -219,9 +219,9 @@ def send(port, dst):
 
 print(send(1, ALL))`),
   ex('Quên những máy đã lâu không nói', HARD, `
-Switch phải quên mục quá 300 giây. Bảng đang lưu «mac: (cổng, giờ học)». Sửa «find» để mục hết hạn thì trả về «None».`,
+Switch phải quên những mục quá 300 giây. Bảng đang lưu «mac: (cổng, giờ học)». Sửa «find» để mục nào hết hạn thì trả về «None».`,
     'So giờ hiện tại với giờ học.', `
-Không quên thì khi máy chuyển sang cổng khác, frame gửi tới nó cứ đi nhầm cổng cũ cho tới khi nó tự lên tiếng.`,
+Nếu switch không quên, khi máy chuyển sang cổng khác, frame gửi tới nó cứ đi nhầm cổng cũ cho tới khi nó tự lên tiếng.`,
     python({ title: 'Đề bài', run: '3 3' })`
 AGE = 300
 table = {"A": (3, 1000)}
@@ -242,9 +242,9 @@ def find(mac, now):
 print(find("A", 1100), find("A", 1400))`)],
 'arp': [
   ex('Bảng ARP biết nhớ', MID, `
-Mỗi lần gửi gói lại hỏi ARP một lần thì cả mạng ồn ào. Sửa «mac_of» để chỉ hỏi khi chưa biết.`,
-    'Tra «cache» trước, không có mới gọi «ask».', `
-Lần đầu tốn một broadcast, các lần sau lấy từ bảng. Máy thật còn cho mục cũ hết hạn để không giữ mãi một địa chỉ đã sai.`,
+Nếu mỗi lần gửi gói lại hỏi ARP một lần thì cả mạng rất ồn ào. Sửa «mac_of» để chỉ hỏi khi chưa biết.`,
+    'Tra «cache» trước, không có thì mới gọi «ask».', `
+Lần đầu tốn một broadcast, còn các lần sau lấy từ bảng. Máy thật còn cho mục cũ hết hạn, để không giữ mãi một địa chỉ đã sai.`,
     python({ title: 'Đề bài', run: 'hỏi 192.168.1.1\nhỏi 192.168.1.1\nhỏi 192.168.1.1' })`
 cache = {}
 
@@ -272,8 +272,8 @@ def mac_of(ip):
 for _ in range(3):
     mac_of("192.168.1.1")`),
   ex('Điền đúng hai địa chỉ', MID, `
-Máy 192.168.1.10 gửi gói cho 198.51.100.7 qua gateway 192.168.1.1. Hàm «frame_for» đang điền sai MAC đích nên không máy nào nhận. Sửa lại.`,
-    'Khác mạng thì MAC đích là của ai?', `
+Máy 192.168.1.10 gửi gói cho 198.51.100.7 qua gateway 192.168.1.1. Hàm «frame_for» đang điền sai MAC đích nên không máy nào nhận. Bạn sửa lại cho đúng.`,
+    'Khi đích ở khác mạng thì MAC đích là của ai?', `
 Gói IP vẫn ghi đích cuối cùng, còn frame chỉ ghi chặng kế tiếp. Đây là điều quan trọng nhất của chương 7.`,
     python({ title: 'Đề bài', bad: 'KeyError' })`
 import ipaddress
@@ -296,10 +296,10 @@ def frame_for(ip):
 
 print(frame_for("198.51.100.7"))`)],
 'vlan': [
-  ex('Flood đúng VLAN', MID, `
-Thêm VLAN vào switch: broadcast từ một cổng chỉ được ra các cổng **cùng VLAN**.`,
+  ex('Flood đúng trong VLAN', MID, `
+Thêm VLAN vào switch, sao cho broadcast từ một cổng chỉ ra các cổng **cùng VLAN**.`,
     'So «vlan[p]» với «vlan[port]».', `
-Chỉ thêm một điều kiện là switch thành nhiều switch nhỏ. Thiết bị thật cũng tách bảng MAC theo từng VLAN như vậy.`,
+Chỉ thêm một điều kiện mà một switch thành nhiều switch nhỏ. Thiết bị thật cũng tách bảng MAC theo từng VLAN như vậy.`,
     python({ title: 'Đề bài', run: '[2, 3, 4]' })`
 vlan = {1: 10, 2: 10, 3: 20, 4: 20}
 
@@ -316,9 +316,9 @@ def flood(port):
 
 print(flood(1))`),
   ex('Lab: vách ngăn trên bridge của Linux', HARD, `
-Linux có sẵn switch ảo tên **bridge**, cũng hiểu VLAN. Ba “máy” đang cắm chung một bridge nên «m1» ping được cả hai. Tách «m3» sang VLAN 20 để «m1» không tới được nó nữa.`,
+Linux có sẵn một switch ảo tên **bridge**, và nó cũng hiểu VLAN. Ba “máy” đang cắm chung một bridge nên «m1» ping được cả hai máy kia. Bạn tách «m3» sang VLAN 20 để «m1» không tới được nó nữa.`,
     '«bridge vlan add dev … vid 20 pvid untagged» đặt VLAN cho một cổng access. Nhớ xoá VLAN 1 mặc định.', `
-«pvid» là VLAN gán cho frame đi vào, «untagged» là gỡ thẻ khi đi ra. Hai thứ đó cộng lại chính là cổng access. IP của «m3» vẫn cùng dải với «m1», nhưng ARP không qua được vách ngăn.`,
+«pvid» là VLAN gán cho frame đi vào, còn «untagged» là gỡ thẻ khi đi ra. Có cả hai thì đó chính là một cổng access. IP của «m3» vẫn cùng dải với «m1», nhưng ARP không qua được vách ngăn.`,
     bash({ title: 'Đề bài', real: 'cần bridge có VLAN', run: 'm2: tới được\nm3: tới được' })`
 sudo ip link add br0 type bridge vlan_filtering 1
 sudo ip link set br0 up
@@ -357,9 +357,9 @@ for i in 1 2 3; do sudo ip netns del m$i; done
 sudo ip link del br0`)],
 'wifi': [
   ex('Chọn kênh vắng nhất', EASY, `
-Quét quanh tiệm thấy các mạng hàng xóm ở những kênh dưới đây. Trong ba kênh 1, 6, 11, kênh nào ít bị ảnh hưởng nhất? Kênh cách nhau dưới 5 số thì coi là chồng lên nhau.`,
+Quét quanh tiệm thì thấy các mạng hàng xóm ở những kênh dưới đây. Trong ba kênh 1, 6, 11, kênh nào ít bị ảnh hưởng nhất? Hai kênh cách nhau dưới 5 số thì coi là chồng lên nhau.`,
     'Với mỗi kênh, đếm số mạng có khoảng cách nhỏ hơn 5.', `
-Kênh 6 chỉ dính mạng ở kênh 3 và 8. Đếm số mạng chỉ là ước lượng: một mạng ở xa mà vắng thì ít hại hơn mạng ngay sát vách.`,
+Kênh 6 chỉ dính các mạng ở kênh 3 và 8. Đếm số mạng chỉ là ước lượng, vì một mạng ở xa mà vắng thì ít hại hơn một mạng ngay sát vách.`,
     python({ title: 'Đề bài', run: 'chọn kênh 1' })`
 nearby = [1, 1, 3, 8, 11, 11, 12]
 
@@ -381,8 +381,8 @@ Object.assign(EX, {
 'dia-chi-ip': [
   ex('Từ prefix ra mask', EASY, `
 Viết «mask» đổi số prefix thành subnet mask viết kiểu bốn số.`,
-    '«ipaddress.ip_network(f"0.0.0.0/{p}").netmask» làm sẵn. Muốn tự làm thì tạo 32 bit với p số 1 ở đầu.', `
-Dịch trái «0xffffffff» đi 32 − p bit rồi giữ lại 32 bit cuối. Sau đó cắt thành bốn byte.`,
+    '«ipaddress.ip_network(f"0.0.0.0/{p}").netmask» làm sẵn việc này. Còn muốn tự làm thì tạo 32 bit với p số 1 ở đầu.', `
+Bạn dịch trái «0xffffffff» đi 32 − p bit, giữ lại 32 bit cuối, rồi cắt thành bốn byte.`,
     python({ title: 'Đề bài', run: '255.255.255.0\n255.255.255.0' })`
 def mask(prefix):
     return "255.255.255.0"   # chỉ đúng với /24
@@ -398,8 +398,8 @@ print(mask(24))
 print(mask(26))`),
   ex('Địa chỉ này là loại gì?', MID, `
 Viết «kind» in ra loại của mỗi địa chỉ: «loopback», «tự đặt», «riêng» hoặc «công cộng».`,
-    'Đối tượng địa chỉ có sẵn «is_loopback», «is_link_local», «is_private». Thứ tự kiểm tra có quan trọng.', `
-«is_private» trong Python đúng cả với loopback và link-local, nên phải hỏi hai loại kia **trước**.`,
+    'Đối tượng địa chỉ có sẵn «is_loopback», «is_link_local», «is_private». Bạn cần kiểm tra theo đúng thứ tự.', `
+Trong Python, «is_private» đúng cả với loopback và link-local, nên phải hỏi hai loại kia **trước**.`,
     python({ title: 'Đề bài', run: 'riêng\nriêng\nriêng\ncông cộng' })`
 import ipaddress
 
@@ -425,8 +425,8 @@ for x in ["127.0.0.1", "169.254.7.7", "172.20.1.1", "8.8.8.8"]:
 'chia-subnet': [
   ex('Tự chia, không dùng thư viện', MID, `
 Viết «subnet» trả về địa chỉ mạng và broadcast chỉ bằng phép tính trên số nguyên. Hàm «dot» đã đổi số thành chữ giúp bạn.`,
-    'Bước nhảy là «2 ** (32 - prefix)». Làm tròn xuống bội số của bước nhảy.', `
-Coi cả địa chỉ là một số 32 bit thì không cần biết prefix cắt ở byte nào. Bốn bước ở chương này là cùng phép tính, làm bằng đầu.`,
+    'Bước nhảy là «2 ** (32 - prefix)». Bạn làm tròn xuống bội số của bước nhảy.', `
+Khi coi cả địa chỉ là một số 32 bit, bạn không cần biết prefix cắt ở byte nào. Bốn bước ở chương này cũng là phép tính đó, chỉ khác là làm bằng đầu.`,
     python({ title: 'Đề bài', run: '172.16.45.200 172.16.45.200' })`
 def num(ip):
     a, b, c, d = map(int, ip.split("."))
@@ -455,9 +455,9 @@ def subnet(ip, prefix):
 
 print(*subnet("172.16.45.200", 20))`),
   ex('Hai máy có cùng mạng không', EASY, `
-Hai máy đặt IP tay, cùng cắm một switch mà không nói chuyện được. In ra «True» nếu chúng cùng mạng.`,
+Hai máy được đặt IP bằng tay, cắm cùng một switch mà không nói chuyện được. In ra «True» nếu chúng cùng mạng.`,
     'So sánh «.network» của hai «ip_interface».', `
-Máy thứ hai gõ nhầm prefix thì cũng hỏng, nên phải so cả địa chỉ mạng lẫn prefix.`,
+Nếu máy thứ hai gõ nhầm prefix thì cũng hỏng, nên phải so cả địa chỉ mạng lẫn prefix.`,
     python({ title: 'Đề bài', run: 'True\nTrue' })`
 import ipaddress as ipa
 
@@ -477,9 +477,9 @@ print(same("192.168.1.20/26", "192.168.1.50/26"))
 print(same("192.168.1.20/26", "192.168.1.70/26"))`)],
 'goi-ip': [
   ex('Tự viết traceroute giả lập', MID, `
-«send» mô phỏng một gói đi qua các router, trả về ai đã trả lời. Viết vòng lặp tăng TTL để in ra cả đường đi, dừng khi tới đích.`,
+«send» mô phỏng một gói đi qua các router và trả về ai đã trả lời. Viết vòng lặp tăng TTL để in ra cả đường đi, dừng khi tới đích.`,
     'Bắt đầu với TTL bằng 1, tăng dần cho tới khi người trả lời là «path[-1]».', `
-Không cần quyền gì đặc biệt ở các router. Chỉ cần chúng làm đúng luật: TTL về 0 thì báo lại.`,
+Bạn không cần quyền gì đặc biệt ở các router, chỉ cần chúng làm đúng luật là khi TTL về 0 thì báo lại.`,
     python({ title: 'Đề bài', run: '1 192.168.1.1' })`
 path = ["192.168.1.1", "198.51.100.1", "203.0.113.10"]
 
@@ -499,9 +499,9 @@ while who != path[-1]:
     who = send(ttl)
     print(ttl, who)`),
   ex('Đọc header IP từ byte', HARD, `
-Đây là 20 byte đầu của một gói thật. Dùng «struct» đọc ra TTL, tên giao thức bên trong và địa chỉ đích. Đoạn code đang đọc sai vị trí.`,
+Đây là 20 byte đầu của một gói thật, nhưng đoạn code đang đọc sai vị trí. Dùng «struct» để đọc ra TTL, tên giao thức bên trong và địa chỉ đích.`,
     'TTL ở byte 8, protocol ở byte 9, nguồn ở 12 tới 15, đích ở 16 tới 19.', `
-Vị trí của mỗi trường là cố định, chính là lưới ô ở bước 1 của chương 12. Wireshark cũng chỉ làm việc này, cho hàng nghìn giao thức.`,
+Vị trí của mỗi trường là cố định, đúng như lưới ô ở bước 1 của chương 12. Wireshark cũng làm việc này, nhưng cho hàng nghìn giao thức.`,
     python({ title: 'Đề bài', run: '64 ? 192.168.1.10' })`
 raw = bytes.fromhex("450000341c464000400600"
                     "00c0a8010acb00710a")
@@ -522,8 +522,8 @@ to = ".".join(map(str, raw[16:20]))
 print(ttl, proto, to)`)],
 'dhcp': [
   ex('DHCP server tí hon', MID, `
-Server cấp địa chỉ từ một dải nhỏ. Hiện máy cũ quay lại thì bị cấp địa chỉ mới, chẳng mấy chốc hết dải. Sửa để **nhớ** máy cũ theo MAC.`,
-    'Tra «leases» trước khi lấy địa chỉ mới.', `
+Server cấp địa chỉ từ một dải nhỏ. Hiện giờ máy cũ quay lại vẫn bị cấp địa chỉ mới, nên chẳng mấy chốc là hết dải. Sửa để server **nhớ** máy cũ theo MAC.`,
+    'Tra «leases» trước, chưa có thì mới lấy địa chỉ mới.', `
 Server thật còn ghi giờ hết hạn, và chỉ lấy lại địa chỉ khi đã hết hạn.`,
     python({ title: 'Đề bài', run: 'aa → 192.168.1.50\nbb → 192.168.1.51\naa → 192.168.1.52' })`
 free = [f"192.168.1.{n}" for n in range(50, 60)]
@@ -548,9 +548,9 @@ for mac in ["aa", "bb", "aa"]:
     print(mac, "→", request(mac))`)],
 'nat': [
   ex('Bảng NAT bằng Python', HARD, `
-«out» đã ghi bảng cho gói đi ra. Viết «back» cho gói trả lời: trả về máy bên trong, hoặc «None» nếu không ai trong nhà hỏi.`,
+«out» đã ghi bảng cho gói đi ra. Bạn viết «back» cho gói trả lời: trả về máy bên trong, hoặc «None» nếu không có ai trong nhà hỏi.`,
     'Dò bảng theo giá trị, hoặc giữ thêm một bảng ngược.', `
-Bảng ngược tra nhanh hơn. Gói lạ không có trong bảng nên trả về «None», đó là lý do người ngoài không tự vào được.`,
+Dùng bảng ngược thì tra nhanh hơn. Gói lạ không có trong bảng nên trả về «None», và đó là lý do người ngoài không tự vào được.`,
     python({ title: 'Đề bài', run: "40001 40002\nNone None" })`
 table, last = {}, 40000
 
@@ -584,9 +584,9 @@ print(out("192.168.1.10", 51000), out("192.168.1.11", 51000))
 print(back(40002), back(40009))`)],
 'ipv6': [
   ex('Tách cổng khỏi địa chỉ', MID, `
-Hàm này tách «địa-chỉ:cổng» bằng cách cắt ở dấu hai chấm, nên hỏng ngay với IPv6. Sửa để đúng cả hai.`,
+Hàm này tách «địa-chỉ:cổng» bằng cách cắt ở dấu hai chấm, nên gặp IPv6 là hỏng ngay. Sửa để đúng với cả hai loại.`,
     '«urllib.parse.urlsplit("//" + text)» hiểu cả ngoặc vuông.', `
-Địa chỉ IPv6 chứa sẵn dấu hai chấm, nên mới có luật đặt trong ngoặc vuông. Dùng thư viện thay vì tự cắt chuỗi là tránh được cả loại lỗi này.`,
+Địa chỉ IPv6 chứa sẵn dấu hai chấm, nên mới có luật đặt trong ngoặc vuông. Khi dùng thư viện thay vì tự cắt chuỗi, bạn tránh được cả loại lỗi này.`,
     python({ title: 'Đề bài', run: "('10.0.0.1', '80')\n('[2001', 'db8')" })`
 def split(text):
     parts = text.split(":")
@@ -605,9 +605,9 @@ print(split("10.0.0.1:80"))
 print(split("[2001:db8::1]:443"))`)],
 'bang-dinh-tuyen': [
   ex('Bỏ quên độ dài prefix', EASY, `
-Hàm này trả về dòng khớp **đầu tiên** nên sai hướng. Sửa theo luật khớp dài nhất.`,
+Hàm này trả về dòng khớp **đầu tiên** nên gói đi sai hướng. Sửa lại theo luật khớp dài nhất.`,
     'Lấy «max» theo «prefixlen» trong các mạng khớp.', `
-Thứ tự ghi trong bảng không được ảnh hưởng tới kết quả. Đây là điểm khác với luật firewall, nơi thứ tự có ý nghĩa.`,
+Thứ tự ghi trong bảng không được ảnh hưởng tới kết quả. Đây là điểm khác với luật firewall, nơi thứ tự rất quan trọng.`,
     python({ title: 'Đề bài', run: 'Internet' })`
 import ipaddress as ipa
 table = [("0.0.0.0/0", "Internet"), ("10.0.0.0/8", "công ty"),
@@ -632,9 +632,9 @@ def route(ip):
 
 print(route("10.1.2.9"))`),
   ex('Gộp nhiều dòng thành một', MID, `
-Chi nhánh có bốn mạng /24 liền nhau. Báo từng dòng cho nhà mạng thì dài. Gộp chúng thành **một** prefix.`,
-    '«ipaddress.collapse_addresses» làm được. Hoặc nghĩ xem bốn mạng /24 liền nhau là /mấy.', `
-Bốn mạng /24 bằng một /22, miễn là bắt đầu đúng mốc: 8 chia hết cho 4. Nhờ gộp như vậy mà bảng của Internet chỉ hơn một triệu dòng.`,
+Chi nhánh có bốn mạng /24 liền nhau, báo từng dòng cho nhà mạng thì dài. Bạn gộp chúng thành **một** prefix.`,
+    'Dùng «ipaddress.collapse_addresses», hoặc nghĩ xem bốn mạng /24 liền nhau là /mấy.', `
+Bốn mạng /24 bằng một /22, miễn là bắt đầu đúng mốc, ở đây 8 chia hết cho 4. Nhờ gộp như vậy mà bảng của Internet chỉ có hơn một triệu dòng.`,
     python({ title: 'Đề bài', run: '10.1.8.0/24 10.1.9.0/24 10.1.10.0/24 10.1.11.0/24' })`
 import ipaddress as ipa
 nets = [ipa.ip_network(f"10.1.{n}.0/24")
@@ -647,8 +647,8 @@ nets = [ipa.ip_network(f"10.1.{n}.0/24")
 print(*ipa.collapse_addresses(nets))`)],
 'ospf': [
   ex('In cả đường đi', HARD, `
-Dijkstra ở bài chỉ cho khoảng cách. Sửa để in cả **danh sách router** phải đi qua.`,
-    'Bỏ luôn đường đi vào hàng đợi: «(chi phí, router, đường đi tới đó)».', `
+Dijkstra trong bài chỉ cho khoảng cách. Sửa để in cả **danh sách router** phải đi qua.`,
+    'Cho luôn đường đi vào hàng đợi: «(chi phí, router, đường đi tới đó)».', `
 Router thật chỉ cần **chặng đầu tiên** của danh sách này để ghi vào bảng định tuyến.`,
     python({ title: 'Đề bài', run: '20' })`
 import heapq
@@ -690,9 +690,9 @@ def path(start, end):
 print(*path("R1", "R3"))`)],
 'bgp': [
   ex('Chọn đường kiểu BGP', MID, `
-Chọn đường theo hai luật: ưu tiên **loại hàng xóm** (khách hàng, ngang hàng, nhà cung cấp), bằng nhau thì chọn **AS_PATH ngắn hơn**. Đoạn code đang chỉ nhìn độ dài.`,
+Chọn đường theo hai luật: ưu tiên **loại hàng xóm** (khách hàng, ngang hàng, nhà cung cấp), nếu bằng nhau thì chọn **AS_PATH ngắn hơn**. Đoạn code hiện chỉ nhìn độ dài.`,
     'Khoá so sánh có thể là một tuple: «(hạng, độ dài)».', `
-Tuple so phần tử đầu trước, bằng nhau mới so phần tử sau, đúng kiểu BGP xét từng tiêu chí. BGP thật còn thêm nhiều tiêu chí nữa.`,
+Tuple so phần tử đầu trước, bằng nhau thì mới so phần tử sau, giống cách BGP xét từng tiêu chí. BGP thật còn có thêm nhiều tiêu chí nữa.`,
     python({ title: 'Đề bài', run: 'nhà cung cấp' })`
 RANK = {"khách hàng": 0, "ngang hàng": 1, "nhà cung cấp": 2}
 routes = [("nhà cung cấp", [65001]),
@@ -709,10 +709,10 @@ routes = [("nhà cung cấp", [65001]),
 
 best = min(routes, key=lambda r: (RANK[r[0]], len(r[1])))
 print(*best)`),
-  ex('RPKI nói gì?', MID, `
-Bản xác nhận nói: AS 65001 được báo «203.0.113.0/24», dài tối đa /24. Viết «check» trả về «hợp lệ», «không hợp lệ» hoặc «không rõ» (không có bản xác nhận nào bao trùm prefix).`,
-    'Có bao trùm không, dùng «subnet_of». Rồi mới so AS và độ dài.', `
-“Không rõ” khác với “không hợp lệ”: nhiều prefix chưa được ký, nên nhà mạng vẫn nhận loại không rõ.`,
+  ex('RPKI cho kết quả gì?', MID, `
+Bản xác nhận ghi: AS 65001 được báo «203.0.113.0/24», dài tối đa /24. Viết «check» trả về «hợp lệ», «không hợp lệ» hoặc «không rõ» (khi không có bản xác nhận nào bao trùm prefix).`,
+    'Dùng «subnet_of» để xem có bao trùm không, rồi mới so AS và độ dài.', `
+“Không rõ” khác với “không hợp lệ”. Nhiều prefix chưa được ký, nên nhà mạng vẫn nhận loại không rõ.`,
     python({ title: 'Đề bài', run: 'hợp lệ\nhợp lệ\nhợp lệ\nhợp lệ' })`
 import ipaddress as ipa
 ROA = ("203.0.113.0/24", 24, 65001)
@@ -750,7 +750,7 @@ Object.assign(EX, {
   ex('Đọc cho hết', MID, `
 «recv(1024)» chỉ trả về những gì **đang có sẵn**, nên thực đơn dài bị cụt. Sửa client để đọc tới khi tiệm đóng kết nối.`,
     '«recv» trả về «b""» khi bên kia đã đóng.', `
-Đây là đúng cách đọc mọi thứ từ TCP: lặp, gom lại, và phải biết lúc nào thì hết.`,
+Đây là cách đúng để đọc mọi dữ liệu từ TCP: đọc lặp lại, gom vào một chỗ, và phải biết lúc nào thì hết.`,
     python({ title: 'Đề bài', run: 'nhận 1024 byte' })`
 def handle(conn):
     with conn:
@@ -772,9 +772,9 @@ with socket.create_connection(shop) as s:
         data += chunk
 print("nhận", len(data), "byte")`),
   ex('Phục vụ nhiều khách cùng lúc', HARD, `
-Khách đầu tiên cầm máy mà chưa nói gì, thế là khách thứ hai phải chờ. Sửa server để mỗi khách một **thread**.`,
-    '«threading.Thread(target=serve, args=(conn,)).start()» trong vòng lặp «accept».', `
-Vòng «accept» phải được rảnh thật nhanh để đón người sau. Server lớn dùng «asyncio» hoặc một nhóm thread cố định, nhưng ý vẫn vậy.`,
+Khách đầu tiên cầm máy mà chưa nói gì, thế là khách thứ hai phải chờ. Sửa server để mỗi khách có một **thread** riêng.`,
+    'Gọi «threading.Thread(target=serve, args=(conn,)).start()» trong vòng lặp «accept».', `
+Vòng «accept» phải rảnh thật nhanh để đón người sau. Server lớn dùng «asyncio» hoặc một nhóm thread cố định, nhưng ý thì vẫn vậy.`,
     python({ title: 'Đề bài', solo: 1, run: 'Bình phải chờ' })`
 import socket, threading
 
@@ -824,9 +824,9 @@ except TimeoutError:
     print("Bình phải chờ")`)],
 'ket-noi-tcp': [
   ex('Cổng nào đang mở?', MID, `
-Viết «is_open» thử nối tới một cổng và trả về «True» nếu có ai nghe. Chỉ dùng với máy của **chính bạn**.`,
-    '«create_connection» thành công là mở. Bắt «OSError» cho các trường hợp còn lại.', `
-«ConnectionRefusedError» và «TimeoutError» đều là «OSError». Muốn gỡ lỗi kỹ thì nên phân biệt hai loại, như chương này đã nói.`,
+Viết «is_open» thử nối tới một cổng và trả về «True» nếu có chương trình nghe. Bạn chỉ dùng nó với máy của **chính mình**.`,
+    '«create_connection» thành công nghĩa là cổng đang mở. Bắt «OSError» cho các trường hợp còn lại.', `
+«ConnectionRefusedError» và «TimeoutError» đều là «OSError». Khi gỡ lỗi kỹ, bạn nên phân biệt hai loại này như trong bài.`,
     python({ title: 'Đề bài', solo: 1, run: 'False False' })`
 import socket
 
@@ -851,9 +851,9 @@ server = socket.create_server(("127.0.0.1", 0))
 port = server.getsockname()[1]
 print(is_open("127.0.0.1", port), is_open("127.0.0.1", 9))`),
   ex('Đọc cờ TCP', MID, `
-Byte cờ của TCP có FIN ở bit 1, SYN ở bit 2, RST ở bit 4, PSH ở bit 8, ACK ở bit 16. Viết «names» đổi số thành tên các cờ.`,
-    'Với mỗi cờ, kiểm tra «value & bit».', `
-«0x12» là 18, tức 16 + 2: SYN và ACK cùng bật, gói thứ hai của bắt tay. Wireshark cho lọc đúng như vậy: «tcp.flags == 0x12».`,
+Trong byte cờ của TCP, FIN có giá trị 1, SYN là 2, RST là 4, PSH là 8, ACK là 16. Viết «names» để đổi số thành tên các cờ.`,
+    'Với mỗi cờ, bạn kiểm tra «value & bit».', `
+«0x12» là 18, tức 16 + 2, nên SYN và ACK cùng bật. Đó là gói thứ hai của bắt tay. Trong Wireshark bạn lọc được đúng như vậy: «tcp.flags == 0x12».`,
     python({ title: 'Đề bài', run: '0x2\n0x12\n0x11\n0x4' })`
 FLAGS = {"FIN": 1, "SYN": 2, "RST": 4, "PSH": 8, "ACK": 16}
 
@@ -873,9 +873,9 @@ for v in [0x02, 0x12, 0x11, 0x04]:
     print(names(v))`)],
 'tin-cay': [
   ex('Bên nhận trả ACK gì?', HARD, `
-Mỗi gói là «(số thứ tự, độ dài)». Viết «ack» để sau mỗi gói, bên nhận trả về **byte kế tiếp đang chờ**, kể cả khi gói tới lộn.`,
-    'Giữ lại các gói tới sớm. Mỗi khi có gói mới, đẩy số đang chờ lên chừng nào còn gói nối tiếp.', `
-Gói 2001 tới sớm hai lần chỉ làm lặp lại ACK 1001. Khi gói 1001 tới, ACK nhảy thẳng tới 4001. Đúng như cảnh “ACK trùng” trong bài.`,
+Mỗi gói là «(số thứ tự, độ dài)». Viết «ack» để sau mỗi gói, bên nhận trả về **byte kế tiếp đang chờ**, kể cả khi gói tới sai thứ tự.`,
+    'Giữ lại các gói tới sớm. Mỗi khi có gói mới, bạn tăng số đang chờ lên chừng nào còn gói nối tiếp.', `
+Gói 2001 tới sớm hai lần chỉ làm lặp lại ACK 1001. Khi gói 1001 tới, ACK nhảy thẳng lên 4001, đúng như phần “ACK trùng” trong bài.`,
     python({ title: 'Đề bài', run: '1001 3001 4001 2001' })`
 packets = [(1, 1000), (2001, 1000), (3001, 1000), (1001, 1000)]
 
@@ -902,9 +902,9 @@ def receiver():
 ack = receiver()
 print(*[ack(*p) for p in packets])`),
   ex('Thử lại cho khéo', MID, `
-App gọi server, hỏng thì thử lại ngay lập tức năm lần, dồn dập đúng lúc server đang yếu. Sửa để chờ **gấp đôi** sau mỗi lần, giống RTO của TCP. In ra thời gian chờ thay vì chờ thật.`,
+App gọi server, hỏng thì thử lại ngay lập tức năm lần, dồn dập đúng lúc server đang yếu. Sửa để thời gian chờ **gấp đôi** sau mỗi lần, giống RTO của TCP. Bạn in ra thời gian chờ thay vì chờ thật.`,
     'Lần thứ n chờ «2 ** n» lần thời gian đầu.', `
-Ngoài đời nên cộng thêm một chút **ngẫu nhiên**, để nghìn máy không cùng thử lại vào đúng một lúc.`,
+Trong thực tế, bạn nên cộng thêm một chút **ngẫu nhiên**, để hàng nghìn máy không thử lại vào đúng một lúc.`,
     python({ title: 'Đề bài', run: '[0, 0, 0, 0, 0]' })`
 def waits(times, first=0.5):
     return [0 for n in range(times)]
@@ -917,9 +917,9 @@ def waits(times, first=0.5):
 print(waits(5))`)],
 'tac-nghen': [
   ex('Slow start mất mấy lượt?', MID, `
-Trang có 200 KB, mỗi gói 1.460 byte, cwnd bắt đầu bằng 10 và gấp đôi mỗi RTT. Tính số lượt đi về để gửi hết. Thử cả với 14 KB.`,
-    'Lặp: mỗi lượt gửi được cwnd gói, rồi nhân đôi cwnd.', `
-14 KB vừa đúng **một** lượt. Vì vậy có lời khuyên: phần quan trọng nhất của trang nên nằm trong 14 KB đầu.`,
+Trang có 200 KB, mỗi gói 1.460 byte, cwnd bắt đầu bằng 10 và gấp đôi mỗi RTT. Tính số lượt đi về để gửi hết, rồi thử cả với 14 KB.`,
+    'Bạn lặp lại: mỗi lượt gửi được cwnd gói, rồi nhân đôi cwnd.', `
+14 KB vừa đúng **một** lượt. Vì vậy người ta khuyên đặt phần quan trọng nhất của trang trong 14 KB đầu.`,
     python({ title: 'Đề bài', run: '1 1' })`
 def rounds(size, cwnd=10, mss=1460):
     return 1   # viết ở đây
@@ -936,9 +936,9 @@ def rounds(size, cwnd=10, mss=1460):
 
 print(rounds(14_000), rounds(200_000))`),
   ex('Vẽ răng cưa', HARD, `
-Viết phần còn thiếu của Reno: dưới ngưỡng thì gấp đôi (không vượt ngưỡng), từ ngưỡng trở lên thì cộng 1. Mất gói thì đặt ngưỡng bằng nửa cwnd và cwnd về đúng ngưỡng đó.`,
-    'Ba nhánh: mất gói, cwnd < ngưỡng, còn lại.', `
-Giảm nhanh, tăng chậm: nhờ vậy nhiều kết nối cùng chia một đường dần dần được phần gần bằng nhau.`,
+Viết phần còn thiếu của Reno. Dưới ngưỡng thì cwnd gấp đôi (nhưng không vượt ngưỡng), từ ngưỡng trở lên thì cộng 1. Khi mất gói, đặt ngưỡng bằng nửa cwnd và cho cwnd về đúng ngưỡng đó.`,
+    'Có ba nhánh: mất gói, cwnd nhỏ hơn ngưỡng, và trường hợp còn lại.', `
+Nhờ giảm nhanh mà tăng chậm, nhiều kết nối cùng chia một đường sẽ dần dần được phần gần bằng nhau.`,
     python({ title: 'Đề bài', run: '[1, 1, 1, 1, 1, 1, 1, 1]' })`
 def reno(rounds, lost, cwnd=1, limit=8):
     history = []
@@ -965,9 +965,9 @@ def reno(rounds, lost, cwnd=1, limit=8):
 print(reno(8, lost={5}))`)],
 'quic': [
   ex('Tính thời gian mở trang', EASY, `
-RTT là 80 ms. Tính thời gian tới khi nhận được byte đầu tiên của câu trả lời, với ba kiểu kết nối. Công thức đang quên lượt của chính yêu cầu.`,
-    'Mỗi kiểu cần số RTT bắt tay, cộng thêm 1 RTT cho yêu cầu và trả lời.', `
-Chênh nhau 80 ms mỗi lần mở kết nối. Mạng di động RTT 200 ms thì chênh 200 ms, nên QUIC đáng giá nhất ở mạng chậm.`,
+RTT là 80 ms. Tính thời gian tới khi nhận được byte đầu tiên của câu trả lời, với ba kiểu kết nối. Công thức hiện quên mất lượt của chính yêu cầu.`,
+    'Mỗi kiểu cần một số RTT để bắt tay, cộng thêm 1 RTT cho yêu cầu và trả lời.', `
+Mỗi lần mở kết nối chênh nhau 80 ms. Trên mạng di động có RTT 200 ms thì chênh tới 200 ms, nên QUIC có ích nhất ở mạng có độ trễ cao.`,
     python({ title: 'Đề bài', run: 'TCP+TLS 160 ms\nQUIC 80 ms\nQUIC 0-RTT 0 ms' })`
 kinds = {"TCP+TLS": 2, "QUIC": 1, "QUIC 0-RTT": 0}
 for name, rtts in kinds.items():
@@ -977,9 +977,9 @@ kinds = {"TCP+TLS": 2, "QUIC": 1, "QUIC 0-RTT": 0}
 for name, rtts in kinds.items():
     print(name, (rtts + 1) * 80, "ms")`),
   ex('Một hàng hay nhiều hàng', HARD, `
-Gói thứ hai (của A) tới trễ ở nhịp 9. Hàm «tcp» giao dữ liệu theo **một** thứ tự chung. Viết «quic» để mỗi luồng chỉ chờ gói của chính nó, rồi so lúc mỗi tệp xong.`,
-    'TCP: giờ giao của một gói là lớn nhất trong mọi gói đứng trước. QUIC: chỉ xét gói cùng luồng.', `
-B và C xong ở nhịp 5 và 6 thay vì 9. Đó là toàn bộ ý nghĩa của “luồng độc lập”.`,
+Gói thứ hai (của A) tới trễ, ở nhịp 9. Hàm «tcp» giao dữ liệu theo **một** thứ tự chung. Viết «quic» để mỗi luồng chỉ chờ gói của chính nó, rồi so lúc mỗi tệp xong.`,
+    'Với TCP, giờ giao của một gói là lớn nhất trong mọi gói đứng trước. Với QUIC, bạn chỉ xét các gói cùng luồng.', `
+B và C xong ở nhịp 5 và 6 thay vì 9. Lợi ích của “luồng độc lập” nằm trọn ở đây.`,
     python({ title: 'Đề bài', run: "{'A': 9, 'B': 9, 'C': 9}\n{'A': 9, 'B': 9, 'C': 9}" })`
 # (luồng, nhịp tới nơi), theo thứ tự gửi
 packets = [("A", 1), ("A", 9), ("B", 3), ("C", 4),
@@ -1022,9 +1022,9 @@ print(quic(packets))`)]
 Object.assign(EX, {
 'dns': [
   ex('Cache biết hết hạn', MID, `
-Resolver tí hon này nhớ câu trả lời **mãi mãi**, nên đổi IP rồi vẫn trả IP cũ. Sửa để tôn trọng TTL. Biến «now» giả làm đồng hồ.`,
-    'Lưu thêm giờ hết hạn: «now + ttl». Trước khi dùng thì so với «now».', `
-Lần hỏi ở giây 400 đã quá 300 giây nên phải hỏi lại, và nhận được IP mới.`,
+Resolver tí hon này nhớ câu trả lời **mãi mãi**, nên bạn đổi IP rồi mà nó vẫn trả IP cũ. Sửa để tôn trọng TTL. Biến «now» đóng vai đồng hồ.`,
+    'Lưu thêm giờ hết hạn là «now + ttl», rồi so với «now» trước khi dùng.', `
+Lần hỏi ở giây 400 đã quá 300 giây nên phải hỏi lại, và nhờ vậy nhận được IP mới.`,
     python({ title: 'Đề bài', run: '203.0.113.10 203.0.113.10' })`
 real = {"tiembanh.example": ("203.0.113.10", 300)}
 cache = {}
@@ -1056,9 +1056,9 @@ real["tiembanh.example"] = ("203.0.113.99", 300)
 b = lookup("tiembanh.example", now=400)
 print(a, b)`),
   ex('Đi theo CNAME', MID, `
-«www» là bí danh, trỏ tới một tên khác, tên đó lại có bản ghi A. Viết «resolve» đi theo CNAME cho tới khi gặp A. Có hai tên trỏ vòng vào nhau: phải báo lỗi thay vì chạy mãi.`,
-    'Lặp tối đa vài lần, ví dụ 8 lần. Quá thì báo «SERVFAIL».', `
-Resolver thật cũng giới hạn số bước. Đếm bước đơn giản hơn nhớ mọi tên đã qua mà vẫn an toàn.`,
+«www» là bí danh trỏ tới một tên khác, và tên đó lại có bản ghi A. Viết «resolve» đi theo CNAME cho tới khi gặp A. Trong dữ liệu có hai tên trỏ vòng vào nhau, khi đó phải báo lỗi thay vì chạy mãi.`,
+    'Lặp tối đa vài lần, chẳng hạn 8 lần. Quá số đó thì báo «SERVFAIL».', `
+Resolver thật cũng giới hạn số bước. Đếm bước thì đơn giản hơn nhớ mọi tên đã qua, mà vẫn an toàn.`,
     python({ title: 'Đề bài', run: 'tiembanh.example\nb.example' })`
 zone = {"www.tiembanh.example": ("CNAME", "tiembanh.example"),
         "tiembanh.example": ("A", "203.0.113.10"),
@@ -1091,7 +1091,7 @@ print(resolve("a.example"))`)],
   ex('Đọc một câu trả lời HTTP', MID, `
 Tách câu trả lời thô thành mã trạng thái, header và thân. Header không phân biệt hoa thường, nên hãy đổi tên về chữ thường.`,
     'Cắt ở «\\r\\n\\r\\n» một lần, rồi cắt phần đầu theo từng dòng.', `
-«split(..., 1)» và «partition» quan trọng ở đây: phần thân hoặc giá trị của header cũng có thể chứa dấu xuống dòng hoặc dấu hai chấm.`,
+Ở đây phải dùng «split(..., 1)» và «partition», vì phần thân hoặc giá trị của header cũng có thể chứa dấu xuống dòng hoặc dấu hai chấm.`,
     python({ title: 'Đề bài', bad: 'ValueError' })`
 raw = ("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n"
        "Date: Mon, 01 Jun 2026 08:00:00 GMT\r\n\r\nMenu\r\n\r\nSu")
@@ -1121,8 +1121,8 @@ code, headers, body = parse(raw)
 print(code, headers["content-type"], repr(body))`),
   ex('Bấm hai lần, một đơn', HARD, `
 Khách gửi lại đơn với cùng «key». Sửa «order» để không tạo đơn trùng mà vẫn trả về **đúng câu trả lời cũ**.`,
-    'Nhớ kết quả theo key: «done[key]».', `
-Trả lại câu trả lời cũ, chứ không phải báo lỗi: với khách, lần gửi lại phải giống hệt như lần đầu đã thành công. Ngoài đời lưu key vào cơ sở dữ liệu, có hạn, ví dụ 24 giờ.`,
+    'Nhớ kết quả theo key trong «done[key]».', `
+Bạn trả lại câu trả lời cũ chứ không báo lỗi, vì với khách, lần gửi lại phải giống hệt như lần đầu đã thành công. Trong thực tế, key được lưu vào cơ sở dữ liệu và có hạn, chẳng hạn 24 giờ.`,
     python({ title: 'Đề bài', run: "(201, 'đơn 1') (201, 'đơn 2')\n2 đơn" })`
 orders = []
 
@@ -1146,8 +1146,8 @@ print(len(orders), "đơn")`)],
 'mat-ma': [
   ex('Phát hiện tệp bị sửa', EASY, `
 Trang tải về ghi sẵn SHA-256 của tệp. Viết «safe» để so sánh trước khi mở.`,
-    '«hashlib.sha256(data).hexdigest()».', `
-Hash chỉ có ích khi con số được lấy từ nơi **đáng tin**. Kẻ sửa được tệp mà sửa được luôn con số trên trang thì vô nghĩa, khi đó cần chữ ký.`,
+    'Dùng «hashlib.sha256(data).hexdigest()».', `
+Hash chỉ có ích khi con số được lấy từ nơi **đáng tin**. Nếu kẻ xấu sửa được cả tệp lẫn con số trên trang thì hash vô nghĩa, và khi đó bạn cần chữ ký.`,
     python({ title: 'Đề bài', run: 'True True' })`
 import hashlib
 data = b"cong thuc banh su"
@@ -1167,9 +1167,9 @@ def safe(data, listed):
 
 print(safe(data, listed), safe(data + b"!", listed))`),
   ex('Kẻ đứng giữa', HARD, `
-Diffie–Hellman không có chữ ký thì bị lừa thế này: Trộm đứng giữa, hẹn khoá riêng với **từng bên**. Điền hai dòng còn thiếu để thấy trộm có cả hai khoá.`,
-    'Trộm dùng số bí mật của mình với số công khai của mỗi bên.', `
-Khách và tiệm đều tưởng đang nói chuyện với nhau. Vì vậy TLS luôn kèm chứng chỉ và chữ ký, chỉ hẹn khoá thôi là chưa đủ.`,
+Khi không có chữ ký, Diffie–Hellman bị lừa như sau: trộm đứng giữa và hẹn khoá riêng với **từng bên**. Điền hai dòng còn thiếu để thấy trộm có cả hai khoá.`,
+    'Trộm kết hợp số bí mật của mình với số công khai của mỗi bên.', `
+Khách và tiệm đều tưởng mình đang nói chuyện với nhau. Vì vậy TLS luôn kèm chứng chỉ và chữ ký, chỉ hẹn khoá thôi là chưa đủ.`,
     python({ title: 'Đề bài', run: 'khách 18 tiệm 7\ntrộm 0 0' })`
 p, g = 23, 5
 khach, tiem, trom = 6, 15, 13
@@ -1196,8 +1196,8 @@ print("trộm", t1, t2)`)],
 'tls': [
   ex('Tên có khớp không?', MID, `
 Chứng chỉ ghi «*.tiembanh.example». Dấu sao chỉ thay cho **đúng một** nhãn. Viết «match» theo luật đó.`,
-    'So số nhãn trước. Nhãn đầu có thể là «*», các nhãn sau phải giống hệt.', `
-Vì vậy chứng chỉ có dấu sao không che được tên gốc «tiembanh.example», phải liệt kê thêm.`,
+    'So số nhãn trước. Nhãn đầu có thể là «*», còn các nhãn sau phải giống hệt.', `
+Vì vậy chứng chỉ có dấu sao không che được tên gốc «tiembanh.example», bạn phải liệt kê thêm tên đó.`,
     python({ title: 'Đề bài', run: 'True\nTrue\nFalse' })`
 def match(pattern, host):
     return host.endswith(pattern[1:])
@@ -1218,9 +1218,9 @@ for host in ["www.tiembanh.example",
              "tiembanh.example"]:
     print(match("*.tiembanh.example", host))`),
   ex('Nhắc trước khi hết hạn', EASY, `
-Viết bộ nhắc: in ra tên các chứng chỉ còn **dưới 14 ngày**.`,
-    'Trừ hai «date» ra «timedelta», lấy «.days».', `
-Theo dõi ngày hết hạn là tuyến phòng thủ thứ hai. Tuyến thứ nhất vẫn là tự động gia hạn.`,
+Viết bộ nhắc in ra tên các chứng chỉ còn **dưới 14 ngày**.`,
+    'Lấy hai «date» trừ nhau được «timedelta», rồi đọc «.days».', `
+Theo dõi ngày hết hạn là tuyến phòng thủ thứ hai, còn tuyến thứ nhất vẫn là tự động gia hạn.`,
     python({ title: 'Đề bài', run: 'web 40 ngày\nanh 9 ngày\nmail 3 ngày' })`
 from datetime import date
 today = date(2026, 6, 1)
@@ -1241,9 +1241,9 @@ for name, end in certs.items():
         print(name, left, "ngày")`)],
 'mo-trang-web': [
   ex('Tìm bước chậm nhất', MID, `
-Cho các mốc cộng dồn của «curl», in ra tên bước tốn nhiều thời gian nhất. Đoạn code đang lấy nhầm mốc lớn nhất, vốn luôn là bước cuối.`,
-    'Tính hiệu của hai mốc liền nhau trước, rồi mới lấy lớn nhất.', `
-Đây là cái bẫy số một khi đọc kết quả của curl.`,
+Có sẵn các mốc cộng dồn của «curl», bạn in ra tên bước tốn nhiều thời gian nhất. Đoạn code đang lấy nhầm mốc lớn nhất, vốn luôn là bước cuối.`,
+    'Tính hiệu của hai mốc liền nhau trước, rồi mới lấy số lớn nhất.', `
+Đây là lỗi hay gặp nhất khi đọc kết quả của curl.`,
     python({ title: 'Đề bài', run: 'tải' })`
 marks = {"dns": 12, "tcp": 215, "tls": 420,
          "server": 660, "tải": 700}
@@ -1259,9 +1259,9 @@ for name, at in marks.items():
 slow = max(steps, key=steps.get)
 print(slow, steps[slow], "ms")`),
   ex('Dùng lại kết nối', HARD, `
-Mỗi lần gọi đều mở kết nối mới. Đếm số kết nối mà server nhận, rồi sửa client để ba yêu cầu dùng **chung một** kết nối.`,
+Hiện giờ mỗi lần gọi đều mở kết nối mới. Bạn đếm số kết nối mà server nhận, rồi sửa client để ba yêu cầu dùng **chung một** kết nối.`,
     'Tạo một «HTTPConnection» rồi gọi «request» nhiều lần. Phải «read()» hết câu trả lời trước khi hỏi tiếp.', `
-HTTP/1.1 giữ kết nối mở theo mặc định. Với «requests» hãy dùng «Session», với «URLSession» của Swift thì dùng lại một session.`,
+HTTP/1.1 mặc định giữ kết nối mở. Với «requests», bạn dùng «Session». Với «URLSession» của Swift thì dùng lại một session.`,
     python({ title: 'Đề bài', solo: 1, run: '3 kết nối' })`
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -1325,9 +1325,9 @@ print(opened, "kết nối")`)]
 Object.assign(EX, {
 'tan-cong': [
   ex('Tìm kẻ giả ARP', MID, `
-Đây là bảng ARP của máy bạn. Một MAC mà nhận hai IP, trong đó có gateway, là dấu hiệu có người giả mạo. In ra MAC đáng ngờ.`,
-    'Gom IP theo MAC, tìm MAC có nhiều hơn một IP.', `
-Đây là cách các công cụ như arpwatch làm. Một máy có hai IP cũng có khi là hợp lệ, nên hãy đối chiếu với MAC thật của router ghi trên nhãn máy.`,
+Đây là bảng ARP của máy bạn. Nếu một MAC nhận hai IP, trong đó có gateway, thì có thể có người đang giả mạo. In ra MAC đáng ngờ.`,
+    'Gom IP theo MAC, rồi tìm MAC có nhiều hơn một IP.', `
+Các công cụ như arpwatch cũng làm theo cách này. Một máy có hai IP đôi khi là hợp lệ, nên bạn hãy đối chiếu với MAC thật của router ghi trên nhãn máy.`,
     python({ title: 'Đề bài', run: 'chưa kiểm tra' })`
 arp = {"192.168.1.1": "de:ad:01", "192.168.1.20": "3c:22:07",
        "192.168.1.66": "de:ad:01"}
@@ -1344,9 +1344,9 @@ for mac, ips in owners.items():
     if len(ips) > 1:
         print(mac, "nhận", ips)`),
   ex('SYN cookie', HARD, `
-Viết «cookie» tính một số từ địa chỉ khách và một bí mật, để server kiểm tra ACK mà **không cần nhớ** gì.`,
-    '«hmac.new(secret, client.encode(), "sha256")», lấy 4 byte đầu làm số.', `
-Kẻ xấu không biết bí mật nên không đoán được con số, dù biết công thức. Cookie thật còn trộn thêm thời gian để hết hạn sau khoảng một phút.`,
+Viết «cookie» tính ra một số từ địa chỉ khách và một bí mật, để server kiểm tra được ACK mà **không cần nhớ** gì.`,
+    'Dùng «hmac.new(secret, client.encode(), "sha256")» rồi lấy 4 byte đầu làm số.', `
+Kẻ xấu không biết bí mật nên không đoán được con số, dù có biết công thức. Cookie thật còn trộn thêm thời gian để hết hạn sau khoảng một phút.`,
     python({ title: 'Đề bài', run: 'True True' })`
 import hmac
 secret = b"chi server biet"
@@ -1376,9 +1376,9 @@ print(ack_ok("203.0.113.5:40001", good),
       ack_ok("198.51.100.9:5555", good))`)],
 'firewall': [
   ex('Luật bị che khuất', MID, `
-Người quản trị thêm luật cho phép SSH mà vẫn không vào được. Tìm ra và sửa **thứ tự**, không thêm luật mới.`,
-    'Dòng khớp đầu tiên thắng. Dòng nào đang đứng trước?', `
-Luật cụ thể đặt trước, luật chung đặt sau. Nhiều công cụ cảnh báo được “luật không bao giờ được dùng”.`,
+Người quản trị đã thêm luật cho phép SSH mà vẫn không vào được. Bạn tìm ra và sửa **thứ tự**, không thêm luật mới.`,
+    'Dòng khớp đầu tiên thắng. Vậy dòng nào đang đứng trước?', `
+Luật cụ thể phải đặt trước, luật chung đặt sau. Nhiều công cụ cảnh báo được những “luật không bao giờ được dùng”.`,
     python({ title: 'Đề bài', run: 'chặn' })`
 from ipaddress import ip_address, ip_network
 rules = [("0.0.0.0/0", 443, "cho"),
@@ -1406,9 +1406,9 @@ def check(src, port):
 
 print(check("10.0.9.7", 22))`),
   ex('Firewall biết nhớ', HARD, `
-Hàm «inbound» đang chặn hết, kể cả gói trả lời. Thêm trí nhớ: gói từ ngoài vào được phép nếu nó là **chiều ngược lại** của một kết nối đã ra.`,
-    '«outbound» ghi «(src, dst)» vào một tập. «inbound» kiểm tra «(dst, src)».', `
-Đây là toàn bộ ý tưởng của «ct state established». Firewall thật còn theo dõi cờ TCP và xoá mục cũ sau một thời gian.`,
+Hàm «inbound» đang chặn hết, kể cả gói trả lời. Bạn thêm trí nhớ cho nó, để gói từ ngoài vào được phép nếu là **chiều ngược lại** của một kết nối đã ra.`,
+    '«outbound» ghi «(src, dst)» vào một tập, còn «inbound» kiểm tra «(dst, src)».', `
+«ct state established» cũng hoạt động đúng như vậy. Firewall thật còn theo dõi cờ TCP và xoá mục cũ sau một thời gian.`,
     python({ title: 'Đề bài', run: 'chặn chặn' })`
 def outbound(src, dst):
     return "cho"
@@ -1435,9 +1435,9 @@ print(inbound("198.51.100.7:443", "10.0.2.5:51000"),
       inbound("203.0.113.66:443", "10.0.2.5:51000"))`)],
 'vpn': [
   ex('Bọc rồi mở', MID, `
-Viết «unwrap» cho đầu kia của đường hầm: bỏ lớp ngoài, giải mã, trả lại gói gốc. Ở đây dùng phép lật bit thay cho mã hoá thật, chỉ để thấy cấu trúc.`,
+Viết «unwrap» cho đầu kia của đường hầm: bỏ lớp ngoài, giải mã, rồi trả lại gói gốc. Ở đây ta dùng phép lật bit thay cho mã hoá thật, chỉ để thấy cấu trúc.`,
     'Lấy «packet["data"]», gọi «flip» lần nữa, rồi «json.loads».', `
-Lớp ngoài chỉ để đi qua Internet. Mọi thứ bên trong, kể cả địa chỉ nội bộ, đều nằm trong phần đã mã hoá.`,
+Lớp ngoài chỉ để đi qua Internet. Mọi nội dung bên trong, kể cả địa chỉ nội bộ, đều nằm trong phần đã mã hoá.`,
     python({ title: 'Đề bài', run: 'None' })`
 import json
 def flip(data, key=0x5a):
@@ -1467,9 +1467,9 @@ def unwrap(packet):
 p = wrap({"src": "10.1.0.5", "dst": "10.2.0.9"})
 print(unwrap(p))`),
   ex('AllowedIPs của WireGuard', MID, `
-WireGuard bỏ gói nếu IP nguồn bên trong không thuộc danh sách của khoá đã gửi nó. Viết «accept» theo luật đó.`,
+WireGuard bỏ gói khi IP nguồn bên trong không thuộc danh sách của khoá đã gửi nó. Viết «accept» theo luật đó.`,
     'Tìm danh sách theo khoá, rồi kiểm tra IP có nằm trong mạng nào không.', `
-Nhờ vậy chi nhánh không giả được IP của máy khác, dù đang ở trong đường hầm hợp lệ.`,
+Nhờ vậy chi nhánh không giả được IP của máy khác, dù đang ở trong một đường hầm hợp lệ.`,
     python({ title: 'Đề bài', run: 'True True' })`
 from ipaddress import ip_address, ip_network
 allowed = {"khoá chi nhánh": ["10.8.0.2/32", "10.2.0.0/16"]}
@@ -1490,10 +1490,10 @@ def accept(key, src):
 print(accept("khoá chi nhánh", "10.2.0.9"),
       accept("khoá chi nhánh", "10.1.0.5"))`)],
 'cloud': [
-  ex('Tìm chỗ mở toang', MID, `
-Rà các security group, in ra những nhóm mở cổng **khác 80 và 443** cho cả thế giới.`,
-    'Nguồn là «0.0.0.0/0» hoặc «::/0».', `
-Nhiều người quên «::/0», tức là mở cho cả thế giới bằng IPv6. Nên chạy việc rà soát này tự động mỗi ngày.`,
+  ex('Tìm cổng mở toang', MID, `
+Rà các security group và in ra những nhóm mở cổng **khác 80 và 443** cho cả thế giới.`,
+    'Những nhóm đó có nguồn là «0.0.0.0/0» hoặc «::/0».', `
+Nhiều người quên «::/0», tức là mở cho cả thế giới bằng IPv6. Bạn nên cho việc rà soát này chạy tự động mỗi ngày.`,
     python({ title: 'Đề bài', run: 'db 5432' })`
 groups = {"lb": [(443, "0.0.0.0/0"), (443, "::/0")],
           "db": [(5432, "0.0.0.0/0")],
@@ -1514,9 +1514,9 @@ for name, rules in groups.items():
         if source in world and port not in (80, 443):
             print(name, port)`),
   ex('Chia VPC cho hai zone', MID, `
-Từ «10.0.0.0/16», cấp sáu subnet /24: ba lớp (public, app, data), mỗi lớp ở hai zone a và b.`,
-    '«vpc.subnets(new_prefix=24)» cho lần lượt từng /24.', `
-/16 có 256 subnet /24 nên còn rất rộng. Để cách quãng cho mỗi lớp dễ mở rộng về sau, ví dụ public từ 0, app từ 10, data từ 20.`,
+Từ dải «10.0.0.0/16», cấp sáu subnet /24 cho ba lớp (public, app, data), mỗi lớp nằm ở hai zone a và b.`,
+    '«vpc.subnets(new_prefix=24)» trả về lần lượt từng /24.', `
+Một dải /16 có 256 subnet /24 nên còn rất rộng. Bạn nên để cách quãng cho mỗi lớp dễ mở rộng về sau, chẳng hạn public từ 0, app từ 10, data từ 20.`,
     python({ title: 'Đề bài', run: 'chưa chia' })`
 import ipaddress
 vpc = ipaddress.ip_network("10.0.0.0/16")
@@ -1533,9 +1533,9 @@ for layer in ["public", "app", "data"]:
         print(f"{layer}-{zone}", next(free))`)],
 'load-balancer': [
   ex('Ít việc nhất', MID, `
-Chia lần lượt không hay khi có yêu cầu rất lâu. Viết «pick» chọn server đang có **ít kết nối nhất**, bỏ qua server chết.`,
-    'Lọc server còn sống rồi «min» theo số kết nối.', `
-Server chết thường có 0 kết nối, nên quên lọc là LB dồn hết khách vào đúng server chết. Lỗi này có thật ngoài đời.`,
+Chia lần lượt không tốt khi có những yêu cầu rất lâu. Viết «pick» chọn server đang có **ít kết nối nhất** và bỏ qua server chết.`,
+    'Lọc ra server còn sống, rồi lấy «min» theo số kết nối.', `
+Server chết thường có 0 kết nối, nên nếu quên lọc thì LB dồn hết khách vào đúng server chết. Lỗi này có thật ngoài đời.`,
     python({ title: 'Đề bài', run: 'C' })`
 busy = {"A": 12, "B": 3, "C": 0}
 alive = {"A": True, "B": True, "C": False}
@@ -1554,9 +1554,9 @@ def pick():
 
 print(pick())`),
   ex('Thêm một server mà ít xáo trộn', HARD, `
-Chọn server bằng «hash % số server» thì khi thêm server thứ tư, gần như mọi khách đổi chỗ. Viết «ring» theo kiểu **consistent hashing**: chọn server có «hash(khách + server)» lớn nhất.`,
-    '«max(servers, key=lambda s: h(client + s))».', `
-Kiểu này tên là rendezvous hashing. Thêm một server vào ba thì chỉ khoảng một phần tư số khách phải đổi chỗ, đúng bằng phần của server mới.`,
+Khi chọn server bằng «hash % số server», chỉ cần thêm server thứ tư là gần như mọi khách đổi chỗ. Viết «ring» theo kiểu **consistent hashing**, tức là chọn server có «hash(khách + server)» lớn nhất.`,
+    'Dùng «max(servers, key=lambda s: h(client + s))».', `
+Kiểu này có tên là rendezvous hashing. Thêm một server vào ba server thì chỉ khoảng một phần tư số khách phải đổi chỗ, đúng bằng phần của server mới.`,
     python({ title: 'Đề bài', run: 'modulo đổi 756, ring đổi 756' })`
 from hashlib import md5
 def h(text):
@@ -1594,7 +1594,7 @@ print(f"modulo đổi {moved(modulo)}, ring đổi {moved(ring)}")`)],
   ex('Tính MTU sau mỗi lớp bọc', EASY, `
 Pod chạy trên VXLAN, và VXLAN lại chạy trong WireGuard. Tính MTU còn lại cho Pod.`,
     'Trừ lần lượt phần bọc của từng lớp.', `
-Nhớ hai con số: VXLAN 50 byte, WireGuard 80 byte (tính cả trường hợp chạy trên IPv6). Quên chỉnh là trang lớn bị treo.`,
+Bạn nên nhớ hai con số: VXLAN tốn 50 byte, WireGuard tốn 80 byte (tính cả trường hợp chạy trên IPv6). Quên chỉnh thì trang lớn sẽ bị treo.`,
     python({ title: 'Đề bài', run: 'MTU cho Pod: 1500' })`
 overhead = {"WireGuard": 80, "VXLAN": 50}
 mtu = 1500
@@ -1608,9 +1608,9 @@ for size in overhead.values():
     mtu -= size
 print("MTU cho Pod:", mtu)`),
   ex('NetworkPolicy bằng Python', HARD, `
-Luật của Kubernetes: Pod **không có** policy nào chọn thì ai gọi cũng được. Đã có policy thì chỉ những nhãn được ghi mới gọi được. Sửa «allowed».`,
-    'Lấy các policy có «target» là Pod đích. Danh sách rỗng nghĩa là cho hết.', `
-Thêm policy đầu tiên cho một Pod là chuyển nó từ “cho hết” sang “chặn mặc định”. Nhiều người ngạc nhiên vì vừa thêm một luật “cho phép” thì mọi thứ khác lại hỏng.`,
+Trong Kubernetes, Pod **không có** policy nào chọn tới thì ai gọi cũng được. Đã có policy thì chỉ những nhãn được ghi mới gọi được. Sửa «allowed» theo luật đó.`,
+    'Lấy các policy có «target» là Pod đích. Danh sách rỗng nghĩa là cho phép hết.', `
+Khi bạn thêm policy đầu tiên cho một Pod, nó chuyển từ “cho hết” sang “chặn mặc định”. Nhiều người ngạc nhiên vì vừa thêm một luật “cho phép” thì những kết nối khác lại hỏng.`,
     python({ title: 'Đề bài', run: 'True True True' })`
 policies = [{"target": "db", "from": ["app"]}]
 
@@ -1630,9 +1630,9 @@ print(allowed("app", "db"), allowed("web", "db"),
       allowed("web", "app"))`)],
 'giam-sat': [
   ex('Tự viết terraform plan', MID, `
-Có trạng thái **muốn có** và **đang có**. In ra phần cần thêm và cần gỡ.`,
-    'Hai tập hợp trừ nhau, mỗi chiều một lần.', `
-Chạy lại khi đã khớp thì không ra gì cả. Tính chất đó (idempotent) là lý do kiểu khai báo an toàn hơn viết script từng lệnh.`,
+Có hai trạng thái là **muốn có** và **đang có**. In ra phần cần thêm và phần cần gỡ.`,
+    'Lấy hai tập hợp trừ nhau, mỗi chiều một lần.', `
+Khi hai bên đã khớp thì chạy lại không ra gì cả. Tính chất đó (idempotent) là lý do kiểu khai báo an toàn hơn viết script từng lệnh.`,
     python({ title: 'Đề bài', run: 'thêm []\ngỡ []' })`
 want = {"subnet A", "subnet B", "subnet C", "cổng 443"}
 have = {"subnet A", "subnet B", "cổng 443", "cổng 22"}
@@ -1645,10 +1645,10 @@ have = {"subnet A", "subnet B", "cổng 443", "cổng 22"}
 
 print("thêm", sorted(want - have))
 print("gỡ", sorted(have - want))`),
-  ex('Đừng báo vì một nhịp nấc', MID, `
+  ex('Đừng báo vì một phút trục trặc', MID, `
 Cảnh báo đang réo mỗi khi có **một** phút lỗi cao. Sửa để chỉ báo khi **ba phút liền** đều trên 5%.`,
     'Đếm số phút liên tiếp vượt ngưỡng, dưới ngưỡng thì về 0.', `
-Đánh đổi: báo chậm hơn vài phút, nhưng mỗi lần báo là đáng tin. Hệ thống lớn thường dùng hai cửa sổ, một ngắn một dài.`,
+Cách này báo chậm hơn vài phút, nhưng lần báo nào cũng đáng tin. Hệ thống lớn thường dùng hai cửa sổ, một ngắn một dài.`,
     python({ title: 'Đề bài', run: 'báo ở phút [1, 4, 5, 6]' })`
 errors = [1, 9, 2, 1, 8, 12, 15, 3]   # phần trăm mỗi phút
 
@@ -1668,9 +1668,9 @@ print("báo ở phút", alerts)`)]
 Object.assign(EX, {
 'khoanh-vung': [
   ex('Tầng đầu tiên bị hỏng', EASY, `
-Cho kết quả của bảy câu hỏi. In ra **câu đầu tiên** hỏng, vì những câu sau chỉ là hậu quả.`,
-    '«next(... for ... if not ok)».', `
-Đây là thói quen quan trọng nhất khi gỡ lỗi: đừng chữa hậu quả. DNS hỏng ở đây chỉ vì không có đường ra.`,
+Có sẵn kết quả của bảy câu hỏi, bạn in ra **câu đầu tiên** hỏng, vì những câu sau chỉ là hậu quả.`,
+    'Dùng «next(... for ... if not ok)».', `
+Thói quen quan trọng nhất khi gỡ lỗi là đừng chữa hậu quả. Ở đây DNS hỏng chỉ vì máy không có đường ra.`,
     python({ title: 'Đề bài', run: 'cổng 443' })`
 checks = {"dây": True, "địa chỉ": True, "gateway": False,
           "Internet": False, "DNS": False, "cổng 443": False}
@@ -1682,9 +1682,9 @@ checks = {"dây": True, "địa chỉ": True, "gateway": False,
 
 print(next(name for name, ok in checks.items() if not ok))`),
   ex('Chia đôi đường đi', MID, `
-Có 16 chặng, từ chặng nào đó trở đi thì hỏng. Tìm chặng hỏng đầu tiên với **ít lần thử nhất**.`,
-    'Tìm kiếm nhị phân: thử chặng ở giữa, bỏ đi một nửa.', `
-Đi từ đầu tới cuối mất 11 lần, chia đôi chỉ mất 4. Nhảy thẳng vào «dig» khi gỡ lỗi mạng cũng là ý này.`,
+Đường đi có 16 chặng, và từ một chặng nào đó trở đi thì hỏng. Tìm chặng hỏng đầu tiên với **ít lần thử nhất**.`,
+    'Dùng tìm kiếm nhị phân: thử chặng ở giữa rồi bỏ đi một nửa.', `
+Đi từ đầu tới cuối mất 11 lần, còn chia đôi chỉ mất 4. Khi gỡ lỗi mạng, nhảy thẳng vào «dig» cũng là theo ý này.`,
     python({ title: 'Đề bài', run: 'chặng 11 sau 11 lần thử' })`
 tries = 0
 def works(hop):              # chặng 11 trở đi hỏng
@@ -1715,7 +1715,7 @@ print(f"chặng {bad} sau {tries} lần thử")`)],
   ex('Tìm MTU bằng cách chia đôi', MID, `
 «fits(size)» cho biết gói «size» byte (tính cả header) có đi lọt không. Tìm MTU của đường truyền, rồi in ra con số phải ghi sau «ping -s».`,
     'Trừ 28 byte: 20 của IP và 8 của ICMP.', `
-1492 là dấu hiệu của PPPoE, 1420 là WireGuard. Thấy đúng con số là đoán được nguyên nhân.`,
+1492 là dấu hiệu của PPPoE, còn 1420 là của WireGuard. Thấy đúng con số là bạn đoán được nguyên nhân.`,
     python({ title: 'Đề bài', run: 'MTU ?, ping -s ?' })`
 def fits(size):
     return size <= 1492
@@ -1734,9 +1734,9 @@ while bad - good > 1:
         bad = mid
 print(f"MTU {good}, ping -s {good - 28}")`),
   ex('Đọc nhật ký tcpdump', HARD, `
-Mỗi dòng là một gói: ai gửi, cờ gì. Phân loại từng cổng: **mở** (có SYN-ACK), **refused** (có RST), hay **im lặng**.`,
-    'Gom theo cổng. Bắt đầu bằng “im lặng”, gặp câu trả lời thì đổi.', `
-Đây cũng là cách nmap quét cổng: nó gọi ba loại này là open, closed và filtered. Chỉ quét máy của mình hoặc nơi đã cho phép.`,
+Mỗi dòng là một gói, ghi ai gửi và cờ gì. Bạn phân loại từng cổng: **mở** (có SYN-ACK), **refused** (có RST), hay **im lặng**.`,
+    'Gom theo cổng. Ban đầu mọi cổng đều là “im lặng”, gặp câu trả lời thì đổi.', `
+nmap cũng quét cổng theo cách này, và gọi ba loại đó là open, closed và filtered. Bạn chỉ quét máy của mình hoặc nơi đã cho phép.`,
     python({ title: 'Đề bài', run: '22 ?\n80 ?\n443 ?\n5432 ?' })`
 log = """khách S 22
 server R 22
@@ -1769,9 +1769,9 @@ for port in sorted(state):
     print(port, state[port])`)],
 'du-an': [
   ex('Đọc tên bị nén', HARD, `
-Phần khó nhất của dự án DNS. Trong gói này, tên thứ hai ở vị trí 13 là «www» rồi trỏ về vị trí 0. Viết phần đọc con trỏ.`,
-    'Byte từ 0xC0 trở lên là con trỏ. Vị trí = 6 bit còn lại ghép với byte kế tiếp.', `
-Nhờ nén mà gói có mười bản ghi cùng tên miền vẫn vừa trong UDP. Code thật phải giới hạn số lần nhảy, nếu không một gói ác ý trỏ vòng tròn sẽ làm chương trình chạy mãi.`,
+Đây là phần khó nhất của dự án DNS. Trong gói này, tên thứ hai ở vị trí 13 là «www» rồi trỏ về vị trí 0. Bạn viết phần đọc con trỏ.`,
+    'Byte từ 0xC0 trở lên là con trỏ. Vị trí được ghép từ 6 bit còn lại và byte kế tiếp.', `
+Nhờ nén mà một gói có mười bản ghi cùng tên miền vẫn vừa trong UDP. Code thật phải giới hạn số lần nhảy, nếu không một gói ác ý trỏ vòng tròn sẽ làm chương trình chạy mãi.`,
     python({ title: 'Đề bài', run: 'www.?' })`
 d = b"\x03may\x07example\0"[:13] + b"\x03www\xc0\x00"
 
@@ -1800,9 +1800,9 @@ def read_name(d, i):
 
 print(read_name(d, 13))`),
   ex('Chặn đường trèo ra ngoài', MID, `
-Hàm «safe» chỉ tìm chữ «..» nên bị qua mặt bởi mã «%2e». Sửa cho đúng.`,
+Hàm «safe» chỉ tìm chữ «..» nên bị mã «%2e» qua mặt. Bạn sửa lại cho đúng.`,
     'Giải mã, tính đường dẫn thật bằng «resolve()», rồi hỏi «is_relative_to».', `
-Đừng cố liệt kê những chuỗi xấu, luôn sót. Hãy tính ra kết quả cuối cùng rồi kiểm tra nó có nằm trong vùng cho phép.`,
+Đừng cố liệt kê những chuỗi xấu, vì lúc nào cũng sót. Bạn hãy tính ra kết quả cuối cùng rồi kiểm tra nó có nằm trong vùng cho phép không.`,
     python({ title: 'Đề bài', run: 'True True' })`
 from pathlib import Path
 from urllib.parse import unquote
