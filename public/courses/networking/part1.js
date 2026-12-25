@@ -77,6 +77,8 @@ Mỗi lần ping sinh ra hai gói: **request** đi và **reply** về. Bấm và
   id: 'bit-byte', name: 'Bit, byte và hex', sum: 'Đổi số qua lại giữa thập phân, nhị phân và hex, và không nhầm Mbps với MB/s.',
   steps: [
     { t: 'Tám công tắc của một byte', s: 'Tám công tắc', g: 'c', d: [`
+Địa chỉ IP, địa chỉ MAC, kích thước gói: tất cả đều là dãy bit được viết lại cho người dễ đọc. Đọc được dạng gốc thì chia subnet ở chương 11 chỉ còn là phép trừ.
+
 Máy tính lưu mọi thứ bằng **bit**, mỗi bit là 0 hoặc 1. Tám bit gộp lại thành một **byte**. Mỗi vị trí trong byte có một giá trị cố định, vị trí sau bằng nửa vị trí trước:
 
 **128, 64, 32, 16, 8, 4, 2, 1**
@@ -111,6 +113,8 @@ Dãy bit dài rất khó đọc. **Hex** (thập lục phân) dùng 16 ký hiệ
 
 «11000000» tách thành «1100» và «0000», tức 12 và 0, viết là «c0».
 
+Hex không phải một loại dữ liệu khác. «c0», «192» và «11000000» là **cùng một byte**, chỉ viết ba kiểu.
+
 Bạn sẽ gặp hex ở **địa chỉ MAC** (chương 5) và **IPv6** (chương 15). Số hex hay có «0x» ở trước để khỏi nhầm.`,
       python({ title: 'Đổi qua lại', solo: 1, run: 'c0 11000000\n192\n3c:22:fb' })`
 n = 192
@@ -139,7 +143,8 @@ Thực tế lâu hơn một chút, vì mỗi gói còn mang theo phần đầu v
     { q: 'Byte «10000001» bằng bao nhiêu?', a: ['129', '65', '3', '256'], c: 0, w: 'Hai bit đang bật là 128 và 1.' },
     { q: 'Vì sao một số trong địa chỉ IPv4 không bao giờ vượt quá 255?', a: ['Do nhà mạng quy định', 'Vì mỗi số là một byte, tám bit bật hết là 255', 'Vì 256 đã dành cho router'], c: 1, w: '128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255.' },
     { q: '«ff» trong hex bằng bao nhiêu?', a: ['15', '30', '255', '1515'], c: 2, w: 'Hai lần bốn bit bật hết, tức cả tám bit đều là 1.' },
-    { q: 'Gói cước 200 Mbps tải tối đa bao nhiêu mỗi giây?', a: ['200 MB', '25 MB', '20 MB'], c: 1, w: '200 chia 8 bằng 25.' }]
+    { q: 'Gói cước 200 Mbps tải tối đa bao nhiêu mỗi giây?', a: ['200 MB', '25 MB', '20 MB'], c: 1, w: '200 chia 8 bằng 25.' },
+    { q: 'Sao lưu 1 GB lên cloud qua đường tải lên 20 Mbps. Mất cỡ bao lâu?', a: ['Khoảng 50 giây', 'Khoảng 7 phút', 'Khoảng 1 giờ'], c: 1, w: '1 GB là 8.000 megabit, chia 20 được 400 giây. Ra 50 giây là quên nhân 8.' }]
 },
 {
   id: 'internet', name: 'Internet là gì', sum: 'Nhiều mạng độc lập nối với nhau, chở dữ liệu bằng những gói nhỏ.',
@@ -163,6 +168,8 @@ Internet không thuộc về ai. Nó là hàng chục nghìn **mạng độc l�
     { t: 'Chuyển mạch gói', s: 'Cắt thành gói', g: 'c', d: [`
 Internet cắt dữ liệu thành **gói** nhỏ, thường tối đa 1.500 byte, và gửi từng gói riêng. Gói của nhiều người đi chung một đường dây, ai có gì gửi thì gửi. Đó là **chuyển mạch gói**.
 
+Vì sao phải cắt? Một tệp 2 GB gửi liền một mạch thì mọi người khác phải đợi nó xong. Và hỏng một chỗ là gửi lại cả 2 GB, thay vì một gói nhỏ.
+
 Điện thoại đời cũ làm khác: giữ riêng một đường cho hai người suốt cuộc gọi, kể cả lúc im lặng. Đó là **chuyển mạch kênh**.
 
 - **Được**: tận dụng gần hết đường dây, nhiều người dùng chung.
@@ -177,6 +184,8 @@ Internet cắt dữ liệu thành **gói** nhỏ, thường tối đa 1.500 byte
 
 Quy ước của Internet nằm trong các tài liệu **RFC**, ai cũng đọc được miễn phí. Nhờ vậy một chiếc điện thoại mới ra hôm nay nói chuyện được với một máy chủ cài từ mười năm trước.
 
+Giao thức chỉ quy định thứ **đi trên dây**. Bên trong mỗi máy viết bằng ngôn ngữ gì, chạy hệ điều hành gì thì không ai quan tâm.
+
 ~ Đặt bánh qua điện thoại cũng có giao thức: chào, đọc tên bánh, tiệm nhắc lại đơn, chốt giờ lấy. Bỏ bước nhắc lại thì dễ giao nhầm.`, from(rfcs(1122, 'Yêu cầu cho máy nối Internet'))],
       v: ['ladder', { title: 'Một giao thức tự nghĩ ra', cols: [['Khách', 'phone'], ['Tiệm bánh', 'shop']], rows: [
         [0, 1, 'CHÀO', 'ask', 'Bên gọi luôn nói trước. Đó là **thứ tự**.'],
@@ -187,7 +196,8 @@ Quy ước của Internet nằm trong các tài liệu **RFC**, ai cũng đọc 
   quiz: [
     { q: 'Ai sở hữu Internet?', a: ['Một tổ chức ở Mỹ', 'Không ai, nó là nhiều mạng độc lập nối với nhau', 'Các nhà mạng lớn nhất'], c: 1, w: 'Mỗi mạng tự quản phần của mình và đồng ý dùng chung giao thức IP.' },
     { q: 'Điểm yếu của chuyển mạch gói là gì?', a: ['Phí đường dây lúc im lặng', 'Lúc đông gói có thể trễ hoặc bị bỏ', 'Chỉ hai người dùng được cùng lúc'], c: 1, w: 'Đường dây dùng chung nên không ai được hứa trước điều gì. TCP ở phần IV sẽ lo chuyện gửi lại.' },
-    { q: 'Giao thức quy định những gì?', a: ['Định dạng, thứ tự và hành động', 'Chỉ định dạng thông điệp', 'Loại dây cáp phải dùng'], c: 0, w: 'Cả ba đều phải khớp thì hai máy lạ mới nói chuyện được.' }]
+    { q: 'Giao thức quy định những gì?', a: ['Định dạng, thứ tự và hành động', 'Chỉ định dạng thông điệp', 'Loại dây cáp phải dùng'], c: 0, w: 'Cả ba đều phải khớp thì hai máy lạ mới nói chuyện được.' },
+    { q: 'Đang gọi video mượt thì em bạn tải game, hình bắt đầu giật. Vì sao?', a: ['Cuộc gọi bị cắt để nhường đường', 'Gói của hai người xếp chung một hàng, không ai được giữ chỗ riêng', 'Địa chỉ IP bị trùng'], c: 1, w: 'Đó là cái giá của chuyển mạch gói. Đường vẫn đủ cho cuộc gọi, chỉ là gói của bạn phải chờ sau hàng trăm gói tải game.' }]
 },
 {
   id: 'cac-tang', name: 'Các tầng và đóng gói', sum: 'Mỗi tầng lo một việc và bọc thêm một lớp quanh dữ liệu.',
@@ -251,7 +261,8 @@ Từ đây trở đi khoá học nói “tầng 2, 3, 4, 7” theo cách gọi n
     { q: 'Header được thêm vào theo thứ tự nào khi gửi?', a: ['IP, TCP, Ethernet', 'TCP, IP, Ethernet', 'Ethernet, IP, TCP'], c: 1, w: 'Đi từ tầng ứng dụng xuống: giao vận trước, rồi mạng, cuối cùng là liên kết.' },
     { q: 'Gói đi qua ba router. Cái gì đổi ở mỗi chặng?', a: ['Địa chỉ IP đích', 'Số cổng', 'Địa chỉ MAC nguồn và đích'], c: 2, w: 'Mỗi router bọc lại một lớp Ethernet mới cho chặng của nó.' },
     { q: '“Load balancer tầng 7” nghĩa là nó hiểu gì?', a: ['Địa chỉ MAC', 'Nội dung ứng dụng, như đường dẫn URL', 'Loại dây cáp'], c: 1, w: 'Tầng 7 trong OSI là tầng ứng dụng. Chương 33 nói kỹ hơn.' },
-    { q: 'Switch thường đọc tới lớp nào?', a: ['Ethernet', 'IP', 'TCP'], c: 0, w: 'Nó chỉ cần biết MAC đích nằm ở cổng nào.' }]
+    { q: 'Switch thường đọc tới lớp nào?', a: ['Ethernet', 'IP', 'TCP'], c: 0, w: 'Nó chỉ cần biết MAC đích nằm ở cổng nào.' },
+    { q: 'Tiệm đổi từ Wi-Fi sang cắm dây. Phải sửa gì trong trang web nhận đơn?', a: ['Phần HTTP', 'Phần TCP', 'Không gì cả'], c: 2, w: 'Chỉ tầng liên kết đổi. Các tầng trên không biết bên dưới là sóng hay dây, và đó là lý do người ta chia tầng.' }]
 },
 {
   id: 'do-tre', name: 'Độ trễ và băng thông', sum: 'Bốn loại trễ trên mỗi chặng, và vì sao mua gói cước cao hơn không làm ping thấp đi.',
@@ -272,6 +283,8 @@ Kéo các thanh bên cạnh và để ý cột nào cao nhất.
 **Ping** đo **RTT** (round-trip time): thời gian một gói nhỏ đi tới nơi rồi quay về. Gói ping chỉ vài chục byte, nên gần như toàn bộ thời gian là lan truyền.
 
 Việt Nam tới bờ tây nước Mỹ khoảng 13.000 km theo đường chim bay, cáp thật còn dài hơn. Chỉ riêng lan truyền đã mất hơn 130 ms khứ hồi. Mua gói cước gấp mười cũng không đổi được con số này.
+
+! “Mạng nhanh” có hai nghĩa khác hẳn nhau. Chơi game và gọi video cần **trễ thấp**. Tải phim cần **băng thông lớn**. Hỏi rõ đang thiếu cái nào rồi hãy tốn tiền.
 
 Muốn nhanh hơn chỉ có cách **đưa dữ liệu lại gần**, đó là việc của CDN ở chương 33.`,
       python({ title: 'Mức thấp nhất vật lý cho phép', solo: 1, run: 'Hà Nội – TP.HCM: 12 ms\nViệt Nam – Singapore: 22 ms\nViệt Nam – California: 130 ms' })`
@@ -300,5 +313,6 @@ Vì vậy khi mạng chậm, việc đầu tiên là tìm xem **chặng nào** �
     { q: 'Ping tới server ở Mỹ là 180 ms. Nâng gói cước từ 100 Mbps lên 1 Gbps thì sao?', a: ['Còn khoảng 18 ms', 'Gần như không đổi', 'Còn một nửa'], c: 1, w: 'Gần hết thời gian đó là tín hiệu chạy đường dài, không phụ thuộc băng thông.' },
     { q: 'Loại trễ nào tăng vọt khi đường truyền gần đầy?', a: ['Lan truyền', 'Xử lý', 'Hàng đợi'], c: 2, w: 'Gói phải chờ các gói trước. Hàng đợi tràn thì gói bị bỏ.' },
     { q: 'Gói 1.500 byte lên đường 100 Mbps mất bao lâu để đẩy hết lên dây?', a: ['0,12 ms', '1,2 ms', '15 ms'], c: 0, w: '1.500 × 8 = 12.000 bit, chia cho 100.000.000 bit mỗi giây.' },
-    { q: 'Máy tính 1 Gbps, Wi-Fi 200 Mbps, server 500 Mbps. Tải nhanh nhất được bao nhiêu?', a: ['1 Gbps', '500 Mbps', '200 Mbps'], c: 2, w: 'Chặng chậm nhất quyết định.' }]
+    { q: 'Máy tính 1 Gbps, Wi-Fi 200 Mbps, server 500 Mbps. Tải nhanh nhất được bao nhiêu?', a: ['1 Gbps', '500 Mbps', '200 Mbps'], c: 2, w: 'Chặng chậm nhất quyết định.' },
+    { q: 'Màn hình gọi 20 API nối tiếp nhau tới server ở Mỹ, ping 180 ms. Cách nào giảm thời gian chờ nhiều nhất?', a: ['Nén dữ liệu trả về', 'Gộp thành một lần gọi', 'Dùng gói cước nhanh hơn'], c: 1, w: 'Mỗi lần gọi nối tiếp mất ít nhất một vòng đi về: 20 × 180 ms là 3,6 giây chỉ để chờ. Gộp lại còn một vòng.' }]
 });

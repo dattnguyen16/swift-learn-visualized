@@ -38,6 +38,8 @@ Không cần đột nhập, chỉ cần làm cho dịch vụ quá bận. Ba ki�
 - **Khuếch đại**: gửi câu hỏi nhỏ tới các server UDP công cộng, **giả địa chỉ nguồn là nạn nhân**. Câu trả lời to gấp hàng chục lần dội về nạn nhân.
 - **Tầng ứng dụng**: gửi yêu cầu hợp lệ nhưng tốn sức, như tìm kiếm liên tục.
 
+~ Gọi điện đặt bàn bằng tên giả rồi không tới. Tiệm giữ hết bàn cho khách ma, khách thật tới thì không còn chỗ.
+
 **SYN cookies** giải kiểu đầu rất đẹp: server **không giữ chỗ**, mà nhét thông tin vào số thứ tự ban đầu. Ai trả lời đúng ACK thì mới tốn bộ nhớ. Linux bật sẵn khi hàng đợi đầy.
 
 Lưu lượng lớn hơn đường truyền của bạn thì tự chống không nổi, phải nhờ nhà mạng hoặc CDN lọc từ xa.`],
@@ -50,7 +52,8 @@ Lưu lượng lớn hơn đường truyền của bạn thì tự chống không
           [0, 1, 'SYN, địa chỉ giả', 'bad', 'Server **không ghi gì**, chỉ tính ra một số từ địa chỉ, cổng và một bí mật.', [['Hàng đợi', '0 / 4']]],
           [1, 0, 'SYN-ACK, seq = con số đó', 'ans', 'Gửi đi rồi quên luôn. Địa chỉ giả nên không ai trả lời.', [['Hàng đợi', '0 / 4']]],
           [1, 1, 'vẫn còn chỗ', 'safe', 'Khách thật sẽ gửi ACK đúng con số, server tính lại, thấy khớp thì mới mở kết nối.', [['Hàng đợi', '0 / 4', 1]]]] }] }] },
-    { t: 'Tấn công ở tầng nào, chặn ở tầng đó', s: 'Bảng tra', g: 't', d: [
+    { t: 'Tấn công ở tầng nào, chặn ở tầng đó', s: 'Bảng tra', g: 't', d: [`
+Mỗi lớp phòng thủ chỉ nhìn thấy tầng của nó. Firewall tầng 4 không biết trong gói có SQL injection, còn code của bạn thì không biết đường truyền đang bị làm đầy. Vì vậy phải hỏi: chuyện này xảy ra ở **tầng nào**?`, 
       grid('Tấn công|Tầng|Cách chặn', [
         ['Giả ARP, giả DHCP', '2', 'Dynamic ARP Inspection, DHCP snooping, TLS'],
         ['Wi-Fi trùng tên', '2', 'WPA3 hoặc 802.1X, để ý cảnh báo chứng chỉ'],
@@ -69,7 +72,9 @@ Không lớp nào hoàn hảo, nên xếp **nhiều lớp**. Bốn việc đáng
   quiz: [
     { q: 'DDoS đánh vào mục tiêu nào?', a: ['Bí mật', 'Toàn vẹn', 'Sẵn sàng'], c: 2, w: 'Không lấy gì, chỉ làm cho không dùng được.' },
     { q: 'Vì sao giả ARP chỉ làm được trong cùng mạng?', a: ['Vì ARP không đi qua router', 'Vì ARP có mã hoá', 'Vì cần quyền quản trị router'], c: 0, w: 'ARP là broadcast của tầng 2, dừng lại ở router.' },
-    { q: 'SYN cookies chống SYN flood bằng cách nào?', a: ['Chặn IP lạ', 'Không giữ chỗ cho tới khi có ACK đúng', 'Tăng RAM'], c: 1, w: 'Thông tin nằm trong số thứ tự, không nằm trong bộ nhớ.' }]
+    { q: 'SYN cookies chống SYN flood bằng cách nào?', a: ['Chặn IP lạ', 'Không giữ chỗ cho tới khi có ACK đúng', 'Tăng RAM'], c: 1, w: 'Thông tin nằm trong số thứ tự, không nằm trong bộ nhớ.' },
+    { q: 'Nhật ký cho thấy 5.000 lần đoán mật khẩu SSH mỗi ngày. Cách nào dứt điểm?', a: ['Đổi SSH sang cổng 2222', 'Tắt đăng nhập bằng mật khẩu, chỉ dùng khoá', 'Đặt mật khẩu dài hơn một chút'], c: 1, w: 'Đổi cổng chỉ làm nhật ký bớt ồn, máy quét vẫn tìm ra. Không còn mật khẩu thì không còn gì để đoán.' },
+    { q: 'Trang đăng nhập có HTTPS. Khách vẫn mất tài khoản vì dùng chung mật khẩu với một trang khác bị lộ. HTTPS có lỗi không?', a: ['Có, mã hoá đã bị phá', 'Không, HTTPS chỉ bảo vệ dữ liệu trên đường đi', 'Có, vì thiếu DNSSEC'], c: 1, w: 'Kẻ xấu đăng nhập bằng đúng mật khẩu, qua đúng cửa. Thứ chặn được chuyện này là xác thực hai lớp.' }]
 },
 {
   id: 'firewall', name: 'Firewall', sum: 'Chặn hết, rồi chỉ mở đúng thứ cần dùng.',
@@ -108,6 +113,8 @@ Server của bạn gọi ra ngoài để tải bản cập nhật. Câu trả l�
 
 - **Không trạng thái** (stateless): xét từng gói riêng. Phải mở tay cho chiều về, tức là mở cả nghìn cổng tạm.
 - **Có trạng thái** (stateful): **nhớ** các kết nối đang có, tự cho gói trả lời đi vào. Hầu hết firewall ngày nay thuộc loại này.
+
+~ Người bảo vệ nhớ mặt: ai vừa từ trong ra thì được vào lại, người lạ thì phải có tên trong danh sách.
 
 Thêm một loại nữa là **WAF**: hiểu cả nội dung HTTP, chặn được yêu cầu trông như SQL injection.`],
       v: ['ladder', { title: 'Server tải bản cập nhật', cols: [['Server', 'server'], ['Firewall', 'wall'], ['Internet', 'cloud']], modes: [
@@ -188,7 +195,8 @@ Cách chia kinh điển có ba vùng: **Internet**, **DMZ** (nơi đặt thứ c
     { q: 'Luật nào nên nằm cuối danh sách?', a: ['Cho tất cả', 'Chặn tất cả', 'Cho SSH'], c: 1, w: 'Đó là chặn mặc định.' },
     { q: 'Firewall có trạng thái giúp gì?', a: ['Tự cho gói trả lời đi vào', 'Mã hoá dữ liệu', 'Tăng tốc mạng'], c: 0, w: 'Nó nhớ kết nối nào do bên trong mở.' },
     { q: 'Cổng bị drop trông thế nào từ bên ngoài?', a: ['Refused ngay', 'Chờ mãi tới hết giờ', 'Trả về 403'], c: 1, w: 'Không có lời nào về cả.' },
-    { q: 'Vì sao đặt web server trong DMZ?', a: ['Cho nhanh', 'Để khi nó bị chiếm, phần nội bộ vẫn an toàn', 'Vì HTTPS bắt buộc'], c: 1, w: 'Khoanh thiệt hại lại một chỗ.' }]
+    { q: 'Vì sao đặt web server trong DMZ?', a: ['Cho nhanh', 'Để khi nó bị chiếm, phần nội bộ vẫn an toàn', 'Vì HTTPS bắt buộc'], c: 1, w: 'Khoanh thiệt hại lại một chỗ.' },
+    { q: 'Bạn thêm luật “cho cổng 8080” vào cuối danh sách, nạp lại, mà bên ngoài vẫn chờ tới hết giờ. Vì sao?', a: ['Luật cần một lúc mới có hiệu lực', 'Nó nằm sau dòng “chặn tất cả” nên không bao giờ được xét tới', 'Cổng 8080 bị cấm'], c: 1, w: 'Dòng khớp đầu tiên quyết định. Luật cho phép phải đứng **trước** dòng chặn tất cả.' }]
 },
 {
   id: 'vpn', name: 'VPN và Zero Trust', sum: 'Đường hầm mã hoá qua mạng công cộng, và vì sao vào được mạng nội bộ chưa phải là đủ.',
@@ -206,7 +214,8 @@ Lớp bọc tốn chỗ, nên MTU trong đường hầm nhỏ hơn. WireGuard m�
         { p: [['r', 'mã hoá rồi bọc', 'safe']], hot: 'r', n: 'Cổng VPN mã hoá cả gói và bọc thêm một lớp IP mới.', kv: [['Nguồn', '203.0.113.1', 1], ['Đích', '198.51.100.1', 1], ['Nội dung', 'đã mã hoá', 1]] },
         { p: [['i', 'UDP, đã mã hoá', 'safe']], hot: 'i', run: ['r-i', 'i-s'], n: 'Trên Internet, nó chỉ là gói UDP giữa hai địa chỉ công cộng.', kv: [['Nguồn', '203.0.113.1'], ['Đích', '198.51.100.1'], ['Nội dung', 'đã mã hoá']] },
         { p: [['s>b', 'gói nội bộ', 'data']], hot: 's b', run: ['s-b'], n: 'Đầu kia mở lớp bọc, kiểm tra, rồi thả gói gốc vào mạng.', kv: [['Nguồn', '10.1.0.5'], ['Đích', '10.2.0.9'], ['Nội dung', 'đọc được']] }] }] },
-    { t: 'Chọn loại nào', s: 'Các loại VPN', g: 't', d: [
+    { t: 'Chọn loại nào', s: 'Các loại VPN', g: 't', d: [`
+Mọi loại VPN đều làm đúng việc ở bước trước: mã hoá rồi bọc. Chúng khác nhau ở chỗ cấu hình dài hay ngắn, và có **đi lọt** những mạng khó tính không.`, 
       grid('Loại|Đặc điểm|Hợp với', [
         ['IPsec', 'Chuẩn lâu đời, thiết bị nào cũng có, cấu hình dài', 'Nối hai văn phòng'],
         ['WireGuard', 'Ngắn gọn, nhanh, chạy trên UDP', 'Máy cá nhân, server'],
@@ -285,7 +294,8 @@ Trong thực tế hai cách sống chung: VPN để tới được, Zero Trust �
     { q: 'Người đứng giữa Internet thấy gì của một gói VPN?', a: ['Địa chỉ nội bộ', 'Chỉ địa chỉ công cộng của hai đầu và dữ liệu đã mã hoá', 'Mọi thứ'], c: 1, w: 'Gói gốc nằm trọn bên trong.' },
     { q: 'Split tunnel khác full tunnel ở đâu?', a: ['Ở mật khẩu', 'Ở những dòng thêm vào bảng định tuyến', 'Ở loại cáp'], c: 1, w: 'Chỉ dải nội bộ được dẫn vào đường hầm.' },
     { q: 'Bật VPN thì trang lớn bị treo. Nghi gì?', a: ['MTU', 'DHCP', 'VLAN'], c: 0, w: 'Lớp bọc làm gói to quá cỡ.' },
-    { q: 'Ý chính của Zero Trust?', a: ['Không dùng mạng', 'Ở trong mạng nội bộ không có nghĩa là được tin', 'Không ai được đăng nhập'], c: 1, w: 'Mỗi lần truy cập đều phải kiểm tra.' }]
+    { q: 'Ý chính của Zero Trust?', a: ['Không dùng mạng', 'Ở trong mạng nội bộ không có nghĩa là được tin', 'Không ai được đăng nhập'], c: 1, w: 'Mỗi lần truy cập đều phải kiểm tra.' },
+    { q: 'Ở nhà Lan, mạng Wi-Fi là 192.168.1.0/24. Văn phòng cũng vậy. Nối VPN xong, Lan không in được ra máy in 192.168.1.50 ở văn phòng. Vì sao?', a: ['VPN chặn máy in', 'Máy của Lan cho rằng địa chỉ đó nằm ngay trong nhà nên không gửi vào đường hầm', 'Máy in không hỗ trợ mã hoá'], c: 1, w: 'Hai mạng trùng dải thì bảng định tuyến không phân biệt được. Vì vậy công ty nên tránh các dải hay gặp ở nhà như 192.168.0.0/24 và 192.168.1.0/24.' }]
 },
 {
   id: 'cloud', name: 'Mạng trong cloud', sum: 'VPC là những thứ bạn đã học, làm bằng phần mềm.',
@@ -310,6 +320,8 @@ Mỗi lớp nên có ở ít nhất hai **Availability Zone** (khu nhà máy kh�
           { p: [['n>i', 'từ IP của NAT', 'ask']], run: ['i-n', 'n-b'], hot: 'i', n: 'Ra được, nhưng chiều ngược lại thì không ai tự vào được. Đúng như router nhà bạn.', kv: [['Public', '10.0.1.0/24', 1], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24']] }] },
         { name: 'Kẻ xấu thử', frames: [{ p: [['i', 'tới 10.0.3.7', 'bad']], dim: '', hot: 'd', n: 'Địa chỉ riêng không đi được trên Internet, subnet dữ liệu không có đường ra vào. Muốn tới đây phải chiếm được app server trước.', kv: [['Public', '10.0.1.0/24'], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24', 1]] }] }] }] },
     { t: 'Dịch từ cloud sang những gì đã học', s: 'Bảng dịch', g: 't', d: [`
+Tên mới làm người ta tưởng phải học lại từ đầu. Thật ra mỗi thứ là một món cũ, chỉ khác là làm bằng phần mềm và đổi được trong vài giây.
+
 Tên gọi theo AWS. Google Cloud và Azure có thứ tương đương.`,
       grid('Trong cloud|Bạn đã biết là|Nhớ điều này', [
         ['VPC', 'Mạng riêng của công ty', 'Chọn dải IP không trùng với nơi sẽ nối tới sau này'],
@@ -329,6 +341,8 @@ Từ cuối 2025, AWS có thêm NAT gateway kiểu **regional**: tự trải kh�
 App server tự thêm bớt theo tải, IP thay đổi liên tục. Viết luật theo IP thì không kịp.
 
 Security group cho phép ghi **nguồn là một security group khác**: “cơ sở dữ liệu nhận cổng 5432 từ bất kỳ máy nào mang nhãn **app**”. Thêm máy mới vào nhóm là có quyền ngay.
+
+~ Luật ghi “ai mặc đồng phục bếp thì được vào bếp”, thay vì ghi tên từng người. Tuyển thêm người thì phát đồng phục, khỏi sửa luật.
 
 - **lb**: nhận 443 từ mọi nơi.
 - **app**: nhận 8080 từ nhóm **lb**.
@@ -366,7 +380,8 @@ for name, other in others.items():
     { q: 'Điều gì làm một subnet thành public?', a: ['Tên của nó', 'Dòng 0.0.0.0/0 trỏ tới internet gateway', 'Security group'], c: 1, w: 'Chỉ bảng định tuyến quyết định.' },
     { q: 'Security group và network ACL khác nhau chỗ nào?', a: ['Security group nhớ kết nối, ACL thì không', 'Không khác', 'ACL gắn vào từng máy'], c: 0, w: 'Với ACL phải tự mở chiều trả lời.' },
     { q: 'VPC A peer với B, B peer với C. A tới C?', a: ['Được', 'Không', 'Chỉ chiều đi'], c: 1, w: 'Peering không bắc cầu.' },
-    { q: 'Máy ở private subnet cần tải bản vá. Dùng gì?', a: ['Gán IP công cộng', 'NAT gateway', 'Mở security group cho mọi nơi'], c: 1, w: 'Ra được mà không cho ai vào.' }]
+    { q: 'Máy ở private subnet cần tải bản vá. Dùng gì?', a: ['Gán IP công cộng', 'NAT gateway', 'Mở security group cho mọi nơi'], c: 1, w: 'Ra được mà không cho ai vào.' },
+    { q: 'Máy nằm trong subnet có đường ra internet gateway, security group đã mở 443, chương trình đang nghe. Từ Internet vẫn không tới được. Còn thiếu gì?', a: ['Một NAT gateway', 'Địa chỉ công cộng cho máy đó', 'Thêm một route table'], c: 1, w: 'Internet gateway chỉ là cửa. Máy chỉ có địa chỉ riêng thì bên ngoài không có gì để gọi tới.' }]
 },
 {
   id: 'load-balancer', name: 'Load balancer và CDN', sum: 'Nhiều server đứng sau một địa chỉ, và nội dung đứng gần người dùng.',
@@ -376,6 +391,8 @@ Một server không đủ, hoặc bạn muốn nó hỏng mà trang vẫn chạy
 
 Nó cũng **hỏi thăm** từng server vài giây một lần, gọi là **health check**. Server nào không trả lời thì bị rút khỏi danh sách, khoẻ lại thì được đưa vào.
 
+~ Người đứng ở cửa tiệm nhìn quầy nào rảnh thì mời khách sang. Quầy nào nghỉ thì thôi, không mời tới nữa.
+
 Các cách chia: **lần lượt** (round robin), **ít việc nhất** (least connections), hoặc theo **băm** địa chỉ để một khách luôn gặp một server.
 
 ! Server phải **không giữ trạng thái** riêng. Giỏ hàng nằm trong bộ nhớ của server A thì sang B là mất. Để nó ở cơ sở dữ liệu hoặc Redis.`],
@@ -384,7 +401,8 @@ Các cách chia: **lần lượt** (round robin), **ít việc nhất** (least c
         { p: [['l>b', 'khách 2', 'eth']], run: ['u-l', 'l-b'], hot: 'b', tag: { a: ['khoẻ', 'fin'], b: ['khoẻ', 'fin'], c: ['khoẻ', 'fin'] }, n: 'Khách 2 vào B.' },
         { p: [['l>b', 'còn đó không?', 'ask']], hot: 'l', tag: { a: ['khoẻ', 'fin'], b: ['không trả lời', 'bad'], c: ['khoẻ', 'fin'] }, n: 'B sập. Health check hỏi vài lần không thấy trả lời.' },
         { p: [['l>c', 'khách 3', 'eth']], run: ['u-l', 'l-c'], cut: ['l-b'], dim: 'b', hot: 'c', tag: { a: ['khoẻ', 'fin'], b: ['đã rút ra', 'bad'], c: ['khoẻ', 'fin'] }, n: 'LB bỏ B khỏi danh sách. Khách 3 vào C, không hay biết gì.' }] }] },
-    { t: 'Tầng 4 hay tầng 7', s: 'Tầng 4, tầng 7', g: 'k', d: [
+    { t: 'Tầng 4 hay tầng 7', s: 'Tầng 4, tầng 7', g: 'k', d: [`
+Hai loại khác nhau ở chỗ **mở gói ra tới đâu**. Mở ít thì nhanh và chở được mọi thứ. Mở nhiều thì chia khéo hơn, nhưng phải hiểu HTTP và phải giải mã TLS.`, 
       grid('|Tầng 4|Tầng 7', [
         ['Nhìn thấy', 'IP và cổng', 'Đường dẫn, header, cookie'],
         ['Làm được', 'Chuyển kết nối rất nhanh, giao thức nào cũng được', 'Chia theo URL, kết thúc TLS, thử lại, gắn WAF'],
@@ -455,7 +473,8 @@ Một nơi hỏng thì ngừng báo prefix, BGP tự dẫn khách sang nơi kế
     { q: 'Health check để làm gì?', a: ['Đo tốc độ mạng', 'Tự rút server hỏng khỏi danh sách', 'Kiểm tra virus'], c: 1, w: 'Khách không bị đưa vào server đã chết.' },
     { q: 'Muốn chia theo đường dẫn /api và /anh cần LB loại nào?', a: ['Tầng 4', 'Tầng 7'], c: 1, w: 'Phải đọc được HTTP.' },
     { q: 'Vì sao CDN làm trang nhanh hơn?', a: ['Vì có RTT ngắn hơn tới khách', 'Vì nén ảnh', 'Vì bỏ TLS'], c: 0, w: 'Bản sao ở gần nên mỗi lượt đi về ngắn lại.' },
-    { q: 'Anycast hoạt động nhờ giao thức nào?', a: ['DHCP', 'BGP', 'ARP'], c: 1, w: 'Nhiều nơi cùng báo một prefix.' }]
+    { q: 'Anycast hoạt động nhờ giao thức nào?', a: ['DHCP', 'BGP', 'ARP'], c: 1, w: 'Nhiều nơi cùng báo một prefix.' },
+    { q: 'Server chặn IP nào gọi quá 100 lượt mỗi phút. Đặt load balancer tầng 7 ở trước xong thì mọi khách đều bị chặn. Vì sao?', a: ['Load balancer gửi trùng yêu cầu', 'Server thấy mọi khách chung một IP, là IP của load balancer', 'Health check gọi quá nhiều'], c: 1, w: 'Địa chỉ thật nằm trong «X-Forwarded-For». Đọc phần do load balancer của bạn thêm vào, đừng tin phần khách tự gửi.' }]
 },
 {
   id: 'container', name: 'Mạng container', sum: 'Tự dựng mạng của Docker bằng vài lệnh Linux, rồi nhìn sang Kubernetes.',
@@ -468,7 +487,9 @@ Suốt khoá này bạn đã dùng «ip netns» để làm ra những “máy”
 - **bridge**: switch ảo nối các đầu dây lại (chương 6).
 - **NAT**: để ra Internet, và để mở cổng cho bên ngoài (chương 14).
 
-Khi gõ «docker run -p 8080:80», Docker chỉ thêm một luật **đổi địa chỉ đích**: ai tới cổng 8080 của máy thì chuyển vào cổng 80 của container.`],
+Khi gõ «docker run -p 8080:80», Docker chỉ thêm một luật **đổi địa chỉ đích**: ai tới cổng 8080 của máy thì chuyển vào cổng 80 của container.
+
+! Container không phải máy ảo. Nó là chương trình bình thường của máy chủ, chỉ được cho nhìn thấy một bộ mạng, một bộ tệp riêng. Vì vậy «localhost» trong container là **chính container đó**, không phải máy chủ.`],
       v: ['net', { title: 'Một máy chủ, hai container', size: [92, 72], walls: [[56, 8, 330, 260, 'Máy chủ', C.stone]], nodes: { i: [-236, -84, 'cloud', 'Internet'], h: [-84, -20, 'router', 'NAT'], b: [54, 40, 'switch', 'bridge'], a: [150, -56, 'server', 'web'], d: [200, 66, 'db', 'data'] }, links: ['i-h', 'h-b', 'b-a', 'b-d'], frames: [
         { p: [['a>b', 'tới data', 'eth']], run: ['b-a', 'b-d'], hot: 'd', n: '**Container với container**: qua bridge, không ra khỏi máy.', kv: [['Nguồn', '172.17.0.2'], ['Đích', '172.17.0.3']] },
         { p: [['h>i', 'từ IP máy chủ', 'ask']], run: ['i-h', 'h-b', 'b-a'], hot: 'h', n: '**Ra Internet**: NAT thay địa chỉ nguồn bằng IP của máy chủ.', kv: [['Nguồn', '172.17.0.2 → 203.0.113.10', 1], ['Đích', '198.51.100.7']] },
@@ -553,7 +574,8 @@ Lớp bọc tốn khoảng **50 byte**, nên MTU bên trong phải là 1.450. Qu
     { q: 'Thứ gì cho container một card mạng và bảng định tuyến riêng?', a: ['Máy ảo', 'Network namespace', 'VLAN'], c: 1, w: 'Chính là «ip netns» trong các lab.' },
     { q: '«docker run -p 8080:80» thực chất là gì?', a: ['Mở thêm một card mạng', 'Một luật NAT đổi địa chỉ đích', 'Một VPN'], c: 1, w: 'Ai tới 8080 thì chuyển vào cổng 80 của container.' },
     { q: 'Vì sao cần Service trong Kubernetes?', a: ['Vì IP của Pod hay đổi', 'Vì Pod không có IP', 'Để mã hoá'], c: 0, w: 'Service cho một địa chỉ và một tên ổn định.' },
-    { q: 'Mặc định trong Kubernetes, Pod nào gọi được Pod nào?', a: ['Chỉ cùng máy', 'Mọi Pod gọi được nhau', 'Không ai gọi được ai'], c: 1, w: 'Muốn chặn phải viết NetworkPolicy.' }]
+    { q: 'Mặc định trong Kubernetes, Pod nào gọi được Pod nào?', a: ['Chỉ cùng máy', 'Mọi Pod gọi được nhau', 'Không ai gọi được ai'], c: 1, w: 'Muốn chặn phải viết NetworkPolicy.' },
+    { q: 'App trong container gọi «localhost:5432», còn PostgreSQL chạy ở container bên cạnh. Kết quả là «Connection refused». Vì sao?', a: ['PostgreSQL chưa mở cổng ra ngoài máy chủ', '«localhost» là chính container của app, ở đó không có PostgreSQL', 'Hai container không bao giờ gọi được nhau'], c: 1, w: 'Mỗi container có loopback riêng. Phải gọi bằng tên hoặc IP của container kia, đi qua bridge.' }]
 },
 {
   id: 'giam-sat', name: 'Tự động hoá và giám sát', sum: 'Mạng viết bằng code, và biết hỏng trước khi khách gọi điện.',
@@ -564,7 +586,9 @@ Thiết bị mạng nào cũng làm hai việc:
 - **Control plane**: quyết định gói nên đi đâu (OSPF, BGP, bảng định tuyến).
 - **Data plane**: chuyển gói thật nhanh theo quyết định đó.
 
-Kiểu cũ, mỗi thiết bị tự có cả hai, và bạn đăng nhập từng cái để cấu hình. **SDN** gom phần quyết định về một nơi, là phần mềm có API. Bấm một nút “tạo VPC” trên cloud chính là đang gọi API đó.`],
+Kiểu cũ, mỗi thiết bị tự có cả hai, và bạn đăng nhập từng cái để cấu hình. **SDN** gom phần quyết định về một nơi, là phần mềm có API. Bấm một nút “tạo VPC” trên cloud chính là đang gọi API đó.
+
+~ Hãng xe đời cũ: tài xế nào tự chọn đường nấy. Đời mới có tổng đài điều phối, tài xế chỉ lái. Đổi tuyến thì báo một chỗ.`],
       v: ['net', { title: 'Đổi luật cho ba switch', nodes: { c: [0, -120, 'pc', 'Bộ điều khiển', '#fbe3d3'], a: [-190, 56, 'switch', 'Switch 1'], b: [0, 96, 'switch', 'Switch 2'], d: [190, 56, 'switch', 'Switch 3'] }, links: ['c-a', 'c-b', 'c-d', 'a-b', 'b-d'], modes: [
         { name: 'Kiểu cũ', frames: [{ cut: ['c-a', 'c-b', 'c-d'], dim: 'c', tag: { a: ['gõ tay', 'amber'], b: ['gõ tay', 'amber'], d: ['quên!', 'bad'] }, n: 'Đăng nhập từng máy, gõ cùng một thứ ba lần. Quên một máy là mạng chạy lệch.' }] },
         { name: 'SDN', frames: [{ run: ['c-a', 'c-b', 'c-d'], hot: 'c', p: [['c>a', 'luật mới', 'ask'], ['c>b', 'luật mới', 'ask'], ['c>d', 'luật mới', 'ask']], n: 'Khai báo một lần ở bộ điều khiển. Các switch chỉ còn việc chuyển gói.' }] }] }] },
@@ -585,7 +609,8 @@ Luôn đọc kỹ «terraform plan» trước khi «apply», nhất là những 
         { name: 'Muốn có', s: { k: 0 }, n: 'Tệp trong Git nói: ba subnet, cổng 443 mở.' },
         { name: 'Đang có', s: { k: 1 }, n: 'Ngoài thực tế: hai subnet, và ai đó đã mở tay cổng 22.' },
         { name: 'plan', s: { k: 2 }, n: 'Khác nhau hai chỗ: **thêm** một subnet, **gỡ** cổng 22. Đọc, gật đầu, rồi mới «apply».' }] }] },
-    { t: 'Đo gì', s: 'Đo gì', g: 't', d: [
+    { t: 'Đo gì', s: 'Đo gì', g: 't', d: [`
+Đợi khách gọi điện mới biết hỏng thì đã muộn. Nhưng đo hết mọi thứ rồi không ai xem cũng vô ích. Vài con số này đủ trả lời hai câu: người dùng **có khổ không**, và khổ **vì đâu**.`, 
       grid('Con số|Cho biết', [
         ['Độ trễ p50, p95, p99', 'Người dùng điển hình và người dùng kém may mắn'],
         ['Tỉ lệ lỗi', 'Bao nhiêu phần trăm yêu cầu hỏng'],
@@ -622,5 +647,7 @@ Cảnh báo tốt có ba điều kiện: **người dùng đang bị ảnh hư�
   quiz: [
     { q: 'Control plane làm gì?', a: ['Chuyển gói thật nhanh', 'Quyết định gói nên đi đâu', 'Cấp điện'], c: 1, w: 'Chuyển gói là việc của data plane.' },
     { q: 'p95 là 2 giây nghĩa là gì?', a: ['Trung bình 2 giây', '95% yêu cầu nhanh hơn 2 giây, 5% chậm hơn', '95 yêu cầu bị lỗi'], c: 1, w: 'Nó cho thấy phần đuôi mà trung bình che mất.' },
-    { q: 'Trước khi «terraform apply» phải làm gì?', a: ['Khởi động lại máy', 'Đọc kỹ plan, nhất là dòng destroy', 'Xoá Git'], c: 1, w: 'Plan cho biết chính xác sẽ đổi gì.' }]
+    { q: 'Trước khi «terraform apply» phải làm gì?', a: ['Khởi động lại máy', 'Đọc kỹ plan, nhất là dòng destroy', 'Xoá Git'], c: 1, w: 'Plan cho biết chính xác sẽ đổi gì.' },
+    { q: 'Mỗi lần mở trang app gọi 50 API, API nào cũng có p99 là 2 giây. Cứ mười lần mở trang thì khoảng mấy lần dính ít nhất một API chậm hơn 2 giây?', a: ['Gần như không lần nào', 'Khoảng 4 lần', 'Cả mười lần'], c: 1, w: 'Khả năng cả 50 đều nhanh là 0,99 mũ 50, chừng 60%. Còn lại 40% là có một cái chậm. Càng gọi nhiều, phần “1%” càng thành chuyện thường.' },
+    { q: 'Đêm qua có người mở tay cổng 22 trên trang quản trị cloud. Hạ tầng quản lý bằng Terraform. Sáng nay chạy «plan» thì thấy gì?', a: ['Không thấy gì', 'Đề nghị gỡ cổng 22, vì thực tế khác với tệp trong Git', 'Terraform tự thêm cổng 22 vào tệp'], c: 1, w: 'Tệp trong Git là chuẩn. Muốn giữ thay đổi thì phải ghi vào tệp, có người duyệt.' }]
 });

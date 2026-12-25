@@ -68,7 +68,8 @@ print("server của tiệm:", diagnose(*shop))`, `
     { q: 'Mọi máy trong tiệm đều mất mạng. Xem gì trước?', a: ['Trình duyệt của một máy', 'Thứ dùng chung: router, DNS, nhà mạng', 'Cáp của một máy'], c: 1, w: 'Lỗi chung thì nguyên nhân nằm ở chỗ chung.' },
     { q: '«dig» ra địa chỉ, «nc» tới cổng 443 bị refused. Tầng nào hỏng?', a: ['Wi-Fi', 'DNS', 'Ứng dụng trên server'], c: 2, w: 'Mạng và DNS đều chạy, chỉ là không có ai nghe ở cổng đó.' },
     { q: 'Ping 1.1.1.1 không được nhưng web vẫn mở. Nghĩa là gì?', a: ['Mạng chặn ping', 'Máy hỏng', 'DNS hỏng'], c: 0, w: 'Đừng kết luận chỉ từ ping.' },
-    { q: 'Khi gỡ lỗi nên đổi mấy thứ một lần?', a: ['Một', 'Càng nhiều càng nhanh'], c: 0, w: 'Đổi nhiều thứ thì không biết cái nào đã chữa được.' }]
+    { q: 'Khi gỡ lỗi nên đổi mấy thứ một lần?', a: ['Một', 'Càng nhiều càng nhanh'], c: 0, w: 'Đổi nhiều thứ thì không biết cái nào đã chữa được.' },
+    { q: 'Trang công ty vừa chuyển máy chủ. Chỉ máy của Minh không vào được, các trang khác vẫn mở. «dig» trên máy Minh ra IP mới, nhưng «curl -v» lại nối tới IP cũ. Nghi gì?', a: ['Nhà mạng chặn Minh', 'Tệp hosts trên máy Minh còn ghi IP cũ', 'Chứng chỉ hết hạn'], c: 1, w: '«dig» hỏi thẳng server DNS nên không nhìn tệp hosts, còn «curl» và trình duyệt thì có. Hai lệnh nói khác nhau là một manh mối rất tốt.' }]
 },
 {
   id: 'trieu-chung', name: 'Từ triệu chứng tới bệnh', sum: 'Đọc báo lỗi, bắt gói làm bằng chứng, và bắt bệnh cho bảy ca.',
@@ -86,7 +87,8 @@ Một ngoại lệ: firewall đặt «reject» cũng cho ra refused.`],
       v: ['ladder', { title: 'Cùng một lệnh curl', cols: [['Khách', 'pc'], ['Firewall', 'wall'], ['Server', 'server']], modes: [
         { name: 'Refused', rows: [[0, 1, 'SYN :443', 'eth', 'Khách gõ cổng 443.'], [1, 2, 'SYN :443', 'eth', 'Firewall cho qua.'], [2, 1, 'RST', 'bad', 'Hệ điều hành trả RST vì không chương trình nào mở cổng này.'], [1, 0, 'RST', 'bad', 'curl báo **Connection refused**, sau vài mili giây.']] },
         { name: 'Timed out', rows: [[0, 1, 'SYN :443', 'eth', 'Khách gõ cổng 443.'], [1, 1, 'bỏ', 'bad', 'Firewall im lặng bỏ gói.'], [0, 1, 'SYN lần 2', 'eth', 'Sau 1 giây, gửi lại.'], [0, 1, 'SYN lần 3', 'eth', 'Thêm 2 giây nữa, rồi 4, 8… Cuối cùng báo **timed out**.']] }] }] },
-    { t: 'Bảng tra triệu chứng', s: 'Bảng triệu chứng', g: 't', d: [
+    { t: 'Bảng tra triệu chứng', s: 'Bảng triệu chứng', g: 't', d: [`
+Mỗi dòng dưới đây chỉ là một **nghi ngờ** hợp lý. Cột cuối là cách xác nhận. Đừng sửa gì khi chưa xác nhận, kẻo thành hai lỗi.`, 
       grid('Bạn thấy|Thường là|Kiểm tra', [
         ['Connection refused', 'Dịch vụ chưa chạy, hoặc chỉ nghe ở 127.0.0.1', '<code>ss -tulpn</code> trên server'],
         ['Timed out', 'Firewall, security group, sai đường', 'Luật vào, <code>traceroute</code>'],
@@ -175,7 +177,8 @@ Nhờ một người bạn gây một lỗi bất kỳ rồi giấu đi, bạn t
     { q: '«Connection refused» cho biết chắc điều gì?', a: ['Có gói từ phía kia quay về', 'Máy đích đã tắt', 'DNS hỏng'], c: 0, w: 'Phải có RST (hoặc ICMP từ chối) thì mới báo ngay được.' },
     { q: 'Trang nhỏ mở được, tệp lớn treo. Nghi gì?', a: ['DNS', 'MTU', 'Chứng chỉ'], c: 1, w: 'Chỉ gói lớn mới bị ảnh hưởng.' },
     { q: 'Muốn chứng minh gói mất giữa đường thì làm gì?', a: ['Ping nhiều hơn', 'Bắt gói ở cả hai đầu rồi so', 'Khởi động lại router'], c: 1, w: 'Có ở đầu này mà không có ở đầu kia là bằng chứng.' },
-    { q: 'Dịch vụ chạy tốt từ trong máy, từ ngoài bị refused. Khả năng nhất?', a: ['Chỉ nghe ở 127.0.0.1', 'Sai DNS', 'Hết hạn chứng chỉ'], c: 0, w: 'Kiểm tra bằng «ss -tln».' }]
+    { q: 'Dịch vụ chạy tốt từ trong máy, từ ngoài bị refused. Khả năng nhất?', a: ['Chỉ nghe ở 127.0.0.1', 'Sai DNS', 'Hết hạn chứng chỉ'], c: 0, w: 'Kiểm tra bằng «ss -tln».' },
+    { q: 'Tối nào từ 8 tới 10 giờ mạng cũng chậm, cắm dây thẳng vào router vẫn chậm, sáng ra lại nhanh. Làm gì trước?', a: ['Mua router Wi-Fi mới', 'Chạy «mtr» đúng lúc đang chậm để xem trễ tăng từ chặng nào', 'Đổi DNS sang 1.1.1.1'], c: 1, w: 'Cắm dây vẫn chậm nên không phải Wi-Fi. Chậm theo giờ là dấu hiệu nghẽn, và phải đo lúc đang nghẽn thì mới có bằng chứng gửi nhà mạng.' }]
 },
 {
   id: 'du-an', name: 'Bốn dự án', sum: 'Làm một dự án thật thì nhớ lâu hơn đọc lại cả khoá.',
@@ -277,7 +280,7 @@ Làm tiếp: nhớ kết quả theo TTL, hỏi lại bằng TCP khi gói trả l
 Một server phục vụ tệp trong một thư mục. Bốn yêu cầu làm nên khác biệt giữa “chạy được” và “dùng được”:
 
 - Nhiều khách một lúc.
-- Yêu cầu đến **từng mẩu** vẫn đọc đúng (TCP là dòng byte, chương 20).
+- Yêu cầu đến **từng mẩu** vẫn đọc đúng (TCP là dòng byte, chương 19).
 - Không cho ra khỏi thư mục bằng «../».
 - «Content-Length» tính bằng **byte**, không phải bằng chữ.`,
       python({ title: 'server.py, tự thử luôn', solo: 1, run: 'trang chủ: 200 OK, 28 byte\nkhông có: 404 Not Found\ntrèo ra ngoài: 403 Forbidden\ngửi từng mẩu: 200 OK' })`
@@ -395,7 +398,8 @@ Dựng đúng sơ đồ ở chương 32, **toàn bộ bằng Terraform**, để 
   quiz: [
     { q: 'Vì sao resolver phải kiểm tra mã câu hỏi trong gói trả lời?', a: ['Để nhanh hơn', 'Để kẻ khác khó chen câu trả lời giả', 'Vì TCP bắt buộc'], c: 1, w: 'UDP không có kết nối nên ai cũng gửi được tới cổng đó.' },
     { q: 'Vì sao phải giải mã «%2f» trước khi kiểm tra đường dẫn?', a: ['Cho đẹp', 'Nếu không, «../» giấu trong mã sẽ lọt qua', 'Vì trình duyệt yêu cầu'], c: 1, w: 'Luôn kiểm tra trên dạng cuối cùng sẽ dùng.' },
-    { q: 'Xong một buổi làm lab trên cloud thì làm gì?', a: ['Đóng trình duyệt', '«terraform destroy»', 'Không cần gì'], c: 1, w: 'NAT gateway và load balancer vẫn tính tiền khi rảnh.' }]
+    { q: 'Xong một buổi làm lab trên cloud thì làm gì?', a: ['Đóng trình duyệt', '«terraform destroy»', 'Không cần gì'], c: 1, w: 'NAT gateway và load balancer vẫn tính tiền khi rảnh.' },
+    { q: 'Dự án 3 đã xong, ping thông hết. Vì sao vẫn phải rút thử đường nối chính?', a: ['Để đo tốc độ đường phụ', 'Vì đường dự phòng chưa từng dùng thì chưa chắc chạy được', 'Vì OSPF cần khởi động lại'], c: 1, w: 'Bản sao lưu chưa khôi phục thử, đường dự phòng chưa chuyển thử: cả hai đều chỉ là hy vọng.' }]
 },
 {
   id: 'tra-cuu', name: 'Tra cứu', sum: 'Lệnh, cổng, con số và nguồn để mở lại khi cần.',

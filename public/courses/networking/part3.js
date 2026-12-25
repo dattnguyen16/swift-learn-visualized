@@ -15,6 +15,8 @@ Kéo thanh prefix bên cạnh và xem ranh giới dịch chuyển.
 ~ Giống số nhà và tên phố. Người giao hàng tìm phố trước, tới phố rồi mới tìm số nhà. Router cũng chỉ quan tâm tới “phố”.`],
       v: ['subnet', { title: 'Cắt 32 bit ở đâu?', ip: '192.168.10.77', p: 26 }] },
     { t: 'Subnet mask và số máy', s: 'Subnet mask', g: 't', d: [`
+Câu hỏi thật sự khi nhìn «192.168.10.77/26» là: máy .130 có **cùng mạng** với mình không? Cùng thì gửi thẳng, khác thì phải nhờ router. Mask cho câu trả lời.
+
 **Subnet mask** nói cùng một chuyện với prefix, theo kiểu cũ: phần mạng toàn bit 1, phần máy toàn bit 0. «/26» viết thành «255.255.255.192».
 
 Mỗi mạng mất hai địa chỉ: địa chỉ **đầu** là tên của mạng, địa chỉ **cuối** là broadcast. Nên số máy dùng được là 2 mũ (32 − prefix), rồi trừ 2.`,
@@ -51,12 +53,15 @@ Có khoảng 4,3 tỉ địa chỉ IPv4, không đủ cho mọi thiết bị. V�
     { q: 'Trong «10.1.2.3/16», phần mạng là gì?', a: ['10', '10.1', '10.1.2'], c: 1, w: '16 bit là hai byte đầu.' },
     { q: 'Mạng /28 có bao nhiêu máy dùng được?', a: ['16', '14', '28'], c: 1, w: 'Còn 4 bit cho máy: 16 địa chỉ, trừ địa chỉ mạng và broadcast.' },
     { q: 'Địa chỉ nào không đi được trên Internet?', a: ['172.20.0.1', '1.1.1.1', '203.0.114.9'], c: 0, w: 'Nó nằm trong 172.16.0.0/12, dải riêng.' },
-    { q: 'Prefix càng lớn thì mạng càng thế nào?', a: ['Lớn', 'Nhỏ', 'Nhanh'], c: 1, w: 'Phần mạng chiếm nhiều bit hơn, phần máy còn ít bit hơn.' }]
+    { q: 'Prefix càng lớn thì mạng càng thế nào?', a: ['Lớn', 'Nhỏ', 'Nhanh'], c: 1, w: 'Phần mạng chiếm nhiều bit hơn, phần máy còn ít bit hơn.' },
+    { q: 'Máy 10.0.0.20/24 và máy 10.0.1.20/24 cắm chung một switch, không có router. Ping nhau được không?', a: ['Được, vì chung switch', 'Không, mỗi máy cho rằng máy kia ở mạng khác nên tìm gateway', 'Được, nhưng chậm'], c: 1, w: 'Máy gửi quyết định dựa vào prefix của chính nó, chứ không dựa vào dây cắm ở đâu.' }]
 },
 {
   id: 'chia-subnet', name: 'Chia subnet', sum: 'Tìm mạng, broadcast và dải máy bằng tay trong vài giây.',
   steps: [
     { t: 'Bốn bước', s: 'Bốn bước', g: 'm', d: [`
+Đừng đổi cả địa chỉ ra nhị phân. Chỉ có **một byte** đáng quan tâm: byte bị prefix cắt ngang. Các byte bên trái giữ nguyên, các byte bên phải là 0 hoặc 255.
+
 Cho «192.168.10.77/26». Bốn bước ra mọi thứ:
 
 - **Bước nhảy**: mask kết thúc bằng 192, nên bước nhảy là 256 − 192 = **64**.
@@ -129,7 +134,8 @@ print(ipa.ip_address("192.168.1.77") in shop)`, `
     { q: 'Địa chỉ mạng của «192.168.5.200/27»?', a: ['192.168.5.192', '192.168.5.200', '192.168.5.128'], c: 0, w: 'Bước nhảy 32: …, 160, 192, 224. Số 200 nằm sau 192.' },
     { q: 'Broadcast của «10.0.0.5/29»?', a: ['10.0.0.6', '10.0.0.7', '10.0.0.255'], c: 1, w: 'Bước nhảy 8: mạng bắt đầu từ 0, kết thúc ở 7.' },
     { q: 'Cần 60 máy thì chọn prefix nào?', a: ['/27', '/26', '/25'], c: 1, w: '/27 chỉ có 30, /26 có 62 là vừa đủ.' },
-    { q: 'VLSM nên cấp mạng nào trước?', a: ['Nhỏ nhất', 'Lớn nhất', 'Quan trọng nhất'], c: 1, w: 'Mạng lớn phải bắt đầu ở mốc lớn, cấp trước thì mốc còn trống.' }]
+    { q: 'VLSM nên cấp mạng nào trước?', a: ['Nhỏ nhất', 'Lớn nhất', 'Quan trọng nhất'], c: 1, w: 'Mạng lớn phải bắt đầu ở mốc lớn, cấp trước thì mốc còn trống.' },
+    { q: 'Mạng «192.168.1.64/26» hết chỗ, muốn mở thành /25. Cần để ý gì?', a: ['Không gì cả, chỉ đổi số', 'Mạng /25 chứa nó bắt đầu từ .0, nên dải .0 tới .63 cũng phải đang trống', 'Phải đổi sang dải 10.0.0.0'], c: 1, w: 'Mốc của /25 chỉ có thể là .0 hoặc .128. Vì vậy khi chia lần đầu nên chừa chỗ cho mạng sẽ lớn lên.' }]
 },
 {
   id: 'goi-ip', name: 'Gói IP trên đường', sum: 'TTL, MTU và những thông báo lỗi ICMP dọc đường.',
@@ -137,7 +143,9 @@ print(ipa.ip_address("192.168.1.77") in shop)`, `
     { t: 'Header của gói IP', s: 'Header IP', g: 'c', d: [`
 Header IPv4 dài ít nhất 20 byte. Bấm vào từng ô để xem. Ba ô đáng nhớ nhất là **TTL**, **Protocol** và **địa chỉ đích**.
 
-IP làm việc kiểu **cố hết sức**: nó thử chuyển, nhưng không hứa gói sẽ tới, không hứa đúng thứ tự, cũng không báo cho bạn biết khi mất.`],
+IP làm việc kiểu **cố hết sức**: nó thử chuyển, nhưng không hứa gói sẽ tới, không hứa đúng thứ tự, cũng không báo cho bạn biết khi mất.
+
+Nghe thì tệ, nhưng đó là chủ ý. Router không phải nhớ gì về từng cuộc trò chuyện nên chuyển được rất nhiều gói. Ai cần chắc chắn thì **hai đầu tự lo**, như TCP ở chương 21.`],
       v: ['fields', { title: 'Header IPv4', h: 54, rows: [
         ['Bản', 4, '4', 'Phiên bản IP. IPv6 ghi 6 ở đúng chỗ này.', 'plain', '', 'Version'],
         ['IHL', 4, '5', 'Độ dài header tính theo nhóm 4 byte. 5 nghĩa là 20 byte.', 'plain'],
@@ -212,7 +220,8 @@ Dòng «ip_forward=1» là thứ biến một máy Linux bình thường thành 
     { q: '«traceroute» biết tên từng router nhờ đâu?', a: ['Danh sách của nhà mạng', 'Router báo lại khi TTL về 0', 'DNS'], c: 1, w: 'Tăng dần TTL thì lần lượt từng router trên đường phải lên tiếng.' },
     { q: 'Ping được nhưng trang lớn cứ treo, nhất là khi bật VPN. Nghi gì trước?', a: ['DNS', 'MTU', 'Mật khẩu Wi-Fi'], c: 1, w: 'Gói nhỏ lọt, gói to thì không.' },
     { q: 'Vì sao không nên chặn toàn bộ ICMP?', a: ['Vì nó mang dữ liệu của người dùng', 'Vì hỏng việc dò MTU', 'Vì trái luật'], c: 1, w: 'Máy gửi không biết phải giảm cỡ gói.' },
-    { q: 'Protocol trong header IP bằng 17. Bên trong là gì?', a: ['TCP', 'UDP', 'ICMP'], c: 1, w: '1 là ICMP, 6 là TCP, 17 là UDP.' }]
+    { q: 'Protocol trong header IP bằng 17. Bên trong là gì?', a: ['TCP', 'UDP', 'ICMP'], c: 1, w: '1 là ICMP, 6 là TCP, 17 là UDP.' },
+    { q: '«traceroute» hiện dòng 3 và 4 là «* * *», dòng 5 là server với 30 ms. Mạng hỏng ở đâu?', a: ['Ở router thứ 3', 'Ở giữa router 3 và 4', 'Không hỏng, hai router đó chỉ không trả lời'], c: 2, w: 'Gói đã tới được dòng 5 thì chắc chắn đã đi qua dòng 3 và 4. Chỉ lo khi từ một dòng trở đi **toàn bộ** là dấu sao.' }]
 },
 {
   id: 'dhcp', name: 'DHCP', sum: 'Vì sao vào Wi-Fi là có ngay địa chỉ IP mà không phải gõ gì.',
@@ -253,7 +262,8 @@ Không ai trả lời thì máy tự đặt một địa chỉ trong dải **169
   quiz: [
     { q: 'Bốn bước của DHCP theo đúng thứ tự?', a: ['Discover, Offer, Request, Ack', 'Request, Offer, Discover, Ack', 'Offer, Discover, Ack, Request'], c: 0, w: 'DORA: tìm, mời, xin, chốt.' },
     { q: 'Máy có IP «169.254.10.5». Chuyện gì đã xảy ra?', a: ['Bị chặn bởi firewall', 'Không xin được DHCP nên tự đặt', 'Đang dùng VPN'], c: 1, w: 'Kiểm tra DHCP server và VLAN của cổng.' },
-    { q: 'DHCP server cho biết thêm gì ngoài IP?', a: ['Chỉ IP', 'Mask, gateway, DNS và hạn thuê', 'Mật khẩu Wi-Fi'], c: 1, w: 'Đủ để máy vừa vào là dùng được Internet.' }]
+    { q: 'DHCP server cho biết thêm gì ngoài IP?', a: ['Chỉ IP', 'Mask, gateway, DNS và hạn thuê', 'Mật khẩu Wi-Fi'], c: 1, w: 'Đủ để máy vừa vào là dùng được Internet.' },
+    { q: 'Quán có 100 địa chỉ, hạn thuê 24 giờ, mỗi ngày 300 khách ghé chừng một tiếng. Buổi chiều khách không vào được mạng. Sửa gì?', a: ['Mua đường truyền nhanh hơn', 'Rút hạn thuê xuống một hai giờ', 'Đổi mật khẩu Wi-Fi'], c: 1, w: 'Khách về rồi mà địa chỉ vẫn bị giữ tới hôm sau. Hạn ngắn thì địa chỉ quay vòng kịp. Mở rộng dải địa chỉ cũng là một cách.' }]
 },
 {
   id: 'nat', name: 'NAT', sum: 'Cả nhà dùng chung một địa chỉ công cộng, phân biệt nhau bằng số cổng.',
@@ -264,6 +274,8 @@ Không ai trả lời thì máy tự đặt một địa chỉ trong dải **169
 Nhiều máy cùng ra thì sao biết gói trả lời của ai? Router đổi luôn **số cổng nguồn**, và ghi vào một bảng. Gói trả lời về cổng nào thì tra bảng ra đúng máy đó. Kiểu này có tên đầy đủ là **PAT**, nhưng mọi người vẫn quen gọi là NAT.
 
 Đây là ngoại lệ của quy tắc “IP giữ nguyên suốt đường đi”.
+
+Bảng có hạn, nên dòng nào im lặng một lúc thì router xoá. Kết nối đứt mà hai đầu không biết. Vì vậy app chat hay gửi một gói nhỏ đều đặn để giữ chỗ.
 
 ~ Cả công ty dùng một địa chỉ nhận thư. Lễ tân ghi sổ: thư trả lời số 40001 là của Lan, 40002 là của Minh.`],
       v: ['net', { title: 'Hai máy cùng mở một trang web', nodes: { a: [-206, -76, 'pc', '192.168.1.10'], b: [-206, 86, 'phone', '192.168.1.11'], r: [-16, 6, 'router', 'Router'], w: [196, -40, 'server', '198.51.100.7'] }, links: ['a-r', 'b-r', 'r-w'], frames: [
@@ -319,13 +331,17 @@ for n in khach rt web; do sudo ip netns del $n; done`, `
   quiz: [
     { q: 'Router phân biệt hai máy cùng mở một trang web nhờ gì?', a: ['Địa chỉ MAC', 'Số cổng công cộng khác nhau', 'Tên máy'], c: 1, w: 'Mỗi kết nối được cấp một cổng riêng và ghi trong bảng.' },
     { q: 'Web server nhìn thấy địa chỉ nào?', a: ['Địa chỉ riêng của máy bạn', 'Địa chỉ công cộng của router', 'Cả hai'], c: 1, w: 'Địa chỉ riêng đã bị thay ở router.' },
-    { q: 'Đã mở cổng ở router nhà mà bên ngoài vẫn không vào được. Lý do dễ gặp?', a: ['Nhà mạng dùng CGNAT', 'Sai mật khẩu Wi-Fi', 'Cáp mạng quá ngắn'], c: 0, w: 'Router nhà không có địa chỉ công cộng thật.' }]
+    { q: 'Đã mở cổng ở router nhà mà bên ngoài vẫn không vào được. Lý do dễ gặp?', a: ['Nhà mạng dùng CGNAT', 'Sai mật khẩu Wi-Fi', 'Cáp mạng quá ngắn'], c: 0, w: 'Router nhà không có địa chỉ công cộng thật.' },
+    { q: 'API của bạn chặn theo IP, tối đa 100 lượt mỗi phút. Một văn phòng 40 người kêu bị chặn dù ai cũng dùng ít. Vì sao?', a: ['Có người tấn công từ văn phòng đó', 'Cả văn phòng ra Internet bằng một địa chỉ nên bị tính chung', 'Đồng hồ server chạy sai'], c: 1, w: 'Một IP không phải là một người. Nên đếm theo tài khoản hoặc khoá API, chỉ dùng IP làm lưới chắn thô.' }]
 },
 {
   id: 'ipv6', name: 'IPv6', sum: 'Địa chỉ dài 128 bit, đủ cho mọi thiết bị, và cách đọc nó.',
   steps: [
     { t: 'Vì sao cần, và cách viết gọn', s: 'Viết gọn', g: 'k', d: [`
 IPv4 chỉ có khoảng 4,3 tỉ địa chỉ và đã cấp hết. **IPv6** dài **128 bit**, nhiều tới mức mỗi thiết bị có một địa chỉ công cộng riêng, không cần NAT.
+
+! Có địa chỉ công cộng không có nghĩa là ai cũng vào được. Router nhà vẫn có **firewall** chặn kết nối từ ngoài vào, chỉ là không còn đổi địa chỉ nữa.
+~ IPv4 với NAT như số tổng đài: gọi vào phải qua lễ tân. IPv6 thì mỗi bàn một số riêng, nhưng cửa toà nhà vẫn có bảo vệ.
 
 Viết thành tám nhóm hex, cách nhau bằng dấu hai chấm. Hai quy tắc viết gọn:
 
@@ -391,7 +407,8 @@ for name, host in [("IPv6", "::1"), ("IPv4", "127.0.0.1")]:
     { q: 'Cách viết gọn đúng của «2001:0db8:0:0:0:0:0:0001»?', a: ['2001:db8::1', '2001:db8:::1', '21:db8::1'], c: 0, w: 'Bỏ số 0 đứng đầu, gộp dãy nhóm 0 thành một «::».' },
     { q: 'Trong IPv6, cái gì thay cho ARP?', a: ['DHCP', 'NDP', 'NAT'], c: 1, w: 'NDP dùng ICMPv6 và multicast.' },
     { q: 'Địa chỉ bắt đầu bằng «fe80» dùng ở đâu?', a: ['Khắp Internet', 'Chỉ trong một đoạn mạng', 'Chỉ trong chính máy'], c: 1, w: 'Router không chuyển link-local sang mạng khác.' },
-    { q: 'Vì sao IPv6 thường không cần NAT?', a: ['Vì nó mã hoá sẵn', 'Vì mỗi thiết bị có địa chỉ công cộng riêng', 'Vì router không hỗ trợ'], c: 1, w: 'Vẫn cần firewall để chặn người lạ, NAT chưa bao giờ là firewall.' }]
+    { q: 'Vì sao IPv6 thường không cần NAT?', a: ['Vì nó mã hoá sẵn', 'Vì mỗi thiết bị có địa chỉ công cộng riêng', 'Vì router không hỗ trợ'], c: 1, w: 'Vẫn cần firewall để chặn người lạ, NAT chưa bao giờ là firewall.' },
+    { q: 'Firewall đã chặn cổng 5432 của database bằng luật IPv4. Tuần sau server được bật thêm IPv6. Rủi ro gì?', a: ['Không có, luật áp dụng cho mọi địa chỉ', 'Cổng 5432 có thể mở toang qua IPv6', 'Database không chạy được trên IPv6'], c: 1, w: 'Hai phiên bản có hai bộ luật riêng ở nhiều hệ thống. Quên một bên là để ngỏ một cửa.' }]
 },
 {
   id: 'bang-dinh-tuyen', name: 'Bảng định tuyến', sum: 'Router chọn dòng nào khi nhiều dòng cùng khớp, và các dòng đó từ đâu ra.',
@@ -482,7 +499,8 @@ Lỗi hay gặp nhất: chỉ thêm đường **đi**, quên đường **về**.
   quiz: [
     { q: 'Gói tới 10.1.2.9 khớp cả /8, /16 và /24. Đi theo dòng nào?', a: ['/8', '/16', '/24'], c: 2, w: 'Prefix dài nhất là chỉ dẫn cụ thể nhất.' },
     { q: 'Gói không khớp dòng nào, kể cả default route. Router làm gì?', a: ['Gửi ra mọi cổng', 'Bỏ gói và báo ICMP unreachable', 'Giữ lại chờ'], c: 1, w: 'Router không flood như switch.' },
-    { q: 'Ping một chiều đã có đường đi mà vẫn hỏng. Quên gì?', a: ['Đường về ở router bên kia', 'Đổi MAC', 'Tăng TTL'], c: 0, w: 'Câu trả lời cũng là một gói, cũng cần có đường.' }]
+    { q: 'Ping một chiều đã có đường đi mà vẫn hỏng. Quên gì?', a: ['Đường về ở router bên kia', 'Đổi MAC', 'Tăng TTL'], c: 0, w: 'Câu trả lời cũng là một gói, cũng cần có đường.' },
+    { q: 'Bảng có «10.1.0.0/16» đi chi nhánh và «0.0.0.0/0» đi Internet. Đường tới chi nhánh đứt, dòng /16 biến mất. Gói tới 10.1.2.9 đi đâu?', a: ['Chờ ở router tới khi có đường', 'Ra Internet theo default route, rồi bị bỏ ở đó', 'Quay lại máy gửi'], c: 1, w: 'Luật vẫn là khớp dài nhất, mà giờ chỉ còn default route khớp. Địa chỉ riêng ra tới nhà mạng thì không ai nhận.' }]
 },
 {
   id: 'ospf', name: 'OSPF', sum: 'Mọi router trong công ty cùng giữ một bản đồ và tự tìm đường ngắn nhất.',
@@ -504,6 +522,8 @@ OSPF làm ba việc nối tiếp:
 - Gửi gói **Hello** để tìm hàng xóm, rồi gửi đều đặn để biết hàng xóm còn sống.
 - Mỗi router mô tả các đường nối của mình trong một **LSA** và gửi cho cả mạng. Cuối cùng ai cũng có **cùng một bản đồ**.
 - Mỗi router tự chạy thuật toán **Dijkstra** trên bản đồ đó.
+
+Vì sao phải **cùng** một bản đồ? Nếu R1 tính ra “đi qua R2” còn R2 lại tính ra “đi qua R1”, gói chạy qua chạy lại cho tới khi hết TTL. Cùng bản đồ, cùng thuật toán thì các câu trả lời luôn khớp nhau.
 
 Hai router không nhận nhau làm hàng xóm thường vì bốn thứ bị lệch: **area**, **subnet mask**, **thời gian Hello**, hoặc **MTU**.`],
       v: ['net', { title: 'Ba router mới bật lên', nodes: { a: [-180, 60, 'router', 'R1'], b: [0, -92, 'router', 'R2'], c: [180, 60, 'router', 'R3'] }, links: ['a-b', 'b-c', 'a-c'], frames: [
@@ -566,7 +586,8 @@ Mạng lớn thì chia thành nhiều **area** để bản đồ nhỏ lại, m�
   quiz: [
     { q: 'Trong OSPF, mỗi router biết những gì?', a: ['Chỉ hàng xóm', 'Bản đồ của cả area', 'Cả Internet'], c: 1, w: 'Các router trong area có cùng một bản đồ.' },
     { q: 'Đường thẳng có chi phí 30, đường vòng qua R2 là 10 + 10. OSPF chọn gì?', a: ['Đường thẳng vì ít chặng', 'Đường vòng vì tổng nhỏ hơn', 'Chia đôi'], c: 1, w: 'OSPF so tổng chi phí, không so số chặng.' },
-    { q: 'Hai router cắm chung dây mà không thành hàng xóm. Kiểm tra gì?', a: ['Area, mask, thời gian Hello, MTU', 'Tên router', 'Số VLAN của máy in'], c: 0, w: 'Lệch một trong bốn thứ là đủ hỏng.' }]
+    { q: 'Hai router cắm chung dây mà không thành hàng xóm. Kiểm tra gì?', a: ['Area, mask, thời gian Hello, MTU', 'Tên router', 'Số VLAN của máy in'], c: 0, w: 'Lệch một trong bốn thứ là đủ hỏng.' },
+    { q: 'Một dây vừa đứt. Trong khoảng một giây, vài gói chạy vòng giữa hai router rồi mất. Vì sao?', a: ['TTL đặt sai', 'Tin mới chưa tới mọi router, nên có lúc hai bản đồ khác nhau', 'Dijkstra tính sai'], c: 1, w: 'Khoảng thời gian tới khi mọi router lại đồng ý với nhau gọi là **thời gian hội tụ**. TTL là thứ dọn các gói bị kẹt trong lúc đó.' }]
 },
 {
   id: 'bgp', name: 'BGP', sum: 'Cách hàng chục nghìn mạng độc lập báo cho nhau biết ai ở đâu.',
@@ -621,5 +642,6 @@ Cách phòng là **RPKI**: chủ prefix ký một bản xác nhận “chỉ AS 
     { q: 'OSPF và BGP khác nhau chỗ nào là chính?', a: ['OSPF nhanh hơn', 'OSPF chạy trong một tổ chức, BGP nối các tổ chức', 'BGP chỉ dùng cho IPv6'], c: 1, w: 'Trong thì tìm đường ngắn nhất, giữa thì theo chính sách.' },
     { q: 'AS_PATH chống vòng lặp thế nào?', a: ['Đếm TTL', 'AS thấy số của mình trong danh sách thì bỏ', 'Hỏi máy chủ trung tâm'], c: 1, w: 'Không cần ai điều phối.' },
     { q: 'Vì sao báo prefix /24 cướp được lưu lượng của /22?', a: ['Vì báo sau', 'Vì khớp dài nhất thắng', 'Vì /24 nhiều máy hơn'], c: 1, w: 'Luật của chương 16, áp dụng trên toàn Internet.' },
-    { q: 'RPKI kiểm tra điều gì?', a: ['Nội dung gói tin', 'AS nào được quyền báo một prefix', 'Tốc độ đường truyền'], c: 1, w: 'Nó chặn báo nhầm chủ, chưa kiểm được cả đường đi.' }]
+    { q: 'RPKI kiểm tra điều gì?', a: ['Nội dung gói tin', 'AS nào được quyền báo một prefix', 'Tốc độ đường truyền'], c: 1, w: 'Nó chặn báo nhầm chủ, chưa kiểm được cả đường đi.' },
+    { q: 'Bạn và server đều ở Hà Nội nhưng khác nhà mạng, «traceroute» lại đi vòng qua Hồng Kông. Lý do hợp lý nhất?', a: ['BGP bị lỗi', 'Hai nhà mạng không trao đổi trực tiếp trong nước, nên đi theo đường mà hợp đồng cho phép', 'Server đang giả địa chỉ'], c: 1, w: 'BGP không biết khoảng cách địa lý. Nó chỉ biết ai báo prefix nào, và mình muốn trả tiền cho ai.' }]
 });

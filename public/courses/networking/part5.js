@@ -9,6 +9,8 @@ Người nhớ tên, máy cần số. **DNS** là cuốn danh bạ chung của I
 - **TLD** («.com») biết ai quản lý từng tên miền.
 - **Authoritative** là nơi giữ câu trả lời thật cho một tên miền.
 
+Mỗi cấp chỉ biết **ai biết tiếp theo**, không biết câu trả lời. Nhờ vậy root không phải nhớ hàng trăm triệu tên, và bạn sửa bản ghi của mình mà không phải xin phép ai.
+
 Máy bạn không tự đi hỏi. Nó nhờ một **resolver**: của nhà mạng, hoặc công cộng như «1.1.1.1» và «8.8.8.8». Resolver đi hỏi từng cấp rồi trả kết quả.
 
 ~ Tìm một người bằng cách hỏi: tổng đài quốc gia chỉ tới tỉnh, tỉnh chỉ tới xã, xã mới biết số nhà.`],
@@ -97,13 +99,16 @@ DoH bảo vệ đoạn từ bạn tới resolver. DNSSEC bảo vệ nội dung c
     { q: 'Ai giữ câu trả lời thật cho một tên miền?', a: ['Root server', 'Resolver', 'Máy chủ authoritative'], c: 2, w: 'Root và TLD chỉ chỉ đường, resolver chỉ nhớ tạm.' },
     { q: 'Tuần sau chuyển máy chủ. Hôm nay nên làm gì với DNS?', a: ['Nâng TTL', 'Hạ TTL', 'Xoá bản ghi A'], c: 1, w: 'Để bản nhớ cũ hết hạn nhanh khi đổi IP.' },
     { q: 'dig báo NXDOMAIN. Nghĩa là gì?', a: ['Server web sập', 'Tên này không tồn tại', 'Mạng bị đứt'], c: 1, w: 'DNS đã trả lời được, và câu trả lời là không có.' },
-    { q: 'DoH giúp gì?', a: ['Che câu hỏi DNS khỏi người cùng mạng', 'Chứng minh câu trả lời là thật', 'Tăng TTL'], c: 0, w: 'Chứng minh câu trả lời là việc của DNSSEC.' }]
+    { q: 'DoH giúp gì?', a: ['Che câu hỏi DNS khỏi người cùng mạng', 'Chứng minh câu trả lời là thật', 'Tăng TTL'], c: 0, w: 'Chứng minh câu trả lời là việc của DNSSEC.' },
+    { q: 'Bạn vừa sửa bản ghi A. Máy bạn vào ra trang mới, khách kêu vẫn thấy trang cũ. Làm gì?', a: ['Sửa lại bản ghi lần nữa', 'Hỏi thẳng máy chủ authoritative để chắc bản ghi đã đúng, rồi đợi hết TTL cũ', 'Khởi động lại web server'], c: 1, w: 'Resolver của khách còn nhớ địa chỉ cũ. Không ai ép nó quên được, nên mới cần hạ TTL từ trước.' }]
 },
 {
   id: 'http', name: 'HTTP', sum: 'Hỏi và đáp bằng chữ: method, mã trạng thái, header, và ba phiên bản.',
   steps: [
     { t: 'Chỉ là chữ, bạn tự gõ được', s: 'Hỏi và đáp', g: 'k', d: [`
 **HTTP** là một câu hỏi và một câu trả lời. Câu hỏi có dòng đầu («method», đường dẫn, phiên bản), rồi các **header**, một dòng trống, rồi có thể có phần thân. Câu trả lời cũng vậy, dòng đầu là mã trạng thái.
+
+Mỗi câu hỏi phải **tự đủ nghĩa**, vì server không nhớ câu trước. Nghe phiền, nhưng nhờ vậy mười server giống nhau có thể thay phiên trả lời một khách.
 
 Đoạn này gõ HTTP bằng tay qua một socket TCP, không dùng thư viện nào. Mỗi dòng phải kết thúc bằng «\\r\\n».`],
       v: ['trace', { title: 'Gõ HTTP bằng tay', code: python({ run: 'HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 4\n\nMenu' })`
@@ -172,6 +177,8 @@ HTTP **không nhớ** gì giữa hai lần hỏi. Hai loại header bù vào ch�
 - «Cache-Control: max-age=3600» là cứ dùng lại trong một giờ, khỏi hỏi.
 - «ETag» là dấu vân tay của nội dung. Hết hạn thì hỏi “còn giống bản này không?”, server trả **304**, không gửi lại nội dung.
 
+~ Hỏi tiệm “thực đơn có đổi không?”. Tiệm nói “vẫn bản số 1” thì khỏi in lại tờ mới.
+
 **Cookie** để biết bạn là ai: server gửi «Set-Cookie», trình duyệt gửi kèm lại trong mọi lần sau.
 
 Cookie đăng nhập nên có đủ ba thuộc tính: **Secure** (chỉ đi qua HTTPS), **HttpOnly** (JavaScript không đọc được), **SameSite** (hạn chế trang khác mượn cookie).`],
@@ -224,7 +231,9 @@ App điện thoại đang tắt thì không giữ được kênh nào, phải d�
 - Đổi một chữ là kết quả **khác hẳn**.
 - Có kết quả cũng không suy ngược ra được dữ liệu.
 
-Dùng để phát hiện sửa đổi: tải tệp về, tính lại hash, so với số ghi trên trang. **SHA-256** là hàm phổ biến nhất. MD5 và SHA-1 đã bị phá, đừng dùng cho bảo mật.`],
+Dùng để phát hiện sửa đổi: tải tệp về, tính lại hash, so với số ghi trên trang. **SHA-256** là hàm phổ biến nhất. MD5 và SHA-1 đã bị phá, đừng dùng cho bảo mật.
+
+! Hash không phải là mã hoá. Mã hoá thì mở ra lại được bằng khoá. Hash thì không ai mở lại được, kể cả bạn.`],
       v: ['trace', { title: 'Đổi một chữ', code: python({ solo: 1, run: '6a3e237c Mua 2 bánh su\n68e65bcc Mua 3 bánh su' })`
 from hashlib import sha256
 
@@ -235,6 +244,8 @@ for text in ["Mua 2 bánh su", "Mua 3 bánh su"]:
         { l: [4], s: { in: 'Mua 3', out: '68e65bcc' }, o: '68e65bcc Mua 3 bánh su', n: 'Chỉ đổi 2 thành 3 mà ra kết quả không giống chút nào.' }] }] },
     { t: 'Khoá chung: nhanh, nhưng đưa khoá thế nào?', s: 'Khoá đối xứng', g: 'k', d: [`
 **Mã hoá đối xứng**: hai bên dùng **cùng một khoá** để khoá và mở. Rất nhanh, CPU có sẵn lệnh riêng, nên mọi dữ liệu lớn đều mã hoá bằng cách này. Tên hay gặp: **AES-GCM** và **ChaCha20-Poly1305**.
+
+~ Một ổ khoá, hai chìa giống hệt nhau. Khoá rất tốt, nhưng phải đưa được chìa thứ hai cho bên kia trước đã.
 
 Hai loại này còn kèm một **thẻ xác thực**: ai sửa một bit dọc đường thì mở ra báo lỗi ngay.
 
@@ -274,6 +285,8 @@ Diffie–Hellman có một lỗ hổng: bạn hẹn khoá với ai đó, nhưng 
 
 Mỗi bên có một **cặp khoá**: khoá **riêng** giữ kín, khoá **công khai** đưa cho cả thế giới. Ký bằng khoá riêng, ai có khoá công khai cũng kiểm tra được, nhưng không ai giả được.
 
+~ Con dấu của tiệm: chỉ tiệm có con dấu, còn mẫu dấu thì dán ngoài cửa cho ai cũng so được.
+
 Thử với «openssl»:`,
       bash({ title: 'Ký và kiểm tra', solo: 1, run: 'Signature Verified Successfully\nSignature Verification Failure' })`
 cd "$(mktemp -d)"
@@ -298,12 +311,15 @@ Khoá SSH của bạn, chứng chỉ của trang web, và bản cập nhật c�
     { q: 'Mã hoá đối xứng yếu ở điểm nào?', a: ['Chậm', 'Khó đưa khoá cho nhau an toàn', 'Chỉ dùng được một lần'], c: 1, w: 'Vì vậy cần Diffie–Hellman.' },
     { q: 'Kẻ nghe lén thấy gì trong Diffie–Hellman?', a: ['Khoá chung', 'Hai số công khai, không đủ để tính ra khoá', 'Số bí mật của khách'], c: 1, w: 'Chiều ngược quá khó tính.' },
     { q: 'Muốn chứng minh một tệp do bạn phát hành thì dùng gì?', a: ['Hash', 'Chữ ký bằng khoá riêng', 'Khoá đối xứng'], c: 1, w: 'Hash ai cũng tính được, chữ ký thì chỉ bạn tạo được.' },
-    { q: 'Forward secrecy nghĩa là gì?', a: ['Lộ khoá server về sau không làm lộ dữ liệu cũ', 'Không ai lấy được khoá server', 'Khoá không bao giờ đổi'], c: 0, w: 'Mỗi kết nối có khoá riêng, dùng xong thì bỏ.' }]
+    { q: 'Forward secrecy nghĩa là gì?', a: ['Lộ khoá server về sau không làm lộ dữ liệu cũ', 'Không ai lấy được khoá server', 'Khoá không bao giờ đổi'], c: 0, w: 'Mỗi kết nối có khoá riêng, dùng xong thì bỏ.' },
+    { q: 'Trang tải phần mềm ghi SHA-256 ngay cạnh nút tải. Kẻ xấu chiếm được trang đó thì hash còn bảo vệ bạn không?', a: ['Còn, vì không ai làm giả được hash', 'Không, họ đổi luôn cả tệp lẫn số hash', 'Còn, nếu tệp nhỏ'], c: 1, w: 'Hash chỉ nói tệp giống với con số kia. Muốn biết con số **của ai** thì cần chữ ký, vì kẻ xấu không có khoá riêng.' }]
 },
 {
   id: 'tls', name: 'TLS và chứng chỉ', sum: 'Chữ S trong HTTPS: đúng người, không ai đọc được, không ai sửa được.',
   steps: [
     { t: 'Bắt tay TLS 1.3', s: 'Bắt tay TLS', g: 'c', d: [`
+Khách gửi số thẻ cho tiệm qua hàng chục thiết bị lạ. Cần chắc ba điều: đang nói chuyện với **đúng tiệm**, **không ai đọc được**, và **không ai sửa được**. Thiếu một điều là hai điều kia vô nghĩa.
+
 **TLS** ghép bốn món của chương trước lại: Diffie–Hellman để có khoá chung, chữ ký để biết đúng người, mã hoá đối xứng để chở dữ liệu, hash để chống sửa.
 
 Chỉ tốn **1 RTT** vì client đoán trước: gửi luôn phần khoá của mình ngay trong lời chào.
@@ -317,6 +333,8 @@ Bản hiện hành là **RFC 9846** (tháng 7/2026), thay cho RFC 8446. Vẫn t�
         [0, 1, 'Finished + GET /', 'data', 'Yêu cầu đầu tiên đi ngay cùng lời kết thúc bắt tay.', [['Người ngoài thấy', 'dữ liệu đã mã hoá']]]] }] },
     { t: 'Vì sao tin được chứng chỉ', s: 'Chuỗi tin cậy', g: 'c', d: [`
 **Chứng chỉ** là một tờ giấy ghi: “khoá công khai này thuộc về «tiembanh.example»”, có chữ ký của một tổ chức gọi là **CA**.
+
+! Ổ khoá trên thanh địa chỉ chỉ nói bạn đang nói chuyện riêng với đúng tên miền đó. Nó **không** nói chủ của tên miền là người tốt. Trang lừa đảo cũng xin được chứng chỉ.
 
 Máy bạn cài sẵn khoảng trăm **root CA**. Root không ký trực tiếp cho trang web mà ký cho **intermediate**, intermediate ký cho trang. Trình duyệt lần ngược chuỗi đó về tới một root nó biết.
 
@@ -411,7 +429,8 @@ openssl s_client -connect example.com:443 \
     { q: 'TLS 1.3 thêm bao nhiêu lượt đi về trước khi gửi yêu cầu?', a: ['1', '2', '3'], c: 0, w: 'Client gửi sẵn phần khoá trong lời chào.' },
     { q: 'Trình duyệt mở được trang, nhưng curl báo lỗi chứng chỉ. Nghi gì?', a: ['Server thiếu intermediate', 'curl quá cũ', 'DNS sai'], c: 0, w: 'Trình duyệt tự tìm intermediate, curl thì không.' },
     { q: 'Với HTTPS, nhà mạng vẫn thường thấy gì?', a: ['Mật khẩu', 'IP và tên miền bạn ghé (nếu chưa có ECH)', 'Nội dung trang'], c: 1, w: 'Tên miền nằm trong SNI của Client Hello.' },
-    { q: 'Vì sao phải tự động gia hạn chứng chỉ?', a: ['Vì đắt', 'Vì thời hạn tối đa đang rút dần xuống 47 ngày', 'Vì luật bắt'], c: 1, w: 'Làm bằng tay chắc chắn có ngày quên.' }]
+    { q: 'Vì sao phải tự động gia hạn chứng chỉ?', a: ['Vì đắt', 'Vì thời hạn tối đa đang rút dần xuống 47 ngày', 'Vì luật bắt'], c: 1, w: 'Làm bằng tay chắc chắn có ngày quên.' },
+    { q: 'Khách nhận tin nhắn dẫn tới «tiembanh-khuyenmai.example», có HTTPS đàng hoàng. An toàn chưa?', a: ['An toàn, vì có chứng chỉ', 'Chưa chắc. Chứng chỉ chỉ xác nhận tên miền đó, không xác nhận đó là tiệm bánh', 'Không, vì HTTPS bị phá rồi'], c: 1, w: 'Ai mua tên miền cũng xin được chứng chỉ cho nó. Phải nhìn kỹ **tên miền**, không nhìn ổ khoá.' }]
 },
 {
   id: 'mo-trang-web', name: 'Mở một trang web', sum: 'Ghép mọi chương trước lại, và đo xem chậm ở đâu.',
@@ -419,7 +438,9 @@ openssl s_client -connect example.com:443 \
     { t: 'Từ lúc gõ Enter', s: 'Từ lúc gõ Enter', g: 'c', d: [`
 Bạn gõ «https://tiembanh.example» rồi Enter. Giờ bạn đã đủ kiến thức để giải thích **từng bước**.
 
-Đây cũng là câu hỏi phỏng vấn kinh điển. Trả lời tốt là nói được mỗi bước **để làm gì**, và nếu hỏng thì thấy triệu chứng gì.`,
+Đây cũng là câu hỏi phỏng vấn kinh điển. Trả lời tốt là nói được mỗi bước **để làm gì**, và nếu hỏng thì thấy triệu chứng gì.
+
+Để ý một điều khi xem hình: phần lớn thời gian không phải là tải dữ liệu, mà là **chờ một lượt đi về**, hết lần này tới lần khác.`,
       `<p>Muốn ôn lại: ${chap(24, 'dns-1')} DNS, ${chap(16, 'bang-dinh-tuyen-1')} định tuyến, ${chap(7, 'arp-1')} ARP, ${chap(14, 'nat-1')} NAT, ${chap(20, 'ket-noi-tcp-2')} TCP, ${chap(27, 'tls-1')} TLS, ${chap(25, 'http-1')} HTTP.</p>`],
       v: ['net', { title: 'Đi từ đầu tới cuối, RTT 40 ms', size: [96, 76], nodes: { a: [-220, 56, 'pc', 'Máy bạn'], r: [-92, -20, 'router', 'Router'], d: [36, -110, 'db', 'Resolver'], i: [58, 60, 'cloud', 'Internet'], w: [206, -26, 'server', 'Web server'] }, links: ['a-r', 'r-d', 'r-i', 'i-w'], frames: [
         { p: [['r>d', 'tên này ở đâu?', 'ask']], hot: 'd', run: ['a-r', 'r-d'], n: '**DNS**: hỏi ra 203.0.113.10. Có sẵn trong cache thì bước này gần như bằng 0.', kv: [['Tới lúc này', '20 ms', 1]] },
@@ -469,5 +490,7 @@ Trong code, lỗi phổ biến nhất là **mở kết nối mới cho mỗi yê
   quiz: [
     { q: 'curl báo tcp 0,060 và tls 0,110. Bắt tay TLS mất bao lâu?', a: ['110 ms', '50 ms', '170 ms'], c: 1, w: 'Các số cộng dồn, phải trừ đi.' },
     { q: 'Lần đầu mở trang HTTPS qua TCP, ít nhất mấy lượt đi về trước khi có HTML (không tính DNS)?', a: ['1', '3', '6'], c: 1, w: 'TCP một, TLS một, yêu cầu và trả lời một.' },
-    { q: 'Người dùng ở xa thấy chậm, người ở gần thấy nhanh. Nên làm gì?', a: ['Tối ưu câu truy vấn', 'Dùng CDN', 'Tăng RAM server'], c: 1, w: 'RTT là thủ phạm, phải rút ngắn khoảng cách.' }]
+    { q: 'Người dùng ở xa thấy chậm, người ở gần thấy nhanh. Nên làm gì?', a: ['Tối ưu câu truy vấn', 'Dùng CDN', 'Tăng RAM server'], c: 1, w: 'RTT là thủ phạm, phải rút ngắn khoảng cách.' },
+    { q: 'Mở trang lần đầu mất 900 ms, bấm sang trang thứ hai cùng web chỉ mất 250 ms. Nguồn tiết kiệm lớn nhất?', a: ['Server nhớ ra bạn', 'Không phải hỏi DNS, bắt tay TCP và TLS lại, thêm tệp CSS đã có trong cache', 'Trang thứ hai luôn nhẹ hơn'], c: 1, w: 'Kết nối còn mở nên chỉ tốn một lượt đi về cho HTTP. Vì vậy đo lần đầu và lần sau là hai con số khác nhau, cần xem cả hai.' },
+    { q: 'curl cho thấy dns 5 ms, tcp 220 ms, tls 225 ms, server 260 ms. Nên làm gì trước?', a: ['Tối ưu câu truy vấn', 'Đưa nội dung lại gần người dùng', 'Nén ảnh'], c: 1, w: '«tcp» bằng một RTT, tức 220 ms. Phần «server» đã gồm một RTT nên server chỉ nghĩ khoảng 40 ms. Khoảng cách mới là thủ phạm.' }]
 });
