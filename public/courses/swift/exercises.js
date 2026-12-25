@@ -3,9 +3,9 @@
 Object.assign(EX, {
 'hang-bien': [
   ex('Sửa cho biên dịch được', EASY, `
-Đoạn code có hai lỗi. Sửa sao cho in ra «Tiệm Mây bán 5 ly», và chỉ dùng «var» ở chỗ thật sự cần.`,
-    'Cái nào bị gán lại? Kiểu của nó là gì?', `
-Chỉ «sold» bị sửa nên chỉ nó là «var». Và «sold» là «Int», nên phải cộng một số, không phải chuỗi.`,
+Đoạn code này có hai lỗi. Bạn sửa sao cho nó in ra «Tiệm Mây bán 5 ly», và chỉ dùng «var» ở nơi thật sự cần.`,
+    'Biến nào bị gán lại? Kiểu của nó là gì?', `
+Chỉ có «sold» bị sửa nên chỉ mình nó là «var». Và vì «sold» là «Int», bạn phải cộng thêm một số chứ không phải một chuỗi.`,
     swift({ title: 'Đề bài', bad: "cannot convert value of type 'Int'" })`
 let shop = "Tiệm Mây"
 let sold = 3
@@ -17,9 +17,9 @@ var sold = 3
 sold += 2
 print("\(shop) bán \(sold) ly")`),
   ex('Đổi chỗ hai ly', MID, `
-Đổi giá trị của «left» và «right» cho nhau trong **một dòng**, không tạo thêm biến.`,
-    'Tuple gán được cho tuple.', `
-Vế phải được tính xong hết rồi mới gán, nên không bị ghi đè. Swift cũng có sẵn hàm «swap(&left, &right)».`,
+Bạn đổi giá trị của «left» và «right» cho nhau chỉ trong **một dòng**, không tạo thêm biến nào.`,
+    'Bạn có thể gán cả một tuple cho một tuple khác.', `
+Swift tính xong hết vế phải rồi mới gán, nên không giá trị nào bị ghi đè giữa chừng. Bạn cũng có thể dùng hàm có sẵn «swap(&left, &right)».`,
     swift({ title: 'Đề bài', run: 'Olong Đào' })`
 var left = "Olong"
 var right = "Đào"
@@ -32,9 +32,9 @@ var right = "Đào"
 print(left, right)`)],
 'so': [
   ex('Chia tiền', EASY, `
-Ba người chia nhau hoá đơn 100 nghìn. In ra mỗi người trả bao nhiêu nghìn (số nguyên) và còn dư mấy nghìn.`,
-    'Hai toán tử: một cái chia, một cái lấy dư.', `
-«/» giữa hai «Int» bỏ phần dư, «%» lấy đúng phần dư đó.`,
+Ba người chia nhau hoá đơn 100 nghìn. Bạn in ra mỗi người phải trả bao nhiêu nghìn (số nguyên) và còn dư mấy nghìn.`,
+    'Bạn cần hai toán tử, một để chia và một để lấy phần dư.', `
+Dấu «/» giữa hai «Int» bỏ phần dư đi, còn «%» lấy đúng phần dư đó.`,
     swift({ title: 'Đề bài', bad: "cannot find 'each' in scope" })`
 let bill = 100
 let people = 3
@@ -47,9 +47,9 @@ let each = bill / people
 let left = bill % people
 print("Mỗi người \(each), dư \(left)")`),
   ex('Điểm trung bình bị mất phần lẻ', MID, `
-Ba khách chấm 5, 4, 4 sao. Đoạn code in ra «4.0», trong khi đúng phải là khoảng 4,33. Sửa lại.`,
+Ba khách chấm 5, 4 và 4 sao. Đoạn code in ra «4.0», trong khi kết quả đúng là khoảng 4,33. Bạn hãy sửa lại.`,
     'Phép chia xảy ra giữa hai kiểu nào, trước hay sau khi đổi sang «Double»?', `
-«Double(sum / count)» chia hai số nguyên trước, mất phần lẻ rồi mới đổi. Phải đổi **trước** khi chia.`,
+«Double(sum / count)» chia hai số nguyên trước, nên phần lẻ đã mất rồi mới đổi sang «Double». Bạn phải đổi **trước** khi chia.`,
     swift({ title: 'Đề bài', run: '4.0' })`
 let sum = 5 + 4 + 4
 let count = 3
@@ -60,9 +60,9 @@ let count = 3
 print(Double(sum) / Double(count))`)],
 'chuoi': [
   ex('Viết tắt tên món', EASY, `
-Từ «"trà sữa olong"» tạo ra «"TSO"»: chữ cái đầu mỗi từ, viết hoa.`,
+Từ «"trà sữa olong"», bạn tạo ra «"TSO"», tức là lấy chữ cái đầu của mỗi từ rồi viết hoa.`,
     '«split(separator: " ")» cắt chuỗi thành các từ. «first» trả về optional.', `
-Mỗi từ là một «Substring», có «first» như chuỗi. «if let» bỏ qua trường hợp từ rỗng.`,
+Mỗi từ cắt ra là một «Substring» và cũng có «first» như chuỗi. «if let» lo luôn trường hợp từ bị rỗng.`,
     swift({ title: 'Đề bài', run: 'Kết quả:' })`
 let name = "trà sữa olong"
 var short = ""
@@ -78,9 +78,9 @@ for word in name.split(separator: " ") {
 }
 print("Kết quả:", short)`),
   ex('Che số điện thoại', MID, `
-In «0901234567» thành «*******567»: chỉ giữ ba số cuối.`,
-    'Có «suffix(_:)», và «String(repeating:count:)».', `
-Tính số dấu sao từ «count» nên số dài ngắn đều đúng. Không cần đụng tới «String.Index».`,
+Bạn in «0901234567» thành «*******567», chỉ giữ lại ba số cuối.`,
+    'Swift có sẵn «suffix(_:)» và «String(repeating:count:)».', `
+Số dấu sao được tính từ «count» nên số điện thoại dài hay ngắn đều đúng, mà bạn cũng không phải đụng tới «String.Index».`,
     swift({ title: 'Đề bài', bad: "cannot find 'hidden' in scope" })`
 let phone = "0901234567"
 print(hidden)`,
@@ -91,9 +91,9 @@ let hidden = stars + phone.suffix(3)
 print(hidden)`)],
 'optional': [
   ex('Bỏ hết dấu chấm than', EASY, `
-Đoạn code crash khi khách gõ chữ. Sửa để gõ sai thì coi như mua **1** ly.`,
-    'Đây là trường hợp có giá trị thay thế hợp lý.', `
-«??» vừa mở hộp vừa cho giá trị khi rỗng. Kết quả là «Int» thường.`,
+Đoạn code này crash khi khách gõ chữ thay vì gõ số. Bạn sửa để nếu gõ sai thì coi như khách mua **1** ly.`,
+    'Đây là trường hợp đã có sẵn một giá trị thay thế hợp lý.', `
+«??» vừa mở hộp vừa đưa ra giá trị thay thế khi rỗng, nên kết quả là một «Int» bình thường.`,
     swift({ title: 'Đề bài', crash: 'Unexpectedly found nil' })`
 let typed = "hai"
 let cups = Int(typed)!
@@ -103,9 +103,9 @@ let typed = "hai"
 let cups = Int(typed) ?? 1
 print("Mua \(cups) ly")`),
   ex('Cần cả hai', MID, `
-Chỉ in tổng tiền khi **cả** giá và số lượng đều đọc được. Thiếu một thứ thì in «Thiếu thông tin».`,
-    'Một «if let» mở được nhiều optional, cách nhau bằng dấu phẩy.', `
-Chỉ cần một cái là «nil» thì cả điều kiện sai, và chạy «else».`,
+Chỉ in tổng tiền khi đọc được **cả** giá lẫn số lượng. Nếu thiếu một trong hai thì in «Thiếu thông tin».`,
+    'Một «if let» mở được nhiều optional cùng lúc, ngăn cách nhau bằng dấu phẩy.', `
+Chỉ cần một trong hai là «nil» thì cả điều kiện sai, và chương trình chạy nhánh «else».`,
     swift({ title: 'Đề bài', bad: 'must be unwrapped' })`
 let price = Int("35")
 let count = Int("2")
@@ -120,9 +120,9 @@ if let price, let count {
 }`)],
 'bo-suu-tap': [
   ex('Đếm món bán chạy', MID, `
-Từ danh sách đơn, tạo một Dictionary đếm mỗi món được gọi mấy lần.`,
-    'Tra với giá trị mặc định: «counts[name, default: 0]».', `
-Khoá chưa có thì bắt đầu từ 0 rồi cộng 1. Không cần kiểm tra «nil» riêng.`,
+Từ danh sách đơn, bạn tạo một Dictionary cho biết mỗi món được gọi mấy lần.`,
+    'Hãy tra kèm giá trị mặc định: «counts[name, default: 0]».', `
+Khoá nào chưa có thì bắt đầu từ 0 rồi cộng 1, nên bạn không phải tự kiểm tra «nil».`,
     swift({ title: 'Đề bài', bad: "cannot find 'counts' in scope" })`
 let orders = ["Đào", "Olong", "Đào", "Dâu", "Đào"]
 // tạo counts ở đây
@@ -135,9 +135,9 @@ for name in orders {
 }
 print(counts["Đào"] ?? 0, counts["Dâu"] ?? 0)`),
   ex('Món nào đang thiếu?', EASY, `
-Có thực đơn và danh sách món còn hàng. In ra các món **hết hàng**, xếp theo bảng chữ cái.`,
-    'Hai Set và một phép trừ.', `
-«subtracting» giữ những món có trong thực đơn mà không có trong kho. «sorted()» biến Set thành Array có thứ tự.`,
+Bạn có thực đơn và danh sách những món còn hàng. Hãy in ra các món **hết hàng**, xếp theo bảng chữ cái.`,
+    'Bạn chỉ cần hai Set và một phép trừ.', `
+«subtracting» giữ lại những món có trong thực đơn mà không có trong kho. Sau đó «sorted()» đổi Set thành một Array có thứ tự.`,
     swift({ title: 'Đề bài', bad: "cannot find 'missing' in scope" })`
 let menu: Set = ["Dâu", "Cam", "Olong", "Bưởi"]
 let inStock: Set = ["Olong", "Dâu"]
@@ -149,9 +149,9 @@ let missing = menu.subtracting(inStock).sorted()
 print(missing)`)],
 're-nhanh': [
   ex('Mua 5 tặng 1', EASY, `
-In số thứ tự các ly từ 1 tới 12, nhưng ly thứ 6 và 12 thì in «Tặng».`,
-    'Ly tặng là ly có số chia hết cho 6.', `
-Dùng «%» để biết chia hết. «if» ở vế phải giúp chỉ phải viết «print» một lần.`,
+Bạn in số thứ tự của các ly từ 1 tới 12, riêng ly thứ 6 và ly thứ 12 thì in «Tặng».`,
+    'Ly được tặng là ly có số thứ tự chia hết cho 6.', `
+«%» cho biết một số có chia hết hay không. Nhờ đặt «if» ở vế phải, bạn chỉ phải viết «print» một lần.`,
     swift({ title: 'Đề bài', run: /^1\n2\n3/ })`
 for cup in 1...12 {
     print(cup)
@@ -162,9 +162,9 @@ for cup in 1...12 {
     print(text)
 }`),
   ex('Tiết kiệm mua máy pha', MID, `
-Mỗi ngày để dành 7 (triệu). Bao nhiêu ngày thì đủ 50? Dùng vòng lặp để đếm.`,
-    'Chưa biết trước số lượt thì dùng «while».', `
-Kiểm tra trước mỗi lượt. Sau 7 ngày được 49, chưa đủ, nên cần ngày thứ 8.`,
+Mỗi ngày bạn để dành được 7 triệu. Sau bao nhiêu ngày thì đủ 50 triệu? Hãy dùng vòng lặp để đếm.`,
+    'Chưa biết trước phải lặp mấy lần thì nên dùng «while».', `
+Vòng lặp kiểm tra trước mỗi lượt. Sau 7 ngày bạn mới có 49 triệu, vẫn chưa đủ, nên phải tới ngày thứ 8.`,
     swift({ title: 'Đề bài', run: '0 ngày' })`
 var saved = 0
 var days = 0
@@ -180,9 +180,9 @@ while saved < 50 {
 print("\(days) ngày")`)],
 'switch': [
   ex('Xếp hạng khách', EASY, `
-Dùng «switch» với khoảng: dưới 50 điểm là «Đồng», 50 tới 99 là «Bạc», từ 100 là «Vàng».`,
-    'Khoảng một phía: «100...» là từ 100 trở lên, «..<50» là dưới 50.', `
-Ba khoảng phủ hết mọi số, nhưng Swift không tự suy ra điều đó với số, nên vẫn cần «default» cho nhánh cuối.`,
+Bạn dùng «switch» với khoảng để xếp hạng: dưới 50 điểm là «Đồng», từ 50 tới 99 là «Bạc», từ 100 trở lên là «Vàng».`,
+    'Swift có khoảng một phía: «100...» là từ 100 trở lên, còn «..<50» là dưới 50.', `
+Ba khoảng này đã phủ hết mọi số, nhưng Swift không tự chứng minh điều đó với số nguyên, nên bạn vẫn cần «default» cho nhánh cuối.`,
     swift({ title: 'Đề bài', bad: "cannot find 'rank' in scope" })`
 let points = 75
 // tạo rank ở đây
@@ -196,9 +196,9 @@ default: "Vàng"
 }
 print(rank)`),
   ex('Sai thứ tự', MID, `
-Đơn «("giao", 0)» phải in «Đơn trống», nhưng đang in «Giao hàng». Sửa mà không thêm case mới.`,
+Đơn «("giao", 0)» phải in ra «Đơn trống», nhưng hiện đang in «Giao hàng». Bạn sửa mà không thêm case mới.`,
     'Swift thử các case theo thứ tự nào?', `
-Case đứng trên khớp trước là xong. Trường hợp đặc biệt phải đặt lên trên trường hợp chung.`,
+Swift chạy case đầu tiên khớp được, nên trường hợp đặc biệt phải đặt lên trên trường hợp chung.`,
     swift({ title: 'Đề bài', run: 'Giao hàng' })`
 let order = ("giao", 0)
 switch order {
@@ -219,9 +219,9 @@ default: print("Tại quán")
 Object.assign(EX, {
 'ham': [
   ex('Lời gọi đọc như câu nói', EASY, `
-Viết hàm sao cho dòng «print» cuối biên dịch được và in ra «Olong: 3 ly, 105».`,
-    'Nhìn nơi gọi: tham số đầu không có nhãn, tham số thứ hai có nhãn «times».', `
-«_» bỏ nhãn cho tham số đầu. «times count» cho nơi gọi đọc xuôi, còn trong hàm dùng tên «count» rõ nghĩa hơn.`,
+Bạn viết hàm sao cho dòng «print» cuối cùng biên dịch được và in ra «Olong: 3 ly, 105».`,
+    'Hãy nhìn vào nơi gọi: tham số đầu không có nhãn, còn tham số thứ hai có nhãn «times».', `
+Dấu «_» bỏ nhãn của tham số đầu. Với «times count», lời gọi đọc lên xuôi tai, còn trong thân hàm bạn dùng tên «count» rõ nghĩa hơn.`,
     swift({ title: 'Đề bài', bad: "cannot find 'bill' in scope" })`
 // viết hàm bill ở đây, mỗi ly giá 35
 print(bill("Olong", times: 3))`,
@@ -231,9 +231,9 @@ func bill(_ name: String, times count: Int) -> String {
 }
 print(bill("Olong", times: 3))`),
   ex('San phẳng các lớp if', MID, `
-Viết lại hàm bằng «guard» để không còn «if» lồng nhau. Kết quả giữ nguyên.`,
-    'Mỗi điều kiện không đạt thì thoát ngay với thông báo của nó.', `
-Trường hợp lỗi nằm gọn ở đầu hàm, việc chính nằm sát lề trái ở cuối. «phone» và «cups» dùng được tới hết hàm.`,
+Bạn viết lại hàm bằng «guard» để không còn «if» lồng nhau, còn kết quả thì giữ nguyên.`,
+    'Điều kiện nào không đạt thì thoát ngay, kèm theo thông báo của điều kiện đó.', `
+Mọi trường hợp lỗi nằm gọn ở đầu hàm, còn việc chính nằm sát lề trái ở cuối. «phone» và «cups» dùng được cho tới hết hàm.`,
     swift({ title: 'Đề bài', run: 'Giao 2 ly tới 0901\nThiếu số điện thoại' })`
 func ship(_ phone: String?, _ text: String) -> String {
     if let phone {
@@ -258,9 +258,9 @@ print(ship("0901", "2"))
 print(ship(nil, "2"))`)],
 'closure': [
   ex('Bỏ vòng lặp', EASY, `
-Viết lại bằng «filter», «map» và «reduce»: tổng tiền các món từ 40 trở lên, sau khi mỗi món giảm 5.`,
-    'Lọc trước, giảm giá sau, rồi cộng lại.', `
-50 và 40 được giữ, thành 45 và 35, cộng lại 80. Mỗi bước nói rõ một việc.`,
+Bạn viết lại đoạn này bằng «filter», «map» và «reduce»: lấy các món giá từ 40 trở lên, giảm mỗi món 5, rồi tính tổng.`,
+    'Lọc trước, giảm giá sau, rồi cộng tất cả lại.', `
+Hai món giá 50 và 40 được giữ lại, sau khi giảm còn 45 và 35, cộng lại là 80. Nhìn vào mỗi bước là biết ngay nó làm gì.`,
     swift({ title: 'Đề bài', run: '80' })`
 let prices = [35, 50, 40]
 var total = 0
@@ -278,9 +278,9 @@ let total = prices
     .reduce(0, +)
 print(total)`),
   ex('Hàm nhận một hàm', MID, `
-Viết «apply(_:times:)»: nhận giá, số lần, và một closure đổi giá; áp dụng closure đó đúng số lần. Giảm nửa giá 80 ba lần phải ra 10.`,
-    'Tham số cuối có kiểu «(Int) -> Int», để nơi gọi viết được trailing closure.', `
-Hàm không cần biết đổi giá kiểu gì. Phần khác nhau do closure quyết định.`,
+Bạn viết hàm «apply(_:times:)» nhận vào giá, số lần, và một closure đổi giá, rồi chạy closure đó đúng số lần đã cho. Giá 80 giảm nửa ba lần phải ra 10.`,
+    'Đặt tham số kiểu «(Int) -> Int» ở cuối, để nơi gọi viết được trailing closure.', `
+Hàm này không cần biết giá được đổi theo cách nào, vì phần đó do closure quyết định.`,
     swift({ title: 'Đề bài', bad: "cannot find 'apply' in scope" })`
 // viết hàm apply ở đây
 print(apply(80, times: 3) { $0 / 2 })`,
@@ -297,9 +297,9 @@ func apply(
 print(apply(80, times: 3) { $0 / 2 })`)],
 'capture': [
   ex('Máy phát số có bước nhảy', MID, `
-Viết «makeCounter(step:)» trả về một closure. Mỗi lần gọi, closure tăng thêm «step» rồi trả về số mới. Hai máy phải đếm riêng.`,
-    'Biến đếm nằm trong hàm, ngoài closure.', `
-Mỗi lời gọi «makeCounter» tạo một biến «count» mới, nên hai máy không đụng nhau. Closure giữ cả «count» lẫn «step».`,
+Bạn viết «makeCounter(step:)» trả về một closure. Mỗi lần được gọi, closure tăng thêm «step» rồi trả về số mới. Hai máy tạo ra phải đếm riêng.`,
+    'Biến đếm phải nằm trong hàm nhưng ở bên ngoài closure.', `
+Mỗi lần gọi «makeCounter» tạo ra một biến «count» mới, nên hai máy không ảnh hưởng nhau. Closure giữ cả «count» lẫn «step».`,
     swift({ title: 'Đề bài', bad: "cannot find 'makeCounter' in scope" })`
 // viết makeCounter ở đây
 let small = makeCounter(step: 1)
@@ -317,9 +317,9 @@ let small = makeCounter(step: 1)
 let big = makeCounter(step: 10)
 print(small(), small(), big(), small())`),
   ex('Báo giá bị trôi', MID, `
-Tiệm gửi báo giá cho khách rồi mới tăng giá. Báo giá phải giữ giá cũ là 35, nhưng đang in 50. Sửa bằng cách chỉ đụng vào dòng tạo closure.`,
-    'Closure đang giữ biến, hay giữ giá trị?', `
-Capture list «[price]» chụp giá trị ngay lúc tạo closure.`,
+Tiệm gửi báo giá cho khách rồi mới tăng giá. Báo giá phải giữ nguyên giá cũ là 35, nhưng đoạn code đang in 50. Bạn chỉ được sửa dòng tạo closure.`,
+    'Closure đang giữ biến, hay giữ giá trị của biến?', `
+Capture list «[price]» chép lại giá trị ngay lúc closure được tạo ra.`,
     swift({ title: 'Đề bài', run: 'Giá 50' })`
 var price = 35
 let quote = { print("Giá \(price)") }
@@ -336,9 +336,9 @@ quote()`)]
 Object.assign(EX, {
 'enum': [
   ex('Thanh toán', EASY, `
-Tạo enum «Payment»: tiền mặt kèm số tiền khách đưa, hoặc chuyển khoản kèm mã giao dịch. Viết hàm mô tả để in đúng hai dòng «Đưa 100» và «Mã A7».`,
-    'Hai case, mỗi case một associated value khác kiểu.', `
-Tiền mặt không thể có mã giao dịch và ngược lại, vì enum không cho chỗ để ghi.`,
+Bạn tạo enum «Payment» gồm hai cách trả: tiền mặt kèm số tiền khách đưa, hoặc chuyển khoản kèm mã giao dịch. Sau đó viết hàm mô tả để in đúng hai dòng «Đưa 100» và «Mã A7».`,
+    'Enum có hai case, mỗi case mang một associated value khác kiểu.', `
+Trả tiền mặt thì không thể có mã giao dịch và ngược lại, vì enum không có chỗ nào để ghi.`,
     swift({ title: 'Đề bài', bad: "cannot find 'Payment' in scope" })`
 // viết enum và hàm describe ở đây
 print(describe(Payment.cash(100)))
@@ -357,9 +357,9 @@ func describe(_ payment: Payment) -> String {
 print(describe(Payment.cash(100)))
 print(describe(Payment.transfer("A7")))`),
   ex('Trạng thái kế tiếp', MID, `
-Đơn đi từ chờ → pha → xong. Thêm vào enum một property «next» trả về trạng thái kế tiếp, hoặc «nil» nếu đã xong.`,
-    'Enum cũng có computed property. Bên trong, «switch self».', `
-Không có «default», nên sau này thêm trạng thái mới thì trình biên dịch nhắc bạn sửa «next».`,
+Một đơn đi từ chờ sang pha rồi tới xong. Bạn thêm vào enum một property «next» trả về trạng thái kế tiếp, hoặc «nil» nếu đơn đã xong.`,
+    'Enum cũng có computed property, và bên trong bạn viết «switch self».', `
+Vì không có «default» nên sau này bạn thêm một trạng thái, trình biên dịch sẽ nhắc bạn sửa «next».`,
     swift({ title: 'Đề bài', bad: "has no member 'next'" })`
 enum Status {
     case waiting, brewing, done
@@ -388,9 +388,9 @@ while let now = status {
 }`)],
 'struct-class': [
   ex('Đoán kết quả', EASY, `
-Không chạy, hãy đoán đoạn này in ra gì. Rồi đổi «class» thành «struct» (nhớ đổi «let b» thành «var b») và đoán lại.`,
-    'Có mấy ly trà thật sự tồn tại?', `
-Với class chỉ có **một** object, «a» và «b» cùng trỏ tới, nên in «0». Với struct, «b» là bản sao, sửa «b» không đụng «a», nên in «50».`,
+Trước khi chạy, bạn đoán xem đoạn này in ra gì. Rồi đổi «class» thành «struct» (nhớ đổi cả «let b» thành «var b») và đoán lại lần nữa.`,
+    'Có mấy ly trà thật sự tồn tại trong bộ nhớ?', `
+Với class chỉ có **một** object, «a» và «b» cùng trỏ tới nó nên in «0». Với struct, «b» là một bản sao, sửa «b» không ảnh hưởng tới «a» nên in «50».`,
     swift({ title: 'Đề bài', run: '0' })`
 class Cup { var sugar = 50 }
 let a = Cup()
@@ -404,9 +404,9 @@ var b = a
 b.sugar = 0
 print(a.sugar)`),
   ex('Sửa đơn trong mảng', MID, `
-Vòng lặp muốn giảm 5 cho mọi món, nhưng mảng không đổi. Vì sao? Sửa lại, vẫn giữ struct.`,
+Vòng lặp này muốn giảm giá mỗi món 5 nghìn, nhưng mảng không hề thay đổi. Bạn tìm lý do rồi sửa lại, vẫn giữ nguyên struct.`,
     'Biến của vòng lặp là bản sao hay chính phần tử trong mảng?', `
-«drink» là bản sao, sửa xong rồi bỏ đi. Phải sửa thẳng phần tử qua chỉ số, hoặc tạo mảng mới bằng «map».`,
+«drink» chỉ là một bản sao, sửa xong thì bị bỏ đi. Bạn phải sửa thẳng phần tử trong mảng qua chỉ số, hoặc tạo mảng mới bằng «map».`,
     swift({ title: 'Đề bài', run: '[35, 40]' })`
 struct Drink { var price: Int }
 var menu = [Drink(price: 35), Drink(price: 40)]
@@ -423,9 +423,9 @@ for i in menu.indices {
 print(menu.map { $0.price })`)],
 'property': [
   ex('Tổng bị lệch', EASY, `
-Đổi số lượng mà tổng không đổi theo. Sửa struct để không bao giờ lệch nữa.`,
-    'Có cần lưu «total» không, khi tính được nó từ hai property kia?', `
-Computed property tính lại mỗi lần đọc. Bớt một thứ phải nhớ cập nhật.`,
+Khi đổi số lượng, tổng tiền không đổi theo. Bạn sửa struct để hai con số không bao giờ lệch nhau nữa.`,
+    'Có cần lưu «total» không, khi nó tính được từ hai property kia?', `
+Computed property được tính lại mỗi lần đọc, nên bạn không còn phải nhớ cập nhật nó.`,
     swift({ title: 'Đề bài', run: '35' })`
 struct Order {
     var price: Int
@@ -445,9 +445,9 @@ var order = Order(price: 35, quantity: 1)
 order.quantity = 3
 print(order.total)`),
   ex('Nhật ký đổi giá', MID, `
-Mỗi khi «price» đổi sang giá **khác**, thêm giá cũ vào «history». Gán lại đúng giá cũ thì không ghi.`,
+Mỗi khi «price» đổi sang một giá **khác**, bạn thêm giá cũ vào «history». Nếu gán lại đúng giá cũ thì không ghi gì.`,
     '«didSet» có sẵn «oldValue».', `
-«didSet» chạy cả khi gán lại giá trị cũ, nên phải tự so sánh.`,
+«didSet» chạy cả khi gán lại đúng giá trị cũ, nên bạn phải tự so sánh trước khi ghi.`,
     swift({ title: 'Đề bài', run: '[]' })`
 struct Item {
     var price: Int
@@ -474,9 +474,9 @@ item.price = 45
 print(item.history)`)],
 'method': [
   ex('Bộ đếm có giới hạn', EASY, `
-Thêm method «pour()» trừ 1 ly nếu còn, và trả về «true» nếu rót được. Hết thì trả về «false».`,
+Bạn thêm method «pour()» trừ đi 1 ly nếu còn hàng và trả về «true». Nếu hết hàng thì trả về «false».`,
     'Method này sửa property của struct.', `
-Cần «mutating». «guard» thoát sớm khi hết hàng, nên «cups» không bao giờ âm.`,
+Method này phải là «mutating». «guard» thoát sớm khi hết hàng nên «cups» không bao giờ âm.`,
     swift({ title: 'Đề bài', bad: "has no member 'pour'" })`
 struct Barrel {
     var cups = 2
@@ -496,9 +496,9 @@ struct Barrel {
 var barrel = Barrel()
 print(barrel.pour(), barrel.pour(), barrel.pour())`),
   ex('Lấy phần tử không sợ crash', MID, `
-Viết «struct Menu» bọc một mảng tên món, có subscript theo số thứ tự **từ 1**, trả về «nil» nếu ngoài phạm vi.`,
-    'Kiểm tra bằng «items.indices.contains(...)».', `
-Subscript trả về «String?» nên nơi gọi buộc phải nghĩ tới trường hợp gõ sai số.`,
+Bạn viết «struct Menu» bọc một mảng tên món, có subscript nhận số thứ tự **bắt đầu từ 1** và trả về «nil» nếu số đó nằm ngoài phạm vi.`,
+    'Dùng «items.indices.contains(...)» để kiểm tra.', `
+Subscript trả về «String?» nên nơi gọi buộc phải nghĩ tới trường hợp khách gõ sai số.`,
     swift({ title: 'Đề bài', bad: "cannot find 'Menu' in scope" })`
 // viết struct Menu ở đây
 let menu = Menu(items: ["Olong", "Đào"])
@@ -516,9 +516,9 @@ let menu = Menu(items: ["Olong", "Đào"])
 print(menu[1] ?? "?", menu[2] ?? "?", menu[9] ?? "?")`)],
 'khoi-tao': [
   ex('Nhiệt độ hợp lệ', EASY, `
-Viết «init?» cho «Heat»: chỉ nhận nhiệt độ từ 0 tới 100.`,
-    '«guard ... else { return nil }».', `
-Kiểm tra một lần lúc tạo. Từ đó về sau mọi «Heat» đều hợp lệ.`,
+Bạn viết «init?» cho «Heat» sao cho chỉ nhận nhiệt độ từ 0 tới 100.`,
+    'Bạn sẽ cần «guard ... else { return nil }».', `
+Bạn chỉ kiểm tra một lần lúc tạo, và từ đó mọi «Heat» đều chắc chắn hợp lệ.`,
     swift({ title: 'Đề bài', run: '80 500' })`
 struct Heat {
     let degrees: Int
@@ -539,9 +539,9 @@ let ok: Heat? = Heat(80)
 let hot: Heat? = Heat(500)
 print(ok?.degrees ?? -1, hot?.degrees ?? -1)`),
   ex('Hai cách tạo một hoá đơn', MID, `
-Thêm cách tạo «Bill» từ một mảng giá, nhưng vẫn giữ được «Bill(total:count:)» có sẵn.`,
+Bạn thêm một cách tạo «Bill» từ mảng giá, nhưng vẫn phải giữ được «Bill(total:count:)» có sẵn.`,
     'Viết «init» ở đâu để không mất memberwise initializer?', `
-Đặt trong «extension», và gọi «self.init» để không lặp lại việc gán.`,
+Bạn đặt «init» mới trong «extension», và gọi «self.init» để khỏi lặp lại phần gán.`,
     swift({ title: 'Đề bài', bad: ['incorrect argument label', 'extra argument', 'missing argument'] })`
 struct Bill {
     let total: Int
@@ -566,9 +566,9 @@ let b = Bill(prices: [35, 40])
 print(a.total, b.total, b.count)`)],
 'ke-thua': [
   ex('Giảm giá cho thành viên', EASY, `
-Tạo «Member» kế thừa «Customer», viết lại «pay» để giảm 10%, và dùng lại phép tính của lớp cha.`,
-    '«super.pay(...)» cho bạn kết quả của cha.', `
-Gọi «super» thay vì chép lại phép tính: sau này cha đổi phí thì con tự đúng theo.`,
+Bạn tạo «Member» kế thừa «Customer», viết lại «pay» để giảm 10% nhưng vẫn dùng lại phép tính của lớp cha.`,
+    'Gọi «super.pay(...)» để lấy kết quả của lớp cha.', `
+Gọi «super» tốt hơn chép lại phép tính, vì sau này lớp cha đổi phí thì lớp con tự đúng theo.`,
     swift({ title: 'Đề bài', bad: "cannot find 'Member' in scope" })`
 class Customer {
     func pay(_ price: Int) -> Int { price + 10 }   // phí hộp
@@ -588,9 +588,9 @@ class Member: Customer {
 let people: [Customer] = [Customer(), Member()]
 print(people.map { $0.pay(90) })`),
   ex('Sai thứ tự khởi tạo', MID, `
-Đoạn code không biên dịch được. Chỉ đổi thứ tự các dòng để sửa.`,
-    'Con lấp phần của con, gọi lên cha, rồi mới sửa phần của cha.', `
-«level» phải có trước «super.init». «name» thuộc về cha, nên chỉ sửa được sau khi cha khởi tạo xong.`,
+Đoạn code này không biên dịch được. Bạn sửa mà chỉ được đổi thứ tự các dòng.`,
+    'Lớp con gán phần của mình, gọi lên cha, rồi mới sửa phần của cha.', `
+«level» phải có giá trị trước khi gọi «super.init». Còn «name» là của lớp cha, nên phải đợi cha khởi tạo xong mới sửa được.`,
     swift({ title: 'Đề bài', bad: 'super.init' })`
 class Person {
     var name = "Khách"
@@ -625,9 +625,9 @@ print(b.name, b.level)`)]
 Object.assign(EX, {
 'chaining': [
   ex('Gọn lại', EASY, `
-Viết lại bằng **một dòng** dùng «?.» và «??», kết quả giữ nguyên.`,
-    'Nối thẳng tới «count», rồi cho giá trị thay thế.', `
-Gặp «nil» ở bất cứ tầng nào thì cả chuỗi là «nil», và «??» lo phần đó.`,
+Bạn viết lại đoạn này bằng **một dòng** dùng «?.» và «??», kết quả giữ nguyên.`,
+    'Nối thẳng tới «count», rồi đưa ra giá trị thay thế.', `
+Gặp «nil» ở bất kỳ tầng nào thì cả chuỗi cũng thành «nil», và «??» lo phần còn lại.`,
     swift({ title: 'Đề bài', run: '0' })`
 struct Card { var name: String }
 struct Customer { var card: Card? }
@@ -646,9 +646,9 @@ let guest: Customer? = Customer(card: nil)
 let length = guest?.card?.name.count ?? 0
 print(length)`),
   ex('Cộng những gì là số', MID, `
-Mảng «[Any]» lẫn lộn số và chữ. Tính tổng, tính cả chữ đọc được thành số.`,
-    'Hai lần thử: «as? Int», rồi «as? String» và «Int(...)».', `
-«3 + 4 + 5 = 12», «"x"» bị bỏ qua. Trong code thật, hãy tránh để dữ liệu thành «[Any]» ngay từ đầu.`,
+Mảng «[Any]» này lẫn lộn cả số lẫn chữ. Bạn tính tổng các số, kể cả những chữ đọc ra được thành số.`,
+    'Bạn thử hai lần: «as? Int» trước, rồi «as? String» kết hợp với «Int(...)».', `
+Kết quả là «3 + 4 + 5 = 12», còn «"x"» bị bỏ qua. Trong code thật, tốt nhất là đừng để dữ liệu thành «[Any]» ngay từ đầu.`,
     swift({ title: 'Đề bài', run: '0' })`
 let mixed: [Any] = [3, "4", "x", 5]
 var total = 0
@@ -667,9 +667,9 @@ for thing in mixed {
 print(total)`)],
 'loi': [
   ex('Trả tiền', EASY, `
-Viết «pay(_:for:)»: đưa thiếu thì ném «PayError.short» kèm số tiền thiếu, đủ thì trả về tiền thối.`,
-    '«guard» rồi «throw», số thiếu là associated value.', `
-Lỗi mang theo con số cụ thể, nên nơi bắt lỗi báo được cho khách.`,
+Bạn viết «pay(_:for:)». Nếu khách đưa thiếu thì ném «PayError.short» kèm số tiền thiếu, còn đủ thì trả về tiền thối.`,
+    'Dùng «guard» rồi «throw», còn số tiền thiếu là associated value.', `
+Lỗi mang theo con số cụ thể, nên nơi bắt lỗi báo lại được cho khách.`,
     swift({ title: 'Đề bài', bad: "cannot find 'pay' in scope" })`
 enum PayError: Error { case short(Int) }
 // viết pay ở đây
@@ -694,9 +694,9 @@ do {
     print("Còn thiếu", missing)
 }`),
   ex('Luôn khoá tủ', MID, `
-Tủ lạnh phải được khoá lại dù lấy đồ thành công hay hỏng. Hiện khi hỏng thì tủ vẫn mở. Sửa bằng cách chuyển **một** dòng.`,
-    'Có từ khoá hẹn một việc cho lúc ra khỏi hàm.', `
-Đặt «defer» ngay sau khi mở, trước dòng có thể ném lỗi. Ra bằng «return» hay «throw» thì nó đều chạy.`,
+Tủ lạnh phải được khoá lại dù lấy đồ thành công hay thất bại. Hiện giờ khi có lỗi thì tủ vẫn mở. Bạn sửa bằng cách chuyển **một** dòng.`,
+    'Swift có một từ khoá để hẹn việc cho lúc ra khỏi hàm.', `
+Bạn đặt «defer» ngay sau khi mở tủ, trước dòng có thể ném lỗi. Dù ra bằng «return» hay «throw» thì nó đều chạy.`,
     swift({ title: 'Đề bài', run: 'Mở tủ\nLỗi' })`
 struct Empty: Error {}
 func take(_ stock: Int) throws -> Int {
@@ -717,9 +717,9 @@ func take(_ stock: Int) throws -> Int {
 do { _ = try take(0) } catch { print("Lỗi") }`)],
 'arc': [
   ex('Tìm vòng giữ nhau', MID, `
-Tiệm giữ nhân viên, nhân viên giữ tiệm. Sửa **một từ** để cả hai được huỷ.`,
-    'Chiều nào là chiều “thuộc về”? Chiều còn lại nên là «weak».', `
-Tiệm sở hữu nhân viên, nên chiều từ nhân viên về tiệm là «weak».`,
+Tiệm giữ nhân viên, nhân viên lại giữ tiệm. Bạn thêm **một từ** để cả hai được huỷ.`,
+    'Bên nào sở hữu bên nào? Chiều còn lại nên là «weak».', `
+Tiệm sở hữu nhân viên, nên chiều từ nhân viên trỏ về tiệm phải là «weak».`,
     swift({ title: 'Đề bài', run: 'Đóng cửa' })`
 class Shop {
     var staff: [Barista] = []
@@ -753,9 +753,9 @@ func open() {
 open()
 print("Đóng cửa")`),
   ex('Closure giữ lại đồng hồ', HARD, `
-«Timer» cất closure, closure dùng «self». Sửa để «Huỷ đồng hồ» được in ra, và closure vẫn chạy đúng khi đồng hồ còn sống.`,
-    '«[weak self]», rồi «guard let self else { return }».', `
-Trong lúc closure chạy, «self» vừa mở giữ object tạm thời, xong là buông. Không còn vòng.`,
+«Timer» cất closure, còn closure dùng «self». Bạn sửa để dòng «Huỷ đồng hồ» được in ra, mà closure vẫn chạy đúng khi đồng hồ còn sống.`,
+    'Bắt đầu bằng «[weak self]», rồi «guard let self else { return }».', `
+Trong lúc closure chạy, «self» vừa mở ra giữ object tạm thời, chạy xong là buông, nên không còn vòng nào nữa.`,
     swift({ title: 'Đề bài', run: 'Tích 1\nHết' })`
 class Timer {
     var ticks = 0
@@ -793,9 +793,9 @@ timer = nil
 print("Hết")`)],
 'bo-nho': [
   ex('Đổi chỗ hai món', EASY, `
-Sửa để đổi chỗ món đầu và món cuối trong mảng.`,
+Bạn sửa đoạn này để đổi chỗ món đầu và món cuối trong mảng.`,
     'Array có sẵn một method cho việc này.', `
-«swapAt» chỉ sửa mảng **một** lần, nên không có hai lần truy cập chồng nhau.`,
+«swapAt» chỉ sửa mảng **một** lần, nên không có hai lần truy cập chồng lên nhau.`,
     swift({ title: 'Đề bài', bad: 'overlapping accesses' })`
 var menu = ["Olong", "Đào", "Dâu"]
 swap(&menu[0], &menu[2])
@@ -810,9 +810,9 @@ print(menu)`)]
 Object.assign(EX, {
 'mo-rong': [
   ex('Phần tử an toàn cho mọi mảng', EASY, `
-Thêm vào «Array» một subscript «[safe: i]» trả về «nil» khi ngoài phạm vi.`,
+Bạn thêm vào «Array» một subscript «[safe: i]» trả về «nil» khi vị trí nằm ngoài phạm vi.`,
     'Trong extension của «Array», kiểu phần tử tên là «Element».', `
-Một extension nhỏ dùng được cho mảng của mọi kiểu.`,
+Chỉ một extension nhỏ mà mảng của mọi kiểu đều dùng được.`,
     swift({ title: 'Đề bài', bad: 'argument label' })`
 // viết extension ở đây
 let menu = ["Olong", "Đào"]
@@ -826,9 +826,9 @@ extension Array {
 let menu = ["Olong", "Đào"]
 print(menu[safe: 1] ?? "?", menu[safe: 5] ?? "?")`),
   ex('Dọn tên cho gọn', EASY, `
-«DrinkSize» và «DrinkIce» chỉ dùng cho «Drink». Đưa chúng vào trong và bỏ phần tên thừa.`,
-    'Bên trong «Drink» chỉ cần gọi là «Size» và «Ice».', `
-Nơi gọi không đổi, vì «.large» và «.less» được suy ra từ kiểu của tham số.`,
+«DrinkSize» và «DrinkIce» chỉ dùng cho «Drink». Bạn chuyển chúng vào bên trong và bỏ phần tên thừa.`,
+    'Khi đã nằm trong «Drink», chúng chỉ cần tên là «Size» và «Ice».', `
+Nơi gọi không phải sửa gì, vì «.large» và «.less» được suy ra từ kiểu của tham số.`,
     swift({ title: 'Đề bài', run: 'large less' })`
 enum DrinkSize { case medium, large }
 enum DrinkIce { case normal, less }
@@ -849,9 +849,9 @@ let d = Drink(size: .large, ice: .less)
 print(d.size, d.ice)`)],
 'protocol': [
   ex('Nhiều cách giảm giá', MID, `
-Viết protocol «Discount» có một hàm «apply(to:)», và hai kiểu: giảm theo phần trăm, giảm một số tiền cố định (không xuống dưới 0).`,
-    'Hai struct, cùng một hàm, khác phần thân.', `
-Thêm kiểu giảm giá mới thì viết thêm struct, vòng lặp không phải sửa.`,
+Bạn viết protocol «Discount» có một hàm «apply(to:)», rồi viết hai kiểu làm theo nó: giảm theo phần trăm, và giảm một số tiền cố định nhưng không xuống dưới 0.`,
+    'Bạn cần hai struct có cùng một hàm, chỉ khác phần thân.', `
+Sau này có kiểu giảm giá mới, bạn viết thêm một struct, còn vòng lặp thì giữ nguyên.`,
     swift({ title: 'Đề bài', bad: 'cannot find' })`
 // viết protocol và hai struct ở đây
 let all: [any Discount] = [Percent(off: 10), Fixed(off: 50)]
@@ -877,9 +877,9 @@ for discount in all {
     print(discount.apply(to: 40))
 }`),
   ex('Cam kết còn thiếu', EASY, `
-Trình biên dịch nói «Tray» chưa làm đúng cam kết. Sửa «Tray», không sửa protocol.`,
-    'Struct tự sửa mình trong method thì cần từ khoá gì?', `
-Method sửa «count» nên phải là «mutating». Protocol đã cho phép điều đó.`,
+Trình biên dịch nói «Tray» chưa làm đúng cam kết. Bạn sửa «Tray» chứ không sửa protocol.`,
+    'Muốn một method của struct sửa được chính nó thì cần từ khoá gì?', `
+Method này sửa «count» nên phải là «mutating», và protocol cũng đã cho phép điều đó.`,
     swift({ title: 'Đề bài', bad: 'mutable' })`
 protocol Fillable {
     var count: Int { get }
@@ -906,9 +906,9 @@ tray.add()
 print(tray.count)`)],
 'protocol-them': [
   ex('Xếp hạng món', MID, `
-Cho «Drink» so sánh được theo số ly đã bán, để «max()» tìm ra món bán chạy nhất.`,
-    'Cam kết «Comparable» và viết «<».', `
-Các property đều so được bằng «==», nên phần «Equatable» Swift tự viết. Bạn chỉ phải định nghĩa “nhỏ hơn”.`,
+Bạn cho «Drink» so sánh được theo số ly đã bán, để «max()» tìm ra món bán chạy nhất.`,
+    'Thêm cam kết «Comparable» và viết toán tử «<».', `
+Các property đều so được bằng «==» nên Swift tự viết phần «Equatable». Bạn chỉ phải định nghĩa thế nào là “nhỏ hơn”.`,
     swift({ title: 'Đề bài', bad: 'Comparable' })`
 struct Drink {
     let name: String
@@ -929,9 +929,9 @@ let menu = [Drink(name: "Olong", sold: 12),
             Drink(name: "Đào", sold: 30)]
 print(menu.max()?.name ?? "")`),
   ex('Bản riêng bị bỏ qua', HARD, `
-«Vip» có lời chào riêng, nhưng qua «any Guest» lại in lời chào mẫu. Thêm **một dòng** để sửa.`,
+«Vip» có lời chào riêng, nhưng khi gọi qua «any Guest» thì lại in ra lời chào mẫu. Bạn thêm **một dòng** để sửa.`,
     'Method «greet» có nằm trong protocol không?', `
-Không khai báo trong protocol thì Swift chọn bản mẫu ngay lúc biên dịch, theo kiểu của hộp. Khai báo rồi thì chọn theo kiểu thật.`,
+Khi method không được khai báo trong protocol, Swift chọn bản mẫu ngay lúc biên dịch, dựa theo kiểu của chiếc hộp. Khai báo rồi thì nó chọn theo kiểu thật.`,
     swift({ title: 'Đề bài', run: 'Chào bạn' })`
 protocol Guest {}
 extension Guest {
@@ -955,9 +955,9 @@ struct Vip: Guest {
 let guest: any Guest = Vip()
 print(guest.greet())`),
   ex('Thực đơn từ server', MID, `
-Server gửi về một **mảng** món, tên khoá viết kiểu «sold_count». Đọc thành «[Drink]» rồi in tổng số ly đã bán.`,
-    '«[Drink].self» là kiểu mảng. Việc đổi tên khoá có sẵn một lựa chọn trong «JSONDecoder».', `
-Mảng của thứ «Codable» cũng là «Codable», nên không phải viết vòng lặp. «convertFromSnakeCase» đổi «sold_count» thành «soldCount» trước khi khớp tên.`,
+Server gửi về một **mảng** món, với tên khoá viết theo kiểu «sold_count». Bạn đọc thành «[Drink]» rồi in ra tổng số ly đã bán.`,
+    'Kiểu của mảng viết là «[Drink].self». Còn việc đổi tên khoá thì «JSONDecoder» có sẵn một lựa chọn.', `
+Khi phần tử là «Codable» thì mảng của nó cũng là «Codable», nên bạn không phải viết vòng lặp. «convertFromSnakeCase» đổi «sold_count» thành «soldCount» trước khi khớp tên.`,
     swift({ title: 'Đề bài', bad: "conform to 'Decodable'" })`
 import Foundation
 
@@ -986,9 +986,9 @@ let menu = try decoder
 print(menu.reduce(0) { $0 + $1.soldCount })`)],
 'generics': [
   ex('Đếm cho mọi kiểu', MID, `
-Viết hàm generic «count(_:in:)» đếm một giá trị xuất hiện mấy lần trong mảng. Dùng được với cả số lẫn chuỗi.`,
-    'Cần so sánh bằng, vậy ràng buộc là gì?', `
-«T: Equatable» là ràng buộc nhẹ nhất đủ dùng. Đòi «Hashable» hay «Comparable» là đòi thừa.`,
+Bạn viết hàm generic «count(_:in:)» đếm xem một giá trị xuất hiện mấy lần trong mảng, dùng được cho cả số lẫn chuỗi.`,
+    'Hàm cần so sánh bằng nhau, vậy phải ràng buộc thế nào?', `
+«T: Equatable» là ràng buộc nhẹ nhất mà vẫn đủ dùng. Đòi «Hashable» hay «Comparable» là đòi nhiều hơn mức cần.`,
     swift({ title: 'Đề bài', bad: "cannot find 'count' in scope" })`
 // viết count ở đây
 print(count("Đào", in: ["Đào", "Olong", "Đào"]))
@@ -1000,9 +1000,9 @@ func count<T: Equatable>(_ value: T, in list: [T]) -> Int {
 print(count("Đào", in: ["Đào", "Olong", "Đào"]))
 print(count(5, in: [1, 2, 3]))`),
   ex('Hàng đợi', MID, `
-Viết «Queue<Element>»: «join» thêm vào cuối, «next» lấy ra người đứng đầu (hoặc «nil»).`,
-    'Array có «append» và «removeFirst». Cẩn thận khi mảng rỗng.', `
-«removeFirst» trên mảng rỗng sẽ crash, nên phải kiểm tra trước. Hàng đợi lớn thì có kiểu «Deque» trong gói Swift Collections, lấy phần tử đầu nhanh hơn.`,
+Bạn viết «Queue<Element>» với «join» để thêm vào cuối, và «next» để lấy ra người đứng đầu, hoặc «nil» khi không còn ai.`,
+    'Array có «append» và «removeFirst». Bạn nhớ cẩn thận khi mảng rỗng.', `
+«removeFirst» trên mảng rỗng sẽ crash, nên phải kiểm tra trước. Với hàng đợi lớn, gói Swift Collections có kiểu «Deque» lấy phần tử đầu nhanh hơn.`,
     swift({ title: 'Đề bài', bad: "cannot find 'Queue' in scope" })`
 // viết Queue ở đây
 var line = Queue<String>()
@@ -1023,9 +1023,9 @@ line.join("Bình")
 print(line.next() ?? "-", line.next() ?? "-", line.next() ?? "-")`)],
 'some-any': [
   ex('Chọn từ khoá đúng', MID, `
-Điền «some» hoặc «any» vào hai chỗ «___» để biên dịch được. Chỗ nào dùng được «some» thì ưu tiên «some».`,
-    'Mảng có mấy kiểu? Tham số mỗi lần gọi có mấy kiểu?', `
-Mảng lẫn hai kiểu nên phải là «any». Tham số mỗi lần gọi chỉ nhận một giá trị nên «some» là đủ, Swift tự mở hộp «any» khi truyền vào.`,
+Bạn điền «some» hoặc «any» vào hai chỗ «___» để biên dịch được. Nơi nào dùng được «some» thì ưu tiên «some».`,
+    'Mảng chứa mấy kiểu? Còn tham số thì mỗi lần gọi nhận mấy kiểu?', `
+Mảng lẫn hai kiểu nên phải là «any». Còn tham số thì mỗi lần gọi chỉ nhận một giá trị nên «some» là đủ, và Swift tự mở hộp «any» khi bạn truyền vào.`,
     swift({ title: 'Đề bài', bad: "___" })`
 protocol Priced { var price: Int { get } }
 struct Tea: Priced { let price = 35 }
@@ -1044,9 +1044,9 @@ let items: [any Priced] = [Tea(), Cake()]
 for item in items { show(item) }`)],
 'pham-vi': [
   ex('Khoá thẻ tích điểm', EASY, `
-Ai cũng gán được «points». Sửa để bên ngoài chỉ đọc được, và chỉ tăng qua «earn(_:)» với số dương.`,
-    '«private(set)», và một method «mutating».', `
-Luật nằm ở một chỗ. Sau này muốn ghi nhật ký tích điểm thì cũng chỉ sửa một chỗ.`,
+Hiện giờ ai cũng gán được «points». Bạn sửa để bên ngoài chỉ đọc được, và điểm chỉ tăng qua «earn(_:)» với số dương.`,
+    'Bạn cần «private(set)» và một method «mutating».', `
+Quy tắc chỉ nằm ở một nơi. Sau này muốn ghi nhật ký tích điểm, bạn cũng chỉ phải sửa đúng nơi đó.`,
     swift({ title: 'Đề bài', bad: "has no member 'earn'" })`
 struct Card {
     var points = 0
@@ -1074,9 +1074,9 @@ print(card.points)`)]
 Object.assign(EX, {
 'toan-tu': [
   ex('Nhân số ly', EASY, `
-Cho phép viết «olong * 3» để được tổng tiền ba ly.`,
+Bạn cho phép viết «olong * 3» để được tổng tiền của ba ly.`,
     'Hai vế khác kiểu nhau cũng được.', `
-Tham số trái là «Drink», phải là «Int». Muốn viết được cả «3 * olong» thì thêm một hàm nữa.`,
+Tham số bên trái là «Drink», bên phải là «Int». Nếu muốn viết được cả «3 * olong» thì phải thêm một hàm nữa.`,
     swift({ title: 'Đề bài', bad: "binary operator '*'" })`
 struct Drink { let price: Int }
 // thêm toán tử ở đây
@@ -1092,9 +1092,9 @@ struct Drink {
 let olong = Drink(price: 35)
 print(olong * 3)`),
   ex('Vòng for trong builder', HARD, `
-Builder dưới đây chưa hiểu «for». Thêm **một** hàm để biên dịch được.`,
-    'Hàm tên là «buildArray», nhận một mảng các phần.', `
-Mỗi vòng lặp cho ra một «[String]», nên cả vòng lặp là «[[String]]». Gộp lại bằng «flatMap».`,
+Builder dưới đây chưa hiểu vòng lặp «for». Bạn thêm **một** hàm để đoạn code biên dịch được.`,
+    'Hàm cần thêm có tên là «buildArray» và nhận vào một mảng các phần.', `
+Mỗi lượt lặp cho ra một «[String]», nên cả vòng lặp cho ra «[[String]]», và bạn gộp lại bằng «flatMap».`,
     swift({ title: 'Đề bài', bad: 'result builder' })`
 @resultBuilder
 enum Lines {
@@ -1130,9 +1130,9 @@ show {
 }`)],
 'macro': [
   ex('Ai gọi tôi?', EASY, `
-Hàm «note» luôn in «note(_:)» thay vì tên hàm đang gọi nó. Sửa để in ra «open()».`,
-    '«#function» đặt ở thân hàm thì là tên của chính hàm đó. Đặt ở đâu để lấy tên nơi gọi?', `
-Là giá trị mặc định của tham số thì macro được mở ở **nơi gọi**.`,
+Hàm «note» lúc nào cũng in «note(_:)» thay vì tên của hàm đang gọi nó. Bạn sửa để nó in ra «open()».`,
+    'Đặt «#function» trong thân hàm thì được tên của chính hàm đó. Vậy phải đặt ở đâu để lấy được tên của nơi gọi?', `
+Khi là giá trị mặc định của tham số, macro được mở ra ở **nơi gọi**.`,
     swift({ title: 'Đề bài', run: 'note(_:): mở cửa' })`
 func note(_ text: String) {
     print("\(#function): \(text)")
@@ -1147,9 +1147,9 @@ func open() { note("mở cửa") }
 open()`)],
 'dong-thoi': [
   ex('Pha cùng lúc', EASY, `
-Hai ly đang được pha lần lượt. Sửa để pha cùng lúc.`,
-    '«let» thành «async let», rồi «await» ở chỗ cần kết quả.', `
-Cả hai bắt đầu ngay, nên thời gian chỉ còn bằng ly lâu nhất.`,
+Hai ly đang được pha lần lượt. Bạn sửa để chúng được pha cùng lúc.`,
+    'Đổi «let» thành «async let», rồi «await» ở nơi cần kết quả.', `
+Cả hai ly được pha ngay từ đầu, nên thời gian chỉ còn bằng ly lâu nhất.`,
     swift({ title: 'Đề bài', run: 'Olong và Đào' })`
 func brew(_ name: String) async -> String {
     try? await Task.sleep(for: .milliseconds(100))
@@ -1167,9 +1167,9 @@ async let a = brew("Olong")
 async let b = brew("Đào")
 print("\(await a) và \(await b)")`),
   ex('Kho chung', MID, `
-Năm mươi việc cùng trừ kho. Đổi kho để biên dịch được và luôn ra 50.`,
-    'Đổi một từ ở khai báo kho, rồi thêm «await» ở nơi dùng.', `
-«actor» xếp các lời gọi vào từng cái một. Vì phải chờ tới lượt nên bên ngoài cần «await».`,
+Năm mươi việc cùng trừ kho một lúc. Bạn đổi kho để đoạn code biên dịch được và lần nào cũng ra 50.`,
+    'Đổi một từ ở phần khai báo kho, rồi thêm «await» ở nơi dùng.', `
+«actor» cho các lời gọi xếp hàng vào từng cái một. Vì phải chờ tới lượt nên bên ngoài cần «await».`,
     swift({ title: 'Đề bài', bad: ['data race', 'Sendable', 'main actor-isolated'] })`
 class Stock {
     private(set) var cups = 100
@@ -1196,9 +1196,9 @@ await withTaskGroup(of: Void.self) { group in
 print(await stock.cups)`)],
 'du-an': [
   ex('Yêu cầu 1: giờ vàng', EASY, `
-Chủ tiệm muốn phiếu “giờ vàng”: giảm nửa giá, chỉ khi đơn từ 200 trở xuống. Viết «HalfOff» mà không sửa gì trong «Cart».`,
+Chủ tiệm muốn có phiếu “giờ vàng” giảm nửa giá, chỉ dùng cho đơn từ 200 trở xuống. Bạn viết «HalfOff» mà không sửa gì trong «Cart».`,
     'Một struct mới cam kết «Voucher».', `
-Đơn 90 được giảm 45. Không phải mở lại code của giỏ hàng, đó là cái lợi của protocol.`,
+Đơn 90 được giảm 45, mà bạn không phải mở lại code của giỏ hàng. Đó chính là cái lợi của protocol.`,
     swift({ title: 'Đề bài', bad: "cannot find 'HalfOff' in scope" })`
 // viết HalfOff ở đây
 var cart = Cart()
@@ -1217,9 +1217,9 @@ let tea = MenuItem(name: "Olong", price: 45)
 try cart.add(tea, count: 2)
 print(try cart.pay([HalfOff()]))`),
   ex('Yêu cầu 2: món bán chạy', MID, `
-Từ các dòng đơn trong ngày, in ra từng món cùng tổng số ly, nhiều nhất đứng trước.`,
-    'Dictionary với khoá là «MenuItem», giá trị mặc định 0.', `
-«MenuItem» đã là «Hashable» nên làm khoá được. «[_, default: 0]» khỏi phải kiểm tra «nil».`,
+Từ các dòng đơn trong ngày, bạn in ra từng món cùng tổng số ly, món nào bán nhiều nhất thì đứng trước.`,
+    'Dùng một Dictionary có khoá là «MenuItem» và giá trị mặc định là 0.', `
+«MenuItem» đã là «Hashable» nên làm khoá được. Cách tra «[_, default: 0]» giúp bạn khỏi kiểm tra «nil».`,
     swift({ title: 'Đề bài', run: '[]' })`
 let olong = MenuItem(name: "Olong", price: 35)
 let peach = MenuItem(name: "Đào", price: 40)
@@ -1243,9 +1243,9 @@ for line in day {
 let top = sold.sorted { $0.value > $1.value }
 print(top.map { "\($0.key.name) \($0.value)" })`),
   ex('Yêu cầu 3: mua 2 tặng 1', HARD, `
-Phiếu này phải nhìn được **từng dòng**: cứ 3 ly cùng một dòng thì miễn phí 1 ly. Protocol «Voucher» chỉ cho biết tổng tiền, nên hãy viết protocol mới «LineVoucher» và hàm tính cho nó.`,
-    'Số ly được tặng của một dòng là «count / 3». Giá một ly là «total / count».', `
-7 ly thì tặng 2, nên giảm 70. Khi yêu cầu mới không vừa protocol cũ, một protocol nhỏ thêm vào thường gọn hơn là nhồi thêm vào cái cũ.`,
+Phiếu này phải nhìn được **từng dòng**: cứ 3 ly trong cùng một dòng thì miễn phí 1 ly. Protocol «Voucher» chỉ cho biết tổng tiền, nên bạn hãy viết một protocol mới tên «LineVoucher» và hàm tính tiền cho nó.`,
+    'Số ly được tặng của một dòng là «count / 3», còn giá một ly là «total / count».', `
+Mua 7 ly thì được tặng 2, nên giảm 70. Khi yêu cầu mới không vừa với protocol cũ, thêm một protocol nhỏ thường gọn hơn là nhồi thêm vào cái đang có.`,
     swift({ title: 'Đề bài', bad: 'cannot find' })`
 // viết LineVoucher và BuyTwoGetOne ở đây
 var cart = Cart()
