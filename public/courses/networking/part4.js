@@ -1,46 +1,40 @@
 part('Tầng giao vận',
 {
-  id: 'cong-socket', name: 'Cổng và socket', sum: 'Gói tới đúng máy rồi, giờ phải tới đúng chương trình.',
+  id: 'cong-socket', name: 'Cổng và socket', sum: 'Gói đã tới đúng máy, giờ phải tới đúng chương trình.',
   steps: [
     { t: 'Cổng: số phòng trong toà nhà', s: 'Cổng', g: 'k', d: [`
-Địa chỉ IP đưa gói tới đúng **máy**. Trên một máy có nhiều chương trình cùng dùng mạng, nên cần thêm **cổng** (port), một số từ 0 tới 65535, để tới đúng **chương trình**.
+Địa chỉ IP đưa gói tới đúng **máy**. Nhưng trên một máy có nhiều chương trình cùng dùng mạng, nên cần thêm **cổng** (port), một số từ 0 tới 65535, để gói tới đúng **chương trình**.
 
-- Server **nghe** ở một cổng cố định, ví dụ web ở 443.
-- Client được hệ điều hành cấp **đại một cổng tạm** đang rảnh.
+~ Địa chỉ IP là địa chỉ toà nhà, còn cổng là số phòng.
 
-Vì sao client không cần cổng cố định? Vì không ai phải tìm tới nó. Client gõ cửa trước và ghi sẵn cổng của mình trong gói, server cứ theo đó mà trả lời.
+Server **nghe** ở một cổng cố định, chẳng hạn web ở 443. Còn client thì được hệ điều hành cấp **một cổng tạm** bất kỳ đang rảnh. Client không cần cổng cố định vì không ai phải tìm tới nó: nó gõ cửa trước và ghi sẵn cổng của mình trong gói, server cứ theo đó mà trả lời.
 
-~ Địa chỉ IP là địa chỉ toà nhà, cổng là số phòng.
-
-Dịch vụ quen thuộc có cổng quy ước: web **80** và **443**, SSH **22**, DNS **53**, PostgreSQL **5432**. Trên Linux, cổng dưới 1024 cần quyền quản trị mới được nghe.`],
+Những dịch vụ quen thuộc có cổng quy ước: web **80** và **443**, SSH **22**, DNS **53**, PostgreSQL **5432**. Trên Linux, chương trình phải có quyền quản trị mới nghe được ở cổng dưới 1024.`],
       v: ['net', { title: 'Ba gói tới cùng một máy', walls: [[121, 0, 320, 100, '203.0.113.10', C.lav]], size: [84, 68], nodes: { a: [-218, 6, 'pc', 'Máy bạn'], w: [24, -60, 'server', 'Web'], d: [121, -4, 'db', 'PostgreSQL'], n: [218, 52, 'none', 'Cổng 9999'] }, links: ['a-w', 'a-d', 'a-n'], name: {}, frames: [
         { p: [['a>w', 'tới cổng 443', 'eth']], hot: 'w', run: ['a-w'], tag: { w: ':443', d: [':5432', 'idle'] }, n: 'Hệ điều hành thấy cổng 443, giao cho chương trình web.' },
         { p: [['a>d', 'tới cổng 5432', 'ans']], hot: 'd', run: ['a-d'], tag: { w: [':443', 'idle'], d: ':5432' }, n: 'Cùng địa chỉ IP, khác cổng: giao cho PostgreSQL.' },
         { p: [['a>n', 'tới cổng 9999', 'bad']], cut: ['a-n'], tag: { w: [':443', 'idle'], d: [':5432', 'idle'], n: ['không ai nghe', 'bad'] }, n: 'Không chương trình nào nghe ở 9999. Máy trả lời ngay: **từ chối**.' }] }] },
     { t: 'Năm giá trị làm nên một kết nối', s: 'Bộ năm giá trị', g: 'k', d: [`
-Một web server chỉ nghe **một** cổng 443 mà phục vụ hàng nghìn người. Làm sao nó không lẫn?
-
-Vì một kết nối được nhận ra bằng **cả năm giá trị**: giao thức, IP nguồn, cổng nguồn, IP đích, cổng đích. Chỉ cần khác một giá trị là một kết nối khác.
+Một web server chỉ nghe **một** cổng 443 mà phục vụ hàng nghìn người không bị lẫn. Đó là vì một kết nối được nhận ra bằng **cả năm giá trị**: giao thức, IP nguồn, cổng nguồn, IP đích, cổng đích. Chỉ cần khác một giá trị là đã thành kết nối khác.
 
 Trong code, đầu mỗi kết nối là một **socket**. Bạn đọc và ghi vào socket gần giống như với một tệp.
 
-! Cổng tạm của client có hạn, trên Linux mặc định khoảng 28.000 cổng. Một máy mở quá nhiều kết nối tới **cùng một đích** thì cạn cổng. Đó là lý do nên dùng lại kết nối thay vì mở mới mỗi lần.`],
+! Cổng tạm của client có hạn, trên Linux mặc định khoảng 28.000 cổng. Một máy mở quá nhiều kết nối tới **cùng một đích** thì sẽ cạn cổng. Đó là lý do bạn nên dùng lại kết nối thay vì mỗi lần lại mở mới.`],
       v: ['sorter', { title: 'Một hay hai kết nối?', ask: 'Hai dòng này là cùng một kết nối TCP?', yes: 'Cùng một', no: 'Hai kết nối', items: [
         { txt: 'Lan từ «203.0.113.5:40001» tới «198.51.100.7:443». Minh từ «203.0.113.5:40002» tới «198.51.100.7:443».', yes: false, why: 'Khác cổng nguồn. Hai người sau cùng một NAT.' },
         { txt: 'Từ «10.0.0.5:51000» tới «10.0.0.9:443». Từ «10.0.0.5:51000» tới «10.0.0.9:80».', yes: false, why: 'Khác cổng đích.' },
         { txt: 'Gói đi từ «10.0.0.5:51000» tới «10.0.0.9:443». Gói về từ «10.0.0.9:443» tới «10.0.0.5:51000».', yes: true, why: 'Hai chiều của cùng một kết nối: nguồn và đích đổi chỗ.' }] }] },
     { t: 'TCP hay UDP', s: 'TCP hay UDP', g: 'k', d: [`
-Hai giao thức phổ biến nhất ở tầng này, tính cách trái ngược:`,
-      grid('|TCP|UDP', [
+Đây là hai giao thức phổ biến nhất ở tầng này, và tính cách của chúng gần như trái ngược:`, grid('|TCP|UDP', [
         ['Mở kết nối', 'Có, tốn một lượt đi về', 'Không, gửi luôn'],
         ['Gói bị mất', 'Tự gửi lại', 'Ứng dụng tự lo'],
         ['Thứ tự', 'Luôn đúng', 'Không hứa'],
         ['Dữ liệu', 'Một dòng byte liền mạch', 'Từng gói riêng'],
         ['Header', '20 tới 60 byte', '8 byte'],
         ['Hợp với', 'Web, tệp, cơ sở dữ liệu', 'DNS, gọi video, game, QUIC']]), `
-~ TCP như gọi điện: phải nhấc máy, nghe không rõ thì nhắc lại. UDP như gửi bưu thiếp: thả vào thùng rồi thôi.
+~ TCP như gọi điện, phải nhấc máy mới nói được và nghe không rõ thì nhắc lại. UDP như gửi bưu thiếp, thả vào thùng là xong.
 
-Gọi video dùng UDP vì một khung hình tới muộn thì **vô dụng**: gửi lại nó chỉ làm trễ thêm.`],
+Gọi video dùng UDP vì một khung hình tới muộn thì **vô dụng**, có gửi lại cũng chỉ làm trễ thêm.`],
       v: ['decide', { title: 'Nên dùng gì?', nodes: {
         start: { q: 'Mất một phần dữ liệu có chấp nhận được không?', y: 'rt', n: 'web' },
         rt: { q: 'Dữ liệu tới muộn vài trăm ms là vô dụng?', y: 'udp', n: 'web' },
@@ -49,8 +43,7 @@ Gọi video dùng UDP vì một khung hình tới muộn thì **vô dụng**: g�
         http: { r: 'HTTP', d: 'Để thư viện lo. Bên dưới là TCP hoặc QUIC, bạn không phải chọn.' },
         tcp: { r: 'TCP', d: 'Truyền tệp, cơ sở dữ liệu, giao thức tự nghĩ. Đủ và đúng thứ tự.' } } }] },
     { t: 'Server và client đầu tiên', s: 'Viết server', g: 'm', d: [`
-Tiệm bánh nhận đơn qua TCP. Lưu đoạn này thành «server.py» và chạy. Nó đứng chờ khách, bấm Ctrl+C để dừng.`,
-      python({ title: 'server.py', solo: 1, hang: 1 })`
+Tiệm bánh nhận đơn qua TCP. Bạn lưu đoạn này thành «server.py» rồi chạy. Nó sẽ đứng chờ khách, muốn dừng thì bấm Ctrl+C.`, python({ title: 'server.py', solo: 1, hang: 1 })`
 import socket
 
 with socket.create_server(("127.0.0.1", 9000)) as server:
@@ -59,17 +52,16 @@ with socket.create_server(("127.0.0.1", 9000)) as server:
         with conn:
             order = conn.recv(1024).decode()
             conn.sendall(f"Đã nhận: {order}".encode())`, `
-Mở Terminal thứ hai, chạy «client.py»:`,
-      python({ title: 'client.py', solo: 1, skip: 'cần server.py đang mở ở Terminal khác' })`
+Sau đó bạn mở Terminal thứ hai và chạy «client.py»:`, python({ title: 'client.py', solo: 1, skip: 'cần server.py đang mở ở Terminal khác' })`
 import socket
 
 shop = ("127.0.0.1", 9000)
 with socket.create_connection(shop) as s:
     s.sendall("2 bánh su".encode())
     print(s.recv(1024).decode())`, `
-Có server thì in «Đã nhận: 2 bánh su». Quên mở server thì nhận **ConnectionRefusedError**: máy có đó, nhưng không ai nghe ở cổng 9000.
+Nếu server đang chạy, bạn thấy in ra «Đã nhận: 2 bánh su». Nếu quên mở server, bạn nhận **ConnectionRefusedError**, nghĩa là máy có đó nhưng không có ai nghe ở cổng 9000.
 
-Server này phục vụ từng khách một. Bài tập cuối chương sẽ sửa.`],
+Server này chỉ phục vụ từng khách một, và bài tập cuối chương sẽ sửa điều đó.`],
       v: ['ladder', { title: 'Hai chương trình nói gì', cols: [['client.py', 'pc'], ['server.py', 'server']], rows: [
         [1, 1, 'accept(): chờ khách', 'plain', '«create_server» giữ cổng 9000, rồi «accept» đứng chờ.'],
         [0, 1, 'create_connection', 'ask', 'Client mở kết nối. TCP bắt tay ngay lúc này, hai bên chưa phải viết gì.'],
@@ -78,8 +70,7 @@ Server này phục vụ từng khách một. Bài tập cuối chương sẽ s�
         [1, 0, 'Đã nhận: 2 bánh su', 'ans', 'Server đọc bằng «recv», trả lời bằng «sendall».'],
         [1, 1, 'accept(): chờ khách sau', 'plain', 'Ra khỏi khối «with» là kết nối đóng. Vòng lặp quay lại đón khách kế tiếp.']] }] },
     { t: 'TCP là dòng byte, không phải từng tin', s: 'Dòng byte', g: 'v', d: [`
-Đây là lỗi hay gặp nhất khi mới viết socket. Gọi «sendall» hai lần **không** có nghĩa bên kia «recv» được hai lần. TCP chỉ hứa đủ byte và đúng thứ tự, không nhớ bạn đã gửi mấy lần.`,
-      python({ title: 'Hai đơn dính vào nhau', solo: 1, run: "TCP: b'banh subanh mi'\nUDP: b'banh su'\nUDP: b'banh mi'" })`
+Đây là lỗi hay gặp nhất khi mới viết socket. Bạn gọi «sendall» hai lần **không** có nghĩa là bên kia «recv» được hai lần. TCP chỉ bảo đảm đủ byte và đúng thứ tự, chứ không nhớ bạn đã gửi mấy lần.`, python({ title: 'Hai đơn dính vào nhau', solo: 1, run: "TCP: b'banh subanh mi'\nUDP: b'banh su'\nUDP: b'banh mi'" })`
 import socket, time
 
 server = socket.create_server(("127.0.0.1", 0))
@@ -97,9 +88,9 @@ a.sendto(b"banh su", b.getsockname())
 a.sendto(b"banh mi", b.getsockname())
 print("UDP:", b.recv(1024))
 print("UDP:", b.recv(1024))`, `
-Ngược lại cũng xảy ra: một tin dài có thể tới thành nhiều mẩu. Vì vậy giao thức chạy trên TCP nào cũng phải tự đánh dấu chỗ hết tin, bằng một trong hai cách:
+Ngược lại cũng có thể xảy ra, một tin dài tới nơi thành nhiều mẩu. Vì vậy giao thức nào chạy trên TCP cũng phải tự đánh dấu chỗ hết một tin, bằng một trong hai cách:
 
-- **Ký tự kết thúc**, như xuống dòng.
+- Dùng **ký tự kết thúc**, như dấu xuống dòng.
 - **Ghi độ dài** ở đầu, như «Content-Length» của HTTP.`, from(rfcs(768, 'UDP', 9293, 'TCP', 6335, 'số cổng'), links('https://docs.python.org/3/howto/sockets.html', 'Python: Socket HOWTO'))],
       v: ['tabs', { title: 'Gửi hai lần, nhận thế nào?', tabs: [
         { name: 'TCP', s: { k: 0 }, n: 'Hai lần gửi thành một dòng byte. Nhận một lần ra cả hai, không biết cắt ở đâu.' },
@@ -113,19 +104,19 @@ Ngược lại cũng xảy ra: một tin dài có thể tới thành nhiều m�
     { q: 'Server nhận đơn bằng «recv(1024)». Chạy thử trên máy bạn thì đúng, lên mạng thật thỉnh thoảng đơn bị cụt. Vì sao?', a: ['1024 quá lớn', 'Một đơn có thể tới thành nhiều mẩu, «recv» trả về mẩu đầu tiên', 'TCP làm mất dữ liệu'], c: 1, w: 'Trên một máy, dữ liệu gần như luôn tới một cục nên lỗi bị giấu đi. Phải đọc tiếp cho tới dấu hết đơn hoặc đủ độ dài.' }]
 },
 {
-  id: 'ket-noi-tcp', name: 'Vòng đời kết nối TCP', sum: 'Mở, dùng, đóng, và những trạng thái bạn sẽ gặp khi gỡ lỗi.',
+  id: 'ket-noi-tcp', name: 'Vòng đời kết nối TCP', sum: 'Mở, dùng, đóng một kết nối, và những trạng thái bạn sẽ gặp khi gỡ lỗi.',
   steps: [
     { t: 'Header của TCP', s: 'Header TCP', g: 't', d: [`
-UDP chỉ cần header 8 byte. TCP cần tới 20 byte vì nó phải **nhớ chuyện**: đã gửi tới đâu, bên kia nhận tới đâu, còn chỗ chứa bao nhiêu. Tất cả nằm trong các ô bên cạnh.
+UDP chỉ cần header 8 byte, còn TCP cần ít nhất 20 byte. Lý do là TCP phải **nhớ nhiều chuyện**: đã gửi tới đâu, bên kia nhận tới đâu, còn chỗ chứa bao nhiêu. Tất cả nằm trong các ô bên cạnh.
 
-Header TCP dài ít nhất 20 byte. Hai số lớn nhất, **sequence** và **acknowledgment**, là trái tim của TCP: nhờ chúng mà dữ liệu đủ và đúng thứ tự (chương 21).
+Hai số dài nhất, **sequence** và **acknowledgment**, là trái tim của TCP. Nhờ chúng mà dữ liệu tới đủ và đúng thứ tự (chương 21).
 
-Các **cờ** cho biết gói này để làm gì:
+Các **cờ** cho biết gói này dùng để làm gì:
 
-- **SYN**: xin mở kết nối.
-- **ACK**: xác nhận đã nhận.
-- **FIN**: tôi gửi xong rồi.
-- **RST**: cắt ngay lập tức.`],
+- **SYN** xin mở kết nối.
+- **ACK** xác nhận đã nhận.
+- **FIN** báo rằng mình đã gửi xong.
+- **RST** cắt kết nối ngay lập tức.`],
       v: ['fields', { title: 'Header TCP', rows: [
         ['Cổng nguồn', 16, '51000', 'Cổng tạm mà hệ điều hành cấp cho client.', 'ask'],
         ['Cổng đích', 16, '443', 'Chương trình nào ở máy kia.', 'ask'],
@@ -138,11 +129,11 @@ Các **cờ** cho biết gói này để làm gì:
         ['Checksum', 16, '0x91b2', 'Kiểm lỗi cả header lẫn dữ liệu.', 'plain'],
         ['Urgent pointer', 16, '0', 'Gần như không ai dùng nữa.', 'plain']] }] },
     { t: 'Bắt tay ba bước', s: 'Bắt tay', g: 'c', d: [`
-Trước khi gửi dữ liệu, hai bên trao đổi **số thứ tự ban đầu** của mình. Cần ba gói, và client chờ đúng **một lượt đi về** (1 RTT) trước khi gửi được dữ liệu.
+Trước khi gửi dữ liệu, hai bên trao đổi **số thứ tự ban đầu** của mình. Việc này cần ba gói, và client phải chờ đúng **một lượt đi về** (1 RTT) mới gửi được dữ liệu.
 
-Sao không hai bước? Vì **mỗi bên** đều phải chắc rằng bên kia đã nghe được số của mình. Server chỉ chắc khi nhận được gói thứ ba.
+Hai gói thì không đủ, vì **mỗi bên** đều phải chắc rằng bên kia đã nghe được số của mình, mà server chỉ chắc khi nhận được gói thứ ba.
 
-Số ban đầu được chọn khó đoán, để người ngoài không chen được gói giả vào giữa.`],
+Số ban đầu được chọn sao cho khó đoán, để người ngoài không chen được gói giả vào giữa.`],
       v: ['ladder', { title: 'Mở kết nối', cols: [['Khách', 'phone'], ['Tiệm', 'server']], rtt: [[1, 2, '1 RTT']], rows: [
         [1, 1, 'LISTEN', 'plain', 'Server đang nghe.', [['Khách', 'CLOSED'], ['Tiệm', 'LISTEN', 1]]],
         [0, 1, 'SYN, seq=1000', 'ask', 'Khách: “Xin mở kết nối. Tôi bắt đầu đếm từ 1000.”', [['Khách', 'SYN-SENT', 1], ['Tiệm', 'LISTEN']]],
@@ -150,13 +141,13 @@ Số ban đầu được chọn khó đoán, để người ngoài không chen �
         [0, 1, 'ACK, ack=5001', 'safe', 'Khách: “Đã nghe, tôi chờ byte 5001.” Từ gói này trở đi đã gửi dữ liệu được.', [['Khách', 'ESTABLISHED'], ['Tiệm', 'ESTABLISHED', 1]]],
         [0, 1, 'dữ liệu', 'data', 'Yêu cầu đầu tiên đi ngay sau đó, không phải chờ thêm.', [['Khách', 'ESTABLISHED'], ['Tiệm', 'ESTABLISHED']]]] }] },
     { t: 'Đóng cho tử tế, hoặc cắt ngang', s: 'Đóng kết nối', g: 'c', d: [`
-Kết nối có **hai chiều**, mỗi chiều đóng riêng bằng một gói **FIN**. Bên kia có thể gửi nốt phần của mình rồi mới FIN lại.
+Kết nối có **hai chiều**, và mỗi chiều đóng riêng bằng một gói **FIN**. Bên kia có thể gửi nốt phần của mình rồi mới FIN lại.
 
-~ Hai người sắp cúp máy. Một người nói “tôi hết chuyện rồi”, nhưng vẫn nghe người kia nói nốt rồi mới gác.
+~ Giống như hai người sắp cúp máy. Một người nói “tôi hết chuyện rồi”, nhưng vẫn nghe người kia nói nốt rồi mới gác.
 
-Bên đóng **trước** còn ở lại trạng thái **TIME-WAIT** một lúc (Linux là 60 giây). Để gói đến muộn của kết nối cũ không lẫn vào kết nối mới dùng trúng cùng cổng, và để gửi lại ACK cuối nếu nó bị mất.
+Bên đóng **trước** còn ở lại trạng thái **TIME-WAIT** một lúc (trên Linux là 60 giây). Nhờ vậy gói đến muộn của kết nối cũ không lẫn vào một kết nối mới dùng trúng cùng cổng, và nếu ACK cuối bị mất thì vẫn gửi lại được.
 
-**RST** thì cắt ngay, không chào hỏi. Gặp khi: không ai nghe ở cổng đó, chương trình bị tắt đột ngột, hoặc firewall chủ động từ chối. Trong code, bạn thấy «ConnectionResetError».`],
+Còn **RST** thì cắt ngay, không chào hỏi gì. Bạn gặp nó khi không có ai nghe ở cổng đó, khi chương trình bị tắt đột ngột, hoặc khi firewall chủ động từ chối. Trong code, nó hiện ra thành «ConnectionResetError».`],
       v: ['ladder', { title: 'Kết thúc', cols: [['Khách', 'phone'], ['Tiệm', 'server']], modes: [
         { name: 'FIN: tử tế', rows: [
           [0, 1, 'FIN', 'ask', 'Khách nói xong trước.', [['Khách', 'FIN-WAIT', 1], ['Tiệm', 'CLOSE-WAIT', 1]]],
@@ -168,13 +159,12 @@ Bên đóng **trước** còn ở lại trạng thái **TIME-WAIT** một lúc (
           [0, 1, 'dữ liệu', 'data', 'Khách đang gửi đơn.', [['Khách', 'ESTABLISHED'], ['Tiệm', 'chương trình vừa sập', 1]]],
           [1, 0, 'RST', 'bad', 'Máy của tiệm: “Không còn ai ở đây.” Dữ liệu chưa đọc bị bỏ hết.', [['Khách', 'CLOSED', 1], ['Tiệm', 'CLOSED']]]] }] }] },
     { t: 'Bị từ chối khác với không ai trả lời', s: 'Từ chối hay im lặng', g: 'v', d: [`
-Kết nối hỏng theo hai kiểu, và mỗi kiểu chỉ về một chỗ khác nhau:
+Kết nối có thể hỏng theo hai kiểu, và mỗi kiểu chỉ về một nguyên nhân khác nhau:
 
-- **Connection refused**: nhận được RST **ngay**. Đường đi tốt, máy có đó, chỉ là không ai nghe ở cổng này.
-- **Timed out**: gửi SYN mà **không có gì về**. Gói bị firewall bỏ âm thầm, sai địa chỉ, hoặc máy tắt.
+- **Connection refused** nghĩa là bạn nhận được RST **ngay**. Đường đi vẫn tốt, máy có đó, chỉ là không có ai nghe ở cổng này.
+- **Timed out** nghĩa là đã gửi SYN mà **không có gì về**. Có thể firewall âm thầm bỏ gói, có thể sai địa chỉ, hoặc máy kia đang tắt.
 
-Client gửi lại SYN sau 1, 3, 7 giây… rồi mới bỏ cuộc, trên Linux có khi hơn **hai phút**. Nên code thật luôn phải tự đặt thời hạn.`,
-      python({ title: 'Luôn đặt timeout', solo: 1, run: 'từ chối ngay, không phải chờ' })`
+Client gửi lại SYN sau 1, 3, 7 giây… rồi mới bỏ cuộc, trên Linux có khi hơn **hai phút**. Vì vậy trong code thật, bạn luôn phải tự đặt thời hạn.`, python({ title: 'Luôn đặt timeout', solo: 1, run: 'từ chối ngay, không phải chờ' })`
 import socket
 
 try:
@@ -193,15 +183,13 @@ except TimeoutError:
           [0, -2, 'SYN lần 3', 'ask', 'Chờ gấp đôi mỗi lần.', [['Đã chờ', '3 giây']]],
           [0, 0, 'bỏ cuộc', 'bad', 'Không có một lời nào về. **Hãy kiểm tra firewall, địa chỉ và đường đi.**', [['Đã chờ', 'tới khi hết thời hạn', 1]]]] }] }] },
     { t: 'Xem trạng thái bằng ss và tcpdump', s: 'ss và tcpdump', g: 'm', d: [`
-«ss -tan» liệt kê mọi kết nối TCP trên máy. Nhìn cột trạng thái là đoán được nhiều chuyện:`,
-      grid('Trạng thái|Thấy nhiều nghĩa là', [
+Lệnh «ss -tan» liệt kê mọi kết nối TCP trên máy. Chỉ cần nhìn cột trạng thái là bạn đoán được khá nhiều chuyện:`, grid('Trạng thái|Thấy nhiều nghĩa là', [
         ['LISTEN', 'Chương trình đang chờ khách ở cổng đó'],
         ['SYN-SENT', 'Đang gõ cửa mà không ai trả lời'],
         ['ESTABLISHED', 'Kết nối đang dùng'],
         ['TIME-WAIT', 'Vừa đóng xong. Bình thường, trừ khi có hàng chục nghìn'],
         ['CLOSE-WAIT', 'Bên kia đã đóng mà <b>code của bạn quên đóng</b>. Số này tăng mãi là rò rỉ socket']]), `
-Lab này bắt trọn một kết nối ngắn. Mỗi dòng là cờ của một gói. Trong tcpdump, dấu chấm nghĩa là ACK:`,
-      bash({ title: 'Xem đủ bảy gói', solo: 1, run: 'Flags [S]\nFlags [S.]\nFlags [.]\nFlags [F.]\nFlags [.]\nFlags [F.]\nFlags [.]' })`
+Lab này bắt trọn một kết nối ngắn. Mỗi dòng là cờ của một gói, và trong tcpdump thì dấu chấm nghĩa là ACK:`, bash({ title: 'Xem đủ bảy gói', solo: 1, run: 'Flags [S]\nFlags [S.]\nFlags [.]\nFlags [F.]\nFlags [.]\nFlags [F.]\nFlags [.]' })`
 sudo ip netns add lab
 sudo ip -n lab link set lo up
 sudo ip netns exec lab tcpdump -nli lo tcp port 9000 \
@@ -228,18 +216,18 @@ sudo ip netns del lab`, from(rfcs(9293, 'TCP'), links('https://man7.org/linux/ma
     { q: 'App gọi API báo «Connection refused» ngay lập tức. Đồng nghiệp bảo “chắc firewall chặn”. Đúng không?', a: ['Đúng, firewall luôn trả lời như vậy', 'Ít khả năng. Có trả lời ngay tức là tới được máy, hãy xem chương trình có đang nghe đúng cổng không', 'Đúng, vì mạng chậm'], c: 1, w: 'Firewall thường bỏ gói âm thầm, nên triệu chứng là chờ mãi rồi hết giờ. Cũng có firewall chủ động từ chối, nhưng hãy xem chương trình trước.' }]
 },
 {
-  id: 'tin-cay', name: 'TCP tin cậy nhờ đâu', sum: 'Đánh số từng byte, xác nhận, và gửi lại đúng lúc.',
+  id: 'tin-cay', name: 'TCP tin cậy nhờ đâu', sum: 'Đánh số từng byte, xác nhận đã nhận, và gửi lại đúng lúc.',
   steps: [
     { t: 'Số thứ tự và ACK', s: 'Seq và ACK', g: 'c', d: [`
-Mạng bên dưới có thể làm mất gói, lộn thứ tự, hoặc nhân đôi. TCP che hết bằng một ý đơn giản: **đánh số từng byte**.
+Mạng bên dưới có thể làm mất gói, làm lộn thứ tự, hoặc gửi trùng. TCP che hết những chuyện đó bằng một ý đơn giản là **đánh số từng byte**.
 
-Bên gửi ghi số của byte đầu tiên trong gói. Bên nhận trả lời ACK bằng **số của byte kế tiếp đang chờ**. ACK 3001 nghĩa là “đã có đủ mọi thứ trước 3001”.
+Bên gửi ghi số của byte đầu tiên trong gói. Bên nhận trả lời ACK bằng **số của byte kế tiếp mà nó đang chờ**. Chẳng hạn ACK 3001 nghĩa là “tôi đã có đủ mọi byte trước 3001”.
 
-Để ý bên nhận không báo “mất gói 2”. Nó chỉ lặp lại **mình đang chờ gì**. Nhờ vậy ACK có mất cũng không sao, vì ACK sau nói luôn cho cả phần trước.
+Bên nhận không báo “mất gói 2” mà chỉ nhắc lại **mình đang chờ byte nào**. Nhờ vậy ACK có mất cũng không sao, vì ACK sau đã bao gồm cả phần trước.
 
-- Gói tới lộn: xếp lại theo số.
-- Gói tới hai lần: thấy số cũ thì bỏ.
-- Gói bị mất: ACK đứng yên, bên gửi biết đường gửi lại.`],
+- Gói tới sai thứ tự thì được xếp lại theo số.
+- Gói tới hai lần thì bên nhận thấy số cũ và bỏ đi.
+- Gói bị mất thì ACK đứng yên, nên bên gửi biết để gửi lại.`],
       v: ['ladder', { title: 'Gửi ba gói, mỗi gói 1.000 byte', cols: [['Tiệm', 'server'], ['Khách', 'phone']], rows: [
         [0, 1, 'seq 1, 1000 byte', 'data', 'Byte 1 tới 1000.', [['Khách đã có', '1–1000']]],
         [1, 0, 'ACK 1001', 'ans', '“Đủ tới 1000, tôi chờ 1001.”', [['Khách đã có', '1–1000']]],
@@ -247,14 +235,14 @@ Bên gửi ghi số của byte đầu tiên trong gói. Bên nhận trả lời 
         [0, 1, 'seq 2001, 1000 byte', 'data', 'Gửi luôn gói thứ ba, **không cần đợi** ACK của gói trước.', [['Khách đã có', '1–3000']]],
         [1, 0, 'ACK 3001', 'ans', 'Một ACK xác nhận cho cả hai gói.', [['Khách đã có', '1–3000', 1]]]] }] },
     { t: 'Khi nào thì gửi lại', s: 'Gửi lại', g: 'c', d: [`
-Bên gửi biết gói bị mất theo hai cách:
+Bên gửi nhận ra gói bị mất theo hai cách:
 
-- **Ba ACK trùng**: bên nhận cứ nhắc lại “tôi vẫn chờ 1001”. Ba lần lặp là đủ để gửi lại **ngay**, gọi là **fast retransmit**.
-- **Hết giờ chờ** (RTO): không có ACK nào về. Phải đợi, ít nhất vài trăm ms, và mỗi lần hỏng lại đợi **gấp đôi**.
+- **Ba ACK trùng**: bên nhận cứ nhắc lại “tôi vẫn chờ 1001”. Lặp tới lần thứ ba là bên gửi gửi lại **ngay**, gọi là **fast retransmit**.
+- **Hết giờ chờ** (RTO): không có ACK nào về. Cách này phải đợi ít nhất vài trăm ms, và mỗi lần hỏng lại đợi **gấp đôi**.
 
-Vì thế mất gói **cuối cùng** thường đau hơn mất gói ở giữa: phía sau không còn gói nào để tạo ra ACK trùng.
+Vì thế mất gói **cuối cùng** thường tệ hơn mất gói ở giữa, bởi phía sau không còn gói nào để tạo ra ACK trùng.
 
-TCP đo RTT liên tục để đặt thời gian chờ cho vừa. Đặt ngắn quá thì gửi thừa, dài quá thì chậm.`],
+TCP đo RTT liên tục để đặt thời gian chờ cho vừa. Đặt ngắn quá thì gửi thừa, còn dài quá thì chậm.`],
       v: ['ladder', { title: 'Mất một gói', cols: [['Tiệm', 'server'], ['Khách', 'phone']], modes: [
         { name: 'Mất ở giữa', rows: [
           [0, -2, 'gói 2 bị mất', 'data', 'Gói 1 đã tới (không vẽ). Gói 2 rơi dọc đường.', [['Đã chờ thêm', '0 ms']]],
@@ -269,9 +257,9 @@ TCP đo RTT liên tục để đặt thời gian chờ cho vừa. Đặt ngắn 
           [0, 0, 'chờ hết giờ', 'bad', 'Không có ACK trùng, đành đợi đồng hồ.', [['Đã chờ thêm', 'vài trăm ms', 1]]],
           [0, 1, 'gửi lại gói 5', 'safe', 'Chậm hơn hẳn, dù cũng chỉ mất một gói. TCP đời mới có mẹo gửi thử sớm (TLP) để bớt cảnh này.', [['Đã chờ thêm', 'vài trăm ms']]]] }] }] },
     { t: 'Tự viết lại ý tưởng này', s: 'Tự viết lại', g: 'm', d: [`
-Kiểu đơn giản nhất: gửi một gói, đợi xác nhận, không thấy thì gửi lại. Đoạn này giả lập đường truyền làm mất gói thứ hai.
+Kiểu đơn giản nhất là gửi một gói rồi đợi xác nhận, không thấy thì gửi lại. Đoạn code này giả lập một đường truyền làm mất gói thứ hai.
 
-Kiểu này đúng nhưng **chậm**: mỗi gói tốn một lượt đi về. TCP thật cho phép nhiều gói cùng bay, gọi là **cửa sổ trượt**.`],
+Kiểu này đúng nhưng **chậm**, vì mỗi gói tốn cả một lượt đi về. TCP thật cho phép nhiều gói cùng bay, gọi là **cửa sổ trượt**.`],
       v: ['trace', { title: 'Gửi cho tới khi được xác nhận', code: python({ solo: 1, run: "gửi 0\ngửi 1 mất, gửi lại\ngửi 2\n['su', 'mì', 'kem']" })`
 lost = {2}            # lần gửi thứ hai bị mất
 sent, received = 0, []
@@ -298,13 +286,13 @@ print(received)`, frames: [
         { l: [9, 10], s: { fly: ['2: kem'], got: ['su', 'mì', 'kem'] }, o: 'gửi 2', n: 'Dòng «seq == len(received)» để gói bị gửi **hai lần** không được ghi hai lần.' },
         { l: [18], s: { fly: [], got: ['su', 'mì', 'kem'] }, o: "['su', 'mì', 'kem']", n: 'Đủ và đúng thứ tự, dù mạng không đáng tin.' }] }] },
     { t: 'Đừng gửi nhanh hơn người ta đọc', s: 'Điều khiển luồng', g: 'c', d: [`
-Bên nhận có một **bộ đệm** chứa dữ liệu chưa kịp đọc. Trong mỗi ACK, nó báo còn trống bao nhiêu: đó là ô **Window** trong header, gọi là **rwnd**.
+Bên nhận có một **bộ đệm** chứa dữ liệu chưa kịp đọc. Trong mỗi ACK, nó báo bộ đệm còn trống bao nhiêu. Con số đó nằm ở ô **Window** trong header và gọi là **rwnd**.
 
-Bên gửi không bao giờ để số byte chưa xác nhận vượt quá con số đó. Còn 0 thì dừng, và thỉnh thoảng hỏi lại. Việc này gọi là **điều khiển luồng**.
+~ Người rửa bát báo “kệ còn chỗ cho 3 chồng nữa”, và người bưng bê nhìn đó mà mang vào.
 
-~ Người rửa bát báo “kệ còn chỗ cho 3 chồng nữa”. Người bưng bê nhìn đó mà mang vào.
+Bên gửi không bao giờ để số byte chưa xác nhận vượt quá con số này. Khi nó về 0 thì bên gửi dừng lại, thỉnh thoảng mới hỏi thăm. Việc này gọi là **điều khiển luồng**.
 
-Window chỉ có 16 bit, tối đa 64 KB, quá ít cho mạng nhanh. Tuỳ chọn **window scale**, thoả thuận lúc bắt tay, nhân nó lên tới khoảng 1 GB.`, from(rfcs(9293, 'TCP', 5681, 'gửi lại nhanh', 6298, 'tính thời gian chờ', 7323, 'window scale', 8985, 'phát hiện mất gói RACK-TLP'))],
+Ô Window chỉ có 16 bit, tối đa 64 KB, quá ít cho mạng nhanh. Vì vậy có thêm tuỳ chọn **window scale**, thoả thuận lúc bắt tay, để nhân nó lên tới khoảng 1 GB.`, from(rfcs(9293, 'TCP', 5681, 'gửi lại nhanh', 6298, 'tính thời gian chờ', 7323, 'window scale', 8985, 'phát hiện mất gói RACK-TLP'))],
       v: ['tabs', { title: 'Bộ đệm của bên nhận', tabs: [
         { name: 'Đọc kịp', s: { full: 1 }, n: 'Còn trống 3 ô, báo window = 3. Bên gửi cứ gửi.' },
         { name: 'Đọc chậm', s: { full: 3 }, n: 'Chỉ còn 1 ô, báo window = 1. Bên gửi chậm lại.' },
@@ -317,28 +305,27 @@ Window chỉ có 16 bit, tối đa 64 KB, quá ít cho mạng nhanh. Tuỳ chọ
     { q: 'Server gửi báo cáo cho app. App treo ở một việc khác, không đọc socket. Phía server thấy gì?', a: ['Dữ liệu bị mất dần', 'Gửi được một lúc rồi đứng, vì window của app về 0', 'Kết nối bị RST ngay'], c: 1, w: 'Đây là điều khiển luồng làm đúng việc của nó. Server đứng không phải do mạng, mà do bên kia không đọc.' }]
 },
 {
-  id: 'tac-nghen', name: 'Điều khiển tắc nghẽn', sum: 'Không ai nói cho TCP biết mạng nhanh bao nhiêu, nó phải tự dò.',
+  id: 'tac-nghen', name: 'Điều khiển tắc nghẽn', sum: 'Không ai cho TCP biết mạng nhanh bao nhiêu, nên nó phải tự dò.',
   steps: [
     { t: 'Dò từ từ, mất gói thì lùi', s: 'Dò rồi lùi', g: 'c', d: [`
-Bạn biết đường cao tốc rộng bao nhiêu làn, nhưng không biết **lúc này** có bao nhiêu xe. TCP cũng vậy: không ai báo cho nó còn chỗ hay không, và ai cũng gửi hết sức thì cả mạng cùng kẹt.
+Bạn có thể biết đường cao tốc rộng mấy làn, nhưng không biết **lúc này** có bao nhiêu xe. TCP cũng vậy, không ai báo cho nó là còn chỗ hay không, mà nếu ai cũng gửi hết sức thì cả mạng cùng kẹt.
 
-**Điều khiển luồng** giữ cho máy nhận khỏi quá tải. Còn **điều khiển tắc nghẽn** giữ cho mạng ở giữa khỏi quá tải. Mạng không báo tốc độ, nên bên gửi tự giữ một con số gọi là **cwnd**: số gói được phép bay cùng lúc.
+**Điều khiển luồng** ở chương trước giữ cho máy nhận khỏi quá tải, còn **điều khiển tắc nghẽn** giữ cho mạng ở giữa khỏi quá tải. Bên gửi tự giữ một con số gọi là **cwnd**, tức là số gói được phép bay cùng lúc, và điều chỉnh nó dần dần:
 
-- **Slow start**: bắt đầu khoảng 10 gói, mỗi RTT **gấp đôi**.
-- **Congestion avoidance**: qua ngưỡng thì tăng chậm lại.
-- **Mất gói**: coi như nghẽn, giảm cwnd rồi tăng dần lại.
+- **Slow start**: bắt đầu khoảng 10 gói, mỗi RTT lại **gấp đôi**.
+- **Congestion avoidance**: qua một ngưỡng thì tăng chậm lại.
+- **Mất gói**: coi như đang nghẽn, nên giảm cwnd rồi tăng dần lại.
 
-~ Vặn vòi nước vào một cái phễu không nhìn thấy đáy: mở to dần, thấy tràn thì vặn nhỏ lại, rồi lại mở dần.
+~ Giống như vặn vòi nước vào một cái phễu không nhìn thấy đáy. Bạn mở to dần, thấy tràn thì vặn nhỏ lại, rồi lại mở dần.
 
 Bấm “Làm mất một gói” để xem đồ thị răng cưa nổi tiếng này.`],
       v: ['cwnd', { title: 'Cửa sổ tắc nghẽn' }] },
     { t: 'Lượng dữ liệu phải bay', s: 'BDP', g: 'k', d: [`
-Muốn dùng hết đường truyền, lúc nào cũng phải có đủ dữ liệu đang bay để lấp đầy ống. Lượng đó gọi là **BDP**:
+Muốn dùng hết đường truyền, lúc nào cũng phải có đủ dữ liệu đang bay để lấp đầy đường ống. Lượng đó gọi là **BDP**:
 
 **BDP = băng thông × RTT**
 
-Cửa sổ nhỏ hơn BDP thì bên gửi cứ gửi một mẻ rồi ngồi chờ ACK. Băng thông trống mà tốc độ vẫn thấp.`,
-      python({ title: 'Vì sao đường 100 Mbps chỉ chạy 10', solo: 1, run: 'cần bay 625 KB\ncửa sổ 64 KB: 10.5 Mbps\nRTT 5 ms: 104.9 Mbps' })`
+Khi cửa sổ nhỏ hơn BDP, bên gửi cứ gửi một mẻ rồi lại ngồi chờ ACK, nên băng thông thì trống mà tốc độ vẫn thấp.`, python({ title: 'Vì sao đường 100 Mbps chỉ chạy 10', solo: 1, run: 'cần bay 625 KB\ncửa sổ 64 KB: 10.5 Mbps\nRTT 5 ms: 104.9 Mbps' })`
 def bdp(mbps, rtt_ms):
     return mbps * 1e6 / 8 * rtt_ms / 1000
 
@@ -348,26 +335,25 @@ def speed(window, rtt_ms):
 print(f"cần bay {bdp(100, 50) / 1000:.0f} KB")
 print(f"cửa sổ 64 KB: {speed(65536, 50):.1f} Mbps")
 print(f"RTT 5 ms: {speed(65536, 5):.1f} Mbps")`, `
-Cùng một cửa sổ, RTT giảm 10 lần thì tốc độ tăng 10 lần. Đây là lý do nữa để đặt server gần người dùng.`],
+Với cùng một cửa sổ, RTT giảm 10 lần thì tốc độ tăng 10 lần. Đây là thêm một lý do để đặt server gần người dùng.`],
       v: ['tabs', { title: 'Ống dài, đường 100 Mbps, RTT 50 ms', tabs: [
         { name: 'Cửa sổ 64 KB', s: { n: 1 }, n: 'Ống gần như rỗng. Gửi một mẻ rồi chờ: khoảng **10 Mbps**.' },
         { name: '312 KB', s: { n: 5 }, n: 'Đầy một nửa: khoảng **50 Mbps**.' },
         { name: '625 KB', s: { n: 10 }, n: 'Đầy ống, đúng bằng BDP: hết **100 Mbps**.' }] }] },
     { t: 'CUBIC, BBR và hàng đợi quá dài', s: 'CUBIC và BBR', g: 'k', d: [`
-Có nhiều cách dò khác nhau, chỉ bên gửi cần cài:
+Có nhiều thuật toán để dò tốc độ, và chỉ bên gửi cần cài. Hai thuật toán hay gặp nhất là:
 
-! Bộ đệm lớn hơn không phải lúc nào cũng tốt. Nó giữ gói khỏi mất, nhưng cũng giấu tín hiệu “đang nghẽn” mà CUBIC cần để lùi lại.
+- **CUBIC** là mặc định trên Linux, Windows và máy Apple. Nó dựa vào **mất gói**, tăng tới khi mất thì lùi 30%.
+- **BBR** của Google tự **đo** băng thông và RTT rồi gửi vừa đúng chừng đó, không đợi tới lúc mất gói. Nó có lợi thế rõ trên những đường hay rơi gói lẻ tẻ.
 
-- **CUBIC**: mặc định trên Linux, Windows và máy Apple. Dựa vào **mất gói**: tăng tới khi mất thì lùi 30%.
-- **BBR** của Google: tự **đo** băng thông và RTT rồi gửi vừa đúng chừng đó, không đợi mất gói. Lợi thế rõ trên đường hay rơi gói lẻ tẻ.
+Dựa vào mất gói có một mặt trái. Khi router có hàng đợi rất dài thì gói không mất, chỉ **xếp hàng**, nên ping tăng từ 20 lên 500 ms mỗi khi có người tải tệp lớn. Hiện tượng này gọi là **bufferbloat**. Router đời mới chữa bằng cách xếp hàng thông minh hơn, như **fq_codel** hoặc **CAKE**.
 
-Dựa vào mất gói có một mặt trái. Router có hàng đợi rất dài thì gói không mất, chỉ **xếp hàng**. Ping tăng từ 20 lên 500 ms mỗi khi có người tải tệp lớn. Cảnh này gọi là **bufferbloat**. Router đời mới chữa bằng cách xếp hàng thông minh, ví dụ **fq_codel** hoặc **CAKE**.`],
+! Bộ đệm lớn hơn không phải lúc nào cũng tốt. Nó giữ cho gói khỏi mất, nhưng cũng giấu luôn tín hiệu “đang nghẽn” mà CUBIC cần để lùi lại.`],
       v: ['timeline', { title: 'Gọi video khi nhà đang tải tệp', unit: 'nhịp', keys: { run: 'Tệp lớn', wait: 'Xếp hàng', other: 'Gói cuộc gọi' }, modes: [
         { name: 'Một hàng dài', lanes: [{ n: 'Tệp lớn', segs: [[0, 8, 'đã xếp hàng trước', 'run']] }, { n: 'Cuộc gọi', segs: [[0, 8, 'chờ phía sau', 'wait'], [8, 1, '', 'other']] }], note: 'Gói cuộc gọi đứng sau cả núi gói của tệp. Hình đứng, tiếng ngắt.' },
         { name: 'Hàng riêng cho mỗi luồng', lanes: [{ n: 'Tệp lớn', segs: [[0, 2, '', 'run'], [3, 6, '', 'run']] }, { n: 'Cuộc gọi', segs: [[0, 2, 'chờ', 'wait'], [2, 1, '', 'other']] }], note: 'fq_codel cho mỗi luồng một hàng và phục vụ xen kẽ. Tệp chỉ chậm đi một chút.' }] }] },
     { t: 'Lab: làm hỏng mạng có chủ ý', s: 'Lab: mạng xấu', g: 'm', d: [`
-Linux có sẵn **netem** để giả lập độ trễ và mất gói. Lab này tải 2 MB hai lần, lần sau thêm 50 ms độ trễ và 2% mất gói ở phía gửi.`,
-      bash({ title: 'Lab netem', solo: 1, real: 'cần netem trong nhân Linux', run: 'mạng sạch: dưới 1 giây\nmạng xấu: hơn 1 giây' })`
+Linux có sẵn **netem** để giả lập độ trễ và mất gói. Lab này tải 2 MB hai lần, trong đó lần sau thêm 50 ms độ trễ và 2% mất gói ở phía gửi.`, bash({ title: 'Lab netem', solo: 1, real: 'cần netem trong nhân Linux', run: 'mạng sạch: dưới 1 giây\nmạng xấu: hơn 1 giây' })`
 sudo ip netns add tiem
 sudo ip link add v0 type veth peer name v1 netns tiem
 sudo ip addr add 10.30.0.1/24 dev v0
@@ -395,9 +381,9 @@ sudo ip netns exec tiem \
 load "mạng xấu:"
 wait
 sudo ip netns del tiem`, `
-Dòng «gso_max_segs 1» bảo Linux gửi từng gói nhỏ. Mặc định nó gộp tới 64 KB thành một khối cho nhanh, khi đó 2% mất gói gần như không xảy ra.
+Dòng «gso_max_segs 1» bảo Linux gửi từng gói nhỏ. Mặc định, nó gộp tới 64 KB thành một khối cho nhanh, và khi đó 2% mất gói gần như không xảy ra.
 
-Muốn thử với app của bạn trên máy ảo: thay «v1» bằng tên card thật, bỏ phần «ip netns exec tiem». Xong nhớ trả lại bình thường bằng «sudo tc qdisc del dev <card> root».`, from(rfcs(5681, 'điều khiển tắc nghẽn', 6928, 'bắt đầu với 10 gói', 9438, 'CUBIC', 8290, 'fq_codel'), links('https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/', 'BBR, bản nháp IETF'))] }],
+Muốn thử với app của mình trên máy ảo, bạn thay «v1» bằng tên card thật và bỏ phần «ip netns exec tiem». Xong việc thì nhớ trả lại bình thường bằng «sudo tc qdisc del dev <card> root».`, from(rfcs(5681, 'điều khiển tắc nghẽn', 6928, 'bắt đầu với 10 gói', 9438, 'CUBIC', 8290, 'fq_codel'), links('https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/', 'BBR, bản nháp IETF'))] }],
   quiz: [
     { q: 'Điều khiển luồng và điều khiển tắc nghẽn khác nhau thế nào?', a: ['Một cái bảo vệ máy nhận, một cái bảo vệ mạng', 'Giống nhau', 'Một cái cho UDP'], c: 0, w: 'rwnd do bên nhận báo, cwnd do bên gửi tự ước lượng.' },
     { q: 'Đường 1 Gbps, RTT 20 ms. Cần bao nhiêu dữ liệu đang bay?', a: ['250 KB', '2,5 MB', '20 MB'], c: 1, w: '1.000.000.000 / 8 × 0,02 = 2.500.000 byte.' },
@@ -406,16 +392,14 @@ Muốn thử với app của bạn trên máy ảo: thay «v1» bằng tên card
     { q: 'Tải một tệp 20 KB từ server ở xa. Vì sao đo ra tốc độ thấp hơn nhiều so với tải tệp 2 GB?', a: ['Server ưu tiên tệp lớn', 'Tệp nhỏ tải xong khi slow start còn chưa kịp tăng tốc', 'Tệp nhỏ bị nén'], c: 1, w: 'Kết nối mới nào cũng bắt đầu với khoảng 10 gói. Vì vậy dùng lại kết nối cũ, đã tăng tốc sẵn, có lợi hơn mở kết nối mới.' }]
 },
 {
-  id: 'quic', name: 'QUIC', sum: 'Giao vận đời mới chạy trên UDP, nền của HTTP/3.',
+  id: 'quic', name: 'QUIC', sum: 'Giao thức vận chuyển đời mới, chạy trên UDP và là nền của HTTP/3.',
   steps: [
     { t: 'Vì sao phải làm lại', s: 'Vì sao có QUIC', g: 'v', d: [`
-Web dùng TCP rồi thêm TLS để mã hoá. Hai lớp tách rời nên **bắt tay hai lần**. Muốn sửa TCP thì khó: nó nằm trong hệ điều hành, và vô số thiết bị giữa đường chỉ chấp nhận TCP đúng kiểu cũ.
+Web dùng TCP rồi thêm TLS để mã hoá, và vì hai lớp này tách rời nên phải **bắt tay hai lần**. Muốn sửa TCP lại rất khó, vì nó nằm trong hệ điều hành, và vô số thiết bị giữa đường chỉ chấp nhận TCP đúng kiểu cũ.
 
-**QUIC** chọn lối khác: chạy trên **UDP**, tự làm lấy mọi thứ TCP làm, và gộp luôn mã hoá vào trong. Vì nằm trong ứng dụng nên trình duyệt cập nhật là có bản mới.
+**QUIC** chọn lối khác. Nó chạy trên **UDP**, tự làm lấy mọi việc mà TCP làm, và gộp luôn mã hoá vào trong. Vì nằm trong ứng dụng nên chỉ cần trình duyệt cập nhật là có bản mới. UDP ở đây chỉ là lớp vỏ, còn QUIC vẫn gửi lại gói mất, vẫn điều khiển tắc nghẽn, dữ liệu vẫn tới đủ và đúng thứ tự.
 
-Lưu ý: UDP chỉ là lớp vỏ. QUIC vẫn gửi lại gói mất, vẫn điều khiển tắc nghẽn, dữ liệu vẫn đủ và đúng thứ tự.
-
-Sao không dùng hẳn một giao thức mới, khỏi mượn UDP? Vì nhiều router và firewall chỉ cho TCP và UDP đi qua. Khoác áo UDP là cách duy nhất để đi được khắp nơi ngay hôm nay.`],
+Người ta không tạo hẳn một giao thức mới ngang hàng với UDP, vì nhiều router và firewall chỉ cho TCP và UDP đi qua. Khoác áo UDP là cách duy nhất để đi được khắp nơi ngay hôm nay.`],
       v: ['ladder', { title: 'Mất bao lâu mới gửi được yêu cầu', cols: [['Khách', 'phone'], ['Tiệm', 'server']], modes: [
         { name: 'TCP + TLS 1.3', rtt: [[0, 1, '1 RTT'], [2, 3, '1 RTT']], rows: [
           [0, 1, 'SYN', 'ask', 'Lượt thứ nhất dành cho TCP.', [['Đã tốn', '0 RTT']]],
@@ -431,20 +415,20 @@ Sao không dùng hẳn một giao thức mới, khỏi mượn UDP? Vì nhiều 
           [0, 1, 'Client Hello + GET /', 'safe', 'Dùng lại khoá lần trước, gửi yêu cầu ngay: **0-RTT**. Kẻ xấu có thể phát lại gói này, nên chỉ dùng cho việc lặp lại cũng vô hại, như GET.', [['Đã tốn', '0 RTT', 1]]],
           [1, 0, 'trả lời', 'ans', 'Trả lời về sau đúng một lượt.', [['Đã tốn', '0 RTT']]]] }] }] },
     { t: 'Luồng độc lập', s: 'Luồng độc lập', g: 'c', d: [`
-Trang web tải nhiều tệp cùng lúc. Với HTTP/2, tất cả đi chung **một** dòng byte TCP. Mất một gói của tệp A thì TCP giữ lại hết, kể cả gói của B và C đã tới đủ. Cảnh này gọi là **head-of-line blocking**.
+Một trang web tải nhiều tệp cùng lúc. Với HTTP/2, tất cả đi chung **một** dòng byte TCP. Khi mất một gói của tệp A, TCP giữ lại hết, kể cả gói của B và C đã tới đủ. Hiện tượng này gọi là **head-of-line blocking**.
 
-QUIC có nhiều **luồng** (stream) bên trong một kết nối, mỗi luồng có thứ tự riêng. Mất gói của A thì chỉ A phải chờ.
+QUIC có nhiều **luồng** (stream) bên trong một kết nối, và mỗi luồng có thứ tự riêng. Mất gói của A thì chỉ A phải chờ.
 
-~ Một hàng chung ở quầy thu ngân: một khách tìm ví là cả hàng đứng. QUIC mở mỗi khách một quầy.`],
+~ Giống như cả tiệm xếp chung một hàng ở quầy thu ngân, một khách tìm ví là cả hàng đứng. QUIC mở cho mỗi khách một quầy riêng.`],
       v: ['timeline', { title: 'Một gói của A bị mất', unit: 'nhịp', keys: { run: 'Đang tải', wait: 'Đã tới, bị giữ', block: 'Chờ gửi lại', other: 'Giao cho trang' }, modes: [
         { name: 'HTTP/2 trên TCP', lanes: [{ n: 'Tệp A', segs: [[0, 2, 'tải', 'run'], [2, 4, 'mất gói', 'block'], [6, 1, '', 'other']] }, { n: 'Tệp B', segs: [[0, 3, 'tải', 'run'], [3, 3, 'bị giữ', 'wait'], [6, 1, '', 'other']] }, { n: 'Tệp C', segs: [[0, 3, 'tải', 'run'], [3, 3, 'bị giữ', 'wait'], [6, 1, '', 'other']] }], note: 'B và C đã tới đủ, nhưng TCP không giao vì đứng sau chỗ trống của A.' },
         { name: 'HTTP/3 trên QUIC', lanes: [{ n: 'Tệp A', segs: [[0, 2, 'tải', 'run'], [2, 4, 'mất gói', 'block'], [6, 1, '', 'other']] }, { n: 'Tệp B', segs: [[0, 3, 'tải', 'run'], [3, 1, '', 'other']] }, { n: 'Tệp C', segs: [[0, 3, 'tải', 'run'], [3, 1, '', 'other']] }], note: 'Chỉ A phải đợi. B và C hiện lên ngay.' }] }] },
     { t: 'Đổi mạng không đứt', s: 'Đổi mạng', g: 'c', d: [`
-TCP nhận ra kết nối bằng năm giá trị, trong đó có địa chỉ IP. Ra khỏi tiệm, điện thoại chuyển từ Wi-Fi sang 5G, IP đổi, **mọi kết nối TCP chết**.
+TCP nhận ra kết nối bằng năm giá trị, trong đó có địa chỉ IP. Khi bạn ra khỏi tiệm, điện thoại chuyển từ Wi-Fi sang 5G nên IP đổi, và **mọi kết nối TCP đều chết**.
 
-QUIC nhận ra kết nối bằng **Connection ID**, một mã riêng nằm trong gói. IP đổi thì mã vẫn vậy, việc tải tiếp tục.
+QUIC thì nhận ra kết nối bằng **Connection ID**, một mã riêng nằm trong gói. IP đổi mà mã vẫn vậy nên việc tải cứ thế tiếp tục.
 
-~ TCP nhận khách theo bàn đang ngồi, đổi bàn là phải gọi món lại. QUIC phát cho mỗi khách một thẻ số.`],
+~ TCP nhận khách theo bàn đang ngồi, đổi bàn là phải gọi món lại. QUIC thì phát cho mỗi khách một thẻ số.`],
       v: ['net', { title: 'Khách bước ra khỏi tiệm', nodes: { a: [-196, 6, 'phone', 'Khách'], w: [-10, -96, 'ap', 'Wi-Fi'], g: [-10, 104, 'cloud', 'Sóng 5G'], s: [196, 6, 'server', 'Server'] }, links: ['a-w', 'w-s', 'a-g', 'g-s'], modes: [
         { name: 'TCP', frames: [
           { hot: 'w', run: ['a-w', 'w-s'], n: 'Đang tải qua Wi-Fi.', kv: [['IP nguồn', '203.0.113.5:40001', 1]] },
@@ -453,12 +437,14 @@ QUIC nhận ra kết nối bằng **Connection ID**, một mã riêng nằm tron
           { hot: 'w', run: ['a-w', 'w-s'], n: 'Đang tải qua Wi-Fi.', kv: [['IP nguồn', '203.0.113.5:40001'], ['Connection ID', '7f3a', 1]] },
           { hot: 'g', cut: ['a-w'], run: ['a-g', 'g-s'], p: [['g>s', 'ID 7f3a', 'eth']], n: 'IP đổi nhưng ID được nhận ra. Server thử xác minh đường mới rồi **tải tiếp**.', kv: [['IP nguồn', '198.51.100.9:52011'], ['Connection ID', '7f3a', 1]] }] }] }] },
     { t: 'Gặp QUIC ngoài đời', s: 'QUIC ngoài đời', g: 't', d: [`
-- HTTP/3 dùng **UDP cổng 443**. Firewall chỉ mở TCP 443 thì trình duyệt lặng lẽ quay về HTTP/2: vẫn chạy, chỉ là chậm hơn.
-- Lần đầu ghé, trình duyệt thường chưa biết server có HTTP/3. Server báo bằng header «Alt-Svc», hoặc trong bản ghi DNS loại **HTTPS**.
-- Bắt gói thì gần như chỉ thấy dữ liệu đã mã hoá, kể cả số thứ tự. Muốn gỡ lỗi phải dùng nhật ký của ứng dụng (định dạng **qlog**).
-- Server tốn CPU hơn TCP, vì TCP đã được hệ điều hành và card mạng tối ưu mấy chục năm.
+Khi làm việc với QUIC, bạn sẽ gặp mấy điều sau:
 
-Trong tab Network của trình duyệt, bật cột **Protocol**: «h2» là HTTP/2, «h3» là HTTP/3.`, from(rfcs(9000, 'QUIC', 9001, 'TLS trong QUIC', 9002, 'mất gói và tắc nghẽn', 9114, 'HTTP/3'))],
+- HTTP/3 dùng **UDP cổng 443**. Nếu firewall chỉ mở TCP 443 thì trình duyệt lặng lẽ quay về HTTP/2, trang vẫn chạy nhưng chậm hơn.
+- Lần đầu ghé, trình duyệt thường chưa biết server có HTTP/3. Server báo cho nó bằng header «Alt-Svc», hoặc trong bản ghi DNS loại **HTTPS**.
+- Khi bắt gói, bạn gần như chỉ thấy dữ liệu đã mã hoá, kể cả số thứ tự. Muốn gỡ lỗi thì phải dùng nhật ký của ứng dụng (định dạng **qlog**).
+- Server tốn CPU hơn so với TCP, vì TCP đã được hệ điều hành và card mạng tối ưu mấy chục năm.
+
+Để biết một trang dùng bản nào, bạn bật cột **Protocol** trong tab Network của trình duyệt: «h2» là HTTP/2, «h3» là HTTP/3.`, from(rfcs(9000, 'QUIC', 9001, 'TLS trong QUIC', 9002, 'mất gói và tắc nghẽn', 9114, 'HTTP/3'))],
       v: ['sorter', { title: 'Đúng về QUIC?', ask: 'Câu này đúng hay sai?', yes: 'Đúng', no: 'Sai', items: [
         { txt: 'QUIC chạy trên UDP nên có thể mất dữ liệu.', yes: false, why: 'QUIC tự gửi lại. UDP chỉ là lớp vỏ.' },
         { txt: 'Chặn UDP 443 thì trang web vẫn mở được.', yes: true, why: 'Trình duyệt quay về HTTP/2 trên TCP.' },

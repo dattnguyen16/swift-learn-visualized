@@ -1,19 +1,19 @@
 part('Tầng ứng dụng',
 {
-  id: 'dns', name: 'DNS', sum: 'Từ tên miền ra địa chỉ IP, và vì sao sửa xong rồi mà vài giờ sau mới thấy.',
+  id: 'dns', name: 'DNS', sum: 'Từ tên miền ra địa chỉ IP, và vì sao sửa xong mà vài giờ sau mới thấy.',
   steps: [
     { t: 'Hỏi lần lượt ba cấp', s: 'Hỏi ba cấp', g: 'c', d: [`
-Người nhớ tên, máy cần số. **DNS** là cuốn danh bạ chung của Internet, chia thành cây để không ai phải giữ hết:
+Người thì nhớ tên, còn máy thì cần số. **DNS** là cuốn danh bạ chung của Internet, chia thành hình cây để không ai phải giữ hết:
 
 - **Root** biết ai quản lý «.com», «.vn»…
 - **TLD** («.com») biết ai quản lý từng tên miền.
 - **Authoritative** là nơi giữ câu trả lời thật cho một tên miền.
 
-Mỗi cấp chỉ biết **ai biết tiếp theo**, không biết câu trả lời. Nhờ vậy root không phải nhớ hàng trăm triệu tên, và bạn sửa bản ghi của mình mà không phải xin phép ai.
+~ Giống như đi tìm nhà một người. Tổng đài quốc gia chỉ bạn tới tỉnh, tỉnh chỉ tới xã, và xã mới biết số nhà.
 
-Máy bạn không tự đi hỏi. Nó nhờ một **resolver**: của nhà mạng, hoặc công cộng như «1.1.1.1» và «8.8.8.8». Resolver đi hỏi từng cấp rồi trả kết quả.
+Root và TLD chỉ biết **phải hỏi ai tiếp theo**, không biết câu trả lời. Nhờ vậy root không phải nhớ hàng trăm triệu tên, còn bạn sửa bản ghi của mình mà không phải xin phép ai.
 
-~ Tìm một người bằng cách hỏi: tổng đài quốc gia chỉ tới tỉnh, tỉnh chỉ tới xã, xã mới biết số nhà.`],
+Máy bạn không tự đi hỏi mà nhờ một **resolver**, của nhà mạng hoặc loại công cộng như «1.1.1.1» và «8.8.8.8». Resolver đi hỏi từng cấp rồi trả kết quả cho bạn.`],
       v: ['net', { title: 'tiembanh.example ở đâu?', nodes: { a: [-218, 40, 'pc', 'Máy bạn'], r: [-66, -40, 'server', 'Resolver', '#fbe3d3'], o: [84, -126, 'db', 'Root'], t: [190, -30, 'db', 'TLD'], n: [100, 82, 'db', 'Authoritative'] }, links: ['a-r', 'r-o', 'r-t', 'r-n'], frames: [
         { p: [['a>r', 'IP của tiệm?', 'ask']], hot: 'a', run: ['a-r'], n: 'Bạn chỉ hỏi một câu, chờ một câu trả lời.', kv: [['Resolver nhớ', 'chưa có gì']] },
         { p: [['r>o', 'tiembanh.example?', 'ask']], hot: 'o', run: ['r-o'], n: 'Root không biết, nhưng chỉ đường: “hỏi máy chủ của .example”.', kv: [['Resolver nhớ', '.example ở đâu', 1]] },
@@ -21,21 +21,20 @@ Máy bạn không tự đi hỏi. Nó nhờ một **resolver**: của nhà mạn
         { p: [['r>n', '203.0.113.10', 'ans']], hot: 'n', run: ['r-n'], n: 'Máy chủ authoritative đưa ra câu trả lời thật, kèm thời hạn được nhớ.', kv: [['A', '203.0.113.10', 1], ['TTL', '3600 giây']] },
         { p: [['r>a', '203.0.113.10', 'ans']], hot: 'a', run: ['a-r'], n: 'Resolver trả cho bạn và **nhớ lại**. Người hỏi sau được trả lời ngay.', kv: [['A', '203.0.113.10'], ['TTL', '3600 giây', 1]] }] }] },
     { t: 'TTL: được nhớ bao lâu', s: 'TTL và cache', g: 'c', d: [`
-Mỗi câu trả lời kèm **TTL**, số giây được phép nhớ. (Trùng tên với TTL của gói IP, nhưng là chuyện khác.) Trình duyệt, hệ điều hành và resolver đều nhớ.
+Mỗi câu trả lời kèm một **TTL**, tức là số giây được phép nhớ. (Nó trùng tên với TTL của gói IP nhưng là chuyện khác.) Trình duyệt, hệ điều hành và resolver đều nhớ câu trả lời trong khoảng thời gian này.
 
-Vì vậy đổi IP của trang web xong, nhiều người **vẫn tới máy cũ** cho tới khi bản nhớ của họ hết hạn. DNS không “lan truyền”, chỉ là các bản cũ hết hạn dần.
+Vì vậy khi bạn đổi IP của trang web, nhiều người **vẫn tới máy cũ** cho tới khi bản nhớ của họ hết hạn. DNS thật ra không “lan truyền”, chỉ là các bản cũ hết hạn dần.
 
-Cách chuyển máy chủ cho êm:
+Muốn chuyển máy chủ cho êm, bạn làm như sau:
 
 - Hạ TTL xuống 300 giây, **trước** ngày chuyển ít nhất một chu kỳ TTL cũ.
-- Đổi IP, để máy cũ chạy song song thêm một lúc.
-- Ổn rồi thì nâng TTL lại.`],
+- Đổi IP và để máy cũ chạy song song thêm một lúc.
+- Khi mọi thứ đã ổn thì nâng TTL trở lại.`],
       v: ['timeline', { title: 'Đổi IP lúc giờ thứ 2', unit: 'giờ', keys: { run: 'Tới máy mới', wait: 'Vẫn tới máy cũ', other: 'Đổi bản ghi' }, modes: [
         { name: 'TTL 4 giờ', lanes: [{ n: 'DNS', segs: [[2, .4, '', 'other']] }, { n: 'Lan', segs: [[0, 5, 'máy cũ', 'wait'], [5, 2, 'mới', 'run']] }, { n: 'Minh', segs: [[1.5, 4, 'máy cũ', 'wait'], [5.5, 1.5, 'mới', 'run']] }], note: 'Minh hỏi ngay trước lúc đổi, nên nhớ địa chỉ cũ thêm gần đủ 4 giờ.' },
         { name: 'Hạ TTL trước', lanes: [{ n: 'DNS', segs: [[2, .4, '', 'other']] }, { n: 'Lan', segs: [[0, 2.1, 'máy cũ', 'wait'], [2.1, 4.9, 'mới', 'run']] }, { n: 'Minh', segs: [[1.5, .6, '', 'wait'], [2.1, 4.9, 'mới', 'run']] }], note: 'TTL 5 phút: chỉ vài phút sau khi đổi là ai cũng sang máy mới.' }] }] },
     { t: 'Các loại bản ghi', s: 'Loại bản ghi', g: 't', d: [`
-Một tên miền có nhiều **bản ghi**, mỗi loại trả lời một câu hỏi:`,
-      grid('Loại|Dùng để|Ví dụ', [
+Một tên miền có nhiều **bản ghi**, mỗi loại dùng cho một việc:`, grid('Loại|Dùng để|Ví dụ', [
         ['A, AAAA', 'Tên ra IPv4, IPv6', '203.0.113.10'],
         ['CNAME', 'Bí danh, trỏ sang tên khác', 'www → tiembanh.example'],
         ['MX', 'Nơi nhận email', '10 mail.tiembanh.example'],
@@ -44,24 +43,22 @@ Một tên miền có nhiều **bản ghi**, mỗi loại trả lời một câu
         ['CAA', 'Ai được cấp chứng chỉ', '0 issue "letsencrypt.org"'],
         ['HTTPS', 'Cách kết nối: có HTTP/3 không, khoá ECH', '1 . alpn="h3,h2"'],
         ['PTR', 'Ngược lại: từ IP ra tên', 'tiembanh.example']]), `
-! Tên đã có CNAME thì không được có bản ghi khác. Vì vậy không đặt CNAME cho chính «tiembanh.example», vì tên gốc luôn phải có NS và SOA. Nhiều nhà cung cấp có loại riêng để lách, như ALIAS hoặc CNAME flattening.`],
+! Tên nào đã có CNAME thì không được có bản ghi khác. Tên gốc như «tiembanh.example» luôn phải có NS và SOA nên không đặt CNAME cho nó được. Nhiều nhà cung cấp có loại riêng để lách, như ALIAS hoặc CNAME flattening.`],
       v: ['sorter', { title: 'Bản ghi A hay CNAME?', ask: 'Trường hợp này dùng bản ghi nào?', yes: 'A', no: 'CNAME', items: [
         { txt: '«tiembanh.example» trỏ tới «203.0.113.10»', yes: true, why: 'Trỏ thẳng tới địa chỉ IPv4.' },
         { txt: '«www.tiembanh.example» trỏ tới «tiembanh.example»', yes: false, why: 'Trỏ tới một tên khác. Đổi IP chỉ phải sửa một chỗ.' },
         { txt: '«anh.tiembanh.example» trỏ tới tên của CDN', yes: false, why: 'CDN tự đổi IP ở phía sau tên đó.' }] }] },
     { t: 'Hỏi DNS bằng tay', s: 'Dùng dig', g: 'm', d: [`
-«dig» cho thấy đúng những gì DNS trả lời. Trên Windows dùng «Resolve-DnsName».`,
-      bash({ title: 'Terminal', log: 1 })`
+Lệnh «dig» cho bạn thấy đúng những gì DNS trả lời. Trên Windows thì dùng «Resolve-DnsName».`, bash({ title: 'Terminal', log: 1 })`
 $ dig example.com A
 ;; ->>HEADER<<- opcode: QUERY, status: NOERROR
 ;; ANSWER SECTION:
 example.com.     271   IN   A   203.0.113.10
 ;; Query time: 18 msec
 ;; SERVER: 192.168.1.1#53(192.168.1.1)`, `
-Đọc ba chỗ: **status**, **271** (số giây còn được nhớ), và **SERVER** (resolver nào trả lời).
+Khi đọc kết quả, bạn nhìn ba chỗ: **status**, **271** (số giây còn được nhớ), và **SERVER** (resolver nào đã trả lời).
 
-Ba lệnh hay dùng nhất khi gỡ lỗi:`,
-      bash({ title: 'So sánh các nơi', real: 'cần DNS ra Internet' })`
+Khi gỡ lỗi, bạn sẽ hay dùng ba lệnh này:`, bash({ title: 'So sánh các nơi', real: 'cần DNS ra Internet' })`
 # hỏi thẳng một resolver khác, bỏ qua resolver của nhà mạng
 dig @1.1.1.1 example.com +short
 
@@ -69,8 +66,8 @@ dig @1.1.1.1 example.com +short
 dig +trace example.com
 
 # ai giữ tên miền này
-dig example.com NS +short`,
-      grid('Trạng thái|Nghĩa là|Kiểm tra', [
+dig example.com NS +short`, `
+Sau đó bạn đối chiếu trạng thái nhận được với bảng dưới đây:`, grid('Trạng thái|Nghĩa là|Kiểm tra', [
         ['NOERROR, có trả lời', 'Tốt', 'Chuyển sang tầng khác'],
         ['NOERROR, trống', 'Tên có, nhưng không có loại bản ghi này', 'Quên AAAA, hay hỏi nhầm loại?'],
         ['NXDOMAIN', 'Tên này không tồn tại', 'Gõ sai, tên miền hết hạn'],
@@ -82,14 +79,14 @@ dig example.com NS +short`,
         { txt: 'Hỏi thẳng máy chủ authoritative ra IP mới, «1.1.1.1» ra IP cũ.', yes: false, why: 'Bản ghi đã đúng, chỉ là cache chưa hết hạn.' },
         { txt: '«connection timed out; no servers could be reached»', yes: false, why: 'Chưa hỏi được ai cả: xem mạng và firewall.' }] }] },
     { t: 'Riêng tư và chống giả mạo', s: 'DNS an toàn', g: 'k', d: [`
-DNS nguyên bản đi qua UDP cổng 53, **không mã hoá, không chữ ký**. Người cùng mạng thấy bạn hỏi tên nào, và có thể trả lời giả. Hai việc này được chữa bằng hai thứ khác nhau:
+DNS nguyên bản đi qua UDP cổng 53, **không mã hoá và không có chữ ký**. Người cùng mạng thấy được bạn hỏi tên nào, và còn có thể trả lời giả. Mỗi chuyện được chữa bằng một công nghệ khác nhau:
 
-- **DoH** và **DoT**: bọc câu hỏi trong HTTPS hoặc TLS. Người ngoài không đọc được. Trình duyệt đời mới thường bật sẵn DoH.
-- **DNSSEC**: chủ tên miền **ký** bản ghi. Resolver kiểm chữ ký để biết câu trả lời là thật.
+- **DoH** và **DoT** bọc câu hỏi trong HTTPS hoặc TLS nên người ngoài không đọc được. Trình duyệt đời mới thường bật sẵn DoH.
+- **DNSSEC** cho chủ tên miền **ký** bản ghi. Resolver kiểm tra chữ ký để biết câu trả lời là thật.
 
-DoH bảo vệ đoạn từ bạn tới resolver. DNSSEC bảo vệ nội dung câu trả lời. Cái này không thay được cái kia.
+DoH bảo vệ đoạn đường từ bạn tới resolver, còn DNSSEC bảo vệ nội dung câu trả lời, nên hai bên không thay được cho nhau.
 
-! Bật DNSSEC rồi đổi nhà cung cấp DNS mà quên gỡ khoá cũ ở nơi đăng ký tên miền là cả tên miền biến mất với SERVFAIL.`, from(rfcs(1034, 'DNS, khái niệm', 1035, 'DNS, chi tiết', 9499, 'thuật ngữ DNS', 9460, 'bản ghi HTTPS', 8484, 'DoH', 7858, 'DoT'))],
+! Nếu bạn đã bật DNSSEC rồi đổi nhà cung cấp DNS mà quên gỡ khoá cũ ở nơi đăng ký tên miền, cả tên miền sẽ biến mất với lỗi SERVFAIL.`, from(rfcs(1034, 'DNS, khái niệm', 1035, 'DNS, chi tiết', 9499, 'thuật ngữ DNS', 9460, 'bản ghi HTTPS', 8484, 'DoH', 7858, 'DoT'))],
       v: ['tabs', { title: 'Mỗi thứ che được đoạn nào?', tabs: [
         { name: 'DNS thường', s: { a: 0, b: 0 }, n: 'Cả hai đoạn đều đọc được và sửa được.' },
         { name: 'DoH, DoT', s: { a: 1, b: 0 }, n: 'Đoạn từ bạn tới resolver được mã hoá. Resolver vẫn biết bạn hỏi gì.' },
@@ -103,14 +100,14 @@ DoH bảo vệ đoạn từ bạn tới resolver. DNSSEC bảo vệ nội dung c
     { q: 'Bạn vừa sửa bản ghi A. Máy bạn vào ra trang mới, khách kêu vẫn thấy trang cũ. Làm gì?', a: ['Sửa lại bản ghi lần nữa', 'Hỏi thẳng máy chủ authoritative để chắc bản ghi đã đúng, rồi đợi hết TTL cũ', 'Khởi động lại web server'], c: 1, w: 'Resolver của khách còn nhớ địa chỉ cũ. Không ai ép nó quên được, nên mới cần hạ TTL từ trước.' }]
 },
 {
-  id: 'http', name: 'HTTP', sum: 'Hỏi và đáp bằng chữ: method, mã trạng thái, header, và ba phiên bản.',
+  id: 'http', name: 'HTTP', sum: 'Hỏi và đáp bằng chữ, với method, mã trạng thái, header, và ba phiên bản.',
   steps: [
     { t: 'Chỉ là chữ, bạn tự gõ được', s: 'Hỏi và đáp', g: 'k', d: [`
-**HTTP** là một câu hỏi và một câu trả lời. Câu hỏi có dòng đầu («method», đường dẫn, phiên bản), rồi các **header**, một dòng trống, rồi có thể có phần thân. Câu trả lời cũng vậy, dòng đầu là mã trạng thái.
+**HTTP** gồm một câu hỏi và một câu trả lời. Câu hỏi có dòng đầu («method», đường dẫn, phiên bản), rồi các **header**, một dòng trống, và có thể có thêm phần thân. Câu trả lời cũng vậy, chỉ khác là dòng đầu ghi mã trạng thái.
 
-Mỗi câu hỏi phải **tự đủ nghĩa**, vì server không nhớ câu trước. Nghe phiền, nhưng nhờ vậy mười server giống nhau có thể thay phiên trả lời một khách.
+Mỗi câu hỏi phải **tự đủ nghĩa**, vì server không nhớ câu trước. Nghe thì phiền, nhưng nhờ vậy mười server giống nhau có thể thay phiên trả lời cùng một khách.
 
-Đoạn này gõ HTTP bằng tay qua một socket TCP, không dùng thư viện nào. Mỗi dòng phải kết thúc bằng «\\r\\n».`],
+Đoạn code này gõ HTTP bằng tay qua một socket TCP mà không dùng thư viện nào. Mỗi dòng phải kết thúc bằng «\\r\\n».`],
       v: ['trace', { title: 'Gõ HTTP bằng tay', code: python({ run: 'HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 4\n\nMenu' })`
 def handle(conn):
     with conn:
@@ -132,16 +129,15 @@ with socket.create_connection(open_shop(handle)) as s:
         { l: [5, 6, 7], s: { ask: 1, code: '200 OK', head: ['type', 'length'] }, n: 'Header của câu trả lời. **Content-Length** cho biết phần thân dài mấy byte, để bên nhận biết lúc nào thì hết.' },
         { l: [8, 14], s: { ask: 1, code: '200 OK', head: ['type', 'length'], body: 'Menu' }, o: 'HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 4\n\nMenu', n: 'Sau dòng trống là phần thân.' }] }] },
     { t: 'Method: muốn làm gì', s: 'Method', g: 't', d: [`
-Method nói bạn muốn làm gì với tài nguyên. Tính chất quan trọng nhất là: **gọi lặp lại có sao không?** Từ chuyên môn là **idempotent**.`,
-      grid('Method|Dùng để|Gọi lặp lại', [
+Method cho server biết bạn muốn làm gì với tài nguyên. Tính chất quan trọng nhất của mỗi method là **gọi lặp lại có sao không**. Nếu gọi nhiều lần mà kết quả vẫn như một lần, người ta gọi nó là **idempotent**.`, grid('Method|Dùng để|Gọi lặp lại', [
         ['GET', 'Lấy dữ liệu, không thay đổi gì', 'Không sao'],
         ['POST', 'Tạo mới, xử lý', 'Có thể tạo trùng'],
         ['PUT', 'Thay toàn bộ', 'Không sao'],
         ['PATCH', 'Sửa một phần', 'Tuỳ cách viết'],
         ['DELETE', 'Xoá', 'Không sao']]), `
-Vì sao quan trọng? Khách bấm “Đặt bánh”, mạng đứt trước khi có trả lời. Đơn đã tới chưa? Không biết. Với PUT thì cứ gửi lại. Với POST thì có thể thành **hai đơn**.
+Tính chất này quan trọng khi mạng trục trặc. Khách bấm “Đặt bánh”, mạng đứt trước khi có trả lời, và không ai biết đơn đã tới chưa. Với PUT thì cứ gửi lại, còn với POST thì có thể thành **hai đơn**.
 
-Cách chữa phổ biến: khách gửi kèm một mã riêng cho lần bấm đó (**idempotency key**), server thấy mã cũ thì trả lại kết quả cũ. Bài tập cuối chương làm việc này.`],
+Cách chữa phổ biến là khách gửi kèm một mã riêng cho lần bấm đó (**idempotency key**). Server thấy mã cũ thì trả lại kết quả cũ. Bài tập cuối chương sẽ làm đúng việc này.`],
       v: ['ladder', { title: 'Mất câu trả lời', cols: [['Khách', 'phone'], ['Tiệm', 'server']], modes: [
         { name: 'POST trần', rows: [
           [0, 1, 'POST /don: 2 bánh su', 'ask', 'Khách đặt bánh.', [['Đơn đã ghi', '1']]],
@@ -154,15 +150,14 @@ Cách chữa phổ biến: khách gửi kèm một mã riêng cho lần bấm đ
           [0, 1, 'POST /don, key: a7', 'ask', 'Gửi lại, **cùng mã**.', [['Đơn đã ghi', '1'], ['Mã đã thấy', 'a7', 1]]],
           [1, 0, '201 Created', 'safe', 'Server thấy mã cũ, trả lại kết quả cũ. Vẫn một đơn.', [['Đơn đã ghi', '1', 1], ['Mã đã thấy', 'a7']]]] }] }] },
     { t: 'Mã trạng thái: chuyện gì đã xảy ra', s: 'Mã trạng thái', g: 't', d: [`
-Chữ số đầu cho biết ngay **nên sửa ở đâu**:`,
-      grid('Nhóm|Nghĩa là|Hay gặp', [
+Chỉ cần nhìn chữ số đầu, bạn đã biết **nên sửa ở đâu**:`, grid('Nhóm|Nghĩa là|Hay gặp', [
         ['2xx', 'Thành công', '200 OK, 201 đã tạo, 204 không có nội dung'],
         ['3xx', 'Đi chỗ khác, hoặc dùng bản cũ', '301 chuyển hẳn, 302 tạm chuyển, 304 chưa thay đổi'],
         ['4xx', 'Phía gọi sai', '400 sai cú pháp, 401 chưa đăng nhập, 403 không có quyền, 404 không có, 429 gọi quá nhiều'],
         ['5xx', 'Phía server hỏng', '500 lỗi trong code, 502 backend trả lời hỏng, 503 quá tải, 504 backend quá chậm']]), `
-**502** và **504** do máy đứng trước (load balancer, CDN) trả về, không phải ứng dụng của bạn. 502 là backend chết hoặc trả lời vớ vẩn, 504 là backend không trả lời kịp.
+**502** và **504** là do máy đứng trước (load balancer, CDN) trả về, không phải ứng dụng của bạn. Gặp 502 nghĩa là backend đã chết hoặc trả lời không hợp lệ, còn 504 nghĩa là backend không trả lời kịp.
 
-! Đừng trả «200» kèm chữ “lỗi” trong thân. Công cụ theo dõi, bộ đệm và thư viện đều chỉ nhìn mã.`],
+! Đừng trả «200» kèm chữ “lỗi” trong phần thân. Công cụ theo dõi, bộ đệm và thư viện đều chỉ nhìn vào mã.`],
       v: ['sorter', { title: 'Sửa ở phía nào?', ask: 'Lỗi này sửa ở phía gọi hay phía server?', yes: 'Phía gọi', no: 'Phía server', items: [
         { txt: '«401 Unauthorized»', yes: true, why: 'Chưa đăng nhập, hoặc token hết hạn. Tên gọi hơi nhầm: đúng ra là “chưa xác thực”.' },
         { txt: '«502 Bad Gateway»', yes: false, why: 'Load balancer không nhận được câu trả lời hợp lệ từ backend.' },
@@ -170,18 +165,16 @@ Chữ số đầu cho biết ngay **nên sửa ở đâu**:`,
         { txt: '«504 Gateway Timeout»', yes: false, why: 'Backend quá chậm, thường do cơ sở dữ liệu.' },
         { txt: '«403 Forbidden»', yes: true, why: 'Đã biết bạn là ai, nhưng bạn không có quyền.' }] }] },
     { t: 'Cache và cookie', s: 'Cache và cookie', g: 'c', d: [`
-HTTP **không nhớ** gì giữa hai lần hỏi. Hai loại header bù vào chỗ đó:
+HTTP **không nhớ** gì giữa hai lần hỏi. Có hai loại header bù vào chỗ thiếu đó.
 
-**Cache** để khỏi tải lại:
+**Cache** giúp khỏi phải tải lại:
 
-- «Cache-Control: max-age=3600» là cứ dùng lại trong một giờ, khỏi hỏi.
-- «ETag» là dấu vân tay của nội dung. Hết hạn thì hỏi “còn giống bản này không?”, server trả **304**, không gửi lại nội dung.
+- «Cache-Control: max-age=3600» cho phép dùng lại trong một giờ mà không cần hỏi.
+- «ETag» là dấu vân tay của nội dung. Khi hết hạn, trình duyệt hỏi “còn giống bản này không?”, và nếu còn thì server chỉ trả **304**, không gửi lại nội dung.
 
-~ Hỏi tiệm “thực đơn có đổi không?”. Tiệm nói “vẫn bản số 1” thì khỏi in lại tờ mới.
+~ Bạn hỏi tiệm “thực đơn có đổi không?”. Tiệm đáp “vẫn bản số 1” thì khỏi phải in tờ mới.
 
-**Cookie** để biết bạn là ai: server gửi «Set-Cookie», trình duyệt gửi kèm lại trong mọi lần sau.
-
-Cookie đăng nhập nên có đủ ba thuộc tính: **Secure** (chỉ đi qua HTTPS), **HttpOnly** (JavaScript không đọc được), **SameSite** (hạn chế trang khác mượn cookie).`],
+**Cookie** giúp server biết bạn là ai. Server gửi «Set-Cookie», và trình duyệt gửi kèm nó trong mọi lần sau. Cookie đăng nhập nên có đủ ba thuộc tính: **Secure** (chỉ đi qua HTTPS), **HttpOnly** (JavaScript không đọc được), và **SameSite** (hạn chế trang khác mượn cookie).`],
       v: ['ladder', { title: 'Tải logo của tiệm ba lần', cols: [['Trình duyệt', 'pc'], ['Tiệm', 'server']], rows: [
         [0, 1, 'GET /logo.png', 'ask', 'Lần đầu, chưa có gì.', [['Đã tải', '0 KB']]],
         [1, 0, '200, 40 KB, ETag: v1', 'ans', 'Kèm «max-age=3600» và dấu vân tay «v1».', [['Đã tải', '40 KB']]],
@@ -189,23 +182,22 @@ Cookie đăng nhập nên có đủ ba thuộc tính: **Secure** (chỉ đi qua 
         [0, 1, 'GET, If-None-Match: v1', 'ask', 'Lần ba, đã quá một giờ: hỏi xem bản v1 còn dùng được không.', [['Đã tải', '40 KB']]],
         [1, 0, '304 Not Modified', 'safe', 'Vẫn dùng được. Câu trả lời chỉ vài trăm byte.', [['Đã tải', '40 KB', 1]]]] }] },
     { t: 'HTTP/1.1, 2 và 3', s: 'Ba phiên bản', g: 'k', d: [`
-Method, mã trạng thái và header **giống hệt nhau** ở mọi phiên bản. Khác nhau ở cách chở:`,
-      grid('Phiên bản|Chạy trên|Khác biệt', [
+Method, mã trạng thái và header **giống hệt nhau** ở mọi phiên bản. Các phiên bản chỉ khác nhau ở cách chở dữ liệu:`, grid('Phiên bản|Chạy trên|Khác biệt', [
         ['1.1', 'TCP', 'Dạng chữ. Mỗi kết nối làm từng yêu cầu một, nên trình duyệt mở khoảng 6 kết nối'],
         ['2', 'TCP + TLS', 'Dạng nhị phân, nhiều yêu cầu chung một kết nối, header được nén'],
         ['3', 'QUIC (UDP)', 'Như bản 2, thêm luồng độc lập và mở kết nối nhanh hơn']]), `
-Bạn gần như không phải đổi code: web server và trình duyệt tự thoả thuận bản cao nhất cả hai cùng có.`],
+Bạn gần như không phải đổi code, vì web server và trình duyệt tự thoả thuận bản cao nhất mà cả hai cùng có.`],
       v: ['timeline', { title: 'Tải sáu tệp trên một kết nối', unit: 'nhịp', keys: { run: 'Yêu cầu và trả lời', wait: 'Đợi tới lượt' }, modes: [
         { name: 'HTTP/1.1', lanes: [{ n: 'Tệp 1, 4', segs: [[0, 2, '1', 'run'], [2, 4, 'đợi', 'wait'], [6, 2, '4', 'run']] }, { n: 'Tệp 2, 5', segs: [[0, 2, 'đợi', 'wait'], [2, 2, '2', 'run'], [4, 4, 'đợi', 'wait'], [8, 2, '5', 'run']] }, { n: 'Tệp 3, 6', segs: [[0, 4, 'đợi', 'wait'], [4, 2, '3', 'run'], [6, 4, 'đợi', 'wait'], [10, 2, '6', 'run']] }], note: 'Xong tệp này mới hỏi tệp kia. Mở 6 kết nối thì đỡ, nhưng tốn 6 lần bắt tay.' },
         { name: 'HTTP/2 và 3', lanes: [{ n: 'Tệp 1, 4', segs: [[0, 3, '1 và 4', 'run']] }, { n: 'Tệp 2, 5', segs: [[0, 3, '2 và 5', 'run']] }, { n: 'Tệp 3, 6', segs: [[0, 3, '3 và 6', 'run']] }], note: 'Hỏi hết một lượt, dữ liệu trả về đan xen nhau.' }] }] },
     { t: 'Khi hỏi và đáp là chưa đủ', s: 'WebSocket, SSE, gRPC', g: 't', d: [`
-HTTP luôn do client hỏi trước. Tiệm muốn **chủ động báo** “bánh đã ra lò” thì cần cách khác:
+Với HTTP, client luôn phải hỏi trước. Nếu tiệm muốn **chủ động báo** “bánh đã ra lò” thì cần cách khác:
 
-- **SSE**: server giữ câu trả lời mở và gửi dần. Đơn giản, một chiều.
-- **WebSocket**: nâng cấp kết nối HTTP thành kênh **hai chiều**. Hợp với chat, chơi game.
-- **gRPC**: gọi hàm ở máy khác qua HTTP/2, dữ liệu nhị phân có kiểu rõ ràng. Hợp với các service nội bộ.
+- **SSE**: server giữ câu trả lời mở và gửi dần. Cách này đơn giản nhưng chỉ một chiều.
+- **WebSocket**: nâng cấp kết nối HTTP thành kênh **hai chiều**, hợp với chat và chơi game.
+- **gRPC**: gọi hàm ở máy khác qua HTTP/2, với dữ liệu nhị phân có kiểu rõ ràng. Cách này hợp với các service nội bộ.
 
-App điện thoại đang tắt thì không giữ được kênh nào, phải dùng push notification của Apple hoặc Google.`, from(rfcs(9110, 'HTTP, ý nghĩa', 9111, 'cache', 9112, 'HTTP/1.1', 9113, 'HTTP/2', 9114, 'HTTP/3', 6455, 'WebSocket'), links('https://developer.mozilla.org/en-US/docs/Web/HTTP', 'MDN: HTTP'))],
+Khi app điện thoại đang tắt thì không giữ được kênh nào cả, nên phải dùng push notification của Apple hoặc Google.`, from(rfcs(9110, 'HTTP, ý nghĩa', 9111, 'cache', 9112, 'HTTP/1.1', 9113, 'HTTP/2', 9114, 'HTTP/3', 6455, 'WebSocket'), links('https://developer.mozilla.org/en-US/docs/Web/HTTP', 'MDN: HTTP'))],
       v: ['decide', { title: 'Chọn kênh nào?', nodes: {
         start: { q: 'Server có cần chủ động gửi tin không?', y: 'two', n: 'in' },
         two: { q: 'Client cũng gửi liên tục qua cùng kênh?', y: 'ws', n: 'sse' },
@@ -222,18 +214,18 @@ App điện thoại đang tắt thì không giữ được kênh nào, phải d�
     { q: 'Chuyển từ HTTP/1.1 lên HTTP/2, code API của bạn phải đổi gì?', a: ['Gần như không gì cả', 'Đổi mọi mã trạng thái', 'Bỏ hết header'], c: 0, w: 'Ý nghĩa giữ nguyên, chỉ cách chở khác đi.' }]
 },
 {
-  id: 'mat-ma', name: 'Mật mã vừa đủ dùng', sum: 'Bốn món nghề đứng sau HTTPS, VPN và SSH.',
+  id: 'mat-ma', name: 'Mật mã vừa đủ dùng', sum: 'Bốn công cụ đứng sau HTTPS, VPN và SSH.',
   steps: [
     { t: 'Hash: dấu vân tay của dữ liệu', s: 'Hash', g: 'k', d: [`
-**Hàm băm** (hash) biến dữ liệu dài bất kỳ thành một dãy ngắn cố định. Ba tính chất:
+**Hàm băm** (hash) biến dữ liệu dài bất kỳ thành một dãy ngắn có độ dài cố định. Nó có ba tính chất:
 
-- Cùng dữ liệu luôn ra cùng kết quả.
+- Cùng một dữ liệu thì luôn ra cùng kết quả.
 - Đổi một chữ là kết quả **khác hẳn**.
 - Có kết quả cũng không suy ngược ra được dữ liệu.
 
-Dùng để phát hiện sửa đổi: tải tệp về, tính lại hash, so với số ghi trên trang. **SHA-256** là hàm phổ biến nhất. MD5 và SHA-1 đã bị phá, đừng dùng cho bảo mật.
+Người ta dùng hash để phát hiện sửa đổi. Bạn tải tệp về, tính lại hash rồi so với số ghi trên trang. Hàm phổ biến nhất là **SHA-256**, còn MD5 và SHA-1 đã bị phá nên đừng dùng cho bảo mật.
 
-! Hash không phải là mã hoá. Mã hoá thì mở ra lại được bằng khoá. Hash thì không ai mở lại được, kể cả bạn.`],
+! Hash không phải là mã hoá. Dữ liệu mã hoá thì có khoá là mở lại được, còn hash thì không ai mở lại được, kể cả bạn.`],
       v: ['trace', { title: 'Đổi một chữ', code: python({ solo: 1, run: '6a3e237c Mua 2 bánh su\n68e65bcc Mua 3 bánh su' })`
 from hashlib import sha256
 
@@ -243,14 +235,11 @@ for text in ["Mua 2 bánh su", "Mua 3 bánh su"]:
         { l: [4], s: { in: 'Mua 2', out: '6a3e237c' }, o: '6a3e237c Mua 2 bánh su', n: '256 bit, ở đây chỉ in 8 chữ số hex đầu.' },
         { l: [4], s: { in: 'Mua 3', out: '68e65bcc' }, o: '68e65bcc Mua 3 bánh su', n: 'Chỉ đổi 2 thành 3 mà ra kết quả không giống chút nào.' }] }] },
     { t: 'Khoá chung: nhanh, nhưng đưa khoá thế nào?', s: 'Khoá đối xứng', g: 'k', d: [`
-**Mã hoá đối xứng**: hai bên dùng **cùng một khoá** để khoá và mở. Rất nhanh, CPU có sẵn lệnh riêng, nên mọi dữ liệu lớn đều mã hoá bằng cách này. Tên hay gặp: **AES-GCM** và **ChaCha20-Poly1305**.
+Với **mã hoá đối xứng**, hai bên dùng **cùng một khoá** để khoá và mở. Cách này rất nhanh vì CPU có sẵn lệnh riêng, nên mọi dữ liệu lớn đều được mã hoá như vậy. Hai tên hay gặp là **AES-GCM** và **ChaCha20-Poly1305**. Cả hai còn kèm một **thẻ xác thực**, nên ai sửa dù chỉ một bit dọc đường thì lúc mở ra sẽ báo lỗi ngay.
 
-~ Một ổ khoá, hai chìa giống hệt nhau. Khoá rất tốt, nhưng phải đưa được chìa thứ hai cho bên kia trước đã.
+~ Một ổ khoá có hai chìa giống hệt nhau. Khoá thì rất tốt, nhưng trước đó phải đưa được chìa thứ hai cho bên kia đã.
 
-Hai loại này còn kèm một **thẻ xác thực**: ai sửa một bit dọc đường thì mở ra báo lỗi ngay.
-
-Khó ở chỗ: làm sao đưa khoá cho nhau, khi mọi thứ bạn gửi đều có thể bị nghe lén? Hai bước sau giải quyết việc đó.`,
-      python({ title: 'Ý tưởng (đừng dùng thật)', solo: 1, run: 'khoá: 4a 0d 18 49\nmở: banh' })`
+Cái khó là làm sao đưa khoá cho nhau, khi mọi thứ bạn gửi đều có thể bị nghe lén. Hai bước sau sẽ giải quyết việc đó.`, python({ title: 'Ý tưởng (đừng dùng thật)', solo: 1, run: 'khoá: 4a 0d 18 49\nmở: banh' })`
 key = bytes([0x28, 0x6c, 0x76, 0x21])
 
 def flip(data):          # khoá và mở là cùng một phép
@@ -259,13 +248,13 @@ def flip(data):          # khoá và mở là cùng một phép
 secret = flip(b"banh")
 print("khoá:", secret.hex(" "))
 print("mở:", flip(secret).decode())`, `
-! Đừng bao giờ tự nghĩ ra cách mã hoá. Dùng thư viện đã được kiểm chứng, và dùng ở mức cao nhất có thể, như TLS.`] },
+! Đừng bao giờ tự nghĩ ra cách mã hoá. Bạn nên dùng thư viện đã được kiểm chứng, và dùng ở mức cao nhất có thể, như TLS.`] },
     { t: 'Diffie–Hellman: hẹn khoá giữa chỗ đông người', s: 'Diffie–Hellman', g: 'c', d: [`
-Hai người chưa từng gặp, nói chuyện trước mặt mọi người, mà cuối cùng có **chung một bí mật** không ai khác biết. Nghe vô lý nhưng làm được.
+Hai người chưa từng gặp, nói chuyện trước mặt mọi người, mà cuối cùng lại có **chung một bí mật** không ai khác biết. Nghe vô lý nhưng làm được.
 
-Mỗi bên giữ một số bí mật, gửi ra một số **tính từ nó**. Chiều xuôi dễ tính, chiều ngược thì cực khó khi số đủ lớn.
+Mỗi bên giữ một số bí mật và gửi ra một số **tính từ nó**. Tính xuôi thì dễ, còn tính ngược thì cực khó khi số đủ lớn.
 
-Ví dụ này dùng số nhỏ cho dễ thấy. Ngoài đời dùng đường cong elliptic, tên hay gặp là **X25519**. Mỗi kết nối sinh số bí mật mới rồi bỏ đi, nên sau này lộ khoá của server cũng **không giải mã được** các cuộc nói chuyện cũ. Tính chất này gọi là **forward secrecy**.`],
+Ví dụ ở đây dùng số nhỏ cho dễ thấy. Ngoài đời người ta dùng đường cong elliptic, tên hay gặp là **X25519**. Mỗi kết nối sinh ra số bí mật mới rồi bỏ đi, nên sau này dù có lộ khoá của server, kẻ xấu cũng **không giải mã được** các cuộc nói chuyện cũ. Tính chất này gọi là **forward secrecy**.`],
       v: ['trace', { title: 'Trộn hai bí mật', code: python({ solo: 1, run: 'gửi công khai: 8 19\nkhoá chung: 2 2' })`
 p, g = 23, 5            # ai cũng biết
 
@@ -281,14 +270,13 @@ print("khoá chung:", pow(B, khach, p), pow(A, tiem, p))`, frames: [
         { l: [5, 6, 7], s: { a: 6, b: 15, A: 8, B: 19 }, o: 'gửi công khai: 8 19', n: 'Gửi ra 8 và 19. Kẻ nghe lén thấy cả hai số này.' },
         { l: [9], s: { a: 6, b: 15, A: 8, B: 19, k: 2 }, o: 'khoá chung: 2 2', n: 'Mỗi bên lấy số của người kia trộn với bí mật của mình: **ra cùng một số**. Kẻ nghe lén chỉ có 8 và 19 thì không tính ra được (khi số đủ lớn).' }] }] },
     { t: 'Cặp khoá và chữ ký', s: 'Chữ ký số', g: 'c', d: [`
-Diffie–Hellman có một lỗ hổng: bạn hẹn khoá với ai đó, nhưng **có đúng là tiệm không**? Cần chữ ký.
+Diffie–Hellman có một lỗ hổng: bạn đã hẹn được khoá với ai đó, nhưng không biết **có đúng là tiệm không**. Vì vậy cần thêm chữ ký.
 
-Mỗi bên có một **cặp khoá**: khoá **riêng** giữ kín, khoá **công khai** đưa cho cả thế giới. Ký bằng khoá riêng, ai có khoá công khai cũng kiểm tra được, nhưng không ai giả được.
+Mỗi bên có một **cặp khoá**, trong đó khoá **riêng** giữ kín còn khoá **công khai** đưa cho cả thế giới. Khi bạn ký bằng khoá riêng, ai có khoá công khai cũng kiểm tra được, nhưng không ai giả được.
 
-~ Con dấu của tiệm: chỉ tiệm có con dấu, còn mẫu dấu thì dán ngoài cửa cho ai cũng so được.
+~ Giống như con dấu của tiệm. Chỉ tiệm có con dấu, còn mẫu dấu thì dán ngoài cửa cho ai cũng so được.
 
-Thử với «openssl»:`,
-      bash({ title: 'Ký và kiểm tra', solo: 1, run: 'Signature Verified Successfully\nSignature Verification Failure' })`
+Bạn thử với «openssl»:`, bash({ title: 'Ký và kiểm tra', solo: 1, run: 'Signature Verified Successfully\nSignature Verification Failure' })`
 cd "$(mktemp -d)"
 openssl genpkey -algorithm ed25519 -out rieng.pem
 openssl pkey -in rieng.pem -pubout -out congkhai.pem
@@ -302,7 +290,7 @@ check() { openssl pkeyutl -verify -rawin -pubin \
 check
 echo "20 bánh su" > don.txt     # ai đó sửa đơn
 check || true`, `
-Khoá SSH của bạn, chứng chỉ của trang web, và bản cập nhật của điện thoại đều dùng đúng ý này.`, from(links('https://csrc.nist.gov/pubs/fips/180-4/upd1/final', 'NIST FIPS 180-4 (SHA-2)'), rfcs(7748, 'X25519', 8032, 'chữ ký Ed25519', 5116, 'mã hoá có xác thực'))],
+Khoá SSH của bạn, chứng chỉ của trang web và bản cập nhật của điện thoại đều dùng đúng ý tưởng này.`, from(links('https://csrc.nist.gov/pubs/fips/180-4/upd1/final', 'NIST FIPS 180-4 (SHA-2)'), rfcs(7748, 'X25519', 8032, 'chữ ký Ed25519', 5116, 'mã hoá có xác thực'))],
       v: ['sorter', { title: 'Dùng khoá nào?', ask: 'Việc này dùng khoá riêng hay khoá công khai?', yes: 'Khoá riêng', no: 'Khoá công khai', items: [
         { txt: 'Tiệm ký xác nhận “tôi đúng là tiệm bánh”.', yes: true, why: 'Chỉ tiệm có khoá riêng nên chỉ tiệm ký được.' },
         { txt: 'Khách kiểm tra chữ ký của tiệm.', yes: false, why: 'Ai cũng kiểm được, vì ai cũng có khoá công khai.' },
@@ -318,13 +306,11 @@ Khoá SSH của bạn, chứng chỉ của trang web, và bản cập nhật c�
   id: 'tls', name: 'TLS và chứng chỉ', sum: 'Chữ S trong HTTPS: đúng người, không ai đọc được, không ai sửa được.',
   steps: [
     { t: 'Bắt tay TLS 1.3', s: 'Bắt tay TLS', g: 'c', d: [`
-Khách gửi số thẻ cho tiệm qua hàng chục thiết bị lạ. Cần chắc ba điều: đang nói chuyện với **đúng tiệm**, **không ai đọc được**, và **không ai sửa được**. Thiếu một điều là hai điều kia vô nghĩa.
+Khách gửi số thẻ cho tiệm qua hàng chục thiết bị lạ. Họ cần chắc ba điều: mình đang nói chuyện với **đúng tiệm**, **không ai đọc được**, và **không ai sửa được**. Thiếu một điều là hai điều kia vô nghĩa.
 
-**TLS** ghép bốn món của chương trước lại: Diffie–Hellman để có khoá chung, chữ ký để biết đúng người, mã hoá đối xứng để chở dữ liệu, hash để chống sửa.
+**TLS** ghép bốn công cụ của chương trước lại. Diffie–Hellman cho khoá chung, chữ ký xác nhận đúng người, mã hoá đối xứng chở dữ liệu, còn hash để phát hiện sửa đổi. Cả màn bắt tay chỉ tốn **1 RTT**, vì client đoán trước và gửi luôn phần khoá của mình ngay trong lời chào.
 
-Chỉ tốn **1 RTT** vì client đoán trước: gửi luôn phần khoá của mình ngay trong lời chào.
-
-Bản hiện hành là **RFC 9846** (tháng 7/2026), thay cho RFC 8446. Vẫn tên là TLS 1.3, chủ yếu sửa cho rõ và chặt hơn. Nhiều sách còn ghi số cũ. TLS 1.0 và 1.1 đã bị loại bỏ.`],
+Bản hiện hành là **RFC 9846** (tháng 7/2026), thay cho RFC 8446. Tên vẫn là TLS 1.3, nội dung chủ yếu được sửa cho rõ và chặt hơn, và nhiều sách còn ghi số cũ. TLS 1.0 và 1.1 thì đã bị loại bỏ.`],
       v: ['ladder', { title: 'Mở kết nối an toàn', cols: [['Khách', 'pc'], ['Tiệm', 'server']], rtt: [[0, 3, '1 RTT']], rows: [
         [0, 1, 'Client Hello + phần khoá', 'ask', 'Tôi biết các thuật toán này, muốn gặp «tiembanh.example», và đây là nửa Diffie–Hellman của tôi.', [['Người ngoài thấy', 'gần hết', 1]]],
         [1, 0, 'Server Hello + phần khoá', 'ans', 'Chọn thuật toán, gửi nửa còn lại. Từ đây hai bên có **khoá chung**.', [['Người ngoài thấy', 'hai nửa khoá']]],
@@ -332,22 +318,21 @@ Bản hiện hành là **RFC 9846** (tháng 7/2026), thay cho RFC 8446. Vẫn t�
         [0, 0, 'kiểm tra chứng chỉ', 'safe', 'Đúng tên? Còn hạn? Do ai đáng tin cấp? Sai một thứ là dừng.', [['Người ngoài thấy', 'dữ liệu đã mã hoá']]],
         [0, 1, 'Finished + GET /', 'data', 'Yêu cầu đầu tiên đi ngay cùng lời kết thúc bắt tay.', [['Người ngoài thấy', 'dữ liệu đã mã hoá']]]] }] },
     { t: 'Vì sao tin được chứng chỉ', s: 'Chuỗi tin cậy', g: 'c', d: [`
-**Chứng chỉ** là một tờ giấy ghi: “khoá công khai này thuộc về «tiembanh.example»”, có chữ ký của một tổ chức gọi là **CA**.
+**Chứng chỉ** là một tờ giấy ghi “khoá công khai này thuộc về «tiembanh.example»”, có chữ ký của một tổ chức gọi là **CA**.
 
-! Ổ khoá trên thanh địa chỉ chỉ nói bạn đang nói chuyện riêng với đúng tên miền đó. Nó **không** nói chủ của tên miền là người tốt. Trang lừa đảo cũng xin được chứng chỉ.
+~ Bạn tin một cuốn hộ chiếu vì tin cơ quan cấp nó, không phải vì quen người cầm.
 
-Máy bạn cài sẵn khoảng trăm **root CA**. Root không ký trực tiếp cho trang web mà ký cho **intermediate**, intermediate ký cho trang. Trình duyệt lần ngược chuỗi đó về tới một root nó biết.
+Máy bạn cài sẵn khoảng trăm **root CA**. Root không ký trực tiếp cho trang web mà ký cho **intermediate**, rồi intermediate mới ký cho trang. Trình duyệt lần ngược chuỗi đó cho tới khi gặp một root mà nó biết.
 
-Trước khi cấp, CA bắt bạn chứng minh mình điều khiển tên miền, ví dụ đặt một tệp hoặc một bản ghi DNS. **Let's Encrypt** cấp miễn phí và tự động.
+Trước khi cấp, CA bắt bạn chứng minh mình điều khiển tên miền, chẳng hạn bằng cách đặt một tệp hoặc một bản ghi DNS. **Let's Encrypt** cấp chứng chỉ miễn phí và tự động.
 
-~ Bạn tin hộ chiếu vì tin cơ quan cấp nó, không phải vì quen người cầm.`],
+! Ổ khoá trên thanh địa chỉ chỉ cho biết bạn đang nói chuyện riêng với đúng tên miền đó. Nó **không** cho biết chủ của tên miền là người tốt, vì trang lừa đảo cũng xin được chứng chỉ.`],
       v: ['tabs', { title: 'Lần theo chữ ký', tabs: [
         { name: 'Đủ chuỗi', s: { ok: [1, 1, 1] }, n: 'Trang ← intermediate ← root có sẵn trong máy. Tin được.' },
         { name: 'Thiếu intermediate', s: { ok: [1, 0, 1] }, n: 'Server quên gửi intermediate. Trình duyệt có khi tự tìm được nên **vẫn chạy**, nhưng curl và app di động thì báo lỗi. Rất hay gặp.' },
         { name: 'Tự ký', s: { ok: [1, 0, 0] }, n: 'Không dẫn tới root nào. Báo lỗi, trừ khi bạn tự cài CA của mình vào máy.' }] }] },
     { t: 'Lab: tự làm CA cho tiệm', s: 'Lab: CA của bạn', g: 'm', d: [`
-Lab này tạo một CA, cấp chứng chỉ cho «tiembanh.example», mở server TLS bằng Python rồi nối thử hai lần: một lần có tin CA đó, một lần không.`,
-      bash({ title: 'CA, chứng chỉ, server, client', solo: 1, run: 'tin CA: TLSv1.3\nkhông tin: CERTIFICATE_VERIFY_FAILED' })`
+Lab này tạo một CA, cấp chứng chỉ cho «tiembanh.example», mở server TLS bằng Python rồi nối thử hai lần, một lần có tin CA đó và một lần không.`, bash({ title: 'CA, chứng chỉ, server, client', solo: 1, run: 'tin CA: TLSv1.3\nkhông tin: CERTIFICATE_VERIFY_FAILED' })`
 cd "$(mktemp -d)"
 name=tiembanh.example
 openssl req -x509 -newkey ed25519 -noenc -days 30 \
@@ -384,32 +369,31 @@ print("tin CA:", visit("ca.pem"))
 print("không tin:", visit(None))
 HET
 python3 thu.py`, `
-Tên nằm ở **subjectAltName**. Trình duyệt không còn nhìn ô CN nữa, quên SAN là lỗi ngay.
+Tên miền nằm ở **subjectAltName**. Trình duyệt không còn nhìn ô CN nữa, nên quên SAN là lỗi ngay.
 
-! Khi gặp lỗi chứng chỉ, đừng tắt kiểm tra («verify=False», «curl -k»). Làm vậy là mở cửa cho đúng kẻ mà TLS sinh ra để chặn.`],
+! Khi gặp lỗi chứng chỉ, bạn đừng tắt kiểm tra («verify=False», «curl -k»). Làm vậy là mở cửa cho đúng kẻ mà TLS sinh ra để chặn.`],
       v: ['ladder', { title: 'Hai lần nối thử', cols: [['Client', 'pc'], ['Server', 'server']], modes: [
         { name: 'Có tin CA', rows: [[0, 1, 'Client Hello', 'ask', 'Xin gặp tiembanh.example.'], [1, 0, 'chứng chỉ, ký bởi CA tiệm', 'ans', 'Client có «ca.pem» nên kiểm được chữ ký.'], [0, 0, 'TLSv1.3', 'safe', 'Đúng tên, đúng CA, còn hạn.']] },
         { name: 'Không tin', rows: [[0, 1, 'Client Hello', 'ask', 'Xin gặp tiembanh.example.'], [1, 0, 'chứng chỉ, ký bởi CA tiệm', 'ans', 'Client chỉ có các root của hệ điều hành.'], [0, 1, 'unknown CA', 'bad', 'Không lần ra root nào quen. Client **tự ngắt** và ném lỗi.']] }] }] },
     { t: 'Những thứ đang thay đổi', s: 'Đang thay đổi', g: 't', d: [`
-TLS vài năm nay đổi khá nhanh. Bốn điều nên biết, cập nhật tới cuối 2026:
+Vài năm nay TLS đổi khá nhanh. Dưới đây là bốn điều bạn nên biết, cập nhật tới cuối 2026:
 
-- **Chứng chỉ ngày càng ngắn hạn.** Tối đa 200 ngày từ 15/3/2026, 100 ngày từ 15/3/2027, 47 ngày từ 15/3/2029. Gia hạn bằng tay là không kịp, phải **tự động** (giao thức ACME, công cụ certbot, Caddy).
-- **Chống máy tính lượng tử.** Khoá trao đổi kiểu mới ghép X25519 với **ML-KEM**. Kẻ xấu có thể ghi lại dữ liệu hôm nay chờ ngày giải mã, nên phải đổi sớm. Trình duyệt lớn và OpenSSL từ bản 3.5 đã bật sẵn.
-- **SNI lộ tên trang.** Trong Client Hello, tên miền vẫn đi trần, nhà mạng đọc được. **ECH** mã hoá phần này, đã thành chuẩn tháng 3/2026.
-- **mTLS**: cả client cũng đưa chứng chỉ. Hay dùng giữa các service trong công ty (chương 31).`, from(rfcs(9846, 'TLS 1.3', 9849, 'ECH', 8555, 'ACME', 5280, 'chứng chỉ X.509'), links('https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/', 'CA/Browser Forum: lịch rút ngắn thời hạn'))],
+- **Chứng chỉ ngày càng ngắn hạn.** Thời hạn tối đa là 200 ngày từ 15/3/2026, 100 ngày từ 15/3/2027, và 47 ngày từ 15/3/2029. Gia hạn bằng tay sẽ không kịp nên phải **tự động** (giao thức ACME, công cụ certbot, Caddy).
+- **Chống máy tính lượng tử.** Cách trao đổi khoá kiểu mới ghép X25519 với **ML-KEM**. Phải đổi sớm vì kẻ xấu có thể ghi lại dữ liệu hôm nay rồi chờ ngày giải mã được. Các trình duyệt lớn và OpenSSL từ bản 3.5 đã bật sẵn.
+- **SNI lộ tên trang.** Trong Client Hello, tên miền vẫn đi trần nên nhà mạng đọc được. **ECH** mã hoá phần này và đã thành chuẩn từ tháng 3/2026.
+- **mTLS** là khi cả client cũng đưa chứng chỉ. Kiểu này hay dùng giữa các service trong công ty (chương 31).`, from(rfcs(9846, 'TLS 1.3', 9849, 'ECH', 8555, 'ACME', 5280, 'chứng chỉ X.509'), links('https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/', 'CA/Browser Forum: lịch rút ngắn thời hạn'))],
       v: ['tabs', { title: 'Thời hạn tối đa của chứng chỉ', tabs: [
         { name: 'Trước 3/2026', s: { d: 398 }, n: '398 ngày: mỗi năm gia hạn một lần, nhiều nơi làm bằng tay.' },
         { name: 'Từ 3/2026', s: { d: 200 }, n: '200 ngày: ít nhất hai lần mỗi năm.' },
         { name: 'Từ 3/2027', s: { d: 100 }, n: '100 ngày: khoảng bốn lần mỗi năm.' },
         { name: 'Từ 3/2029', s: { d: 47 }, n: '47 ngày: gần như mỗi tháng. Không ai làm tay nổi.' }] }] },
     { t: 'Đọc lỗi chứng chỉ', s: 'Đọc lỗi', g: 'm', d: [`
-Lỗi chứng chỉ gần như luôn thuộc một trong bốn nhóm. Xem chứng chỉ mà server thật sự đưa ra:`,
-      bash({ title: 'Terminal', real: 'cần Internet' })`
+Lỗi chứng chỉ gần như luôn thuộc một trong bốn nhóm. Trước hết, bạn xem chứng chỉ mà server thật sự đưa ra:`, bash({ title: 'Terminal', real: 'cần Internet' })`
 openssl s_client -connect example.com:443 \
   -servername example.com < /dev/null 2> /dev/null \
   | openssl x509 -noout -subject -issuer -dates \
-      -ext subjectAltName`,
-      grid('Lỗi|Nguyên nhân|Sửa', [
+      -ext subjectAltName`, `
+Rồi so lỗi gặp phải với bảng này:`, grid('Lỗi|Nguyên nhân|Sửa', [
         ['expired', 'Hết hạn, tự động gia hạn đã hỏng', 'Sửa bộ gia hạn, đặt cảnh báo trước 14 ngày'],
         ['name mismatch', 'Tên bạn gõ không có trong SAN', 'Cấp lại với đủ tên, kể cả www'],
         ['unable to get local issuer', 'Thiếu intermediate', 'Cấu hình server gửi cả chuỗi (fullchain)'],
@@ -433,15 +417,16 @@ openssl s_client -connect example.com:443 \
     { q: 'Khách nhận tin nhắn dẫn tới «tiembanh-khuyenmai.example», có HTTPS đàng hoàng. An toàn chưa?', a: ['An toàn, vì có chứng chỉ', 'Chưa chắc. Chứng chỉ chỉ xác nhận tên miền đó, không xác nhận đó là tiệm bánh', 'Không, vì HTTPS bị phá rồi'], c: 1, w: 'Ai mua tên miền cũng xin được chứng chỉ cho nó. Phải nhìn kỹ **tên miền**, không nhìn ổ khoá.' }]
 },
 {
-  id: 'mo-trang-web', name: 'Mở một trang web', sum: 'Ghép mọi chương trước lại, và đo xem chậm ở đâu.',
+  id: 'mo-trang-web', name: 'Mở một trang web', sum: 'Ghép mọi chương trước lại, rồi đo xem trang chậm ở đâu.',
   steps: [
     { t: 'Từ lúc gõ Enter', s: 'Từ lúc gõ Enter', g: 'c', d: [`
-Bạn gõ «https://tiembanh.example» rồi Enter. Giờ bạn đã đủ kiến thức để giải thích **từng bước**.
+Bạn gõ «https://tiembanh.example» rồi nhấn Enter. Tới đây bạn đã đủ kiến thức để giải thích **từng bước** xảy ra sau đó.
 
-Đây cũng là câu hỏi phỏng vấn kinh điển. Trả lời tốt là nói được mỗi bước **để làm gì**, và nếu hỏng thì thấy triệu chứng gì.
+Đây cũng là câu hỏi phỏng vấn kinh điển. Người trả lời tốt nói được mỗi bước **để làm gì**, và nếu bước đó hỏng thì thấy triệu chứng gì.
 
-Để ý một điều khi xem hình: phần lớn thời gian không phải là tải dữ liệu, mà là **chờ một lượt đi về**, hết lần này tới lần khác.`,
-      `<p>Muốn ôn lại: ${chap(24, 'dns-1')} DNS, ${chap(16, 'bang-dinh-tuyen-1')} định tuyến, ${chap(7, 'arp-1')} ARP, ${chap(14, 'nat-1')} NAT, ${chap(20, 'ket-noi-tcp-2')} TCP, ${chap(27, 'tls-1')} TLS, ${chap(25, 'http-1')} HTTP.</p>`],
+Khi xem hình, bạn sẽ thấy phần lớn thời gian không phải để tải dữ liệu, mà là **chờ một lượt đi về**, hết lần này tới lần khác.
+
+<p>Muốn ôn lại: ${chap(24, 'dns-1')} DNS, ${chap(16, 'bang-dinh-tuyen-1')} định tuyến, ${chap(7, 'arp-1')} ARP, ${chap(14, 'nat-1')} NAT, ${chap(20, 'ket-noi-tcp-2')} TCP, ${chap(27, 'tls-1')} TLS, ${chap(25, 'http-1')} HTTP.</p>`],
       v: ['net', { title: 'Đi từ đầu tới cuối, RTT 40 ms', size: [96, 76], nodes: { a: [-220, 56, 'pc', 'Máy bạn'], r: [-92, -20, 'router', 'Router'], d: [36, -110, 'db', 'Resolver'], i: [58, 60, 'cloud', 'Internet'], w: [206, -26, 'server', 'Web server'] }, links: ['a-r', 'r-d', 'r-i', 'i-w'], frames: [
         { p: [['r>d', 'tên này ở đâu?', 'ask']], hot: 'd', run: ['a-r', 'r-d'], n: '**DNS**: hỏi ra 203.0.113.10. Có sẵn trong cache thì bước này gần như bằng 0.', kv: [['Tới lúc này', '20 ms', 1]] },
         { p: [['a', 'router ở đâu?', 'plain']], hot: 'a r', n: '**Định tuyến và ARP**: đích ở mạng khác nên gửi cho gateway. MAC của gateway thường đã có sẵn.', kv: [['Tới lúc này', '20 ms']] },
@@ -451,8 +436,7 @@ Bạn gõ «https://tiembanh.example» rồi Enter. Giờ bạn đã đủ kiế
         { p: [['i>w', 'GET /', 'data']], hot: 'w', run: ['a-r', 'r-i', 'i-w'], n: '**HTTP**: gửi yêu cầu, server nghĩ 50 ms rồi trả HTML. Thêm 1 RTT.', kv: [['Tới lúc này', '190 ms', 1]] },
         { hot: 'a', tag: { a: ['trang hiện ra', 'fin'] }, n: '**Trình duyệt** đọc HTML, thấy cần CSS, ảnh, JavaScript thì tải tiếp, thường trên cùng kết nối.', kv: [['Tới lúc này', '190 ms, rồi tới ảnh và CSS']] }] }] },
     { t: 'Đo từng bước bằng curl', s: 'Đo bằng curl', g: 'm', d: [`
-«curl» in ra được mốc thời gian của từng bước:`,
-      bash({ title: 'Terminal', real: 'cần Internet' })`
+Lệnh «curl» in ra được mốc thời gian của từng bước:`, bash({ title: 'Terminal', real: 'cần Internet' })`
 curl -so /dev/null https://example.com -w '
 dns   %{time_namelookup}
 tcp   %{time_connect}
@@ -460,28 +444,26 @@ tls   %{time_appconnect}
 ttfb  %{time_starttransfer}
 total %{time_total}
 '`, `
-! Các số này **cộng dồn** từ lúc bắt đầu. Muốn biết riêng từng bước phải lấy số sau trừ số trước.`,
-      python({ title: 'Trừ ra từng bước', solo: 1, run: 'dns      20 ms\ntcp      40 ms\ntls      42 ms\nserver  388 ms\ntải      30 ms' })`
+! Các số này **cộng dồn** từ lúc bắt đầu. Muốn biết riêng từng bước, bạn phải lấy số sau trừ số trước.`, python({ title: 'Trừ ra từng bước', solo: 1, run: 'dns      20 ms\ntcp      40 ms\ntls      42 ms\nserver  388 ms\ntải      30 ms' })`
 marks = {"dns": 0.020, "tcp": 0.060, "tls": 0.102,
          "server": 0.490, "tải": 0.520}
 before = 0
 for name, at in marks.items():
     print(f"{name:7}{(at - before) * 1000:4.0f} ms")
     before = at`, `
-Ở đây «tcp» cho biết RTT là 40 ms. Bước «server» tốn 388 ms, trừ một RTT còn khoảng 350 ms: server nghĩ quá lâu. Mua mạng nhanh hơn không giúp được gì.`],
+Ở đây «tcp» cho biết RTT là 40 ms. Bước «server» tốn 388 ms, trừ một RTT còn khoảng 350 ms, tức là server xử lý quá lâu. Trong trường hợp này, mua mạng nhanh hơn cũng không giúp được gì.`],
       v: ['timeline', { title: 'Ba trang, ba chỗ chậm (1 nhịp là 100 ms)', unit: 'nhịp', keys: { run: 'DNS', other: 'TCP và TLS', block: 'Server nghĩ', wait: 'Tải về' }, modes: [
         { name: 'Server chậm', lanes: [{ n: 'Trang A', segs: [[0, .4, '', 'run'], [.4, .8, '', 'other'], [1.2, 5, 'server nghĩ', 'block'], [6.2, .5, '', 'wait']] }], note: 'Xem code và cơ sở dữ liệu ở server.' },
         { name: 'Server ở xa', lanes: [{ n: 'Trang B', segs: [[0, .4, '', 'run'], [.4, 4.4, 'TCP và TLS', 'other'], [4.8, 2.2, '', 'block'], [7, .4, '', 'wait']] }], note: 'Mỗi lượt đi về tốn 220 ms. Đặt CDN gần người dùng.' },
         { name: 'Trang nặng', lanes: [{ n: 'Trang C', segs: [[0, .4, '', 'run'], [.4, .8, '', 'other'], [1.2, .8, '', 'block'], [2, 6, 'tải về', 'wait']] }], note: 'Nén ảnh, bớt JavaScript.' }] }] },
     { t: 'Làm cho nhanh hơn', s: 'Làm nhanh hơn', g: 'm', d: [`
-Biết chậm ở đâu thì mới biết sửa gì. Mỗi cách bên dưới chỉ giúp **một** bước:`,
-      grid('Chậm ở|Cách làm', [
+Phải biết chậm ở đâu thì mới biết nên sửa gì, vì mỗi cách bên dưới chỉ giúp được **một** bước:`, grid('Chậm ở|Cách làm', [
         ['DNS', 'TTL hợp lý, nhà cung cấp DNS có mặt nhiều nơi'],
         ['TCP, TLS', 'Dùng lại kết nối, HTTP/3, đưa server lại gần bằng CDN'],
         ['Server nghĩ', 'Cache kết quả, sửa câu truy vấn chậm'],
         ['Tải về', 'Nén ảnh, bật nén Brotli, bớt JavaScript'],
         ['Tải thừa', 'Cache-Control và ETag để lần sau khỏi tải']]), `
-Trong code, lỗi phổ biến nhất là **mở kết nối mới cho mỗi yêu cầu**. Ba lượt đi về lặp lại mỗi lần. Hãy tạo một client dùng chung và giữ nó suốt đời chương trình.`, from(links('https://curl.se/docs/manpage.html#-w', 'curl: --write-out', 'https://web.dev/articles/ttfb', 'web.dev: TTFB'))],
+Trong code, lỗi phổ biến nhất là **mở kết nối mới cho mỗi yêu cầu**, nên lần nào cũng tốn lại ba lượt đi về. Bạn nên tạo một client dùng chung và giữ nó suốt đời chương trình.`, from(links('https://curl.se/docs/manpage.html#-w', 'curl: --write-out', 'https://web.dev/articles/ttfb', 'web.dev: TTFB'))],
       v: ['sorter', { title: 'Có đáng làm không?', ask: 'Trang chậm vì server nghĩ 800 ms. Cách này có giúp?', yes: 'Có', no: 'Không đáng kể', items: [
         { txt: 'Thêm chỉ mục cho câu truy vấn chậm.', yes: true, why: 'Sửa đúng chỗ.' },
         { txt: 'Nâng gói Internet từ 100 lên 500 Mbps.', yes: false, why: 'Bước tải về vốn chỉ mất vài chục ms.' },
