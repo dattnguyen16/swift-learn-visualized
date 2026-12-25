@@ -14,6 +14,9 @@ export default {
   c: native('main.c', ['gcc', '--version'], 'gcc', '-std=c17', '-Wall', '-pthread'),
   cpp: native('main.cpp', ['g++', '--version'], 'g++', '-std=c++20', '-Wall', '-pthread'),
   java: { file: 'Main.java', version: ['javac', '-version'], build: ['javac', '-d', 'DIR', 'DIR/Main.java'], run: ['java', '-cp', 'DIR', 'Main'] },
-  bash: { file: 'main.sh', version: ['bash', '--version'], run: ['bash', 'DIR/main.sh'] },
+  // nft -c chỉ kiểm tra cú pháp, không nạp luật
+  nft: { file: 'main.nft', version: ['nft', '--version'], run: ['sudo', 'nft', '-c', '-f', 'DIR/main.nft'] },
+  cisco: { file: 'main.txt', version: ['node', '--version'], cannot: () => 'lệnh Cisco, cần Packet Tracer hoặc thiết bị thật' },
+  bash: { cannot: s => /\bsudo\b/.test(s) && process.platform !== 'linux' ? 'lab cần Linux' : '', file: 'main.sh', version: ['bash', '--version'], run: ['bash', 'DIR/main.sh'] },
   sql: { file: 'main.sql', version: ['python3', '-c', 'import sqlite3; print(sqlite3.sqlite_version)'], run: ['python3', path.join(import.meta.dirname, 'sqlite.py'), 'DIR/main.sql'] }
 };

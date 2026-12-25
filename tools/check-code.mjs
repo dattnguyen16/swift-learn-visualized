@@ -2,7 +2,7 @@
 //   node tools/check-code.mjs <mã khoá>              cả khoá
 //   node tools/check-code.mjs <mã khoá> --only 13    chỉ chương 13
 //   node tools/check-code.mjs <mã khoá> --alt        trong môi trường thứ hai của ngôn ngữ, ví dụ dự án app mới với Swift
-// Đặt JOBS để giới hạn số đoạn chạy cùng lúc.
+// Đặt JOBS để giới hạn số đoạn chạy cùng lúc. Đoạn có real: 'lý do' chỉ chạy khi đặt REAL=1, vì cần Internet hoặc nhân Linux đủ tính năng.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -49,7 +49,7 @@ async function run(s, fullCode, dir) {
 
 async function check(s, fullCode, dir) {
   const name = `${s.at || '?'}: ${s.title || s.code.trim().split('\n').find(l => !/^(\/\/|#|import|@)/.test(l)) || s.code.split('\n')[0]}`, v = await versionOf(s.lang);
-  const why = s.log ? 'là nhật ký' : s.skip || RUNNERS[s.lang]?.cannot?.(fullCode(s)) || (!RUNNERS[s.lang] ? `chưa có cách chạy ${s.lang}, xem tools/langs` : !v ? `máy này không có ${s.lang}` : s.min && older(v, s.min) ? `cần ${s.lang} ${s.min}` : alt && !RUNNERS[s.lang].alt ? `${s.lang} không có môi trường thứ hai` : '');
+  const why = s.log ? 'là nhật ký' : s.skip || s.real && !process.env.REAL && `${s.real}, đặt REAL=1 để chạy` || RUNNERS[s.lang]?.cannot?.(fullCode(s)) || (!RUNNERS[s.lang] ? `chưa có cách chạy ${s.lang}, xem tools/langs` : !v ? `máy này không có ${s.lang}` : s.min && older(v, s.min) ? `cần ${s.lang} ${s.min}` : alt && !RUNNERS[s.lang].alt ? `${s.lang} không có môi trường thứ hai` : '');
   if (why) return { kind: 'bỏ qua', text: `BỎ QUA ${name} (${why})` };
   const { no, warn } = await run(s, fullCode, dir);
   // có alt thì ở môi trường thứ hai phải khác thật
@@ -57,12 +57,12 @@ async function check(s, fullCode, dir) {
   return { kind: ok ? 'đạt' : 'hỏng', text: `${ok ? 'ĐẠT ' : 'HỎNG'} ${name}${!ok ? '\n  ' + (no || 'có nhãn alt mà vẫn chạy y như cũ') : alt && s.alt ? '\n  khác: ' + first.replace(/^.*error: /, '') : ''}${warn.map(w => '\n  ' + w).join('')}` };
 }
 
-// busy: những đoạn ghi cùng một tệp dữ liệu (như đề và lời giải của một bài tập) phải chạy lần lượt
+// busy: những đoạn ghi cùng một tệp dữ liệu (như đề và lời giải của một bài tập), và các lab dùng sudo, phải chạy lần lượt
 let broken = 0;
 for (const id of ids.length ? ids : IDS) {
   const { SNIPPETS, fullCode } = loadCourse(id), results = [], busy = new Map(), list = SNIPPETS.filter(s => !only || new RegExp(`^${only}[. ]`).test(s.at)); let next = 0;
   await Promise.all(Array.from({ length: +process.env.JOBS || Math.max(1, os.availableParallelism() - 1) }, async () => {
-    while (next < list.length) { const i = next++; const s = list[i], file = s.code.match(/newStore\("([^"]+)"/)?.[1] || i, before = busy.get(file);
+    while (next < list.length) { const i = next++; const s = list[i], file = s.lang === 'bash' && /\bsudo\b/.test(s.code) ? 'lab' : s.code.match(/newStore\("([^"]+)"/)?.[1] || i, before = busy.get(file);
       const job = (async () => { await before; return check(s, fullCode, `${out}/${id}-${i}`); })(); busy.set(file, job); results[i] = await job; }
   }));
   results.forEach(r => console.log(r.text));

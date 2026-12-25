@@ -1,0 +1,32 @@
+# Chạy thử code của một khoá trên máy Linux thật, có Internet và nhân đủ tính năng: độ trễ giả, VLAN, WireGuard.
+# Chỉ chạy khi có người bấm Run workflow, hoặc khi chính tệp này đổi.
+name: Chạy thử code trên Linux
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: Tham số cho tools/check-code.mjs, ví dụ "networking --only 8"
+        default: networking
+  push:
+    paths: ['.github/workflows/linux.yml']
+permissions:
+  contents: read
+jobs:
+  code:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ARGS: ${{ inputs.args || 'networking' }}
+      REAL: 1
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - name: Cài công cụ mạng
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q iproute2 nftables tcpdump dnsutils iputils-ping traceroute wireguard-tools linux-modules-extra-$(uname -r)
+          for m in sch_netem wireguard 8021q bridge vxlan; do sudo modprobe $m || echo "không có $m"; done
+      - name: Chạy thử
+        run: node tools/check-code.mjs $ARGS
