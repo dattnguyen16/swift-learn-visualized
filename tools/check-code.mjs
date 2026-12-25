@@ -57,11 +57,13 @@ async function check(s, fullCode, dir) {
   return { kind: ok ? 'đạt' : 'hỏng', text: `${ok ? 'ĐẠT ' : 'HỎNG'} ${name}${!ok ? '\n  ' + (no || 'có nhãn alt mà vẫn chạy y như cũ') : alt && s.alt ? '\n  khác: ' + first.replace(/^.*error: /, '') : ''}${warn.map(w => '\n  ' + w).join('')}` };
 }
 
+// busy: những đoạn ghi cùng một tệp dữ liệu (như đề và lời giải của một bài tập) phải chạy lần lượt
 let broken = 0;
 for (const id of ids.length ? ids : IDS) {
-  const { SNIPPETS, fullCode } = loadCourse(id), results = [], list = SNIPPETS.filter(s => !only || new RegExp(`^${only}[. ]`).test(s.at)); let next = 0;
+  const { SNIPPETS, fullCode } = loadCourse(id), results = [], busy = new Map(), list = SNIPPETS.filter(s => !only || new RegExp(`^${only}[. ]`).test(s.at)); let next = 0;
   await Promise.all(Array.from({ length: +process.env.JOBS || Math.max(1, os.availableParallelism() - 1) }, async () => {
-    while (next < list.length) { const i = next++; results[i] = await check(list[i], fullCode, `${out}/${id}-${i}`); }
+    while (next < list.length) { const i = next++; const s = list[i], file = s.code.match(/newStore\("([^"]+)"/)?.[1] || i, before = busy.get(file);
+      const job = (async () => { await before; return check(s, fullCode, `${out}/${id}-${i}`); })(); busy.set(file, job); results[i] = await job; }
   }));
   results.forEach(r => console.log(r.text));
   const count = k => results.filter(r => r.kind === k).length, used = (await Promise.all([...new Set(list.map(s => s.lang))].map(async l => `${l} ${await versionOf(l) || 'không có'}`))).join(', ');
