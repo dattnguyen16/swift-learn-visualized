@@ -25,6 +25,10 @@ tools/                     tạo khoá và kiểm tra
 - Chương 0 nói rõ cần biết gì trước và cho người học tự thử. Không dùng khái niệm nào trước khi dạy nó.
 - Mỗi bước một ý, kèm một hình. Bước nào phải giải thích nhiều hơn một ý thì tách đôi.
 - Ví dụ lấy từ một chỗ quen thuộc ngoài đời và giữ nguyên suốt khoá.
+- Mỗi khái niệm mở đầu bằng **vấn đề** nó giải quyết, rồi mới tới cú pháp. Khoá `swift-concurrency` là mẫu để so.
+- Nói **bên dưới xảy ra chuyện gì**, gọi tên hiểu nhầm hay gặp và nói thẳng vì sao sai (`! `). Có hai thứ gần giống nhau thì so sánh và cho một quy tắc chọn.
+- Khoảng một phần ba số bước có ví dụ đời thường (`~ `). Bước nào chỉ có bảng hay danh sách thì thêm một câu nói bảng đó giúp trả lời câu hỏi gì.
+- Câu ôn thiên về tình huống (“app bị thế này, vì sao?”) hơn là hỏi định nghĩa. Đáp án sai phải là thứ người mới dễ tin, `w` giải thích thêm một ý mới.
 - Code phải chạy được trong dự án mặc định của người học, nói rõ cách tạo dự án đó ở chương 0 hoặc trong `howto`. Nếu có hai kiểu dự án phổ biến thì kiểm tra cả hai và ghi khác biệt vào `alt`.
 - Nút Sao chép đưa ra code dán vào tệp trống là chạy. Kiểu và hàm phụ đặt trong `prelude.js`, khung tự ghép đúng những gì cần.
 - Chương nào cũng có câu ôn và bài tập (từ Khởi động tới Khó), trừ chương 0 và chương tra cứu. Bài tập có gợi ý, lời giải và lý do.
