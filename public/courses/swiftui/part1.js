@@ -259,8 +259,8 @@ struct ContentView: View {
 }`, frames: [
         { l: [7], s: { p: '300 × 60' }, n: '«.frame» đề nghị cho «HStack» đúng 300 × 60.' },
         { l: [3], s: { p: '300 × 60', t: '?', c: '?' }, n: '«HStack» có hai con. Nó hỏi con **kém linh hoạt nhất** trước, ở đây là «Text».' },
-        { l: [4], s: { p: '300 × 60', t: '65 × 20', c: '?' }, n: '«Text» chỉ lấy vừa đủ chữ, khoảng 65 × 20.' },
-        { l: [5], s: { p: '300 × 60', t: '65 × 20', c: '235 × 60' }, n: 'Phần còn lại dành cho «Color». Nó lấy hết.' }] }] },
+        { l: [4], s: { p: '300 × 60', t: '63 × 22', c: '?' }, n: '«Text» chỉ lấy vừa đủ chữ, khoảng 63 × 22.' },
+        { l: [5], s: { p: '300 × 60', t: '63 × 22', c: '237 × 60' }, n: 'Phần còn lại dành cho «Color». Nó lấy hết.' }] }] },
     { t: 'Spacer đẩy ra xa', s: 'Spacer', g: 'm', d: [`
 **Spacer** là khoảng trống co giãn: nó lấy hết chỗ thừa, đẩy những thứ hai bên ra xa nhau.`],
       v: turns('Spacer đặt ở đâu?', 'mid', x => ui`
