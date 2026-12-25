@@ -129,6 +129,7 @@ aside>.ic{width:28px;height:28px;padding:5px;border-radius:8px;background:var(--
 .code .c{color:#ab998d;font-style:italic}.code .s{color:#c5d8a3}.code .a{color:#f3bd8f}.code .k{color:#f2a27a}.code .t{color:#a5cfd8}.code .n{color:#f1cf8c}.code .f{color:#bcd3ea}
 /* dòng dài xuống dòng, phần xuống dòng thụt thêm 4 chữ so với đầu dòng */
 .ln{--w:calc(var(--i)*1ch + 4ch);display:block;margin:0 calc(var(--p)*-1);padding:0 var(--p) 0 calc(var(--w) + var(--p));text-indent:calc(var(--w)*-1);min-height:1.62em;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:640px){.ln{--w:calc(var(--i)*.5ch + 2ch)}.in{font-size:50%}}   /* điện thoại: thụt vào còn một nửa để đỡ phải xuống dòng */
 .ln.on{background:#f2a27a30;box-shadow:inset 3px 0 #f2a27a}.ln.on .c{color:#cbbcb0}
 .out,.app{margin:0;padding:8px var(--p);border-top:1px solid #ffffff1c;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;white-space:pre-wrap}.out b{color:#b8a598;font-weight:500}
 .app{background:#f3d9a4;color:#33240a;border:0;white-space:normal}.app code{background:#fff7;padding:.08em .3em}

@@ -10,6 +10,7 @@ Học tại: https://swift-learn-visualized.dattnguyen16.workers.dev
 | --- | --- | --- |
 | [Swift từ gốc](public/courses/swift) | Toàn bộ phần hướng dẫn trong sách Swift của Apple, Swift 6.4, 31 chương | Đã biết một ngôn ngữ khác |
 | [Swift Concurrency](public/courses/swift-concurrency) | Từ `async/await` tới Swift 6, 23 chương | Đã viết Swift cơ bản |
+| [SwiftUI từ gốc](public/courses/swiftui) | Từ một dòng `Text` tới app nhiều màn hình, có ảnh chụp từ iPhone giả lập, iOS 27, 29 chương | Swift cơ bản |
 | [SwiftData từ gốc](public/courses/swiftdata) | Từ `@Model` và `@Query` tới chuyển đổi dữ liệu, chạy nền và iCloud, iOS 27, 27 chương | Swift cơ bản và từng dựng một màn hình SwiftUI |
 
 ## Thêm khoá mới

@@ -13,7 +13,7 @@ const args = process.argv.slice(2), opt = k => args.includes(k) ? args[args.inde
 const ids = args.filter((a, i) => a[0] !== '-' && !/^--/.test(args[i - 1] || '')), list = ids.length ? ids : IDS;
 if (shot) fs.mkdirSync(shot, { recursive: true });
 
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
 const server = http.createServer((q, r) => {
   let f = path.join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html';
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(f)] || 'text/plain' }); r.end(d); });

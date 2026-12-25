@@ -47,7 +47,7 @@ const cut = s => s.replace(/(\w_)(?=\w)/g, '$1<wbr>').replace(/\w{18,}/g, w => w
 // mỗi dòng là một khối: dòng dài thì xuống dòng và thụt vào, không bao giờ bị cắt. n là đoạn code, hoặc một chuỗi viết bằng ngôn ngữ chính của khoá
 const codeLines = n => {
   const { code, lang, log } = typeof n === 'string' ? { code: n } : n, raw = code.split('\n');
-  return (log ? esc(code) : highlight(code, lang)).split('\n').map((l, i) => `<span class="ln" style="--i:${raw[i].search(/\S|$/)}">${cut(l) || ' '}</span>`).join('');
+  return (log ? esc(code) : highlight(code, lang)).split('\n').map((l, i) => `<span class="ln" style="--i:${raw[i].search(/\S|$/)}">${cut(l).replace(/^ +/, '<span class="in">$&</span>') || ' '}</span>`).join('');
 };
 
 /* Phần minh hoạ: các kiểu và hàm phụ khai báo một lần trong prelude.js của khoá, mỗi khối cách nhau một dòng trống.

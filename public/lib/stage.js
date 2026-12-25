@@ -47,7 +47,12 @@ const shotBox = (n, crop = 'mid') => { const h = CROP[crop][1] + 40, w = Math.ma
 /* Đổi một chỗ trong code, xem màn hình đổi theo. tabs: [{ name, n: giải thích, code: đoạn đầy đủ, shot }] */
 VIZ.shots = (el, c) => {
   const paint = live(lay(el, c, bar(pick('m', c.tabs.map(t => t.name))) + NOTE), shotBox(1, c.crop));
-  const show = i => { press(el, 'm', i); paint(shotOf([c.tabs[i].shot], c.crop)); $(el, '.note').innerHTML = inline(c.tabs[i].n); };
+  // code của nút đang chọn nằm cuối bài, trên dòng nguồn; tô những dòng khác nhau giữa các nút
+  const all = c.tabs.map(t => t.code.code.split('\n')), same = f => { let k = 0; while (all.every(x => f(x, k) !== undefined && f(x, k) === f(all[0], k))) k++; return k; };
+  const head = same((x, k) => x[k]), tail = Math.min(same((x, k) => x[x.length - 1 - k]), ...all.map(x => x.length - head)), fig = document.createElement('div');
+  const text = document.querySelector('.step .text'), last = text?.lastElementChild; if (text) last?.textContent.startsWith('Nguồn:') ? last.before(fig) : text.append(fig);
+  const show = i => { press(el, 'm', i); paint(shotOf([c.tabs[i].shot], c.crop)); $(el, '.note').innerHTML = inline(c.tabs[i].n);
+    fig.innerHTML = renderCode(c.tabs[i].code); fig.querySelectorAll('.ln').forEach((x, k) => x.classList.toggle('on', k >= head && k < all[i].length - tail)); };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => show(+b.dataset.m));
   c.tabs.forEach(t => { if (typeof Image !== 'undefined') new Image().src = `shots/${t.shot}.webp`; });   // nạp sẵn để bấm là đổi ngay
   show(0);

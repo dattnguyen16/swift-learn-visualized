@@ -51,7 +51,17 @@ node tools/check-ui.mjs <mã> --shot <thư mục nháp>
 
 Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.
 
-SwiftData, SwiftUI và WidgetKit chỉ có trên máy Apple, nên trên Linux những đoạn đó bị bỏ qua. Chạy chúng trên macOS bằng GitHub Actions: tab **Actions → Chạy thử code trên macOS → Run workflow**, hoặc gọi `POST /repos/{owner}/{repo}/actions/workflows/mac.yml/dispatches` với `inputs.args` là tham số của `check-code.mjs` (ví dụ `swiftdata --alt`). `inputs.files` nhận tệp chưa commit (tar.gz mã hoá base64, dưới 64 KB). Hàng đợi máy macOS có khi mất hơn 10 phút, nên gom việc vào ít lần chạy.
+SwiftData, SwiftUI và WidgetKit chỉ có trên máy Apple, nên trên Linux những đoạn đó bị bỏ qua. Chạy chúng trên macOS bằng GitHub Actions: tab **Actions → Chạy thử code trên macOS → Run workflow**, hoặc gọi `POST /repos/{owner}/{repo}/actions/workflows/mac.yml/dispatches` với `inputs.args` là tham số của `check-code.mjs` (ví dụ `swiftdata --alt`). Đoạn có `lib: 1` được biên dịch với SDK iPhone. `inputs.files` nhận tệp chưa commit (tar.gz mã hoá base64, dưới 64 KB). Hàng đợi máy macOS có khi mất hơn 10 phút, nên gom việc vào ít lần chạy.
+
+### Ảnh chụp màn hình thật cho SwiftUI
+
+Đoạn code có `shot: 1` (hoặc viết bằng `ui` như khoá `swiftui`) phải có View chính tên `ContentView`. `tools/shots.mjs` chạy từng đoạn trên iPhone giả lập và chụp lại, ảnh nằm ở `courses/<mã>/shots/<mã chương>-<bước>.webp`.
+
+1. Chạy workflow ở trên với `tools/shots.mjs <mã>`. Thêm `--part 1/3` để chia cho nhiều máy, `--only '^bo-cuc'` để chụp lại vài ảnh. Code phải được đẩy lên nhánh trước.
+2. Lưu nhật ký của lần chạy rồi `node tools/shots.mjs <mã> --save <nhật ký>`.
+3. Xem từng ảnh xem có đúng với lời trong bài không. Sửa code thì chụp lại.
+
+Bước không có `v` thì tự lấy ảnh làm hình. Muốn so vài biến thể thì dùng `v: turns('Tên', 'mid', x => ui`…${x}…`, [['nút', 'chỗ thay vào code', 'giải thích'], …])`. Phần màn hình được cắt: `mid`, `top`, `low`, `full` (`crop` của bước hoặc của đoạn code). Cuối tệp của phần cuối cùng phải gọi `shotScenes()`, xem `courses/swiftui/part5.js`.
 
 ## Các tệp của một khoá
 
