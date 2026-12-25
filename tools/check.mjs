@@ -51,6 +51,7 @@ for (const id of pick.length ? pick : IDS) {
         const lines = v.code.code.split('\n').length;
         v.frames.forEach((f, i) => { if (f.l.some(l => l < 1 || l > lines)) say(w, `khung ${i + 1} tô dòng ${f.l}, đoạn code chỉ có ${lines} dòng`); if (!f.n) say(w, `khung ${i + 1} thiếu lời giải thích n`); draw(`${w} khung ${i + 1}`, () => SCENES[key](f.s, k => i > 0 && v.frames[i - 1].s?.[k] !== f.s?.[k], i)); });
       }
+      if (v.tabs) { if (!SCENES[key]?.vb) return say(w, `mô phỏng ${name} cần SCENES['${key}'] và SCENES['${key}'].vb`); v.tabs.forEach((x, i) => { if (!x.n) say(w, `trường hợp ${i + 1} thiếu lời giải thích n`); draw(`${w} trường hợp ${i + 1}`, () => SCENES[key](x.s, () => false, i)); }); }
       if (name === 'decide') for (const [q, x] of Object.entries(v.nodes)) for (const to of [x.y, x.n]) if (x.q && !v.nodes[to]) say(w, `nút "${q}" dẫn tới "${to}" không có`);
     });
     c.ex.forEach((e, i) => {

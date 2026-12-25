@@ -22,7 +22,7 @@ const LANGS = {
 };
 // tên được khai báo ở đầu dòng trong prelude.js, và tên mà chính đoạn code đã khai báo
 const DECL = /^(?:@\w+ |(?:nonisolated|final|public|private|static|abstract|sealed|data|export|async|suspend|pub|open) )*(?:struct|class|enum|actor|func|let|def|fn|fun|function|const|val|var|trait|type|interface|protocol|record|object) (\w+)/gm;
-const OWN = /\b(?:struct|class|enum|actor|func|let|var|def|fn|fun|function|const|val|trait|interface|record) (\w+)/g;
+const OWN = /\b(?:struct|class|enum|actor|func|let|var|def|fn|fun|function|const|val|trait|protocol|interface|record) (\w+)/g;
 
 const CLS = ['c', 's', 'a', 'k', 't', 'n', 'f'];   // chú thích, chuỗi, ký hiệu, từ khoá, kiểu, số, lời gọi hàm
 function tokenOf({ name, kw, rem = '//', quote, tick, mark = /@\w+/ }) {
