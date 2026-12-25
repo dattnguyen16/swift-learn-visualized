@@ -100,7 +100,7 @@ Hình vẽ trong `lib/iso.js`: bệ `pad` và `pads`, nối bằng `rod` hoặc 
 ## Trang chủ và tiến độ
 
 - Khoá học dở gần nhất đứng trên cùng, bên dưới là các nhóm. Thứ tự nhóm và thứ tự khoá trong nhóm theo thứ tự thẻ `<script>` trong `public/index.html`, nên xếp khoá cần học trước lên trước.
-- Tiến độ nằm trong `localStorage` của người học. `lib/backup.js` tải nó về thành tệp và gộp lại từ tệp. Thêm khoá lưu mới (`keep`) thì thêm vào `KEYS` ở đó.
+- Tiến độ nằm trong `localStorage` của người học. Không có tài khoản hay máy chủ, nên đổi máy thì bắt đầu lại.
 
 ## Hay vấp
 

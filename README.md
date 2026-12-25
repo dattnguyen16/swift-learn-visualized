@@ -30,7 +30,7 @@ python3 -m http.server 8000 --directory public
 ```
 
 - Phím mũi tên trái, phải để chuyển bước. `Ctrl K` hoặc `⌘ K` để tìm bài.
-- Tiến độ lưu trong trình duyệt, không gửi đi đâu. Muốn mang sang máy hay trình duyệt khác thì dùng mục **Sao lưu tiến độ** ở cuối trang chủ.
+- Tiến độ lưu trong trình duyệt, không gửi đi đâu. Đổi máy, đổi trình duyệt hoặc đổi địa chỉ web thì tiến độ bắt đầu lại.
 
 ## Đưa lên Cloudflare
 

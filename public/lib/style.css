@@ -66,7 +66,7 @@ kbd{position:absolute;right:7px;top:7px;font-size:11.5px;font-weight:600;line-he
 .st.all,.ck:checked{background:light-dark(#c2643f,#c4653e) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.300 8.300l2.500 2.500 5-5.300' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;border-color:light-dark(#c2643f,#c4653e)}.st.all::after{content:none}
 .total{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.4}.total>div{display:flex;align-items:center;gap:12px;font-weight:700}.total>div small{font-weight:600;font-size:13px;white-space:nowrap}
 .total i{flex:1;height:6px;border-radius:3px;background:var(--btn);overflow:hidden}.total i::after{content:"";display:block;height:100%;width:var(--n);background:light-dark(#c2643f,#d97b52);border-radius:3px}
-.total a{float:right;padding-top:7px;color:var(--link);font-size:12.5px;text-underline-offset:3px}.total button{border:0;background:none;padding:0;min-height:26px;margin-top:4px;color:var(--link);font-weight:500;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.total button{border:0;background:none;padding:0;min-height:26px;margin-top:4px;color:var(--link);font-weight:500;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
 
 /* sân khấu ở giữa */
 .stage{display:flex;flex-direction:column;gap:10px;position:relative}
@@ -209,5 +209,4 @@ main{padding-inline:14px}.scene{margin:0 -14px}.steps a{padding:0 2px;flex:1 1 2
 .home .need{display:flex;gap:9px;font-size:13.5px;line-height:1.5}.home .need .ic{margin-top:1px;color:light-dark(#c2643f,#e08a62)}.home .about .total{background:var(--field)}.home .about .prev{padding:0 16px}
 @media(min-width:900px){.home .course.lead{grid-template:none/minmax(0,1.15fr) minmax(0,1fr)}.home .lead .scene{height:auto;min-height:410px}.home .lead .about{align-content:center;gap:16px;padding:30px 34px 30px 10px}}
 .home .about h3{font-size:19px;line-height:1.35;font-weight:800;color:var(--head)}@media(min-width:900px){.home .lead h3{font-size:26px}}
-.home .safe{display:grid;gap:12px;margin-top:14px}.home .safe h2{font-size:18px;margin-bottom:6px}.home .safe p{font-size:14px;color:var(--soft);max-width:80ch}.home .safe .bar{display:flex;flex-wrap:wrap;gap:10px}.home .said:empty{display:none}.home .said.no{color:light-dark(#b3261e,#ff9d92)}
 @media(max-width:640px){.home main{padding:22px 14px 40px;gap:18px}.home .hello h1{font-size:26px}.home .scene{height:225px}.home .lead .scene,.home .lead .facts,.home .lead .need{display:none}.home .lead .about{padding-top:16px}.home .about{padding:4px 16px 18px}}
