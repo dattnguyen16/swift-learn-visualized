@@ -7,8 +7,8 @@ part('Khi app lớn lên',
 
 Nhắc nhanh: **actor** là một class chỉ cho **một việc chạy bên trong nó tại một lúc**. Ai ở ngoài muốn gọi thì phải «await».
 
-Context và model **không được dùng chung** giữa hai actor. Swift 6 chặn ngay lúc biên dịch:`,
-      swift({ title: 'Mang model ra khỏi actor', bad: 'Comic' })`
+Context và model **không được dùng chung** giữa hai actor. Đáng ngại là trình biên dịch **không phải lúc nào cũng nhắc**. Đoạn này sai mà vẫn biên dịch được:`,
+      swift({ title: 'Đừng làm: mang model ra khỏi actor', run: 'không có lỗi nào' })`
 @ModelActor
 actor Warehouse {
     func first() throws -> Comic? {
@@ -17,11 +17,13 @@ actor Warehouse {
 }
 let context = try openShop(Comic.self)
 let warehouse = Warehouse(modelContainer: context.container)
-let comic = try await warehouse.first()`, `
+let comic = try await warehouse.first()
+print(comic == nil ? "không có lỗi nào" : "")`, `
+Nếu dùng model đó ở đây, hai nơi cùng đọc và ghi một object: app có thể sai số liệu hoặc dừng, lúc bị lúc không. Bước 3 có cách làm đúng.`, `
 <p>Muốn hiểu kỹ về actor thì xem khoá <a href="../swift-concurrency/">Swift Concurrency</a>.</p>`],
-      v: ['timeline', { title: 'Nhập 5.000 cuốn', unit: 'thời gian', modes: [
-        { name: 'Trên main actor', note: 'Suốt lúc nhập, màn hình không cuộn, không bấm được.', lanes: [{ n: 'Main', segs: [[0, 15, 'vẽ', 'run'], [15, 65, 'nhập 5.000 cuốn', 'block'], [80, 20, 'vẽ', 'run']] }] },
-        { name: 'Trong @ModelActor', note: 'Việc nặng sang chỗ khác, màn hình vẫn vẽ đều.', lanes: [{ n: 'Main', segs: [[0, 15, 'vẽ', 'run'], [15, 20, 'vẽ', 'run'], [35, 20, 'vẽ', 'run'], [55, 25, 'vẽ', 'run'], [80, 20, 'vẽ', 'run']] }, { n: 'Kho', segs: [[15, 65, 'nhập 5.000 cuốn', 'other']] }] }] }] },
+      v: ['timeline', { title: 'Nhập 5.000 cuốn (số minh hoạ)', unit: 'giây', modes: [
+        { name: 'Trên main actor', note: 'Suốt lúc nhập, màn hình không cuộn, không bấm được.', lanes: [{ n: 'Main', segs: [[0, 1.5, 'vẽ', 'run'], [1.5, 6.5, 'nhập 5.000 cuốn', 'block'], [8, 2, 'vẽ', 'run']] }] },
+        { name: 'Trong @ModelActor', note: 'Việc nặng sang chỗ khác, màn hình vẫn vẽ đều.', lanes: [{ n: 'Main', segs: [[0, 1.5, 'vẽ', 'run'], [1.5, 2, 'vẽ', 'run'], [3.5, 2, 'vẽ', 'run'], [5.5, 2.5, 'vẽ', 'run'], [8, 2, 'vẽ', 'run']] }, { n: 'Kho', segs: [[1.5, 6.5, 'nhập 5.000 cuốn', 'other']] }] }] }] },
     { t: 'Actor có context riêng', s: '@ModelActor', g: 'm', d: [`
 Thêm **@ModelActor** trước một actor là nó có sẵn «modelContext» của riêng mình và một «init(modelContainer:)».
 
@@ -86,34 +88,34 @@ if let info = try await warehouse.raisePrice(of: id) {
         { l: [13, 14], s: { m: 'giá 5', w: 'giá 6' }, n: 'Sửa bản của mình rồi lưu xuống kho.' },
         { l: [15], s: { m: 'giá 5', w: 'giá 6', back: 'struct' }, n: 'Chép ra một struct «Sendable» để mang về.' },
         { l: [27], s: { m: 'giá 5', w: 'giá 6', back: 'struct' }, o: 'Conan 6', n: 'Bên ngoài chỉ cầm struct, không cầm model.' }] }] },
-    { t: 'Trong dự án app mới', s: 'Mặc định MainActor', g: 'c', d: [`
-Dự án app mới của Xcode coi mọi thứ là «@MainActor» nếu bạn không nói gì, **kể cả class «@Model»**. Khi đó actor ở nền không tạo được model.
+    { t: 'Hàm phụ gọi từ actor', s: 'Mặc định MainActor', g: 'c', d: [`
+Dự án app mới của Xcode coi mọi thứ là «@MainActor» nếu bạn không nói gì. Class «@Model» thì macro lo sẵn, dùng trong actor được ngay.
 
-Cách sửa: thêm «nonisolated» trước class.`,
-      swift({ run: '1' })`
-@Model
-nonisolated final class Shelf {
-    var name: String
-    init(name: String) { self.name = name }
+Nhưng **hàm và kiểu phụ** của bạn thì thuộc main actor, nên actor ở nền không gọi thẳng được. Thêm «nonisolated» để ai gọi cũng được:`,
+      swift({ run: 'Conan', alt: 'Thiếu «nonisolated» thì ở đây báo lỗi: hàm thuộc main actor.' })`
+nonisolated func clean(_ title: String) -> String {
+    title.split(separator: " ").joined(separator: " ")
 }
 
 @ModelActor
 actor Warehouse {
-    func add(_ name: String) throws {
-        modelContext.insert(Shelf(name: name))
+    func add(_ title: String) throws {
+        let comic = Comic(title: clean(title), price: 3)
+        modelContext.insert(comic)
         try modelContext.save()
     }
 }
-let context = try openShop(Shelf.self)
+let context = try openShop(Comic.self)
 let warehouse = Warehouse(modelContainer: context.container)
-try await warehouse.add("Trinh thám")
-print(try context.fetchCount(FetchDescriptor<Shelf>()))`, `
-Từ đây tới hết khoá, model nào cần dùng ở nền đều ghi «nonisolated». Trong dự án dòng lệnh thì thừa nhưng không sai.`,
+try await warehouse.add("  Conan ")
+print(try context.fetch(FetchDescriptor<Comic>())[0].title)`, `
+Trong dự án dòng lệnh, chữ «nonisolated» này thừa nhưng không sai.`,
       apple('documentation/swiftdata/modelactor', 'ModelActor', 'documentation/swiftdata/concurrency-support', 'Concurrency support')] }],
   quiz: [
     { q: 'Thứ nào gửi được sang actor khác?', a: ['Object «Comic»', '«ModelContext»', '«ModelContainer» và «PersistentIdentifier»'], c: 2, w: 'Hai thứ này là «Sendable», còn model và context gắn với một chỗ.' },
     { q: 'Actor nhập xong mà quên «save()» thì màn hình thấy gì?', a: ['Dữ liệu mới', 'Không có gì mới', 'Lỗi'], c: 1, w: 'Thay đổi vẫn nằm trong context của actor.' },
-    { q: 'Vì sao cần «nonisolated» trước «@Model» trong app mới?', a: ['Để lưu nhanh hơn', 'Vì mặc định class thuộc main actor, actor khác không tạo được', 'Vì SwiftUI đòi'], c: 1, w: 'Dự án mới đặt mặc định MainActor cho mọi thứ.' }]
+    { q: 'Trong app mới, actor ở nền gọi hàm phụ của bạn thì báo lỗi. Vì sao?', a: ['Actor không gọi được hàm bên ngoài', 'Hàm mặc định thuộc main actor, cần thêm «nonisolated»', 'Quên «save()»'], c: 1, w: 'Dự án mới đặt mặc định MainActor cho hàm và kiểu bạn viết.' },
+    { q: 'Actor trả về một object «Comic» và code biên dịch được. Vậy có ổn không?', a: ['Ổn, Swift 6 đã kiểm tra', 'Không, model gắn với context của actor đó'], c: 1, w: 'Trình biên dịch không bắt hết. Hãy trả về mã hoặc một struct.' }]
 },
 {
   id: 'nhap-lon', name: 'Nhập hàng nghìn dòng', sum: 'Chia lô, giải phóng bộ nhớ, dừng được, và không nhập trùng.',

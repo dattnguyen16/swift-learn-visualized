@@ -83,7 +83,7 @@ still('ke-thua-2', [['$0 is Game', crate(undefined, C.lav)], ['players > 3', at(
 /* ---------- V. Khi app lớn lên ---------- */
 still('model-actor-2', [['ModelContainer', drum(C.lav)], ['mainContext', phone('', .9)], ['actor Warehouse', clerk() + at(44, 0, 0, key('context', C.amber, 62, 34))]], { rods: [[0, 1], [0, 2]] });
 stage('model-actor-3', [['Màn hình', s => comic(s.m, C.sage) + (s.back ? at(46, 0, 0, slip('info', C.amber)) : ''), 'm back'], ['actor Warehouse', s => s.w ? comic(s.w, C.coral) : s.go ? sign('mã #17', C.amber) : clerk(), 'w go']], { rods: s => s.go || s.back ? [[0, 1]] : [] });
-still('model-actor-4', [['@MainActor mặc định', comic('Shelf', C.stone) + at(40, 22, 0, mark(0, -20))], ['nonisolated', comic('Shelf', C.sage) + at(40, 22, 0, mark(1, -20))]]);
+still('model-actor-4', [['actor Warehouse', clerk()], ['clean, mặc định', sign('main', C.stone) + at(64, 0, 0, mark(0, -20))], ['nonisolated clean', sign('gọi được', C.sage) + at(74, 0, 0, mark(1, -20))]], { rods: [[0, 2]] });
 const k = n => String(n).replace(/(\d)(?=(\d{3})+$)/g, '$1.');
 stage('nhap-lon-1', [['Object trong bộ nhớ', s => sign(k(s.m), s.m > 999 ? C.red : C.sage), 'm'], ['Số lần ghi', s => sign(k(s.t), s.t > 999 ? C.red : C.sage), 't']], { rods: [[0, 1]] });
 stage('nhap-lon-2', [['Chưa nhập', s => s.left ? spines(s.left) : empty, 'left'], ['Context của lô', s => s.ctx ? spines(s.ctx) : none('trống'), 'ctx'], ['Kho', s => s.db ? spines(s.db) : empty, 'db']], { rods: [[0, 1], [1, 2]] });
