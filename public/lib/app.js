@@ -106,7 +106,7 @@ function drawLesson(x) {
 const lv = e => `<span class="kind ${{ [EASY]: 'm', [MID]: 'k', [HARD]: 'v' }[e.lv]}">${e.lv}</span>`;
 function drawExercises(c, pager) {
   const todo = s => s.bad && LANGS[s.lang].todo?.test(s.bad), script = s => LANGS[s.lang].script;
-  const now = s => s.hang ? 'Treo, không bao giờ kết thúc' : s.crash ? 'Crash lúc chạy' : !s.bad ? s.run : todo(s) ? `Chưa ${script(s) ? 'chạy' : 'biên dịch'} được: còn thiếu phần bạn viết` : script(s) ? 'Báo lỗi khi chạy' : 'Lỗi biên dịch';
+  const now = s => s.now ? s.now : s.hang ? 'Treo, không bao giờ kết thúc' : s.crash ? 'Crash lúc chạy' : !s.bad ? s.run : todo(s) ? `Chưa ${script(s) ? 'chạy' : 'biên dịch'} được: còn thiếu phần bạn viết` : script(s) ? 'Báo lỗi khi chạy' : 'Lỗi biên dịch';
   const one = (e, i) => {
     const { start, sol } = e, id = `${c.id}/${i}`;
     const cmp = sol ? `<dl class="cmp"><div><dt>Bây giờ</dt><dd>${esc(now(start))}</dd></div><div><dt>Cần đạt</dt><dd>${esc(sol.want || sol.run)}</dd></div></dl>` : '';

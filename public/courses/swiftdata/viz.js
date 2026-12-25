@@ -13,7 +13,7 @@ VIZ.desk = (el, c) => {
   const shelf = (xs, was) => spots.map(([x, y], i) => { const b = xs.find(z => z.i === i), o = was?.find(z => z.i === i); return b ? at(x, y, 0, key(`${b.t} ${b.p}`, was && (!o || o.p !== b.p) ? C.coral : was ? C.sage : C.amber, 82, 40)) : slot(x, y, 82, 40); }).join('');
   const draw = (op, why) => {
     const dirty = !same();
-    paint(rod([-148, -8], [148, 8], dirty ? { c: C.stone } : { run: 2.2 }) + pads(pad(-148, -8, 210, 160, 'ModelContext', shelf(desk, disk), { hot: dirty }), pad(148, 8, 210, 160, 'Trên đĩa', shelf(disk), { R: 1 })) + tag(-148, -150, `hasChanges: ${dirty}`, { c: dirty ? 'amber' : 'fin' }));
+    paint(rod([-148, -8], [148, 8], dirty ? { c: C.stone } : { run: 2.2 }) + pads(pad(-150, -8, 186, 150, 'ModelContext', shelf(desk, disk), { hot: dirty }), pad(150, 8, 186, 150, 'Trên đĩa', shelf(disk), { R: 1 })) + tag(-148, -150, `hasChanges: ${dirty}`, { c: dirty ? 'amber' : 'fin' }));
     $(el, '.note').innerHTML = `${op ? `<code>${esc(OPS[op][1])}</code> ` : ''}${inline(why)}`;
     const off = { add: desk.length > 3, edit: !desk.length, del: !desk.length, save: !dirty, undo: !dirty };
     el.querySelectorAll('[data-o]').forEach(b => b.disabled = !!off[b.dataset.o]);

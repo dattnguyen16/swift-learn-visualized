@@ -136,8 +136,8 @@ Vì phải dịch được sang câu truy vấn, «#Predicate» chỉ hiểu m�
 let p = #Predicate<Comic> {
     $0.title.uppercased() == "CONAN"
 }`, `
-**Biên dịch được nhưng hỏng lúc chạy**: dùng computed property của model. Kho không có cột đó nên không lọc được.`,
-      swift({ run: 'Không lọc được' })`
+**Biên dịch được nhưng app dừng lúc chạy**: dùng computed property của model. Kho không có cột đó, và «do catch» cũng không đỡ được.`,
+      swift({ title: 'Dừng lúc chạy', crash: "Couldn't find" })`
 @Model
 final class Comic {
     var price: Int
@@ -147,13 +147,9 @@ final class Comic {
 let context = try openShop(Comic.self)
 context.insert(Comic(price: 3))
 try context.save()
-do {
-    let cheap = #Predicate<Comic> { $0.isCheap }
-    let request = FetchDescriptor(predicate: cheap)
-    print(try context.fetchCount(request))
-} catch {
-    print("Không lọc được")
-}`, `
+let cheap = #Predicate<Comic> { $0.isCheap }
+let request = FetchDescriptor(predicate: cheap)
+print(try context.fetch(request).count)`, `
 Cách sửa: viết thẳng «$0.price < 5» vào điều kiện, hoặc lưu hẳn giá trị đó thành stored property.`],
       v: ['sorter', { title: 'Kho có hiểu không?', ask: 'Điều kiện này trong #Predicate dùng được không?', yes: 'Dùng được', no: 'Không được', items: [
         { code: '$0.price * 2 > 20', yes: true, why: 'Phép tính đơn giản dịch được.' },
@@ -195,7 +191,7 @@ print(try context.fetch(
   quiz: [
     { q: '«#Predicate» chạy ở đâu?', a: ['Trong Swift, với từng object đã đọc lên', 'Được dịch thành truy vấn, lọc ngay trong kho', 'Trên server của Apple'], c: 1, w: 'Nhờ vậy không phải đọc cả kho lên bộ nhớ rồi mới lọc.' },
     { q: 'Ô tìm kiếm nên dùng hàm nào?', a: ['«contains»', '«==»', '«localizedStandardContains»'], c: 2, w: 'Nó bỏ qua hoa thường và dấu, đúng như người dùng mong đợi.' },
-    { q: 'Dùng computed property của model trong «#Predicate» thì sao?', a: ['Chạy bình thường', 'Biên dịch được nhưng hỏng lúc chạy', 'Tự lưu thành cột mới'], c: 1, w: 'Kho chỉ có cột cho stored property.' },
+    { q: 'Dùng computed property của model trong «#Predicate» thì sao?', a: ['Chạy bình thường', 'Biên dịch được nhưng app dừng lúc chạy', 'Tự lưu thành cột mới'], c: 1, w: 'Kho chỉ có cột cho stored property.' },
     { q: 'Gõ «dat viet» có tìm ra «Đất Việt» bằng «localizedStandardContains» không?', a: ['Có', 'Không, vì đ là chữ cái riêng'], c: 1, w: 'Dấu thanh và dấu mũ được bỏ qua, còn «đ» thì không.' }]
 },
 {

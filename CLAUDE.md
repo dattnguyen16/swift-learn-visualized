@@ -51,6 +51,8 @@ node tools/check-ui.mjs <mã> --shot <thư mục nháp>
 
 Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.
 
+SwiftData, SwiftUI và WidgetKit chỉ có trên máy Apple, nên trên Linux những đoạn đó bị bỏ qua. Chạy chúng trên macOS bằng GitHub Actions: tab **Actions → Chạy thử code trên macOS → Run workflow**, hoặc gọi `POST /repos/{owner}/{repo}/actions/workflows/mac.yml/dispatches` với `inputs.args` là tham số của `check-code.mjs` (ví dụ `swiftdata --alt`). `inputs.files` nhận tệp chưa commit (tar.gz mã hoá base64, dưới 64 KB). Hàng đợi máy macOS có khi mất hơn 10 phút, nên gom việc vào ít lần chạy.
+
 ## Các tệp của một khoá
 
 | Tệp | Nội dung |
@@ -78,9 +80,9 @@ Bước: `{ t, s, g, d, v }`
 - `v` là `[tên mô phỏng, cấu hình]`. Không có `v` thì phải có `SCENES['<mã chương>-<bước>']`.
 - Liên kết trong bài: `<a href="#<mã chương>-<bước>">chương N</a>`, chỉ dùng trong khối HTML. Trong bảng có cột "Chương" thì dùng `${chap(N, '<mã>-<bước>')}`.
 
-Đoạn code: `` python`...` `` hoặc `` python({ title, run, ... })`...` ``. Các tuỳ chọn ghi ở đầu hàm `code` trong `lib/core.js`. Đoạn nào cũng nên có `run` (kết quả in ra) hoặc `bad` (lỗi phải có) để được kiểm tra thật. Nội dung là chuỗi thô, nhưng dấu `` ` `` và `${` vẫn phải viết `${'`'}` và `${'$'}{`.
+Đoạn code: `` python`...` `` hoặc `` python({ title, run, ... })`...` ``. Các tuỳ chọn ghi ở đầu hàm `code` trong `lib/core.js`. Đoạn nào cũng nên có `run` (kết quả in ra) hoặc `bad` (lỗi phải có) để được kiểm tra thật. Đoạn chỉ sống trong app (có `View`, `App`) thì ghi `lib: 1`: chỉ kiểm tra là biên dịch được. Nội dung là chuỗi thô, nhưng dấu `` ` `` và `${` vẫn phải viết `${'`'}` và `${'$'}{`.
 
-Bài tập: `ex(tên, EASY | MID | HARD, đề, gợi ý, giải thích, code đề, code giải)`.
+Bài tập: `ex(tên, EASY | MID | HARD, đề, gợi ý, giải thích, code đề, code giải)`. Bài không in ra gì (như màn hình SwiftUI) thì tả bằng chữ: `now` ở code đề, `want` ở code giải.
 
 Mô phỏng dùng chung trong `lib/viz.js`:
 
@@ -91,7 +93,7 @@ Mô phỏng dùng chung trong `lib/viz.js`:
 | `sorter` | Đoán đúng hay sai | `title, ask, yes, no, items: [{ code hoặc txt, yes, why }]` |
 | `decide` | Chọn cách làm | `title, nodes: { start: { q, y, n }, ...: { r, d } }` |
 
-Mô phỏng `tabs` (vài nút, mỗi nút một trạng thái của cùng một hình) nằm trong `courses/swift/viz.js`: `title, tabs: [{ name, s: trạng thái, o: in ra, n: lời }]`, cần `SCENES[key] = (s, h, i)` và `.vb`. Các hàm dựng cảnh nhanh `still` và `stage` ở đầu `courses/swift/scenes.js`. Khoá khác cần thì chuyển vào `lib/`.
+Mô phỏng `tabs` (vài nút, mỗi nút một trạng thái của cùng một hình) nằm trong `lib/stage.js`: `title, tabs: [{ name, s: trạng thái, o: in ra, n: lời }]`, cần `SCENES[key] = (s, h, i)` và `.vb`. Các hàm dựng cảnh nhanh `still`, `stage`, `vals` và bảng `table` cũng ở đó. Khoá nào dùng thì nạp `lib/stage.js` ngay sau `lib/viz.js`.
 
 Chủ đề cần thứ khác (cây, bộ nhớ, gói tin, hàng đợi…) thì viết mô phỏng riêng trong `viz.js` của khoá: `VIZ.ten = (el, c) => {...}` với `lay`, `live`, `walk`, `every`. Khi khoá thứ hai cũng cần thì chuyển vào `lib/`. Xem `courses/swift-concurrency/viz.js` làm mẫu.
 

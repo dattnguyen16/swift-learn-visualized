@@ -337,14 +337,14 @@ Object.assign(EX, {
 Màn hình này hiện mọi cuốn. Sửa để chỉ hiện cuốn đã hết hàng, xếp theo tên.`,
     '«@Query» có tham số «filter».', `
 Để kho lọc thay vì viết «comics.filter» trong «body»: ít dữ liệu được đọc lên, và màn hình chỉ vẽ lại khi kết quả đã lọc thay đổi.`,
-    swift({ title: 'Đề bài', lib: 1 })`
+    swift({ title: 'Đề bài', lib: 1, now: 'Hiện cả năm cuốn' })`
 struct OutOfStock: View {
     @Query private var comics: [Comic]
     var body: some View {
         List(comics) { Text($0.title) }
     }
 }`,
-    swift({ title: 'Lời giải', lib: 1 })`
+    swift({ title: 'Lời giải', lib: 1, want: 'Chỉ hiện Conan' })`
 struct OutOfStock: View {
     @Query(filter: #Predicate<Comic> { $0.stock == 0 },
            sort: \.title)
@@ -385,7 +385,7 @@ print(try Report(context: context).count())`)],
 Thêm vào «ComicList» tham số «onlyInStock». Bật lên thì chỉ hiện cuốn còn hàng.`,
     'Đưa công tắc vào trong điều kiện, như chương 6.', `
 «!onlyInStock || $0.stock > 0» đọc là: hoặc công tắc đang tắt, hoặc cuốn này còn hàng.`,
-    swift({ title: 'Đề bài', lib: 1 })`
+    swift({ title: 'Đề bài', lib: 1, now: 'Chỉ lọc được theo tên' })`
 struct ComicList: View {
     @Query private var comics: [Comic]
     init(search: String) {
@@ -398,7 +398,7 @@ struct ComicList: View {
         List(comics) { Text($0.title) }
     }
 }`,
-    swift({ title: 'Lời giải', lib: 1 })`
+    swift({ title: 'Lời giải', lib: 1, want: 'Lọc được cả theo tên lẫn còn hàng' })`
 struct ComicList: View {
     @Query private var comics: [Comic]
     init(search: String, onlyInStock: Bool) {
@@ -453,7 +453,7 @@ struct EditCustomer: View {
         TextField("Tên", text: $customer.name)
     }
 }`,
-    swift({ title: 'Lời giải', lib: 1 })`
+    swift({ title: 'Lời giải', lib: 1, want: 'Gõ tới đâu, tên khách đổi tới đó' })`
 struct EditCustomer: View {
     @Bindable var customer: Customer
     var body: some View {
@@ -508,7 +508,7 @@ print(try stored())`)],
 «ComicRow» cần **một** «Comic». Viết preview cho hai trường hợp: tên rất dài, và đã hết hàng.`,
     'Tạo container trong bộ nhớ, tạo model, rồi gắn container vào view.', `
 Model phải có container sống cùng, nên vẫn gắn «.modelContainer» dù view không dùng «@Query». Những trường hợp khó coi nhất mới đáng để xem trước.`,
-    swift({ title: 'Đề bài', lib: 1 })`
+    swift({ title: 'Đề bài', lib: 1, now: 'Chưa có preview' })`
 struct ComicRow: View {
     let comic: Comic
     var body: some View {
@@ -516,7 +516,7 @@ struct ComicRow: View {
             .foregroundStyle(comic.stock == 0 ? .secondary : .primary)
     }
 }`,
-    swift({ title: 'Lời giải', lib: 1 })`
+    swift({ title: 'Lời giải', lib: 1, want: 'Hai dòng: tên dài, và cuốn đã hết màu nhạt' })`
 struct ComicRow: View {
     let comic: Comic
     var body: some View {
@@ -693,7 +693,7 @@ print(removed, try context.fetchCount(FetchDescriptor<Rental>()))`)],
   ex('Lưu màu bìa', MID, `
 Model cần nhớ màu bìa, nhưng «Color» của SwiftUI không đặt vào được. Hãy lưu ba số đỏ, lục, lam trong một struct.`,
     'Struct nhỏ, «Codable», toàn số.', `
-Lưu dữ liệu thô, còn đổi sang «Color» là việc của màn hình. Kho không dính tới SwiftUI nên widget hay công cụ dòng lệnh cũng đọc được.`,
+Lưu dữ liệu thô, còn đổi sang «Color» là việc của màn hình. Kho không dính tới SwiftUI nên widget hay công cụ dòng lệnh cũng đọc được. «nonisolated» để biên dịch được cả trong dự án app mới.`,
     swift({ title: 'Đề bài', bad: 'Color' })`
 import SwiftUI
 
@@ -706,7 +706,7 @@ let context = try openShop(Cover.self)
 context.insert(Cover(tint: .red))
 try context.save()`,
     swift({ title: 'Lời giải', run: '1.0 0.5' })`
-struct Tint: Codable {
+nonisolated struct Tint: Codable {
     var red, green, blue: Double
 }
 
@@ -771,10 +771,14 @@ class Item {
 }
 @available(iOS 26, macOS 26, *)
 @Model
-final class Book: Item {}
+final class Book: Item {
+    override init(name: String) { super.init(name: name) }
+}
 @available(iOS 26, macOS 26, *)
 @Model
-final class Game: Item {}
+final class Game: Item {
+    override init(name: String) { super.init(name: name) }
+}
 
 let context = try openShop(Item.self, Book.self, Game.self)
 context.insert(Book(name: "Conan"))
@@ -1079,13 +1083,15 @@ print(try reader.fetchHistory(request).count)`)],
     '«ResultsObserver» có tham số «filterBy».', `
 Điều kiện và cách sắp xếp giống hệt «FetchDescriptor». Để kho lọc thì observer cũng chỉ giữ đúng những món cần.`,
     swift({ title: 'Đề bài', run: '5' })`
-let context = try openShop(Comic.self).container.mainContext
+let container = try openShop(Comic.self).container
+let context = container.mainContext
 try fillShelf(context)
 let observer = try ResultsObserver<Comic, Never>(
     modelContext: context)
 print(observer.results.count)   // muốn: 1`,
     swift({ title: 'Lời giải', run: '1' })`
-let context = try openShop(Comic.self).container.mainContext
+let container = try openShop(Comic.self).container
+let context = container.mainContext
 try fillShelf(context)
 let observer = try ResultsObserver<Comic, Never>(
     filterBy: #Predicate { $0.stock == 0 },
@@ -1099,11 +1105,11 @@ Object.assign(EX, {
 Viết hàm «shopConfiguration» đặt kho vào App Group «group.com.example.tiemtruyen» để app và widget dùng chung.`,
     '«ModelConfiguration» có tham số «groupContainer».', `
 Mặc định «.automatic» cũng tự tìm App Group đầu tiên của app. Ghi rõ tên thì sau này thêm nhóm khác, kho không bị chuyển chỗ. Đặt hàm này trong tệp thuộc cả hai target.`,
-    swift({ title: 'Đề bài', lib: 1 })`
+    swift({ title: 'Đề bài', lib: 1, now: 'Kho nằm ở chỗ mặc định' })`
 func shopConfiguration() -> ModelConfiguration {
     ModelConfiguration()
 }`,
-    swift({ title: 'Lời giải', lib: 1 })`
+    swift({ title: 'Lời giải', lib: 1, want: 'Kho nằm trong App Group đã ghi tên' })`
 func shopConfiguration() -> ModelConfiguration {
     ModelConfiguration(groupContainer: .identifier(
         "group.com.example.tiemtruyen"))
@@ -1113,7 +1119,7 @@ func shopConfiguration() -> ModelConfiguration {
 Hai model này dùng tốt trên máy nhưng iCloud không nhận. Sửa **bốn** chỗ.`,
     'Khoá duy nhất, giá trị mặc định, quan hệ optional.', `
 Bỏ «.unique», cho «phone» và «title» giá trị mặc định, và để mảng «rentals» thành optional. Việc chống trùng số điện thoại giờ là của bạn: tìm trước khi thêm, và gộp sau khi đồng bộ.`,
-    swift({ title: 'Đề bài', lib: 1 })`
+    swift({ title: 'Đề bài', lib: 1, now: 'iCloud từ chối, kho không mở' })`
 @Model
 final class Customer {
     @Attribute(.unique) var phone: String
@@ -1127,7 +1133,7 @@ final class Rental {
     var customer: Customer?
     init(title: String) { self.title = title }
 }`,
-    swift({ title: 'Lời giải', lib: 1 })`
+    swift({ title: 'Lời giải', lib: 1, want: 'Đủ điều kiện để đồng bộ' })`
 @Model
 final class Customer {
     var phone: String = ""

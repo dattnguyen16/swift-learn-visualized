@@ -276,10 +276,9 @@ struct ComicList: View {
     var body: some View {
         List {
             ForEach(comics) { comic in
-                NavigationLink(value: comic) {
-                    LabeledContent(comic.title,
-                                   value: "còn \(comic.stock)")
-                }
+                NavigationLink(
+                    "\(comic.title), còn \(comic.stock)",
+                    value: comic)
             }
             .onDelete { offsets in
                 for i in offsets { context.delete(comics[i]) }
@@ -319,15 +318,16 @@ struct AddComic: View {
                         Button("Huỷ") { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Lưu") {
-                            context.insert(
-                                Comic(title: title, price: 3))
-                            dismiss()
-                        }
-                        .disabled(title.isEmpty)
+                        Button("Lưu", action: save)
+                            .disabled(title.isEmpty)
                     }
                 }
         }
+    }
+
+    private func save() {
+        context.insert(Comic(title: title, price: 3))
+        dismiss()
     }
 }`, `
 Thử thêm: phiếu thuê theo khách (chương 12), lọc còn hàng (chương 9), nhập từ tệp (chương 18).`] },

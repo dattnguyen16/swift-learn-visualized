@@ -321,19 +321,15 @@ context.insert(conan)
 try context.save()
 
 let undo = UndoManager()
-undo.groupsByEvent = false
 context.undoManager = undo
-
-undo.beginUndoGrouping()
 conan.price = 7
 context.processPendingChanges()
-undo.endUndoGrouping()
 print(conan.price)
 undo.undo()
 print(conan.price)
 undo.redo()
 print(conan.price)`, `
-Trong app, «UndoManager» tự gom các thay đổi trong cùng một lần chạm thành một nhóm, nên bạn không phải viết «beginUndoGrouping».
+«processPendingChanges()» bắt context ghi nhận ngay để thử được ở đây. Trong app, việc đó tự xảy ra sau mỗi lần chạm, và mọi thay đổi trong một lần chạm được hoàn tác cùng nhau.
 
 ! «rollback()» bỏ **mọi** thay đổi chưa lưu. Hoàn tác thì lùi **từng bước**.`,
       apple('documentation/swiftdata/modelcontext/undomanager', 'undoManager', 'videos/play/wwdc2023/10154/', 'WWDC23: Build an app with SwiftData')] }],

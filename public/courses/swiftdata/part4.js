@@ -312,7 +312,7 @@ print(try context.fetch(FetchDescriptor<Comic>(
     { t: 'Struct nhỏ đi kèm', s: 'Struct Codable', g: 'm', d: [`
 Vài giá trị luôn đi cùng nhau thì gom thành một struct **Codable**. SwiftData tách nó thành từng cột, nên vẫn lọc được theo từng phần.`,
       swift({ run: '["Conan"]' })`
-struct Spot: Codable {
+nonisolated struct Spot: Codable {
     var shelf: Int
     var floor: Int
 }
@@ -335,6 +335,8 @@ try context.save()
 print(try context.fetch(FetchDescriptor<Comic>(
     predicate: #Predicate { $0.spot.shelf == 2 }
 )).map(\.title))`, `
+Chữ «nonisolated» cần cho **dự án app mới** của Xcode, nơi mọi kiểu mặc định thuộc main actor. SwiftData phải mã hoá struct này ở bất cứ đâu, nên thiếu chữ đó là báo lỗi. Ở dự án dòng lệnh thì có hay không đều được.
+
 Struct hay model? Hỏi một câu: thứ này có **đứng một mình** được không, có ai khác cùng dùng nó không?
 
 - Vị trí trên kệ chỉ có nghĩa với cuốn đó: struct.
@@ -343,7 +345,7 @@ Struct hay model? Hỏi một câu: thứ này có **đứng một mình** đư�
 **Từ iOS 27.** Gặp kiểu Codable không phải của bạn, có cấu trúc bên trong phức tạp hoặc có thể đổi, thì thêm «@Attribute(.codable)». SwiftData mã hoá cả cục thành một khối, không tìm hiểu bên trong.`,
       swift({ run: '["đọc tại chỗ", "mang về"]' })`
 // giả sử đến từ một thư viện khác
-enum Policy: Codable {
+nonisolated enum Policy: Codable {
     case readHere
     case takeHome(days: Int, deposit: Int)
 }

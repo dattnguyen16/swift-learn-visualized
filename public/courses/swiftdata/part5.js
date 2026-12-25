@@ -251,43 +251,55 @@ print("\(comic.title), kệ \(comic.shelf)")`, `
 Giá trị mặc định phải ghi **ngay tại thuộc tính**. Gán trong «init» không tính, vì lúc chuyển đổi không ai gọi «init».`] },
     { t: 'Đổi tên mà không mất dữ liệu', s: 'Đổi tên', g: 'm', d: [`
 Đổi «title» thành «name» thì với SwiftData đó là **bỏ một cột, thêm một cột**. Dữ liệu cũ mất. Hãy ghi tên cũ bằng «originalName».`,
-      swift({ run: 'không khai báo: []\ncó originalName: [Conan]' })`
+      swift({ title: 'Quên khai báo: mất tên', run: 'tên: []' })`
 enum Old {
     @Model final class Comic {
         var title: String
         init(title: String) { self.title = title }
     }
 }
-enum Lost {
+enum New {
     @Model final class Comic {
         var name: String = ""
         init(name: String) { self.name = name }
     }
 }
-enum Kept {
+let place = ModelConfiguration(url: newStore("mat"))
+do {
+    let context = ModelContext(try ModelContainer(
+        for: Old.Comic.self, configurations: place))
+    context.insert(Old.Comic(title: "Conan"))
+    try context.save()
+}
+let context = ModelContext(try ModelContainer(
+    for: New.Comic.self, configurations: place))
+let comic = try context.fetch(FetchDescriptor<New.Comic>())[0]
+print("tên: [\(comic.name)]")`,
+      swift({ title: 'Khai báo tên cũ: còn nguyên', run: 'tên: [Conan]' })`
+enum Old {
+    @Model final class Comic {
+        var title: String
+        init(title: String) { self.title = title }
+    }
+}
+enum New {
     @Model final class Comic {
         @Attribute(originalName: "title") var name: String
         init(name: String) { self.name = name }
     }
 }
-func oldStore(_ file: String) throws -> ModelConfiguration {
-    let place = ModelConfiguration(url: newStore(file))
+let place = ModelConfiguration(url: newStore("con"))
+do {
     let context = ModelContext(try ModelContainer(
         for: Old.Comic.self, configurations: place))
     context.insert(Old.Comic(title: "Conan"))
     try context.save()
-    return place
 }
-let a = ModelContext(try ModelContainer(
-    for: Lost.Comic.self, configurations: oldStore("mat")))
-let lost = try a.fetch(FetchDescriptor<Lost.Comic>())[0]
-print("không khai báo: [\(lost.name)]")
-
-let b = ModelContext(try ModelContainer(
-    for: Kept.Comic.self, configurations: oldStore("con")))
-let kept = try b.fetch(FetchDescriptor<Kept.Comic>())[0]
-print("có originalName: [\(kept.name)]")`, `
-! Trường hợp mất dữ liệu ở trên **không báo lỗi gì**. Đổi tên xong hãy luôn thử với một kho cũ có dữ liệu.`],
+let context = ModelContext(try ModelContainer(
+    for: New.Comic.self, configurations: place))
+let comic = try context.fetch(FetchDescriptor<New.Comic>())[0]
+print("tên: [\(comic.name)]")`, `
+! Đoạn đầu mất dữ liệu mà **không báo lỗi gì**. Đổi tên xong hãy luôn thử với một kho cũ có dữ liệu.`],
       v: ['tabs', { title: 'title đổi thành name', tabs: [
         { name: 'Kho cũ', s: { o: 'Conan' }, n: 'Cột «title» có chữ “Conan”.' },
         { name: 'Không khai báo', s: { o: 'Conan', n: '""' }, n: 'Cột «title» bị bỏ, cột «name» mới toanh và trống.' },

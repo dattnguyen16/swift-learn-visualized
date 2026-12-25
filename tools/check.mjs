@@ -58,6 +58,7 @@ for (const id of pick.length ? pick : IDS) {
       const w = `${c.no} bài ${i + 1}`;
       if (!(e.t && e.lv && e.d && e.hint && e.why)) say(w, 'thiếu tên, mức, đề, gợi ý hoặc giải thích');
       if (e.sol && !e.start) say(w, 'có lời giải bằng code thì phải có đề bài bằng code');
+      if (e.sol && (!(e.sol.want || e.sol.run) || !['now', 'run', 'bad', 'crash', 'hang'].some(k => e.start?.[k]))) say(w, 'chưa nói kết quả: đề bài cần run, bad… hoặc now, lời giải cần run hoặc want');
       html.push([w, md(e.d) + md(e.hint) + md(e.why) + [e.start, e.sol].filter(Boolean).map(renderCode).join('')]);
     });
   }

@@ -28,7 +28,7 @@ let b = a
 b.price = 5
 print(a.price)   // in ra 5`, yes: true, why: 'Class là kiểu tham chiếu, «a» và «b» là cùng một cuốn.' },
         { code: swift({ solo: 1, run: 'chưa hẹn' })`
-let due: Date? = nil
+let due: Int? = nil
 if let due {
     print(due)
 } else {
