@@ -743,3 +743,580 @@ for p, asn in [("203.0.113.0/24", 65001),
                ("198.51.100.0/24", 64999)]:
     print(check(p, asn))`)]
 });
+
+/* IV. Giao vận */
+Object.assign(EX, {
+'cong-socket': [
+  ex('Đọc cho hết', MID, `
+«recv(1024)» chỉ trả về những gì **đang có sẵn**, nên thực đơn dài bị cụt. Sửa client để đọc tới khi tiệm đóng kết nối.`,
+    '«recv» trả về «b""» khi bên kia đã đóng.', `
+Đây là đúng cách đọc mọi thứ từ TCP: lặp, gom lại, và phải biết lúc nào thì hết.`,
+    python({ title: 'Đề bài', run: 'nhận 1024 byte' })`
+def handle(conn):
+    with conn:
+        conn.sendall(b"banh " * 2000)
+
+shop = open_shop(handle)
+with socket.create_connection(shop) as s:
+    data = s.recv(1024)
+print("nhận", len(data), "byte")   # muốn: 10000`,
+    python({ title: 'Lời giải', run: 'nhận 10000 byte' })`
+def handle(conn):
+    with conn:
+        conn.sendall(b"banh " * 2000)
+
+shop = open_shop(handle)
+data = b""
+with socket.create_connection(shop) as s:
+    while chunk := s.recv(1024):
+        data += chunk
+print("nhận", len(data), "byte")`),
+  ex('Phục vụ nhiều khách cùng lúc', HARD, `
+Khách đầu tiên cầm máy mà chưa nói gì, thế là khách thứ hai phải chờ. Sửa server để mỗi khách một **thread**.`,
+    '«threading.Thread(target=serve, args=(conn,)).start()» trong vòng lặp «accept».', `
+Vòng «accept» phải được rảnh thật nhanh để đón người sau. Server lớn dùng «asyncio» hoặc một nhóm thread cố định, nhưng ý vẫn vậy.`,
+    python({ title: 'Đề bài', solo: 1, run: 'Bình phải chờ' })`
+import socket, threading
+
+server = socket.create_server(("127.0.0.1", 0))
+
+def serve(conn):
+    with conn:
+        conn.sendall(b"ok " + conn.recv(99))
+
+def loop():
+    while True:
+        conn, _ = server.accept()
+        serve(conn)
+
+threading.Thread(target=loop, daemon=True).start()
+an = socket.create_connection(server.getsockname())
+binh = socket.create_connection(server.getsockname())
+binh.settimeout(0.5)
+binh.sendall(b"Binh")
+try:
+    print(binh.recv(99).decode())
+except TimeoutError:
+    print("Bình phải chờ")`,
+    python({ title: 'Lời giải', solo: 1, run: 'ok Binh' })`
+import socket, threading
+
+server = socket.create_server(("127.0.0.1", 0))
+
+def serve(conn):
+    with conn:
+        conn.sendall(b"ok " + conn.recv(99))
+
+def loop():
+    while True:
+        conn, _ = server.accept()
+        threading.Thread(target=serve, args=(conn,),
+                         daemon=True).start()
+
+threading.Thread(target=loop, daemon=True).start()
+an = socket.create_connection(server.getsockname())
+binh = socket.create_connection(server.getsockname())
+binh.settimeout(0.5)
+binh.sendall(b"Binh")
+try:
+    print(binh.recv(99).decode())
+except TimeoutError:
+    print("Bình phải chờ")`)],
+'ket-noi-tcp': [
+  ex('Cổng nào đang mở?', MID, `
+Viết «is_open» thử nối tới một cổng và trả về «True» nếu có ai nghe. Chỉ dùng với máy của **chính bạn**.`,
+    '«create_connection» thành công là mở. Bắt «OSError» cho các trường hợp còn lại.', `
+«ConnectionRefusedError» và «TimeoutError» đều là «OSError». Muốn gỡ lỗi kỹ thì nên phân biệt hai loại, như chương này đã nói.`,
+    python({ title: 'Đề bài', solo: 1, run: 'False False' })`
+import socket
+
+def is_open(host, port):
+    return False   # viết ở đây
+
+server = socket.create_server(("127.0.0.1", 0))
+port = server.getsockname()[1]
+print(is_open("127.0.0.1", port), is_open("127.0.0.1", 9))
+# muốn: True False`,
+    python({ title: 'Lời giải', solo: 1, run: 'True False' })`
+import socket
+
+def is_open(host, port):
+    try:
+        socket.create_connection((host, port), timeout=2).close()
+        return True
+    except OSError:
+        return False
+
+server = socket.create_server(("127.0.0.1", 0))
+port = server.getsockname()[1]
+print(is_open("127.0.0.1", port), is_open("127.0.0.1", 9))`),
+  ex('Đọc cờ TCP', MID, `
+Byte cờ của TCP có FIN ở bit 1, SYN ở bit 2, RST ở bit 4, PSH ở bit 8, ACK ở bit 16. Viết «names» đổi số thành tên các cờ.`,
+    'Với mỗi cờ, kiểm tra «value & bit».', `
+«0x12» là 18, tức 16 + 2: SYN và ACK cùng bật, gói thứ hai của bắt tay. Wireshark cho lọc đúng như vậy: «tcp.flags == 0x12».`,
+    python({ title: 'Đề bài', run: '0x2\n0x12\n0x11\n0x4' })`
+FLAGS = {"FIN": 1, "SYN": 2, "RST": 4, "PSH": 8, "ACK": 16}
+
+def names(value):
+    return hex(value)   # viết ở đây
+
+for v in [0x02, 0x12, 0x11, 0x04]:
+    print(names(v))`,
+    python({ title: 'Lời giải', run: 'SYN\nSYN ACK\nFIN ACK\nRST' })`
+FLAGS = {"FIN": 1, "SYN": 2, "RST": 4, "PSH": 8, "ACK": 16}
+
+def names(value):
+    return " ".join(k for k, bit in FLAGS.items()
+                    if value & bit)
+
+for v in [0x02, 0x12, 0x11, 0x04]:
+    print(names(v))`)],
+'tin-cay': [
+  ex('Bên nhận trả ACK gì?', HARD, `
+Mỗi gói là «(số thứ tự, độ dài)». Viết «ack» để sau mỗi gói, bên nhận trả về **byte kế tiếp đang chờ**, kể cả khi gói tới lộn.`,
+    'Giữ lại các gói tới sớm. Mỗi khi có gói mới, đẩy số đang chờ lên chừng nào còn gói nối tiếp.', `
+Gói 2001 tới sớm hai lần chỉ làm lặp lại ACK 1001. Khi gói 1001 tới, ACK nhảy thẳng tới 4001. Đúng như cảnh “ACK trùng” trong bài.`,
+    python({ title: 'Đề bài', run: '1001 3001 4001 2001' })`
+packets = [(1, 1000), (2001, 1000), (3001, 1000), (1001, 1000)]
+
+def receiver():
+    def ack(seq, size):
+        return seq + size   # sai khi tới lộn
+    return ack
+
+ack = receiver()
+print(*[ack(*p) for p in packets])   # muốn: 1001 1001 1001 4001`,
+    python({ title: 'Lời giải', run: '1001 1001 1001 4001' })`
+packets = [(1, 1000), (2001, 1000), (3001, 1000), (1001, 1000)]
+
+def receiver():
+    early, want = {}, 1
+    def ack(seq, size):
+        nonlocal want
+        early[seq] = size
+        while want in early:
+            want += early.pop(want)
+        return want
+    return ack
+
+ack = receiver()
+print(*[ack(*p) for p in packets])`),
+  ex('Thử lại cho khéo', MID, `
+App gọi server, hỏng thì thử lại ngay lập tức năm lần, dồn dập đúng lúc server đang yếu. Sửa để chờ **gấp đôi** sau mỗi lần, giống RTO của TCP. In ra thời gian chờ thay vì chờ thật.`,
+    'Lần thứ n chờ «2 ** n» lần thời gian đầu.', `
+Ngoài đời nên cộng thêm một chút **ngẫu nhiên**, để nghìn máy không cùng thử lại vào đúng một lúc.`,
+    python({ title: 'Đề bài', run: '[0, 0, 0, 0, 0]' })`
+def waits(times, first=0.5):
+    return [0 for n in range(times)]
+
+print(waits(5))`,
+    python({ title: 'Lời giải', run: '[0.5, 1.0, 2.0, 4.0, 8.0]' })`
+def waits(times, first=0.5):
+    return [first * 2 ** n for n in range(times)]
+
+print(waits(5))`)],
+'tac-nghen': [
+  ex('Slow start mất mấy lượt?', MID, `
+Trang có 200 KB, mỗi gói 1.460 byte, cwnd bắt đầu bằng 10 và gấp đôi mỗi RTT. Tính số lượt đi về để gửi hết. Thử cả với 14 KB.`,
+    'Lặp: mỗi lượt gửi được cwnd gói, rồi nhân đôi cwnd.', `
+14 KB vừa đúng **một** lượt. Vì vậy có lời khuyên: phần quan trọng nhất của trang nên nằm trong 14 KB đầu.`,
+    python({ title: 'Đề bài', run: '1 1' })`
+def rounds(size, cwnd=10, mss=1460):
+    return 1   # viết ở đây
+
+print(rounds(14_000), rounds(200_000))`,
+    python({ title: 'Lời giải', run: '1 4' })`
+def rounds(size, cwnd=10, mss=1460):
+    count = 0
+    while size > 0:
+        size -= cwnd * mss
+        cwnd *= 2
+        count += 1
+    return count
+
+print(rounds(14_000), rounds(200_000))`),
+  ex('Vẽ răng cưa', HARD, `
+Viết phần còn thiếu của Reno: dưới ngưỡng thì gấp đôi (không vượt ngưỡng), từ ngưỡng trở lên thì cộng 1. Mất gói thì đặt ngưỡng bằng nửa cwnd và cwnd về đúng ngưỡng đó.`,
+    'Ba nhánh: mất gói, cwnd < ngưỡng, còn lại.', `
+Giảm nhanh, tăng chậm: nhờ vậy nhiều kết nối cùng chia một đường dần dần được phần gần bằng nhau.`,
+    python({ title: 'Đề bài', run: '[1, 1, 1, 1, 1, 1, 1, 1]' })`
+def reno(rounds, lost, cwnd=1, limit=8):
+    history = []
+    for r in range(rounds):
+        history.append(cwnd)
+        # sửa cwnd và limit ở đây
+    return history
+
+print(reno(8, lost={5}))`,
+    python({ title: 'Lời giải', run: '[1, 2, 4, 8, 9, 10, 5, 6]' })`
+def reno(rounds, lost, cwnd=1, limit=8):
+    history = []
+    for r in range(rounds):
+        history.append(cwnd)
+        if r in lost:
+            limit = cwnd // 2
+            cwnd = limit
+        elif cwnd < limit:
+            cwnd = min(cwnd * 2, limit)
+        else:
+            cwnd += 1
+    return history
+
+print(reno(8, lost={5}))`)],
+'quic': [
+  ex('Tính thời gian mở trang', EASY, `
+RTT là 80 ms. Tính thời gian tới khi nhận được byte đầu tiên của câu trả lời, với ba kiểu kết nối. Công thức đang quên lượt của chính yêu cầu.`,
+    'Mỗi kiểu cần số RTT bắt tay, cộng thêm 1 RTT cho yêu cầu và trả lời.', `
+Chênh nhau 80 ms mỗi lần mở kết nối. Mạng di động RTT 200 ms thì chênh 200 ms, nên QUIC đáng giá nhất ở mạng chậm.`,
+    python({ title: 'Đề bài', run: 'TCP+TLS 160 ms\nQUIC 80 ms\nQUIC 0-RTT 0 ms' })`
+kinds = {"TCP+TLS": 2, "QUIC": 1, "QUIC 0-RTT": 0}
+for name, rtts in kinds.items():
+    print(name, rtts * 80, "ms")`,
+    python({ title: 'Lời giải', run: 'TCP+TLS 240 ms\nQUIC 160 ms\nQUIC 0-RTT 80 ms' })`
+kinds = {"TCP+TLS": 2, "QUIC": 1, "QUIC 0-RTT": 0}
+for name, rtts in kinds.items():
+    print(name, (rtts + 1) * 80, "ms")`),
+  ex('Một hàng hay nhiều hàng', HARD, `
+Gói thứ hai (của A) tới trễ ở nhịp 9. Hàm «tcp» giao dữ liệu theo **một** thứ tự chung. Viết «quic» để mỗi luồng chỉ chờ gói của chính nó, rồi so lúc mỗi tệp xong.`,
+    'TCP: giờ giao của một gói là lớn nhất trong mọi gói đứng trước. QUIC: chỉ xét gói cùng luồng.', `
+B và C xong ở nhịp 5 và 6 thay vì 9. Đó là toàn bộ ý nghĩa của “luồng độc lập”.`,
+    python({ title: 'Đề bài', run: "{'A': 9, 'B': 9, 'C': 9}\n{'A': 9, 'B': 9, 'C': 9}" })`
+# (luồng, nhịp tới nơi), theo thứ tự gửi
+packets = [("A", 1), ("A", 9), ("B", 3), ("C", 4),
+           ("B", 5), ("C", 6)]
+
+def tcp(packets):
+    done, latest = {}, 0
+    for stream, at in packets:
+        latest = max(latest, at)
+        done[stream] = latest
+    return done
+
+quic = tcp   # viết hàm riêng ở đây
+
+print(tcp(packets))
+print(quic(packets))`,
+    python({ title: 'Lời giải', run: "{'A': 9, 'B': 9, 'C': 9}\n{'A': 9, 'B': 5, 'C': 6}" })`
+# (luồng, nhịp tới nơi), theo thứ tự gửi
+packets = [("A", 1), ("A", 9), ("B", 3), ("C", 4),
+           ("B", 5), ("C", 6)]
+
+def tcp(packets):
+    done, latest = {}, 0
+    for stream, at in packets:
+        latest = max(latest, at)
+        done[stream] = latest
+    return done
+
+def quic(packets):
+    done = {}
+    for stream, at in packets:
+        done[stream] = max(done.get(stream, 0), at)
+    return done
+
+print(tcp(packets))
+print(quic(packets))`)]
+});
+
+/* V. Ứng dụng */
+Object.assign(EX, {
+'dns': [
+  ex('Cache biết hết hạn', MID, `
+Resolver tí hon này nhớ câu trả lời **mãi mãi**, nên đổi IP rồi vẫn trả IP cũ. Sửa để tôn trọng TTL. Biến «now» giả làm đồng hồ.`,
+    'Lưu thêm giờ hết hạn: «now + ttl». Trước khi dùng thì so với «now».', `
+Lần hỏi ở giây 400 đã quá 300 giây nên phải hỏi lại, và nhận được IP mới.`,
+    python({ title: 'Đề bài', run: '203.0.113.10 203.0.113.10' })`
+real = {"tiembanh.example": ("203.0.113.10", 300)}
+cache = {}
+
+def lookup(name, now):
+    if name in cache:
+        return cache[name]
+    ip, ttl = real[name]
+    cache[name] = ip
+    return ip
+
+a = lookup("tiembanh.example", now=0)
+real["tiembanh.example"] = ("203.0.113.99", 300)
+b = lookup("tiembanh.example", now=400)
+print(a, b)   # muốn: 203.0.113.10 203.0.113.99`,
+    python({ title: 'Lời giải', run: '203.0.113.10 203.0.113.99' })`
+real = {"tiembanh.example": ("203.0.113.10", 300)}
+cache = {}
+
+def lookup(name, now):
+    if name in cache and cache[name][1] > now:
+        return cache[name][0]
+    ip, ttl = real[name]
+    cache[name] = (ip, now + ttl)
+    return ip
+
+a = lookup("tiembanh.example", now=0)
+real["tiembanh.example"] = ("203.0.113.99", 300)
+b = lookup("tiembanh.example", now=400)
+print(a, b)`),
+  ex('Đi theo CNAME', MID, `
+«www» là bí danh, trỏ tới một tên khác, tên đó lại có bản ghi A. Viết «resolve» đi theo CNAME cho tới khi gặp A. Có hai tên trỏ vòng vào nhau: phải báo lỗi thay vì chạy mãi.`,
+    'Lặp tối đa vài lần, ví dụ 8 lần. Quá thì báo «SERVFAIL».', `
+Resolver thật cũng giới hạn số bước. Đếm bước đơn giản hơn nhớ mọi tên đã qua mà vẫn an toàn.`,
+    python({ title: 'Đề bài', run: 'tiembanh.example\nb.example' })`
+zone = {"www.tiembanh.example": ("CNAME", "tiembanh.example"),
+        "tiembanh.example": ("A", "203.0.113.10"),
+        "a.example": ("CNAME", "b.example"),
+        "b.example": ("CNAME", "a.example")}
+
+def resolve(name):
+    kind, value = zone[name]
+    return value
+
+print(resolve("www.tiembanh.example"))
+print(resolve("a.example"))`,
+    python({ title: 'Lời giải', run: '203.0.113.10\nSERVFAIL' })`
+zone = {"www.tiembanh.example": ("CNAME", "tiembanh.example"),
+        "tiembanh.example": ("A", "203.0.113.10"),
+        "a.example": ("CNAME", "b.example"),
+        "b.example": ("CNAME", "a.example")}
+
+def resolve(name):
+    for _ in range(8):
+        kind, value = zone[name]
+        if kind == "A":
+            return value
+        name = value
+    return "SERVFAIL"
+
+print(resolve("www.tiembanh.example"))
+print(resolve("a.example"))`)],
+'http': [
+  ex('Đọc một câu trả lời HTTP', MID, `
+Tách câu trả lời thô thành mã trạng thái, header và thân. Header không phân biệt hoa thường, nên hãy đổi tên về chữ thường.`,
+    'Cắt ở «\\r\\n\\r\\n» một lần, rồi cắt phần đầu theo từng dòng.', `
+«split(..., 1)» và «partition» quan trọng ở đây: phần thân hoặc giá trị của header cũng có thể chứa dấu xuống dòng hoặc dấu hai chấm.`,
+    python({ title: 'Đề bài', bad: 'ValueError' })`
+raw = ("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n"
+       "Date: Mon, 01 Jun 2026 08:00:00 GMT\r\n\r\nMenu\r\n\r\nSu")
+
+def parse(raw):
+    head, body = raw.split("\r\n\r\n")
+    status, *lines = head.split("\r\n")
+    headers = dict(x.split(":") for x in lines)
+    return int(status.split()[1]), headers, body
+
+code, headers, body = parse(raw)
+print(code, headers["content-type"], repr(body))`,
+    python({ title: 'Lời giải', run: "200 text/plain 'Menu\\r\\n\\r\\nSu'" })`
+raw = ("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n"
+       "Date: Mon, 01 Jun 2026 08:00:00 GMT\r\n\r\nMenu\r\n\r\nSu")
+
+def parse(raw):
+    head, body = raw.split("\r\n\r\n", 1)
+    status, *lines = head.split("\r\n")
+    headers = {}
+    for line in lines:
+        name, _, value = line.partition(":")
+        headers[name.lower()] = value.strip()
+    return int(status.split()[1]), headers, body
+
+code, headers, body = parse(raw)
+print(code, headers["content-type"], repr(body))`),
+  ex('Bấm hai lần, một đơn', HARD, `
+Khách gửi lại đơn với cùng «key». Sửa «order» để không tạo đơn trùng mà vẫn trả về **đúng câu trả lời cũ**.`,
+    'Nhớ kết quả theo key: «done[key]».', `
+Trả lại câu trả lời cũ, chứ không phải báo lỗi: với khách, lần gửi lại phải giống hệt như lần đầu đã thành công. Ngoài đời lưu key vào cơ sở dữ liệu, có hạn, ví dụ 24 giờ.`,
+    python({ title: 'Đề bài', run: "(201, 'đơn 1') (201, 'đơn 2')\n2 đơn" })`
+orders = []
+
+def order(key, cake):
+    orders.append(cake)
+    return 201, f"đơn {len(orders)}"
+
+print(order("a7", "su"), order("a7", "su"))
+print(len(orders), "đơn")`,
+    python({ title: 'Lời giải', run: "(201, 'đơn 1') (201, 'đơn 1')\n1 đơn" })`
+orders, done = [], {}
+
+def order(key, cake):
+    if key not in done:
+        orders.append(cake)
+        done[key] = (201, f"đơn {len(orders)}")
+    return done[key]
+
+print(order("a7", "su"), order("a7", "su"))
+print(len(orders), "đơn")`)],
+'mat-ma': [
+  ex('Phát hiện tệp bị sửa', EASY, `
+Trang tải về ghi sẵn SHA-256 của tệp. Viết «safe» để so sánh trước khi mở.`,
+    '«hashlib.sha256(data).hexdigest()».', `
+Hash chỉ có ích khi con số được lấy từ nơi **đáng tin**. Kẻ sửa được tệp mà sửa được luôn con số trên trang thì vô nghĩa, khi đó cần chữ ký.`,
+    python({ title: 'Đề bài', run: 'True True' })`
+import hashlib
+data = b"cong thuc banh su"
+listed = hashlib.sha256(data).hexdigest()
+
+def safe(data, listed):
+    return True   # viết ở đây
+
+print(safe(data, listed), safe(data + b"!", listed))`,
+    python({ title: 'Lời giải', run: 'True False' })`
+import hashlib
+data = b"cong thuc banh su"
+listed = hashlib.sha256(data).hexdigest()
+
+def safe(data, listed):
+    return hashlib.sha256(data).hexdigest() == listed
+
+print(safe(data, listed), safe(data + b"!", listed))`),
+  ex('Kẻ đứng giữa', HARD, `
+Diffie–Hellman không có chữ ký thì bị lừa thế này: Trộm đứng giữa, hẹn khoá riêng với **từng bên**. Điền hai dòng còn thiếu để thấy trộm có cả hai khoá.`,
+    'Trộm dùng số bí mật của mình với số công khai của mỗi bên.', `
+Khách và tiệm đều tưởng đang nói chuyện với nhau. Vì vậy TLS luôn kèm chứng chỉ và chữ ký, chỉ hẹn khoá thôi là chưa đủ.`,
+    python({ title: 'Đề bài', run: 'khách 18 tiệm 7\ntrộm 0 0' })`
+p, g = 23, 5
+khach, tiem, trom = 6, 15, 13
+T = pow(g, trom, p)            # trộm gửi cho cả hai bên
+
+k1 = pow(T, khach, p)
+k2 = pow(T, tiem, p)
+print("khách", k1, "tiệm", k2)
+
+t1 = t2 = 0   # trộm tính ra k1 và k2 thế nào?
+print("trộm", t1, t2)`,
+    python({ title: 'Lời giải', run: 'khách 18 tiệm 7\ntrộm 18 7' })`
+p, g = 23, 5
+khach, tiem, trom = 6, 15, 13
+T = pow(g, trom, p)            # trộm gửi cho cả hai bên
+
+k1 = pow(T, khach, p)
+k2 = pow(T, tiem, p)
+print("khách", k1, "tiệm", k2)
+
+t1 = pow(pow(g, khach, p), trom, p)
+t2 = pow(pow(g, tiem, p), trom, p)
+print("trộm", t1, t2)`)],
+'tls': [
+  ex('Tên có khớp không?', MID, `
+Chứng chỉ ghi «*.tiembanh.example». Dấu sao chỉ thay cho **đúng một** nhãn. Viết «match» theo luật đó.`,
+    'So số nhãn trước. Nhãn đầu có thể là «*», các nhãn sau phải giống hệt.', `
+Vì vậy chứng chỉ có dấu sao không che được tên gốc «tiembanh.example», phải liệt kê thêm.`,
+    python({ title: 'Đề bài', run: 'True\nTrue\nFalse' })`
+def match(pattern, host):
+    return host.endswith(pattern[1:])
+
+for host in ["www.tiembanh.example",
+             "a.b.tiembanh.example",
+             "tiembanh.example"]:
+    print(match("*.tiembanh.example", host))
+# muốn: True, False, False`,
+    python({ title: 'Lời giải', run: 'True\nFalse\nFalse' })`
+def match(pattern, host):
+    p, h = pattern.split("."), host.split(".")
+    return (len(p) == len(h) and p[1:] == h[1:]
+            and p[0] in ("*", h[0]))
+
+for host in ["www.tiembanh.example",
+             "a.b.tiembanh.example",
+             "tiembanh.example"]:
+    print(match("*.tiembanh.example", host))`),
+  ex('Nhắc trước khi hết hạn', EASY, `
+Viết bộ nhắc: in ra tên các chứng chỉ còn **dưới 14 ngày**.`,
+    'Trừ hai «date» ra «timedelta», lấy «.days».', `
+Theo dõi ngày hết hạn là tuyến phòng thủ thứ hai. Tuyến thứ nhất vẫn là tự động gia hạn.`,
+    python({ title: 'Đề bài', run: 'web 40 ngày\nanh 9 ngày\nmail 3 ngày' })`
+from datetime import date
+today = date(2026, 6, 1)
+certs = {"web": date(2026, 7, 11), "anh": date(2026, 6, 10),
+         "mail": date(2026, 6, 4)}
+
+for name, end in certs.items():
+    print(name, (end - today).days, "ngày")`,
+    python({ title: 'Lời giải', run: 'anh 9 ngày\nmail 3 ngày' })`
+from datetime import date
+today = date(2026, 6, 1)
+certs = {"web": date(2026, 7, 11), "anh": date(2026, 6, 10),
+         "mail": date(2026, 6, 4)}
+
+for name, end in certs.items():
+    left = (end - today).days
+    if left < 14:
+        print(name, left, "ngày")`)],
+'mo-trang-web': [
+  ex('Tìm bước chậm nhất', MID, `
+Cho các mốc cộng dồn của «curl», in ra tên bước tốn nhiều thời gian nhất. Đoạn code đang lấy nhầm mốc lớn nhất, vốn luôn là bước cuối.`,
+    'Tính hiệu của hai mốc liền nhau trước, rồi mới lấy lớn nhất.', `
+Đây là cái bẫy số một khi đọc kết quả của curl.`,
+    python({ title: 'Đề bài', run: 'tải' })`
+marks = {"dns": 12, "tcp": 215, "tls": 420,
+         "server": 660, "tải": 700}
+
+print(max(marks, key=marks.get))   # muốn: server`,
+    python({ title: 'Lời giải', run: 'server 240 ms' })`
+marks = {"dns": 12, "tcp": 215, "tls": 420,
+         "server": 660, "tải": 700}
+
+steps, before = {}, 0
+for name, at in marks.items():
+    steps[name], before = at - before, at
+slow = max(steps, key=steps.get)
+print(slow, steps[slow], "ms")`),
+  ex('Dùng lại kết nối', HARD, `
+Mỗi lần gọi đều mở kết nối mới. Đếm số kết nối mà server nhận, rồi sửa client để ba yêu cầu dùng **chung một** kết nối.`,
+    'Tạo một «HTTPConnection» rồi gọi «request» nhiều lần. Phải «read()» hết câu trả lời trước khi hỏi tiếp.', `
+HTTP/1.1 giữ kết nối mở theo mặc định. Với «requests» hãy dùng «Session», với «URLSession» của Swift thì dùng lại một session.`,
+    python({ title: 'Đề bài', solo: 1, run: '3 kết nối' })`
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
+
+opened = 0
+class Shop(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    log_message = lambda *a: None
+    def setup(self):
+        global opened
+        opened += 1
+        super().setup()
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Length", "2")
+        self.end_headers()
+        self.wfile.write(b"ok")
+
+server = HTTPServer(("127.0.0.1", 0), Shop)
+threading.Thread(target=server.serve_forever,
+                 daemon=True).start()
+
+for _ in range(3):
+    c = HTTPConnection(*server.server_address)
+    c.request("GET", "/")
+    c.getresponse().read()
+    c.close()
+print(opened, "kết nối")`,
+    python({ title: 'Lời giải', solo: 1, run: '1 kết nối' })`
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
+
+opened = 0
+class Shop(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    log_message = lambda *a: None
+    def setup(self):
+        global opened
+        opened += 1
+        super().setup()
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Length", "2")
+        self.end_headers()
+        self.wfile.write(b"ok")
+
+server = HTTPServer(("127.0.0.1", 0), Shop)
+threading.Thread(target=server.serve_forever,
+                 daemon=True).start()
+
+c = HTTPConnection(*server.server_address)
+for _ in range(3):
+    c.request("GET", "/")
+    c.getresponse().read()
+print(opened, "kết nối")`)]
+});
