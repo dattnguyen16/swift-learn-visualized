@@ -164,7 +164,7 @@ struct ContentView: View {
 - «.scrollTransition» đổi dáng khi tấm đi vào hoặc ra khỏi vùng nhìn.`] },
     { t: 'Biết và điều khiển vị trí', s: 'Vị trí cuộn', g: 'm', d: [`
 «ScrollPosition» (iOS 18) cho bạn ra lệnh cuộn: về đầu, tới cuối, hoặc tới một mã.`,
-      ui({ crop: 'full' })`
+      ui({ crop: 'low' })`
 struct ContentView: View {
     @State private var position = ScrollPosition(edge: .top)
     var body: some View {
@@ -315,7 +315,7 @@ struct ContentView: View {
     }
 }`, `
 Trong ảnh là iPhone: có sẵn phim được chọn nên app mở luôn màn chi tiết.`,
-      apple('documentation/swiftui/understanding-the-navigation-stack', 'Understanding the navigation stack')], crop: 'top' }],
+      apple('documentation/swiftui/understanding-the-navigation-stack', 'Understanding the navigation stack')], crop: 'full' }],
   quiz: [
     { q: 'Muốn từ màn thứ ba về thẳng màn đầu thì làm gì?', a: ['Gọi «dismiss()» ba lần', 'Gán «path = []»'], c: 1, w: 'Chồng màn hình là một mảng, xoá mảng là về gốc.' },
     { q: 'Bấm «NavigationLink(value:)» mà không có gì xảy ra. Thường do đâu?', a: ['Chưa có «navigationDestination» cho kiểu đó', 'Thiếu «@State»', 'List quá dài'], c: 0, w: 'Link chỉ mang giá trị, phải có nơi nói kiểu đó mở màn nào.' },

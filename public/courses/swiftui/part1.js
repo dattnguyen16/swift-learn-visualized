@@ -210,7 +210,7 @@ struct ContentView: View {
         ${x} {
             ForEach(Movie.all.prefix(3)) { movie in
                 Poster(movie: movie)
-                    .frame(width: 80)
+                    .frame(width: 64)
                     .rotationEffect(.degrees(Double(movie.id * 8 - 16)))
             }
         }
