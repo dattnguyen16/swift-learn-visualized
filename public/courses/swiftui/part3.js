@@ -527,7 +527,19 @@ struct ContentView: View {
   id: 'tim-kiem', name: 'Tìm kiếm và thanh công cụ', sum: 'Ô tìm có sẵn, nút trên thanh, và màn hình khi không có gì.',
   steps: [
     { t: 'searchable', s: 'Ô tìm kiếm', g: 'm', d: [`
-«.searchable» gắn ô tìm kiếm vào thanh điều hướng. Nó chỉ **đưa chữ cho bạn**, việc lọc là của bạn.`],
+«.searchable» gắn ô tìm kiếm vào thanh điều hướng. Nó chỉ **đưa chữ cho bạn**, việc lọc là của bạn.`,`
+! Tiếng Việt có một chỗ hở: máy coi **đ** là chữ khác **d**, nên gõ “den” không ra “Đèn”. Đổi đ thành d ở cả hai phía rồi mới so:`,
+      swift({ run: 'false\ntrue' })`
+import Foundation
+
+func plain(_ text: String) -> String {
+    text.replacingOccurrences(of: "đ", with: "d")
+        .replacingOccurrences(of: "Đ", with: "D")
+}
+
+let title = "Người Giữ Đèn"
+print(title.localizedStandardContains("den"))
+print(plain(title).localizedStandardContains("den"))`],
       v: turns('Gõ vào ô tìm', 'full', x => ui`
 struct ContentView: View {
     @State private var text = "${x}"
@@ -550,7 +562,7 @@ struct ContentView: View {
     }
 }`, [
         ['Chưa gõ', '', 'Ô trống thì hiện tất cả.'],
-        ['Gõ “mua”', 'mua', 'Gõ “mua” vẫn ra “Mưa”: «localizedStandardContains» bỏ qua hoa thường và dấu.'],
+        ['Gõ “mua”', 'mua', 'Gõ “mua” vẫn ra “Mưa”: «localizedStandardContains» bỏ qua hoa thường và dấu của nguyên âm.'],
         ['Không thấy', 'xyz', '«ContentUnavailableView.search» là màn hình trống có sẵn cho việc tìm.']]) },
     { t: 'Nút trên thanh', s: 'toolbar', g: 'm', d: [`
 «.toolbar» khai báo nút theo **ý nghĩa**, hệ thống tự đặt chỗ cho đúng kiểu máy:
