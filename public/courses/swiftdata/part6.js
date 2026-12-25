@@ -200,7 +200,7 @@ Chậm mà không biết vì sao thì dùng Instruments, mẫu **Data Persistenc
         ['Danh sách trống trong preview', 'Chưa gắn container', 11, 'xem-truoc-1'],
         ['Thêm rồi mà lần sau mở mất', 'Chưa «save()», hoặc tắt ngang bằng nút Stop', 4, 'context-4'],
         ['Quan hệ một chiều, đếm ra 0', 'Thiếu «inverse»', 12, 'quan-he-2'],
-        ['Màn hình khựng', 'Làm việc nặng trên main actor, hoặc lấy quá nhiều', 17, 'model-actor-1'],
+        ['Màn hình khựng', 'Làm việc nặng trên main thread, hoặc lấy quá nhiều', 17, 'model-actor-3'],
         ['App dừng khi đọc một model', 'Model đã bị xoá mà vẫn còn cầm', 5, 'fetch-3']]),
       apple('documentation/swiftdata/swiftdataerror', 'SwiftDataError', 'documentation/xcode/testing', 'Testing')] }],
   quiz: [

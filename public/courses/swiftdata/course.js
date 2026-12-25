@@ -18,7 +18,7 @@ Không dùng Xcode thì lưu thành «bai.swift», mở Terminal ở thư mục 
 - «swiftc -swift-version 6 bai.swift -o bai && ./bai»
 
 SwiftData chỉ có trên hệ điều hành của Apple, nên cần một máy Mac. Một số đề bài cố ý chưa biên dịch được, vì còn thiếu phần bạn phải viết.`,
-  size: { chapters: 27, steps: 100, sims: 49, ex: 37, learn: 126 },   // node tools/check.mjs --fix tự ghi
+  size: { chapters: 27, steps: 101, sims: 50, ex: 37, learn: 127 },   // node tools/check.mjs --fix tự ghi
   cover: () => { const A = [-196, -70], B = [6, -148], D = [200, -62], E = [-120, 112], F = [130, 116], M = [2, 4];
     const vol = (c, h = 40) => box(-7, -13, 0, 14, 26, h, c, { r: 2 }) + word('L', 0, 13, h - 12, '', 9);
     const books = (cs, k = 1) => zoom(k, cs.map((c, i) => at((i - (cs.length - 1) / 2) * 16, 0, 0, vol(c, 34 + i % 3 * 5))).join(''));

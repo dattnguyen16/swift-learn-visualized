@@ -19,11 +19,11 @@ let context = try openShop(Comic.self)
 let warehouse = Warehouse(modelContainer: context.container)
 let comic = try await warehouse.first()
 print(comic == nil ? "không có lỗi nào" : "")`, `
-Nếu dùng model đó ở đây, hai nơi cùng đọc và ghi một object: app có thể sai số liệu hoặc dừng, lúc bị lúc không. Bước 3 có cách làm đúng.`, `
+Nếu dùng model đó ở đây, hai nơi cùng đọc và ghi một object: app có thể sai số liệu hoặc dừng, lúc bị lúc không. Bước 4 có cách làm đúng.`, `
 <p>Muốn hiểu kỹ về actor thì xem khoá <a href="../swift-concurrency/">Swift Concurrency</a>.</p>`],
       v: ['timeline', { title: 'Nhập 5.000 cuốn (số minh hoạ)', unit: 'giây', modes: [
         { name: 'Trên main actor', note: 'Suốt lúc nhập, màn hình không cuộn, không bấm được.', lanes: [{ n: 'Main', segs: [[0, 1.5, 'vẽ', 'run'], [1.5, 6.5, 'nhập 5.000 cuốn', 'block'], [8, 2, 'vẽ', 'run']] }] },
-        { name: 'Trong @ModelActor', note: 'Việc nặng sang chỗ khác, màn hình vẫn vẽ đều.', lanes: [{ n: 'Main', segs: [[0, 1.5, 'vẽ', 'run'], [1.5, 2, 'vẽ', 'run'], [3.5, 2, 'vẽ', 'run'], [5.5, 2.5, 'vẽ', 'run'], [8, 2, 'vẽ', 'run']] }, { n: 'Kho', segs: [[1.5, 6.5, 'nhập 5.000 cuốn', 'other']] }] }] }] },
+        { name: 'Ở nền', note: 'Việc nặng sang thread khác, màn hình vẫn vẽ đều. Bước 2 và 3 chỉ cách làm.', lanes: [{ n: 'Main', segs: [[0, 1.5, 'vẽ', 'run'], [1.5, 2, 'vẽ', 'run'], [3.5, 2, 'vẽ', 'run'], [5.5, 2.5, 'vẽ', 'run'], [8, 2, 'vẽ', 'run']] }, { n: 'Kho', segs: [[1.5, 6.5, 'nhập 5.000 cuốn', 'other']] }] }] }] },
     { t: 'Actor có context riêng', s: '@ModelActor', g: 'm', d: [`
 Thêm **@ModelActor** trước một actor là nó có sẵn «modelContext» của riêng mình và một «init(modelContainer:)».
 
@@ -47,9 +47,34 @@ print("đã nhập", n)
 let seen = try container.mainContext
     .fetchCount(FetchDescriptor<Comic>())
 print("màn hình thấy", seen)`, `
-Nhớ gọi «save()» trước khi rời hàm: chưa lưu thì màn hình không thấy gì. «@Query» tự cập nhật sau đó.
+Nhớ gọi «save()» trước khi rời hàm: chưa lưu thì màn hình không thấy gì. «@Query» tự cập nhật sau đó.`] },
+    { t: 'Gọi từ đâu thì chạy ở đó', s: 'Rời main thread', g: 'v', d: [`
+Có «@ModelActor» rồi vẫn chưa đủ. Chạy thử trên macOS 27 thì hàm của nó dùng **luôn thread của nơi gọi**. Màn hình gọi thẳng thì việc nặng vẫn nằm trên main thread, và app vẫn đứng hình.
 
-! Tạo actor ở đâu cũng đáng để ý. Trong app, hãy tạo nó **bên trong một việc chạy nền** để chắc chắn context không dính vào main thread.`] },
+Hãy gọi nó từ trong **Task.detached**, tức một việc tách hẳn khỏi màn hình:`,
+      swift({ run: 'gọi thẳng, trên main: true\nqua detached, trên main: false' })`
+import Foundation
+
+@ModelActor
+actor Warehouse {
+    func isOnMain() -> Bool { Thread.isMainThread }
+}
+
+let container = try openShop(Comic.self).container
+let warehouse = Warehouse(modelContainer: container)
+let direct = await warehouse.isOnMain()
+print("gọi thẳng, trên main:", direct)
+
+let detached = await Task.detached {
+    await warehouse.isOnMain()
+}.value
+print("qua detached, trên main:", detached)`, `
+Các ví dụ ngắn trong khoá gọi thẳng cho dễ đọc. Việc nặng trong app thật thì bọc lại như trên.
+
+! Đừng chỉ tin vào chữ «actor». Nghi ngờ thì in «Thread.isMainThread» trong hàm của actor.`],
+      v: ['tabs', { title: 'Màn hình cần nhập 5.000 cuốn', tabs: [
+        { name: 'Gọi thẳng', s: { m: 1 }, n: 'Hàm của actor chạy ngay trên main thread. Màn hình đứng tới khi xong.' },
+        { name: 'Qua Task.detached', s: { m: 0 }, n: 'Hàm chạy trên thread khác. Màn hình vẫn vẽ, xong thì nhận kết quả.' }] }] },
     { t: 'Truyền mã, không truyền model', s: 'Truyền mã', g: 'm', d: [`
 «PersistentIdentifier» là **Sendable**: gửi qua lại giữa các actor được. Bên nhận dùng «self[id, as:]» để lấy bản của mình.
 
@@ -115,7 +140,8 @@ Trong dự án dòng lệnh, chữ «nonisolated» này thừa nhưng không sai
     { q: 'Thứ nào gửi được sang actor khác?', a: ['Object «Comic»', '«ModelContext»', '«ModelContainer» và «PersistentIdentifier»'], c: 2, w: 'Hai thứ này là «Sendable», còn model và context gắn với một chỗ.' },
     { q: 'Actor nhập xong mà quên «save()» thì màn hình thấy gì?', a: ['Dữ liệu mới', 'Không có gì mới', 'Lỗi'], c: 1, w: 'Thay đổi vẫn nằm trong context của actor.' },
     { q: 'Trong app mới, actor ở nền gọi hàm phụ của bạn thì báo lỗi. Vì sao?', a: ['Actor không gọi được hàm bên ngoài', 'Hàm mặc định thuộc main actor, cần thêm «nonisolated»', 'Quên «save()»'], c: 1, w: 'Dự án mới đặt mặc định MainActor cho hàm và kiểu bạn viết.' },
-    { q: 'Actor trả về một object «Comic» và code biên dịch được. Vậy có ổn không?', a: ['Ổn, Swift 6 đã kiểm tra', 'Không, model gắn với context của actor đó'], c: 1, w: 'Trình biên dịch không bắt hết. Hãy trả về mã hoặc một struct.' }]
+    { q: 'Actor trả về một object «Comic» và code biên dịch được. Vậy có ổn không?', a: ['Ổn, Swift 6 đã kiểm tra', 'Không, model gắn với context của actor đó'], c: 1, w: 'Trình biên dịch không bắt hết. Hãy trả về mã hoặc một struct.' },
+    { q: 'Nút bấm gọi thẳng một hàm nặng của «@ModelActor». Màn hình có đứng không?', a: ['Không, actor luôn chạy ở nền', 'Có, hàm chạy trên thread của nơi gọi'], c: 1, w: 'Bọc lời gọi trong «Task.detached» thì việc mới rời main thread.' }]
 },
 {
   id: 'nhap-lon', name: 'Nhập hàng nghìn dòng', sum: 'Chia lô, giải phóng bộ nhớ, dừng được, và không nhập trùng.',
@@ -590,6 +616,8 @@ Nhật ký dài ra mãi. Mọi bên đọc xong rồi thì xoá phần cũ bằn
     { t: 'ResultsObserver', s: 'ResultsObserver', g: 'k', d: [`
 «@Query» chỉ sống trong View. **Từ iOS 27**, «ResultsObserver» làm đúng việc đó ở **bất cứ đâu**: một view model, một controller UIKit, phần logic của game.
 
+Nó chỉ thấy dữ liệu **đã lưu**: «insert» mà chưa «save()» thì «results» chưa đổi.
+
 Nó là «Observable»: đọc «observer.results» trong «body» hay trong «withContinuousObservation» thì được báo khi kết quả đổi.`,
       swift({ run: 'đang có 1\nđang có 2' })`
 let container = try openShop(Comic.self).container
@@ -634,7 +662,7 @@ final class Stats {
     { t: 'HistoryObserver: ai vừa ghi', s: 'HistoryObserver', g: 'm', d: [`
 «HistoryObserver» không giữ dữ liệu. Nó chỉ **rung chuông**: «eventCounter» tăng khi nhật ký có trang mới. Nghe chuông rồi thì đọc nhật ký như chương 21.
 
-Lọc được theo người ghi («authors») để không tự phản ứng với chính mình.`,
+Lọc được theo người ghi («authors») để không tự phản ứng với chính mình. Chạy thử trên macOS 27 thì lần reo đầu tiên có thể do người khác ghi, nên khi đọc nhật ký vẫn lọc theo «author».`,
       swift({ run: 'có tin mới: true' })`
 let container = try ModelContainer(
     for: Comic.self,

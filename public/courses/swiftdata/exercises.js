@@ -815,9 +815,9 @@ print(try count(.book, context), try count(.game, context))`)]
 Object.assign(EX, {
 'model-actor': [
   ex('Báo cáo ở nền', MID, `
-Viết actor «Accountant» có hàm «report()» trả về số cuốn và tổng số bản. Kết quả phải mang ra ngoài được.`,
-    'Trả về struct «Sendable», không trả về model.', `
-Mọi thứ nặng (đọc, cộng) nằm trong actor. Chỉ hai con số đi ra ngoài.`,
+Viết actor «Accountant» có hàm «report()» trả về số cuốn và tổng số bản. Kết quả phải mang ra ngoài được, và không làm đứng màn hình.`,
+    'Trả về struct «Sendable», không trả về model. Gọi từ «Task.detached».', `
+Mọi thứ nặng (đọc, cộng) nằm trong actor, và lời gọi nằm trong «Task.detached» để rời main thread. Chỉ hai con số đi ra ngoài.`,
     swift({ title: 'Đề bài', bad: "cannot find 'Accountant' in scope" })`
 struct Report: Sendable { let titles: Int; let copies: Int }
 // viết actor ở đây
@@ -842,7 +842,9 @@ actor Accountant {
 let context = try openShop(Comic.self)
 try fillShelf(context)
 let accountant = Accountant(modelContainer: context.container)
-let report = try await accountant.report()
+let report = try await Task.detached {
+    try await accountant.report()
+}.value
 print(report.titles, report.copies)`)],
 'nhap-lon': [
   ex('Lô nào hỏng thì bỏ lô đó', HARD, `

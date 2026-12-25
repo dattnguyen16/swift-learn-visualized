@@ -221,6 +221,8 @@ context.delete(an)
 try context.save()
 let left = try context.fetchCount(FetchDescriptor<Customer>())
 print("khách còn:", left)`, `
+«delete(model:)» thì ngược lại: gặp luật «.deny» là nó báo lỗi.
+
 Luật nào quan trọng với app thì **tự kiểm tra trong code** rồi báo cho người dùng:`,
       swift({ run: 'Còn 1 phiếu chưa trả' })`
 struct StillRenting: Error { let count: Int }
@@ -253,6 +255,8 @@ do {
   steps: [
     { t: 'Kiểu nào lưu thẳng được', s: 'Lưu thẳng được', g: 'k', d: [`
 Lưu thẳng được: «String», số, «Bool», «Date», «Data», «URL», «UUID», mảng của chúng, optional của chúng, và mọi kiểu **Codable** bạn tự viết.
+
+! Mảng lưu được nhưng **đừng lọc theo nó**. Trên macOS 27, «$0.tags.contains("mới")» trong «#Predicate» làm app dừng. Cần lọc thì tách ra một model riêng như ở chương 12.
 
 Kiểu khác thì macro báo lỗi lúc biên dịch. Hãy lưu thứ đơn giản hơn: thay «UIColor» bằng mã màu, thay «UIImage» bằng «Data».`],
       v: ['sorter', { title: 'Đặt thẳng vào @Model được không?', ask: 'Thuộc tính này lưu được không?', yes: 'Được', no: 'Không', items: [
