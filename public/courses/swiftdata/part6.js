@@ -1,21 +1,20 @@
 part('Thực chiến',
 {
-  id: 'widget', name: 'Dùng chung với widget', sum: 'App và widget cùng đọc một kho qua App Group.',
+  id: 'widget', name: 'Dùng chung với widget', sum: 'Để app và widget cùng đọc một kho qua App Group.',
   steps: [
     { t: 'Hai chương trình, một tệp', s: 'App Group', g: 'k', d: [`
-Widget là **chương trình riêng**, chạy trong hộp cát riêng. Nó không thấy thư mục của app, nên cũng không thấy kho.
+Widget là một **chương trình riêng**, chạy trong hộp cát riêng. Nó không thấy thư mục của app, nên cũng không thấy kho.
 
-**App Group** là một thư mục chung cho cả hai. Trong Xcode, chọn từng target → **Signing & Capabilities → + → App Groups**, rồi đánh dấu **cùng một** nhóm, tên dạng «group.com.tencuaban.tiemtruyen».
+~ Hai cửa hàng ở hai địa chỉ khác nhau. Muốn dùng chung hàng thì phải thuê một nhà kho chung, và cả hai cùng có chìa khoá.
 
-~ Hai cửa hàng khác địa chỉ. Muốn dùng chung hàng thì phải thuê một nhà kho chung, và cả hai cùng có chìa khoá.
+Nhà kho chung đó là **App Group**. Trong Xcode, bạn chọn từng target → **Signing & Capabilities → + → App Groups**, rồi đánh dấu **cùng một** nhóm có tên dạng «group.com.tencuaban.tiemtruyen».
 
-Có App Group rồi, «ModelConfiguration()» mặc định **tự đặt kho vào đó** và chuyển kho cũ sang. Nếu bạn tự chọn «url» thì phải tự chép.`],
+Khi đã có App Group, «ModelConfiguration()» mặc định **tự đặt kho vào đó** và chuyển kho cũ sang. Còn nếu bạn tự chọn «url» thì phải tự chép.`],
       v: ['tabs', { title: 'Widget có thấy kho không?', tabs: [
-        { name: 'Chưa có App Group', s: { g: 0 }, n: 'Mỗi bên một thư mục. Widget mở ra một kho trống của riêng nó.' },
-        { name: 'Có App Group', s: { g: 1 }, n: 'Kho nằm ở thư mục chung, cả hai cùng mở một tệp.' }] }] },
+        { name: 'Chưa có App Group', s: { g: 0 }, n: 'Mỗi bên có một thư mục riêng, nên widget mở ra một kho trống của chính nó.' },
+        { name: 'Có App Group', s: { g: 1 }, n: 'Kho nằm ở thư mục chung nên cả hai cùng mở một tệp.' }] }] },
     { t: 'Đọc trong widget', s: 'Đọc trong widget', g: 'm', d: [`
-Widget không dùng «@Query» được, vì nó chỉ vẽ sẵn vài tấm hình cho từng thời điểm. Đọc bằng «fetch» trong «TimelineProvider», rồi chép ra struct.`,
-      swift({ title: 'Trong target widget', lib: 1 })`
+Widget chỉ vẽ sẵn vài tấm hình cho từng thời điểm nên không dùng «@Query» được. Bạn đọc bằng «fetch» trong «TimelineProvider», rồi chép dữ liệu ra struct.`, swift({ title: 'Trong target widget', lib: 1 })`
 import WidgetKit
 
 struct ShopEntry: TimelineEntry {
@@ -44,53 +43,51 @@ struct ShopProvider: TimelineProvider {
         return ShopEntry(date: .now, count: count)
     }
 }`, `
-Trong app, sau khi «save()» hãy gọi «WidgetCenter.shared.reloadAllTimelines()» để widget vẽ lại ngay.`] },
+Trong app, sau khi «save()», bạn gọi «WidgetCenter.shared.reloadAllTimelines()» để widget vẽ lại ngay.`] },
     { t: 'App là chủ kho', s: 'App là chủ kho', g: 'v', d: [`
-Hai chương trình cùng mở một kho thì phải rõ ai làm việc gì:
+Khi hai chương trình cùng mở một kho, phải rõ ràng ai làm việc gì:
 
-- **Chỉ app chuyển đổi cấu trúc.** Đừng đưa «migrationPlan» cho widget. Mở không được thì widget hiện “Mở app để cập nhật”.
-- **Thêm model vào cả hai target.** Hai bên phải dùng cùng một phiên bản model.
-- **Widget muốn ghi** (nút bấm trong widget) thì đặt «context.author = "widget"» và tự «save()». App đọc nhật ký ở chương 21 để biết.
-- Đừng bật iCloud cho widget. Nó không đủ thời gian để đồng bộ.
+- **Chỉ app được chuyển đổi cấu trúc.** Bạn đừng đưa «migrationPlan» cho widget. Nếu không mở được kho, widget chỉ hiện “Mở app để cập nhật”.
+- **Thêm model vào cả hai target**, vì hai bên phải dùng cùng một phiên bản model.
+- **Nếu widget cũng ghi** (qua nút bấm trong widget) thì đặt «context.author = "widget"» và tự gọi «save()». App đọc nhật ký như ở chương 21 để biết.
+- Đừng bật iCloud cho widget, vì nó không có đủ thời gian để đồng bộ.
 
-~ Tiệm có hai cửa bán nhưng chỉ một người giữ sổ gốc.`,
-      apple('videos/play/wwdc2026/8017/', 'WWDC26: SwiftData Group Lab', 'documentation/swiftdata/modelconfiguration/groupcontainer-swift.struct', 'GroupContainer')],
-      v: ['sorter', { title: 'Ai làm việc này?', ask: 'Việc này app làm hay widget làm?', yes: 'App', no: 'Widget', items: [
-        { txt: 'Chuyển kho từ phiên bản 1 lên 2', yes: true, why: 'Chỉ một bên được chuyển đổi, và đó là app.' },
+~ Tiệm có hai cửa bán, nhưng chỉ một người giữ sổ gốc.`, apple('videos/play/wwdc2026/8017/', 'WWDC26: SwiftData Group Lab', 'documentation/swiftdata/modelconfiguration/groupcontainer-swift.struct', 'GroupContainer')],
+      v: ['sorter', { title: 'Ai làm việc này?', ask: 'Việc này do app làm hay widget làm?', yes: 'App', no: 'Widget', items: [
+        { txt: 'Chuyển kho từ phiên bản 1 lên 2', yes: true, why: 'Chỉ một bên được chuyển đổi kho, và đó là app.' },
         { txt: 'Đếm số phiếu để hiện ngoài màn hình chính', yes: false, why: 'Chỉ đọc, widget làm được.' },
         { txt: 'Đồng bộ với iCloud', yes: true, why: 'Widget chạy rất ngắn, không kịp đồng bộ.' },
-        { txt: 'Xoá phần nhật ký đã cũ', yes: true, why: 'App biết mọi bên đã đọc tới đâu.' }] }] }],
+        { txt: 'Xoá phần nhật ký đã cũ', yes: true, why: 'Chỉ app mới biết mọi bên đã đọc tới đâu.' }] }] }],
   quiz: [
-    { q: 'Widget mở kho ra trống trơn. Nghĩ tới gì đầu tiên?', a: ['Widget không hỗ trợ SwiftData', 'Hai target chưa chung App Group', 'Thiếu mạng'], c: 1, w: 'Không chung nhóm thì mỗi bên một thư mục.' },
-    { q: 'Vì sao không đưa «migrationPlan» cho widget?', a: ['Vì tốn chỗ', 'Vì chỉ một chương trình nên chuyển đổi kho', 'Vì widget chỉ đọc JSON'], c: 1, w: 'Để app làm, widget mở lỗi thì nhắc người dùng mở app.' },
-    { q: 'Widget đọc dữ liệu bằng gì?', a: ['«@Query»', '«context.fetch» trong provider', '«@State»'], c: 1, w: 'Widget vẽ sẵn, không theo dõi thay đổi.' },
-    { q: 'Khách đánh dấu trả truyện ngay trên widget. Làm sao app biết chính xác widget vừa đổi gì?', a: ['Widget gọi thẳng một hàm của app', 'Đọc nhật ký từ token cũ, lọc theo «author»', 'Bật iCloud'], c: 1, w: 'Hai chương trình không gọi hàm của nhau được. Chỗ gặp nhau duy nhất là cái kho và nhật ký của nó.' }]
+    { q: 'Widget mở kho ra thì trống trơn. Bạn nghĩ tới điều gì đầu tiên?', a: ['Widget không hỗ trợ SwiftData', 'Hai target chưa chung App Group', 'Thiếu mạng'], c: 1, w: 'Khi không chung nhóm, mỗi bên đọc ở một thư mục khác nhau.' },
+    { q: 'Vì sao không đưa «migrationPlan» cho widget?', a: ['Vì tốn chỗ', 'Vì chỉ một chương trình nên chuyển đổi kho', 'Vì widget chỉ đọc JSON'], c: 1, w: 'Việc đó để app làm. Nếu widget không mở được kho thì nhắc người dùng mở app.' },
+    { q: 'Widget đọc dữ liệu bằng gì?', a: ['«@Query»', '«context.fetch» trong provider', '«@State»'], c: 1, w: 'Widget chỉ vẽ sẵn vài tấm hình chứ không theo dõi thay đổi.' },
+    { q: 'Khách đánh dấu trả truyện ngay trên widget. Làm sao app biết chính xác widget vừa đổi những gì?', a: ['Widget gọi thẳng một hàm của app', 'Đọc nhật ký từ token cũ, lọc theo «author»', 'Bật iCloud'], c: 1, w: 'Hai chương trình không gọi hàm của nhau được, chúng chỉ gặp nhau ở kho và nhật ký của kho.' }]
 },
 {
-  id: 'icloud', name: 'Đồng bộ iCloud', sum: 'Bật đồng bộ, những luật phải theo, và điều dễ quên khi phát hành.',
+  id: 'icloud', name: 'Đồng bộ iCloud', sum: 'Bật đồng bộ iCloud, những luật phải theo, và điều dễ quên khi phát hành.',
   steps: [
     { t: 'SwiftData đồng bộ thế nào', s: 'Toàn cảnh', g: 'k', d: [`
-Bật iCloud thì SwiftData giữ kho trên máy **và** chép thay đổi lên iCloud riêng của người dùng. Máy khác của họ tải về. Bạn không viết code mạng.
+Khi bật iCloud, SwiftData vẫn giữ kho trên máy **và** chép các thay đổi lên iCloud riêng của người dùng, rồi các máy khác của họ tải về. Bạn không phải viết code mạng nào.
 
-- Mất mạng vẫn dùng bình thường, có mạng thì đồng bộ sau.
-- **Không tức thì**: hệ thống tự chọn lúc, có khi vài giây, có khi vài phút.
+- Mất mạng thì app vẫn dùng bình thường, có mạng lại thì đồng bộ sau.
+- Đồng bộ **không tức thì**. Hệ thống tự chọn lúc, có khi vài giây, có khi vài phút.
 - Bạn không xem được dữ liệu của người dùng.
 
-Vì vậy đừng thiết kế tính năng nào cần “bấm ở máy này, máy kia thấy ngay”. iCloud hợp với dữ liệu **của một người** đi theo các máy của họ, không hợp để làm phòng chat.
+Vì vậy iCloud hợp với dữ liệu **của một người** đi theo các máy của họ. Bạn đừng dùng nó để làm phòng chat, hay bất cứ tính năng nào cần “bấm ở máy này, máy kia thấy ngay”.
 
-! Phần này cần tài khoản Apple Developer trả phí và hai máy thật. Nên khác các chương trước, code ở đây **chỉ được kiểm tra là biên dịch được**, chưa chạy thử với iCloud thật. Cách làm lấy từ tài liệu của Apple.`],
+! Phần này cần tài khoản Apple Developer trả phí và hai máy thật. Vì vậy, khác với các chương trước, code ở đây **chỉ được kiểm tra là biên dịch được**, chưa chạy thử với iCloud thật. Cách làm lấy từ tài liệu của Apple.`],
       v: ['tabs', { title: 'Thêm một cuốn trên iPhone', tabs: [
-        { name: '1. Lưu trên máy', s: { p: 1 }, n: '«save()» ghi vào kho trên iPhone. Xong ngay, không cần mạng.' },
+        { name: '1. Lưu trên máy', s: { p: 1 }, n: '«save()» ghi vào kho trên iPhone ngay lập tức, không cần mạng.' },
         { name: '2. Lên iCloud', s: { p: 1, c: 1 }, n: 'Lúc thuận tiện, hệ thống gửi thay đổi lên.' },
-        { name: '3. Về iPad', s: { p: 1, c: 1, i: 1 }, n: 'iPad nhận tin, tải về kho của nó. «@Query» tự cập nhật.' }] }] },
+        { name: '3. Về iPad', s: { p: 1, c: 1, i: 1 }, n: 'iPad nhận tin và tải về kho của nó, rồi «@Query» tự cập nhật.' }] }] },
     { t: 'Cách bật', s: 'Cách bật', g: 'm', d: [`
-Trong target của app, mục **Signing & Capabilities**:
+Trong target của app, bạn mở mục **Signing & Capabilities**:
 
-- Thêm **iCloud**, đánh dấu **CloudKit**, tạo một container.
-- Thêm **Background Modes**, đánh dấu **Remote notifications**.
+- Thêm **iCloud**, đánh dấu **CloudKit** và tạo một container.
+- Thêm **Background Modes** và đánh dấu **Remote notifications**.
 
-Vậy là đủ: «.modelContainer(for:)» thấy quyền iCloud thì tự đồng bộ. Muốn nói rõ hoặc muốn tắt thì ghi trong cấu hình:`,
-      swift({ title: 'Truyện đồng bộ, còn nháp thì không', lib: 1 })`
+Làm xong hai bước này, «.modelContainer(for:)» thấy app có quyền iCloud thì sẽ tự đồng bộ. Muốn ghi rõ, hoặc muốn tắt cho vài model, bạn khai báo trong cấu hình:`, swift({ title: 'Truyện đồng bộ, còn nháp thì không', lib: 1 })`
 @Model
 final class Draft {
     var text: String = ""
@@ -109,42 +106,38 @@ func makeContainer() throws -> ModelContainer {
         configurations: synced, local)
 }`] },
     { t: 'Luật cho model', s: 'Luật cho model', g: 't', d: [`
-iCloud khắt khe hơn kho trên máy. Vi phạm thì **mở kho thất bại**.
+iCloud khắt khe hơn kho trên máy. Nếu model vi phạm một trong các luật sau thì **mở kho thất bại**:
 
 - Không có «.unique» hay «#Unique».
 - Mọi thuộc tính phải **optional hoặc có giá trị mặc định**.
 - Mọi quan hệ phải **optional** và có inverse.
 - Không dùng «deleteRule: .deny».
 
-Vì sao? Hai máy có thể cùng tạo một món lúc mất mạng, và một món có thể về tới nơi trước món nó trỏ tới. Kho phải chấp nhận được lúc còn thiếu.`],
-      v: ['sorter', { title: 'iCloud có chịu không?', ask: 'Khai báo này dùng với iCloud được không?', yes: 'Được', no: 'Không', items: [
+Các luật này có lý do của chúng. Hai máy có thể cùng tạo một cuốn lúc mất mạng, và một phiếu có thể về tới nơi trước vị khách mà nó trỏ tới, nên kho phải chấp nhận được những lúc dữ liệu còn thiếu.`],
+      v: ['sorter', { title: 'iCloud có chịu không?', ask: 'Khai báo này có dùng với iCloud được không?', yes: 'Được', no: 'Không', items: [
         { code: 'var title: String = ""', yes: true, why: 'Có giá trị mặc định.' },
-        { code: 'var title: String', yes: false, why: 'Thiếu mặc định. Thêm «= ""» là được.' },
-        { code: '@Attribute(.unique)\nvar isbn: String = ""', yes: false, why: 'Hai máy mất mạng có thể cùng tạo một mã, iCloud không giữ được luật này.' },
+        { code: 'var title: String', yes: false, why: 'Thiếu giá trị mặc định. Bạn thêm «= ""» thì dùng được.' },
+        { code: '@Attribute(.unique)\nvar isbn: String = ""', yes: false, why: 'Hai máy mất mạng có thể cùng tạo một mã, nên iCloud không giữ được luật này.' },
         { code: 'var customer: Customer?', yes: true, why: 'Quan hệ optional.' },
         { code: '@Relationship(\n  inverse: \\Rental.customer)\nvar rentals: [Rental]?', yes: true, why: 'Với iCloud, cả mảng quan hệ cũng nên là optional.' }] }] },
     { t: 'Trước khi phát hành', s: 'Trước phát hành', g: 'v', d: [`
-iCloud có hai môi trường: **Development** khi chạy từ Xcode, và **Production** cho TestFlight và App Store.
+iCloud có hai môi trường: **Development** dùng khi chạy từ Xcode, còn **Production** dành cho TestFlight và App Store.
 
-- Trước khi phát hành, vào **CloudKit Console** bấm **Deploy Schema Changes** để chép cấu trúc sang Production. Quên bước này thì bản App Store không đồng bộ.
-- Đã lên Production thì **chỉ được thêm**: không xoá, không đổi tên, không đổi kiểu.
-- Tự xử lý trùng: sau khi đồng bộ, tìm món trùng mã rồi gộp lại.
-- Thử thật bằng hai máy cùng tài khoản. Muốn giục đồng bộ thì đưa app xuống nền rồi mở lại.`,
-      apple('documentation/swiftdata/syncing-model-data-across-a-persons-devices', 'Syncing model data across a person’s devices', 'documentation/coredata/creating-a-core-data-model-for-cloudkit', 'Creating a Core Data model for CloudKit')] }],
+- Trước khi phát hành, bạn vào **CloudKit Console** bấm **Deploy Schema Changes** để chép cấu trúc sang Production. Quên bước này thì bản trên App Store không đồng bộ.
+- Đã lên Production thì cấu trúc **chỉ được thêm**, không xoá, không đổi tên, không đổi kiểu.
+- Bạn phải tự xử lý dữ liệu trùng: sau khi đồng bộ, tìm những cuốn trùng mã rồi gộp lại.
+- Hãy thử thật bằng hai máy dùng cùng tài khoản. Muốn giục đồng bộ, bạn đưa app xuống nền rồi mở lại.`, apple('documentation/swiftdata/syncing-model-data-across-a-persons-devices', 'Syncing model data across a person’s devices', 'documentation/coredata/creating-a-core-data-model-for-cloudkit', 'Creating a Core Data model for CloudKit')] }],
   quiz: [
-    { q: 'Vì sao iCloud không cho «.unique»?', a: ['Vì chậm', 'Hai máy mất mạng có thể cùng tạo một mã', 'Vì Apple quên'], c: 1, w: 'Không ai kiểm tra được trùng khi các máy không nói chuyện với nhau.' },
-    { q: 'Chạy từ Xcode đồng bộ tốt, bản App Store thì không. Vì sao?', a: ['App Store chặn', 'Chưa Deploy Schema Changes sang Production', 'Thiếu «@Query»'], c: 1, w: 'Hai môi trường có cấu trúc riêng.' },
-    { q: 'Đã lên Production rồi muốn đổi tên thuộc tính?', a: ['Đổi thoải mái', 'Không đổi được, chỉ thêm cái mới', 'Xoá rồi tạo lại'], c: 1, w: 'App cũ trên máy khác vẫn đang dùng tên cũ.' },
-    { q: 'iPad mất mạng sửa giá thành 7, iPhone cũng mất mạng sửa giá thành 9. Có mạng lại thì sao?', a: ['Giữ cả hai giá', 'Chỉ một giá được giữ, nên đừng dựa vào nó cho số liệu quan trọng', 'App hỏi người dùng chọn'], c: 1, w: 'Một thuộc tính chỉ có một giá trị cuối. Cần giữ đủ thì ghi mỗi lần đổi thành **một món mới**, rồi cộng lại.' }]
+    { q: 'Vì sao iCloud không cho «.unique»?', a: ['Vì chậm', 'Hai máy mất mạng có thể cùng tạo một mã', 'Vì Apple quên'], c: 1, w: 'Khi các máy không liên lạc được với nhau thì không ai kiểm tra trùng được.' },
+    { q: 'App chạy từ Xcode thì đồng bộ tốt, còn bản App Store thì không. Vì sao?', a: ['App Store chặn', 'Chưa Deploy Schema Changes sang Production', 'Thiếu «@Query»'], c: 1, w: 'Hai môi trường này có cấu trúc riêng, phải chép từ bên này sang bên kia.' },
+    { q: 'Cấu trúc đã lên Production mà bạn muốn đổi tên một thuộc tính thì sao?', a: ['Đổi thoải mái', 'Không đổi được, chỉ thêm cái mới', 'Xoá rồi tạo lại'], c: 1, w: 'Bản app cũ trên những máy khác vẫn đang dùng tên cũ.' },
+    { q: 'iPad và iPhone cùng mất mạng, một máy sửa giá thành 7, máy kia sửa thành 9. Khi có mạng lại thì sao?', a: ['Giữ cả hai giá', 'Chỉ một giá được giữ, nên đừng dựa vào nó cho số liệu quan trọng', 'App hỏi người dùng chọn'], c: 1, w: 'Mỗi thuộc tính chỉ giữ một giá trị cuối cùng. Muốn giữ đủ, bạn ghi mỗi lần đổi thành **một mục mới** rồi cộng lại.' }]
 },
 {
-  id: 'kiem-thu', name: 'Kiểm thử và gỡ lỗi', sum: 'Test chạy trong nháy mắt với kho trong bộ nhớ, và cách nhìn vào bên trong kho.',
+  id: 'kiem-thu', name: 'Kiểm thử và gỡ lỗi', sum: 'Viết test chạy trong nháy mắt với kho trong bộ nhớ, và cách nhìn vào bên trong kho.',
   steps: [
     { t: 'Mỗi test một kho mới', s: 'Viết test', g: 'm', d: [`
-Kho trong bộ nhớ tạo rất nhanh, nên **mỗi test tự tạo một cái**. Không test nào ảnh hưởng test nào.
-
-Dùng chung một kho thì test chạy riêng đúng, chạy cùng nhau lại sai, và sai mỗi lần một kiểu. Đó là loại lỗi tốn thời gian nhất.`,
-      swift({ title: 'ShopTests.swift', skip: 'Swift Testing' })`
+Kho trong bộ nhớ được tạo rất nhanh, nên **mỗi test tự tạo một kho** và không test nào ảnh hưởng tới test nào. Nếu dùng chung, từng test chạy riêng thì đúng mà chạy cùng nhau lại sai, mỗi lần sai một kiểu, và loại lỗi này tìm rất mất thời gian.`, swift({ title: 'ShopTests.swift', skip: 'Swift Testing' })`
 import Testing
 import SwiftData
 @testable import ComicShop
@@ -167,8 +160,7 @@ struct ShopTests {
         #expect(found.map(\.title) == ["Shin"])
     }
 }`, `
-Muốn dễ test thì đưa điều kiện ra khỏi View, đặt thành một «FetchDescriptor» có tên. View và test cùng dùng:`,
-      swift({ run: '["Shin"]' })`
+Để dễ viết test, bạn đưa điều kiện ra khỏi View và đặt thành một «FetchDescriptor» có tên, rồi cho cả View lẫn test cùng dùng:`, swift({ run: '["Shin"]' })`
 extension Comic {
     static var available: FetchDescriptor<Comic> {
         FetchDescriptor(
@@ -180,27 +172,26 @@ let context = try openShop(Comic.self)
 context.insert(Comic(title: "Conan", price: 5, stock: 0))
 context.insert(Comic(title: "Shin", price: 3, stock: 2))
 print(try context.fetch(Comic.available).map(\.title))`, `
-! Giữ «container» hoặc «context» trong một biến suốt lúc test. Để chúng biến mất mà vẫn cầm model thì app có thể dừng.`] },
+! Suốt lúc test, bạn phải giữ «container» hoặc «context» trong một biến. Nếu chúng biến mất mà bạn vẫn dùng model thì app có thể dừng.`] },
     { t: 'Nhìn vào bên trong kho', s: 'Xem SQL', g: 'm', d: [`
-Trong Xcode, chọn **Product → Scheme → Edit Scheme → Run → Arguments**, thêm:
+Trong Xcode, bạn chọn **Product → Scheme → Edit Scheme → Run → Arguments** rồi thêm:
 
-- «-com.apple.CoreData.SQLDebug 1»: in ra mọi câu truy vấn và thời gian chạy.
-- «-com.apple.CoreData.ConcurrencyDebug 1»: dừng app ngay khi có ai dùng context sai chỗ.
+- «-com.apple.CoreData.SQLDebug 1» để in ra mọi câu truy vấn và thời gian chạy.
+- «-com.apple.CoreData.ConcurrencyDebug 1» để app dừng ngay khi có nơi dùng context sai chỗ.
 
-Muốn mở tệp kho, in đường dẫn của nó ra rồi dùng công cụ đọc SQLite bất kỳ:`,
-      swift({ run: 'tiem.store' })`
+Muốn mở tệp kho, bạn in đường dẫn của nó ra rồi dùng công cụ đọc SQLite nào cũng được:`, swift({ run: 'tiem.store' })`
 let place = ModelConfiguration(url: newStore("tiem"))
 let container = try ModelContainer(
     for: Comic.self, configurations: place)
 for store in container.configurations {
     print(store.url.lastPathComponent)
 }`, `
-Chỉ **đọc** thôi. Sửa tay vào tệp có thể làm SwiftData không mở được nữa.
+Bạn chỉ nên **đọc** thôi, vì sửa tay vào tệp có thể làm SwiftData không mở được nữa.
 
-Chậm mà không biết vì sao thì dùng Instruments, mẫu **Data Persistence**, để xem lần fetch nào lâu.`],
+Khi app chậm mà không rõ vì sao, bạn dùng Instruments với mẫu **Data Persistence** để xem lần fetch nào lâu.`],
       v: ['tabs', { title: 'Bật SQLDebug rồi cuộn danh sách', tabs: [
         { name: 'Ổn', s: { q: 1 }, n: 'Một câu truy vấn lấy cả danh sách.' },
-        { name: 'Có vấn đề', s: { q: 50 }, n: '50 dòng, 50 câu truy vấn: mỗi dòng đọc thêm «customer». Nạp sẵn bằng «relationshipKeyPathsForPrefetching».' }] }] },
+        { name: 'Có vấn đề', s: { q: 50 }, n: '50 dòng thành 50 câu truy vấn, vì mỗi dòng đọc thêm «customer». Bạn nạp sẵn bằng «relationshipKeyPathsForPrefetching».' }] }] },
     { t: 'Lỗi hay gặp', s: 'Lỗi hay gặp', g: 't', d: [
       table('Thấy gì|Thường là vì', [
         ['«loadIssueModelContainer» khi mở app', 'Đổi model mà kho cũ không tự chuyển được', 19, 'doi-cau-truc-4'],
@@ -212,25 +203,24 @@ Chậm mà không biết vì sao thì dùng Instruments, mẫu **Data Persistenc
         ['App dừng khi đọc một model', 'Model đã bị xoá mà vẫn còn cầm', 5, 'fetch-3']]),
       apple('documentation/swiftdata/swiftdataerror', 'SwiftDataError', 'documentation/xcode/testing', 'Testing')] }],
   quiz: [
-    { q: 'Vì sao mỗi test nên có kho riêng?', a: ['Để chạy chậm lại', 'Để test này không ảnh hưởng test kia', 'Vì Xcode đòi'], c: 1, w: 'Kho trong bộ nhớ tạo rất nhanh, không có lý do để dùng chung.' },
-    { q: 'Muốn biết app đang gửi câu truy vấn nào thì làm gì?', a: ['Đoán', 'Thêm «-com.apple.CoreData.SQLDebug 1»', 'Mở tệp bằng Word'], c: 1, w: 'Mọi câu truy vấn hiện ra trong console.' },
-    { q: 'Bật SQLDebug, cuộn danh sách 50 dòng thì thấy 51 câu truy vấn. Nghĩa là gì?', a: ['Bình thường, mỗi dòng một câu', 'Mỗi dòng đang tự đọc thêm một quan hệ, nên nạp sẵn quan hệ đó', 'Kho bị hỏng'], c: 1, w: 'Một câu lấy danh sách, rồi mỗi dòng hỏi thêm một lần. Nạp sẵn bằng «relationshipKeyPathsForPrefetching» thì chỉ còn vài câu.' }]
+    { q: 'Vì sao mỗi test nên có kho riêng?', a: ['Để chạy chậm lại', 'Để test này không ảnh hưởng test kia', 'Vì Xcode đòi'], c: 1, w: 'Tạo kho trong bộ nhớ rất nhanh, nên không có lý do gì để dùng chung.' },
+    { q: 'Muốn biết app đang gửi câu truy vấn nào thì làm gì?', a: ['Đoán', 'Thêm «-com.apple.CoreData.SQLDebug 1»', 'Mở tệp bằng Word'], c: 1, w: 'Khi đó mọi câu truy vấn sẽ hiện ra trong console.' },
+    { q: 'Bạn bật SQLDebug, cuộn danh sách 50 dòng thì thấy 51 câu truy vấn. Điều đó nghĩa là gì?', a: ['Bình thường, mỗi dòng một câu', 'Mỗi dòng đang tự đọc thêm một quan hệ, nên nạp sẵn quan hệ đó', 'Kho bị hỏng'], c: 1, w: 'Có một câu lấy danh sách, rồi mỗi dòng lại hỏi thêm một lần. Nạp sẵn bằng «relationshipKeyPathsForPrefetching» thì chỉ còn vài câu.' }]
 },
 {
-  id: 'du-an', name: 'Ráp thành một app', sum: 'Sắp xếp dự án, một app nhỏ hoàn chỉnh, và đường đi từ Core Data.',
+  id: 'du-an', name: 'Ráp thành một app', sum: 'Sắp xếp dự án, viết một app nhỏ hoàn chỉnh, và chuyển dần từ Core Data.',
   steps: [
     { t: 'Cái gì để ở đâu', s: 'Sắp xếp tệp', g: 'm', d: [`
-Một cách xếp vừa đủ cho app nhỏ và vừa:
+Với app nhỏ và vừa, bạn có thể xếp như sau:
 
-- **Models**: các «@Model», «VersionedSchema», kế hoạch chuyển đổi. Widget cũng dùng thư mục này.
-- **Data**: nơi tạo container, các «FetchDescriptor» có tên, «@ModelActor».
-- **Views**: màn hình, dùng «@Query» và context thẳng trong đó.
-- **Preview Content**: kho mẫu.
+- **Models** chứa các «@Model», «VersionedSchema» và kế hoạch chuyển đổi. Widget cũng dùng thư mục này.
+- **Data** chứa nơi tạo container, các «FetchDescriptor» có tên và «@ModelActor».
+- **Views** chứa các màn hình, dùng thẳng «@Query» và context.
+- **Preview Content** chứa kho mẫu.
 
-Có cần bọc SwiftData trong một lớp riêng không? Với app nhỏ thì **không**: «@Query» trong View là cách SwiftData được thiết kế để dùng. Phần tính toán phức tạp thì đưa ra class riêng, dùng «ResultsObserver» hoặc «fetch».`] },
+Nhiều người hỏi có cần bọc SwiftData trong một lớp riêng không. Với app nhỏ thì **không**, vì «@Query» trong View chính là cách SwiftData được thiết kế để dùng. Phần tính toán phức tạp thì bạn đưa ra class riêng, dùng «ResultsObserver» hoặc «fetch».`] },
     { t: 'App tiệm truyện', s: 'App hoàn chỉnh', g: 'm', d: [`
-Dán cả tệp vào một dự án app mới, thay cho tệp có «@main», rồi xoá «ContentView.swift». Có danh sách, tìm kiếm, thêm, sửa, xoá và hoàn tác.`,
-      swift({ title: 'ComicShopApp.swift', lib: 1 })`
+Bạn tạo một dự án app mới, dán cả đoạn dưới vào thay cho tệp có «@main», rồi xoá «ContentView.swift». App này có danh sách, tìm kiếm, thêm, sửa, xoá và hoàn tác.`, swift({ title: 'ComicShopApp.swift', lib: 1 })`
 @Model
 final class Comic {
     var title: String = ""
@@ -339,47 +329,49 @@ struct AddComic: View {
         dismiss()
     }
 }`, `
-Thử thêm: phiếu thuê theo khách (chương 12), lọc còn hàng (chương 9), nhập từ tệp (chương 18).`] },
+Khi đã chạy được, bạn thử thêm phiếu thuê theo khách (chương 12), lọc truyện còn hàng (chương 9), hoặc nhập từ tệp (chương 18).`] },
     { t: 'Đang có app Core Data', s: 'Từ Core Data', g: 'm', d: [`
-SwiftData chạy trên nền Core Data, nên không phải viết lại một lần. Ba lựa chọn:
+SwiftData chạy trên nền Core Data, nên bạn không phải viết lại mọi thứ trong một lần. Có ba lựa chọn:
 
-- **Để nguyên.** Core Data vẫn được hỗ trợ và vẫn có những thứ SwiftData chưa có, như chia sẻ dữ liệu iCloud giữa nhiều người.
-- **Chạy song song.** Hai bên cùng mở **một tệp kho**. Tính năng mới viết bằng SwiftData.
-- **Chuyển hẳn.** Mỗi entity thành một «@Model», trỏ container tới tệp cũ.
+- **Để nguyên.** Core Data vẫn được hỗ trợ, và vẫn có những tính năng SwiftData chưa có, như chia sẻ dữ liệu iCloud giữa nhiều người.
+- **Chạy song song.** Hai bên cùng mở **một tệp kho**, còn tính năng mới thì viết bằng SwiftData.
+- **Chuyển hẳn.** Mỗi entity thành một «@Model», và container trỏ tới tệp cũ.
 
-Để hai bên mở chung một tệp:
+Để hai bên mở chung được một tệp:
 
-- Tên model và thuộc tính phải **trùng tên** với entity. Khác thì dùng «originalName».
-- Class Core Data đổi tên (ví dụ «CDComic») để không đụng class mới.
-- Phía Core Data phải bật «NSPersistentHistoryTrackingKey», không thì kho mở ra chỉ đọc.`,
-      `<div class="wrap"><table class="stack"><thead><tr><th>Core Data</th><th>SwiftData</th></tr></thead><tbody><tr><td data-h="Core Data">Tệp .xcdatamodeld</td><td data-h="SwiftData">Class với <code>@Model</code></td></tr><tr><td data-h="Core Data"><code>NSPersistentContainer</code></td><td data-h="SwiftData"><code>ModelContainer</code></td></tr><tr><td data-h="Core Data"><code>NSManagedObjectContext</code></td><td data-h="SwiftData"><code>ModelContext</code></td></tr><tr><td data-h="Core Data"><code>NSFetchRequest</code>, <code>NSPredicate</code></td><td data-h="SwiftData"><code>FetchDescriptor</code>, <code>#Predicate</code></td></tr><tr><td data-h="Core Data"><code>@FetchRequest</code></td><td data-h="SwiftData"><code>@Query</code></td></tr><tr><td data-h="Core Data"><code>NSFetchedResultsController</code></td><td data-h="SwiftData"><code>ResultsObserver</code> (iOS 27)</td></tr></tbody></table></div>`,
-      apple('documentation/coredata/adopting-swiftdata-for-a-core-data-app', 'Adopting SwiftData for a Core Data app', 'videos/play/wwdc2023/10189/', 'WWDC23: Migrate to SwiftData')],
+- Tên model và thuộc tính phải **trùng tên** với entity. Nếu khác thì bạn dùng «originalName».
+- Class bên Core Data phải đổi tên, chẳng hạn thành «CDComic», để không đụng class mới.
+- Phía Core Data phải bật «NSPersistentHistoryTrackingKey», nếu không thì kho mở ra chỉ đọc được.
+
+<div class="wrap"><table class="stack"><thead><tr><th>Core Data</th><th>SwiftData</th></tr></thead><tbody><tr><td data-h="Core Data">Tệp .xcdatamodeld</td><td data-h="SwiftData">Class với <code>@Model</code></td></tr><tr><td data-h="Core Data"><code>NSPersistentContainer</code></td><td data-h="SwiftData"><code>ModelContainer</code></td></tr><tr><td data-h="Core Data"><code>NSManagedObjectContext</code></td><td data-h="SwiftData"><code>ModelContext</code></td></tr><tr><td data-h="Core Data"><code>NSFetchRequest</code>, <code>NSPredicate</code></td><td data-h="SwiftData"><code>FetchDescriptor</code>, <code>#Predicate</code></td></tr><tr><td data-h="Core Data"><code>@FetchRequest</code></td><td data-h="SwiftData"><code>@Query</code></td></tr><tr><td data-h="Core Data"><code>NSFetchedResultsController</code></td><td data-h="SwiftData"><code>ResultsObserver</code> (iOS 27)</td></tr></tbody></table></div>`, apple('documentation/coredata/adopting-swiftdata-for-a-core-data-app', 'Adopting SwiftData for a Core Data app', 'videos/play/wwdc2023/10189/', 'WWDC23: Migrate to SwiftData')],
       v: ['decide', { title: 'Có nên chuyển không?', nodes: {
-        start: { q: 'App mới, chưa có người dùng?', y: 'neu', n: 'old' },
-        neu: { r: 'Dùng SwiftData luôn', d: 'Chỉ cần app hỗ trợ từ iOS 17 trở lên.' },
-        old: { q: 'Có dùng tính năng chỉ Core Data có, hoặc còn hỗ trợ iOS 16?', y: 'keep', n: 'side' },
-        keep: { r: 'Giữ Core Data', d: 'Nó không bị bỏ. Khi nào hết lý do thì tính tiếp.' },
+        start: { q: 'Đây có phải app mới, chưa có người dùng không?', y: 'neu', n: 'old' },
+        neu: { r: 'Dùng SwiftData luôn', d: 'App chỉ cần hỗ trợ từ iOS 17 trở lên.' },
+        old: { q: 'App có dùng tính năng chỉ Core Data mới có, hoặc còn hỗ trợ iOS 16 không?', y: 'keep', n: 'side' },
+        keep: { r: 'Giữ Core Data', d: 'Core Data không bị bỏ. Khi nào hết lý do giữ lại thì bạn tính tiếp.' },
         side: { q: 'App lớn, nhiều màn hình?', y: 'both', n: 'full' },
-        both: { r: 'Chạy song song', d: 'Chung một tệp kho, chuyển từng màn hình.' },
-        full: { r: 'Chuyển hẳn', d: 'Viết model trùng tên, mở tệp cũ, thử với kho thật của bản trước.' } } }] },
+        both: { r: 'Chạy song song', d: 'Hai bên chung một tệp kho, và bạn chuyển dần từng màn hình.' },
+        full: { r: 'Chuyển hẳn', d: 'Viết model trùng tên, mở tệp cũ, rồi thử với kho thật của bản trước.' } } }] },
     { t: 'Danh sách trước khi phát hành', s: 'Trước phát hành', g: 't', d: [`
-- Có «VersionedSchema» cho bản này, và đã cất một tệp kho để thử bản sau.
-- Đã thử mở kho của **mọi bản cũ** bằng bản mới.
-- «ModelContainer» mở lỗi thì có màn hình báo, không chỉ dừng app.
-- Việc quan trọng thì tự gọi «save()» và báo khi lỗi.
-- Thử với **10.000 dòng**: danh sách cuộn mượt, có «fetchLimit» và «#Index» ở cột hay lọc.
-- Không để mật khẩu hay token trong kho.
+Bạn đi qua danh sách này trước mỗi lần phát hành:
+
+- Bản này đã có «VersionedSchema», và bạn đã cất một tệp kho để thử bản sau.
+- Bản mới đã mở thử được kho của **mọi bản cũ**.
+- Khi «ModelContainer» mở lỗi, app có màn hình báo chứ không dừng luôn.
+- Những việc quan trọng đều tự gọi «save()» và báo khi lỗi.
+- Đã thử với **10.000 dòng**: danh sách cuộn mượt, có «fetchLimit», và có «#Index» ở cột hay lọc.
+- Trong kho không có mật khẩu hay token.
 - Có nút xoá hết dữ liệu nếu app giữ thông tin cá nhân.`] }],
   quiz: [
-    { q: 'App SwiftUI nhỏ có nên bọc SwiftData trong lớp riêng?', a: ['Luôn luôn', 'Không cần, dùng «@Query» ngay trong View', 'Cấm dùng «@Query»'], c: 1, w: 'Khi có phần tính toán phức tạp thì mới tách phần đó ra.' },
-    { q: 'Chạy Core Data và SwiftData chung một tệp thì cần gì?', a: ['Hai tệp riêng', 'Tên trùng nhau và bật history tracking', 'iCloud'], c: 1, w: 'Thiếu history tracking thì SwiftData mở kho ở chế độ chỉ đọc.' },
-    { q: 'Trước khi phát hành bản có đổi model, bước nào đáng làm nhất?', a: ['Xoá app rồi cài lại cho sạch', 'Mở tệp kho của các bản trước bằng bản mới', 'Đổi tên tệp kho'], c: 1, w: 'Đó đúng là chuyện sẽ xảy ra trên máy người dùng. Cài lại cho sạch thì chỉ giấu lỗi đi.' }]
+    { q: 'App SwiftUI nhỏ có nên bọc SwiftData trong một lớp riêng không?', a: ['Luôn luôn', 'Không cần, dùng «@Query» ngay trong View', 'Cấm dùng «@Query»'], c: 1, w: 'Khi nào có phần tính toán phức tạp thì bạn mới tách riêng phần đó ra.' },
+    { q: 'Muốn Core Data và SwiftData dùng chung một tệp thì cần gì?', a: ['Hai tệp riêng', 'Tên trùng nhau và bật history tracking', 'iCloud'], c: 1, w: 'Thiếu history tracking thì SwiftData chỉ mở được kho ở chế độ đọc.' },
+    { q: 'Trước khi phát hành một bản có đổi model, bước nào đáng làm nhất?', a: ['Xoá app rồi cài lại cho sạch', 'Mở tệp kho của các bản trước bằng bản mới', 'Đổi tên tệp kho'], c: 1, w: 'Đó đúng là chuyện sẽ xảy ra trên máy người dùng, còn cài lại cho sạch thì chỉ giấu lỗi đi.' }]
 },
 {
-  id: 'tra-cuu', name: 'Tra cứu', sum: 'Cú pháp hay dùng, giới hạn cần nhớ, và nguồn của Apple.',
+  id: 'tra-cuu', name: 'Tra cứu', sum: 'Cú pháp hay dùng, những giới hạn cần nhớ, và nguồn của Apple.',
   steps: [
     { t: 'Bản đồ khoá học', s: 'Bản đồ', g: 't', d: [`
-Quay lại hình đầu tiên. Giờ bạn đã biết từng mảnh làm gì:
+Đây lại là hình đầu tiên của khoá, và giờ bạn đã biết từng mảnh làm gì:
 
 <ul><li><code>@Model</code>: <a href="#model-1">chương 2</a>, thiết kế ở <a href="#quan-he-1">chương 12</a> tới <a href="#ke-thua-1">16</a>.</li><li><code>ModelContainer</code>: <a href="#container-1">chương 3</a>, chuyển đổi ở <a href="#doi-cau-truc-1">chương 19</a> và <a href="#tu-chuyen-doi-1">20</a>.</li><li><code>ModelContext</code>: <a href="#context-1">chương 4</a>, chạy nền ở <a href="#model-actor-1">chương 17</a>.</li><li><code>@Query</code>: <a href="#query-1">chương 8</a> và <a href="#query-dong-1">9</a>, điều kiện ở <a href="#predicate-1">chương 6</a>.</li></ul>`] },
     { t: 'Bảng cú pháp', s: 'Bảng cú pháp', g: 't', d: [
@@ -403,7 +395,8 @@ Quay lại hình đầu tiên. Giờ bạn đã biết từng mảnh làm gì:
         ['Đổi tên giữ dữ liệu', '«@Attribute(originalName: "title")»', 19, 'doi-cau-truc-3'],
         ['Đọc nhật ký', '«context.fetchHistory(…)»', 21, 'lich-su-2']])] },
     { t: 'Nguồn', s: 'Nguồn', g: 't', d: [`
-Khoá học viết theo tài liệu và các buổi WWDC của Apple dưới đây. Mọi đoạn code có ghi kết quả đều đã chạy thật trên macOS 27 với Xcode 27.1. Chỗ nào tài liệu và máy thật khác nhau, bài học ghi theo máy thật và nói rõ.`,
-      `<ul><li><a href="https://developer.apple.com/documentation/swiftdata">SwiftData</a>: tài liệu chính</li><li><a href="https://developer.apple.com/documentation/updates/swiftdata">SwiftData updates</a>: mỗi năm có gì mới</li><li><a href="https://developer.apple.com/documentation/coredata/adopting-swiftdata-for-a-core-data-app">Adopting SwiftData for a Core Data app</a></li><li>WWDC26: <a href="https://developer.apple.com/videos/play/wwdc2026/275/">Add persistence with SwiftData</a>, <a href="https://developer.apple.com/videos/play/wwdc2026/274/">What’s new in SwiftData</a>, <a href="https://developer.apple.com/videos/play/wwdc2026/8017/">Group Lab</a></li><li>WWDC25: <a href="https://developer.apple.com/videos/play/wwdc2025/291/">Dive into inheritance and schema migration</a></li><li>WWDC24: <a href="https://developer.apple.com/videos/play/wwdc2024/10137/">What’s new in SwiftData</a>, <a href="https://developer.apple.com/videos/play/wwdc2024/10138/">Create a custom data store</a>, <a href="https://developer.apple.com/videos/play/wwdc2024/10075/">Track model changes with history</a></li><li>WWDC23: <a href="https://developer.apple.com/videos/play/wwdc2023/10187/">Meet SwiftData</a>, <a href="https://developer.apple.com/videos/play/wwdc2023/10195/">Model your schema</a>, <a href="https://developer.apple.com/videos/play/wwdc2023/10196/">Dive deeper</a>, <a href="https://developer.apple.com/videos/play/wwdc2023/10154/">Build an app</a>, <a href="https://developer.apple.com/videos/play/wwdc2023/10189/">Migrate to SwiftData</a></li></ul>`] }],
+Khoá học viết theo tài liệu và các buổi WWDC của Apple dưới đây. Mọi đoạn code có ghi kết quả đều đã chạy thật trên macOS 27 với Xcode 27.1. Khi tài liệu và máy thật khác nhau, bài học ghi theo máy thật và nói rõ điều đó.
+
+<ul><li><a href="https://developer.apple.com/documentation/swiftdata">SwiftData</a>: tài liệu chính</li><li><a href="https://developer.apple.com/documentation/updates/swiftdata">SwiftData updates</a>: mỗi năm có gì mới</li><li><a href="https://developer.apple.com/documentation/coredata/adopting-swiftdata-for-a-core-data-app">Adopting SwiftData for a Core Data app</a></li><li>WWDC26: <a href="https://developer.apple.com/videos/play/wwdc2026/275/">Add persistence with SwiftData</a>, <a href="https://developer.apple.com/videos/play/wwdc2026/274/">What’s new in SwiftData</a>, <a href="https://developer.apple.com/videos/play/wwdc2026/8017/">Group Lab</a></li><li>WWDC25: <a href="https://developer.apple.com/videos/play/wwdc2025/291/">Dive into inheritance and schema migration</a></li><li>WWDC24: <a href="https://developer.apple.com/videos/play/wwdc2024/10137/">What’s new in SwiftData</a>, <a href="https://developer.apple.com/videos/play/wwdc2024/10138/">Create a custom data store</a>, <a href="https://developer.apple.com/videos/play/wwdc2024/10075/">Track model changes with history</a></li><li>WWDC23: <a href="https://developer.apple.com/videos/play/wwdc2023/10187/">Meet SwiftData</a>, <a href="https://developer.apple.com/videos/play/wwdc2023/10195/">Model your schema</a>, <a href="https://developer.apple.com/videos/play/wwdc2023/10196/">Dive deeper</a>, <a href="https://developer.apple.com/videos/play/wwdc2023/10154/">Build an app</a>, <a href="https://developer.apple.com/videos/play/wwdc2023/10189/">Migrate to SwiftData</a></li></ul>`] }],
   quiz: []
 });

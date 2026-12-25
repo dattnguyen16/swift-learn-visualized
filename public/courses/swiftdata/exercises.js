@@ -3,9 +3,9 @@
 Object.assign(EX, {
 'vi-sao': [
   ex('Chọn chỗ lưu', EASY, `
-App ghi chi tiêu có bốn thứ: các khoản chi, tháng đang xem, mã đăng nhập ngân hàng, ảnh chụp hoá đơn. Mỗi thứ nên lưu ở đâu? Điền vào bảng, rồi in ra.`,
-    'Thứ nào nhiều món và cần lọc? Thứ nào bí mật?', `
-Các khoản chi thì nhiều và cần tìm nên vào SwiftData. Tháng đang xem chỉ là một lựa chọn nhỏ. Mã đăng nhập phải vào Keychain. Ảnh cũng để SwiftData được, chương 14 chỉ cách để nó thành tệp riêng.`,
+App ghi chi tiêu có bốn loại dữ liệu: các khoản chi, tháng đang xem, mã đăng nhập ngân hàng và ảnh chụp hoá đơn. Mỗi loại nên lưu ở đâu? Điền vào bảng rồi in ra.`,
+    'Loại nào có nhiều mục và cần lọc? Loại nào phải giữ bí mật?', `
+Các khoản chi thì nhiều và cần tìm, nên để trong SwiftData. Tháng đang xem chỉ là một lựa chọn nhỏ, còn mã đăng nhập phải vào Keychain. Ảnh cũng để trong SwiftData được, chương 14 sẽ chỉ cách để nó thành tệp riêng.`,
     swift({ title: 'Đề bài', solo: 1, run: 'khoản chi: ?' })`
 let place = [
     ("khoản chi", "?"),
@@ -22,9 +22,9 @@ let place = [
 for (what, where_) in place { print("\(what): \(where_)") }`)],
 'model': [
   ex('Biến class thành model', EASY, `
-Class «Shelf» (kệ truyện) có tên, số tầng, và «isOpen» chỉ dùng khi đang chạy. Biến nó thành model, trong đó «isOpen» **không** được lưu.`,
-    'Hai macro: một cho class, một cho thuộc tính.', `
-«isOpen» cần giá trị mặc định, vì lúc đọc từ đĩa lên không có gì để điền vào.`,
+Class «Shelf» (kệ truyện) có tên, số tầng, và «isOpen» chỉ dùng khi app đang chạy. Biến nó thành model, trong đó «isOpen» **không** được lưu.`,
+    'Bạn cần hai macro, một cho class và một cho thuộc tính.', `
+«isOpen» cần giá trị mặc định, vì lúc đọc từ đĩa lên SwiftData không có gì để điền vào.`,
     swift({ title: 'Đề bài', bad: 'PersistentModel' })`
 final class Shelf {
     var name: String
@@ -55,10 +55,10 @@ let context = try openShop(Shelf.self)
 context.insert(Shelf(name: "Trinh thám", floors: 4))
 try context.save()
 print(try context.fetchCount(FetchDescriptor<Shelf>()))`),
-  ex('Đừng lưu thứ tính được', MID, `
-«Order» đang lưu cả «total». Sửa số ngày thì «total» sai theo. Sửa model để in ra đúng 25.`,
-    'Thứ nào tính ra được từ thứ khác?', `
-Lưu cùng một thông tin ở hai chỗ thì sớm muộn hai chỗ cũng lệch nhau. Computed property luôn đúng và không tốn chỗ.`,
+  ex('Đừng lưu giá trị tính được', MID, `
+«Order» đang lưu cả «total», nên khi sửa số ngày thì «total» vẫn là con số cũ. Sửa model để in ra đúng 25.`,
+    'Giá trị nào tính ra được từ những giá trị khác?', `
+Lưu cùng một thông tin ở hai nơi thì sớm muộn chúng cũng lệch nhau. Computed property thì luôn đúng mà không tốn chỗ.`,
     swift({ title: 'Đề bài', run: '15' })`
 @Model
 final class Order {
@@ -90,9 +90,9 @@ order.days = 5
 print(order.total)`)],
 'container': [
   ex('Một kho, hai model', EASY, `
-Mở một kho trong bộ nhớ chứa được cả «Comic» lẫn «Customer», thêm mỗi loại một món rồi in số lượng.`,
-    '«ModelContainer(for:)» nhận nhiều kiểu, cách nhau dấu phẩy.', `
-Thiếu một kiểu trong danh sách thì kho không có chỗ cho nó. Hãy liệt kê đủ, trừ những model đã nối với nhau bằng quan hệ.`,
+Mở một kho trong bộ nhớ chứa được cả «Comic» lẫn «Customer», thêm vào mỗi loại một mục rồi in số lượng.`,
+    '«ModelContainer(for:)» nhận nhiều kiểu, cách nhau bằng dấu phẩy.', `
+Nếu thiếu một kiểu trong danh sách, kho không có chỗ cho nó. Bạn phải liệt kê đủ, trừ những model đã nối với nhau bằng quan hệ.`,
     swift({ title: 'Đề bài', bad: "cannot find 'container' in scope" })`
 let memory = ModelConfiguration(isStoredInMemoryOnly: true)
 // tạo container ở đây
@@ -111,9 +111,9 @@ context.insert(Customer(name: "An"))
 print(try context.fetchCount(FetchDescriptor<Comic>()),
       try context.fetchCount(FetchDescriptor<Customer>()))`),
   ex('Hai tệp kho', HARD, `
-Truyện là hàng của tiệm, khách là thông tin riêng. Hãy để chúng ở **hai tệp khác nhau** trong cùng một container.`,
+Truyện là hàng của tiệm, còn khách là thông tin riêng tư. Hãy để chúng ở **hai tệp khác nhau** trong cùng một container.`,
     'Mỗi «ModelConfiguration» nhận một «schema» và một «url» riêng.', `
-Một container có thể gồm nhiều cấu hình. SwiftData tự biết mỗi model thuộc tệp nào, nên phần còn lại của app không phải đổi gì. Đổi lại, hai model ở hai tệp không nối quan hệ với nhau được.`,
+Một container có thể gồm nhiều cấu hình. SwiftData tự biết mỗi model thuộc tệp nào nên phần còn lại của app không phải đổi gì, nhưng hai model ở hai tệp thì không nối quan hệ với nhau được.`,
     swift({ title: 'Đề bài', run: '1 tệp' })`
 let goods = ModelConfiguration(
     "goods", schema: Schema([Comic.self, Customer.self]),
@@ -134,9 +134,9 @@ let container = try ModelContainer(
 print(container.configurations.count, "tệp")`)],
 'context': [
   ex('Đoán trước khi chạy', EASY, `
-Đoạn code in ra ba dòng gì? Đoán xong hãy sửa để dòng cuối in ra 1.`,
-    'Quầy B đọc từ kho, không đọc từ quầy A.', `
-Quầy A đếm được cả cuốn chưa lưu của chính nó. Quầy B thì chỉ thấy những gì đã nằm trong kho.`,
+Đoạn code này in ra ba dòng gì? Bạn đoán xong thì sửa để dòng cuối in ra 1.`,
+    'Quầy B đọc từ kho chứ không đọc từ quầy A.', `
+Quầy A đếm được cả cuốn chưa lưu của chính nó, còn quầy B chỉ thấy những gì đã nằm trong kho.`,
     swift({ title: 'Đề bài', run: 'true\n1\n0' })`
 let a = try openShop(Comic.self)
 a.insert(Comic(title: "Conan", price: 5))
@@ -155,9 +155,9 @@ try a.save()
 let b = ModelContext(a.container)
 print(try b.fetchCount(FetchDescriptor<Comic>()))`),
   ex('Tất cả hoặc không gì cả', MID, `
-Nhập ba cuốn, nhưng gặp cuốn có giá âm thì **không cuốn nào** được vào kho. Viết hàm «importAll».`,
-    'Lỗi thì «rollback()» rồi ném tiếp.', `
-Mọi thay đổi chưa lưu đi cùng nhau: hoặc «save()» ghi hết, hoặc «rollback()» bỏ hết. Kho không bao giờ ở trạng thái nửa vời. Nên dùng một context riêng cho việc nhập, để «rollback()» không cuốn theo thay đổi khác.`,
+Viết hàm «importAll» để nhập ba cuốn, nhưng nếu gặp cuốn có giá âm thì **không cuốn nào** được vào kho.`,
+    'Khi có lỗi, bạn «rollback()» rồi ném lỗi tiếp.', `
+Mọi thay đổi chưa lưu đi cùng nhau, hoặc «save()» ghi hết, hoặc «rollback()» bỏ hết, nên kho không bao giờ ở trạng thái nửa vời. Bạn nên dùng một context riêng cho việc nhập để «rollback()» không cuốn theo những thay đổi khác.`,
     swift({ title: 'Đề bài', run: '1' })`
 struct BadPrice: Error {}
 func importAll(_ list: [(String, Int)],
@@ -199,7 +199,7 @@ Object.assign(EX, {
   ex('Cuốn nhiều nhất', EASY, `
 In ra tên các cuốn theo số bản còn lại, **nhiều nhất trước**.`,
     '«SortDescriptor» có tham số «order».', `
-Mặc định là «.forward», tăng dần. «.reverse» đảo lại.`,
+Mặc định là «.forward», tức là tăng dần, còn «.reverse» thì đảo lại.`,
     swift({ title: 'Đề bài', bad: "cannot find 'request' in scope" })`
 let context = try openShop(Comic.self)
 try fillShelf(context)
@@ -212,9 +212,9 @@ let request = FetchDescriptor<Comic>(
     sortBy: [SortDescriptor(\.stock, order: .reverse)])
 print(try context.fetch(request).map(\.stock))`),
   ex('Có rồi thì cộng thêm', MID, `
-Viết «restock(_:in:)»: đã có cuốn cùng tên thì cộng thêm một bản, chưa có thì thêm mới. Gọi ba lần phải ra một cuốn «Shin» với ba bản.`,
-    'Tìm theo tên trước, lấy phần tử đầu.', `
-“Tìm rồi mới tạo” là việc rất hay gặp. Chương 15 có cách để kho tự bảo đảm không trùng.`,
+Viết «restock(_:in:)»: nếu đã có cuốn cùng tên thì cộng thêm một bản, chưa có thì thêm mới. Gọi ba lần phải ra một cuốn «Shin» với ba bản.`,
+    'Tìm theo tên trước rồi lấy phần tử đầu tiên.', `
+Bạn sẽ gặp kiểu “tìm rồi mới tạo” này rất nhiều. Chương 15 có cách để kho tự bảo đảm không trùng.`,
     swift({ title: 'Đề bài', run: '3 1' })`
 func restock(_ title: String,
              in context: ModelContext) throws {
@@ -241,9 +241,9 @@ let all = try context.fetch(FetchDescriptor<Comic>())
 print(all.count, all[0].stock)`)],
 'predicate': [
   ex('Sửa cho biên dịch được', EASY, `
-Điều kiện này gọi một hàm tự viết. Sửa để in ra số cuốn sắp hết (còn từ 1 tới 2 bản).`,
-    'Viết thẳng điều kiện vào, không gọi hàm.', `
-Kho không biết hàm «isLow» là gì. Chỉ những phép toán dịch được sang câu truy vấn mới dùng được.`,
+Điều kiện này gọi một hàm tự viết nên không biên dịch được. Sửa để in ra số cuốn sắp hết, tức là còn từ 1 tới 2 bản.`,
+    'Viết thẳng điều kiện vào thay vì gọi hàm.', `
+Kho không biết hàm «isLow» là gì. Bạn chỉ dùng được những phép toán dịch được sang câu truy vấn.`,
     swift({ title: 'Đề bài', bad: 'not supported in this predicate' })`
 func isLow(_ stock: Int) -> Bool { stock > 0 && stock < 3 }
 
@@ -259,9 +259,9 @@ print(try context.fetchCount(FetchDescriptor<Comic>(
         $0.stock > 0 && $0.stock < 3
     })))`),
   ex('Ô tìm kiếm', MID, `
-Viết «search(_:)» trả về điều kiện tìm theo tên. Ô tìm kiếm **để trống** thì ra tất cả, và gõ thiếu dấu vẫn tìm được.`,
-    'Chuỗi rỗng thì điều kiện phải luôn đúng.', `
-«text.isEmpty ||» giống công tắc: đúng rồi thì khỏi xét vế sau. Chương 9 dùng lại đúng mẫu này cho màn hình có ô tìm kiếm.`,
+Viết «search(_:)» trả về điều kiện tìm theo tên. Khi ô tìm kiếm **để trống** thì ra tất cả, và người dùng gõ thiếu dấu vẫn tìm được.`,
+    'Với chuỗi rỗng, điều kiện phải luôn đúng.', `
+«text.isEmpty ||» hoạt động như một công tắc, đã đúng rồi thì khỏi xét vế sau. Chương 9 dùng lại đúng mẫu này cho màn hình có ô tìm kiếm.`,
     swift({ title: 'Đề bài', run: '0\n0' })`
 func search(_ text: String) -> Predicate<Comic> {
     #Predicate { $0.title == text }
@@ -287,9 +287,9 @@ for text in ["", "quay"] {
 }`)],
 'vua-du': [
   ex('Cuốn đắt nhất', EASY, `
-Đoạn này đọc cả kho để tìm giá cao nhất. Viết lại sao cho kho chỉ trả về **một** cuốn.`,
-    'Sắp xếp, rồi giới hạn.', `
-Kho sắp xếp bên trong và chỉ mang ra một cuốn. Có thêm tên trong «sortBy» thì khi trùng giá, kết quả vẫn cố định.`,
+Đoạn này đọc cả kho chỉ để tìm giá cao nhất. Viết lại sao cho kho chỉ trả về **một** cuốn.`,
+    'Bạn sắp xếp trước, rồi giới hạn số lượng.', `
+Kho sắp xếp ở bên trong và chỉ mang ra một cuốn. Có thêm tên trong «sortBy» thì khi trùng giá, kết quả vẫn cố định.`,
     swift({ title: 'Đề bài', run: '5' })`
 let context = try openShop(Comic.self)
 try fillShelf(context)
@@ -304,9 +304,9 @@ var request = FetchDescriptor<Comic>(sortBy: [
 request.fetchLimit = 1
 print(try context.fetch(request).first?.price ?? 0)`),
   ex('Hàm lấy theo trang', MID, `
-Viết «page(_:size:in:)» trả về tên truyện của một trang (đếm từ 0), xếp theo tên. Trang không có gì thì trả về mảng rỗng.`,
-    'Bỏ qua «số trang × cỡ trang» món đầu.', `
-«fetchOffset» vượt quá số món thì kết quả là mảng rỗng, không phải lỗi. Đó cũng là dấu hiệu đã hết trang.`,
+Viết «page(_:size:in:)» trả về tên truyện của một trang, đếm từ 0 và xếp theo tên. Trang không có gì thì trả về mảng rỗng.`,
+    'Bỏ qua «số trang × cỡ trang» cuốn đầu tiên.', `
+Khi «fetchOffset» vượt quá số cuốn, kết quả là mảng rỗng chứ không phải lỗi. Đó cũng là dấu hiệu cho biết đã hết trang.`,
     swift({ title: 'Đề bài', run: '[]\n[]' })`
 func page(_ number: Int, size: Int,
           in context: ModelContext) throws -> [String] {
@@ -334,9 +334,9 @@ print(try page(2, size: 3, in: context))`)]
 Object.assign(EX, {
 'query': [
   ex('Chỉ hiện cuốn đã hết', EASY, `
-Màn hình này hiện mọi cuốn. Sửa để chỉ hiện cuốn đã hết hàng, xếp theo tên.`,
+Màn hình này đang hiện mọi cuốn. Sửa để chỉ hiện những cuốn đã hết hàng, xếp theo tên.`,
     '«@Query» có tham số «filter».', `
-Để kho lọc thay vì viết «comics.filter» trong «body»: ít dữ liệu được đọc lên, và màn hình chỉ vẽ lại khi kết quả đã lọc thay đổi.`,
+Khi để kho lọc thay vì viết «comics.filter» trong «body», app đọc ít dữ liệu hơn và màn hình chỉ vẽ lại khi kết quả đã lọc thay đổi.`,
     swift({ title: 'Đề bài', lib: 1, now: 'Hiện cả năm cuốn' })`
 struct OutOfStock: View {
     @Query private var comics: [Comic]
@@ -355,8 +355,8 @@ struct OutOfStock: View {
 }`),
   ex('Sửa cho biên dịch được', MID, `
 Class này đếm truyện nhưng dùng nhầm công cụ. Sửa để in ra 5.`,
-    'Đây không phải View.', `
-Class thường không có môi trường SwiftUI. Nhận context từ ngoài vào rồi hỏi khi cần, vừa đúng chỗ vừa dễ kiểm thử.`,
+    'Class này không phải View.', `
+Class thường không có environment của SwiftUI. Bạn nhận context từ ngoài vào rồi hỏi khi cần, cách này còn dễ kiểm thử hơn.`,
     swift({ title: 'Đề bài', bad: 'argument passed to call' })`
 import SwiftUI
 
@@ -382,9 +382,9 @@ try fillShelf(context)
 print(try Report(context: context).count())`)],
 'query-dong': [
   ex('Thêm công tắc “Còn hàng”', MID, `
-Thêm vào «ComicList» tham số «onlyInStock». Bật lên thì chỉ hiện cuốn còn hàng.`,
-    'Đưa công tắc vào trong điều kiện, như chương 6.', `
-«!onlyInStock || $0.stock > 0» đọc là: hoặc công tắc đang tắt, hoặc cuốn này còn hàng.`,
+Thêm vào «ComicList» tham số «onlyInStock». Khi bật lên thì danh sách chỉ hiện những cuốn còn hàng.`,
+    'Đưa công tắc vào trong điều kiện, giống như ở chương 6.', `
+Bạn đọc «!onlyInStock || $0.stock > 0» là: hoặc công tắc đang tắt, hoặc cuốn này còn hàng.`,
     swift({ title: 'Đề bài', lib: 1, now: 'Chỉ lọc được theo tên' })`
 struct ComicList: View {
     @Query private var comics: [Comic]
@@ -413,9 +413,9 @@ struct ComicList: View {
     }
 }`),
   ex('Chia mục trên iOS cũ', MID, `
-App hỗ trợ iOS 18 nên chưa có «sectionBy». Viết hàm «sections» chia truyện theo **giá**, giá tăng dần, trong mỗi mục xếp theo tên.`,
-    '«Dictionary(grouping:by:)» rồi sắp các khoá.', `
-«Dictionary» không có thứ tự nên phải sắp các khoá trước khi hiện. Mảng truyền vào đã xếp theo tên thì các nhóm bên trong giữ nguyên thứ tự đó.`,
+App còn hỗ trợ iOS 18 nên chưa có «sectionBy». Viết hàm «sections» chia truyện theo **giá**, giá tăng dần, và trong mỗi mục thì xếp theo tên.`,
+    'Dùng «Dictionary(grouping:by:)» rồi sắp xếp các khoá.', `
+«Dictionary» không có thứ tự nên bạn phải sắp các khoá trước khi hiện. Còn mảng truyền vào đã xếp theo tên thì các nhóm bên trong giữ nguyên thứ tự đó.`,
     swift({ title: 'Đề bài', run: '0' })`
 func sections(_ comics: [Comic])
     -> [(price: Int, titles: [String])] {
@@ -445,7 +445,7 @@ for section in sections(comics) {
   ex('Sửa cho biên dịch được', EASY, `
 Màn hình sửa tên khách không biên dịch được. Thêm đúng một thứ.`,
     'Muốn dùng dấu «$» với một model thì cần gì?', `
-«customer» chỉ là một tham chiếu bình thường. «@Bindable» mới cho lấy binding tới từng thuộc tính của nó.`,
+«customer» chỉ là một tham chiếu bình thường. Phải có «@Bindable» thì bạn mới lấy được binding tới từng thuộc tính của nó.`,
     swift({ title: 'Đề bài', lib: 1, bad: "cannot find '$customer' in scope" })`
 struct EditCustomer: View {
     var customer: Customer
@@ -461,9 +461,9 @@ struct EditCustomer: View {
     }
 }`),
   ex('Form sửa có nút Huỷ', HARD, `
-Viết «Draft»: mở một context riêng cho một cuốn, sửa trên đó, có «save()» và «cancel()». Huỷ thì cuốn trong kho phải còn nguyên.`,
-    'Nhận container và mã của cuốn, đừng nhận object.', `
-Huỷ không cần làm gì ngoài việc bỏ context riêng. «autosaveEnabled = false» để không ai lưu hộ trong lúc người dùng còn đang gõ.`,
+Viết «Draft» mở một context riêng cho một cuốn, sửa trên đó, và có hai hàm «save()», «cancel()». Khi huỷ, cuốn trong kho phải còn nguyên.`,
+    'Nhận vào container và mã của cuốn, đừng nhận object.', `
+Khi huỷ, bạn không cần làm gì ngoài việc bỏ context riêng. «autosaveEnabled = false» để SwiftData không tự lưu trong lúc người dùng còn đang gõ.`,
     swift({ title: 'Đề bài', run: 'Conan sửa dở' })`
 let main = try openShop(Comic.self)
 let conan = Comic(title: "Conan", price: 5)
@@ -505,9 +505,9 @@ try second.save()
 print(try stored(main.container))`)],
 'xem-truoc': [
   ex('Preview cho một cuốn', MID, `
-«ComicRow» cần **một** «Comic». Viết preview cho hai trường hợp: tên rất dài, và đã hết hàng.`,
+«ComicRow» cần **một** «Comic». Viết preview cho hai trường hợp, một cuốn có tên rất dài và một cuốn đã hết hàng.`,
     'Tạo container trong bộ nhớ, tạo model, rồi gắn container vào view.', `
-Model phải có container sống cùng, nên vẫn gắn «.modelContainer» dù view không dùng «@Query». Những trường hợp khó coi nhất mới đáng để xem trước.`,
+Model phải sống cùng một container, nên bạn vẫn gắn «.modelContainer» dù View không dùng «@Query». Và những trường hợp khó coi nhất mới đáng để xem trước.`,
     swift({ title: 'Đề bài', lib: 1, now: 'Chưa có preview' })`
 struct ComicRow: View {
     let comic: Comic
@@ -545,9 +545,9 @@ struct ComicRow: View {
 Object.assign(EX, {
 'quan-he': [
   ex('Nối truyện với nhà xuất bản', EASY, `
-Thêm quan hệ: một «Publisher» có nhiều «Book», mỗi «Book» thuộc về một «Publisher». Code ở dưới phải in ra «Kim Đồng».`,
-    'Mảng ở phía nhà xuất bản, optional ở phía sách, «inverse» ở một bên.', `
-Chỉ gán ở phía «books», đầu kia tự khớp nhờ «inverse».`,
+Thêm quan hệ sao cho một «Publisher» có nhiều «Book», còn mỗi «Book» thuộc về một «Publisher». Đoạn code bên dưới phải in ra «Kim Đồng».`,
+    'Để mảng ở phía nhà xuất bản, optional ở phía sách, và ghi «inverse» ở một bên.', `
+Bạn chỉ gán ở phía «books», còn đầu kia tự khớp nhờ «inverse».`,
     swift({ title: 'Đề bài', bad: "has no member 'books'" })`
 @Model
 final class Publisher {
@@ -587,8 +587,8 @@ kim.books.append(book)
 print(book.publisher?.name ?? "không rõ")`),
   ex('Khách nào nợ nhiều ngày nhất', HARD, `
 In ra tên khách có **tổng số ngày thuê** lớn nhất và con số đó.`,
-    'SwiftData chưa tính tổng trong kho được. Đọc khách lên, tính bằng Swift.', `
-Dữ liệu cỡ vài trăm khách thì đọc lên tính là ổn. Nhiều hơn thì lưu sẵn tổng vào khách và cập nhật mỗi lần có phiếu mới. «relationshipKeyPathsForPrefetching» giúp nạp phiếu cùng lúc thay vì mỗi khách một câu truy vấn.`,
+    'SwiftData chưa tính tổng trong kho được, nên bạn đọc khách lên rồi tính bằng Swift.', `
+Với vài trăm khách thì đọc lên rồi tính là ổn. Nhiều hơn thì bạn lưu sẵn tổng vào khách và cập nhật mỗi khi có phiếu mới. «relationshipKeyPathsForPrefetching» giúp nạp phiếu cùng lúc thay vì mỗi khách một câu truy vấn.`,
     swift({ title: 'Đề bài', bad: "cannot find 'top' in scope" })`
 let context = try openShop(Customer.self, Rental.self)
 for (name, days) in [("An", [1, 2]), ("Bình", [9]), ("Chi", [])] {
@@ -619,9 +619,9 @@ if let top = totals.max(by: { $0.days < $1.days }) {
 }`)],
 'xoa': [
   ex('Giữ phiếu để tính doanh thu', EASY, `
-Xoá khách nhưng vẫn cần đếm được phiếu cũ. Sửa một chữ để in ra 1.`,
-    'Luật nào giữ món con lại?', `
-«.nullify» giữ phiếu và chỉ bỏ mối nối. Muốn biết phiếu từng của ai thì chép tên khách vào phiếu lúc tạo.`,
+Khi xoá khách, bạn vẫn cần đếm được phiếu cũ. Sửa một chữ để in ra 1.`,
+    'Luật nào giữ lại phần con?', `
+«.nullify» giữ phiếu và chỉ bỏ mối nối. Nếu muốn biết phiếu từng là của ai, bạn chép tên khách vào phiếu lúc tạo.`,
     swift({ title: 'Đề bài', run: '0' })`
 @Model
 final class Customer {
@@ -656,8 +656,8 @@ try context.save()
 print(try context.fetchCount(FetchDescriptor<Rental>()))`),
   ex('Dọn phiếu mồ côi', MID, `
 Sau một thời gian dùng «.nullify», kho đầy phiếu không còn khách. Viết «cleanUp» xoá chúng và trả về số phiếu đã xoá.`,
-    'Lọc «customer == nil», rồi xoá từng cái.', `
-Đọc lên rồi «delete» từng cái thì mọi luật quan hệ đều được áp dụng. Nhớ «save()» một lần ở cuối.`,
+    'Lọc «customer == nil» rồi xoá từng phiếu.', `
+Khi đọc lên rồi «delete» từng phiếu, mọi luật quan hệ đều được áp dụng. Bạn nhớ «save()» một lần ở cuối.`,
     swift({ title: 'Đề bài', run: '0 3' })`
 func cleanUp(_ context: ModelContext) throws -> Int { 0 }
 
@@ -692,8 +692,8 @@ print(removed, try context.fetchCount(FetchDescriptor<Rental>()))`)],
 'kieu-luu': [
   ex('Lưu màu bìa', MID, `
 Model cần nhớ màu bìa, nhưng «Color» của SwiftUI không đặt vào được. Hãy lưu ba số đỏ, lục, lam trong một struct.`,
-    'Struct nhỏ, «Codable», toàn số.', `
-Lưu dữ liệu thô, còn đổi sang «Color» là việc của màn hình. Kho không dính tới SwiftUI nên widget hay công cụ dòng lệnh cũng đọc được. «nonisolated» để biên dịch được cả trong dự án app mới.`,
+    'Dùng một struct nhỏ, «Codable», chỉ gồm các con số.', `
+Kho chỉ lưu dữ liệu thô, còn đổi sang «Color» là việc của màn hình. Vì kho không dính tới SwiftUI nên widget hay công cụ dòng lệnh cũng đọc được. Có «nonisolated» thì đoạn này biên dịch được cả trong dự án app mới.`,
     swift({ title: 'Đề bài', bad: 'Color' })`
 import SwiftUI
 
@@ -722,9 +722,9 @@ let cover = try context.fetch(FetchDescriptor<Cover>())[0]
 print(cover.tint.red, cover.tint.green)`)],
 'duy-nhat': [
   ex('Một khách một số điện thoại', EASY, `
-Nhập cùng một số điện thoại hai lần đang tạo ra hai khách. Sửa model để còn **một**, và tên mới thắng.`,
-    'Một thuộc tính đánh dấu khoá.', `
-Kho gộp lúc «save()», không cần tìm trước. Nhớ rằng gộp nghĩa là **ghi đè**: thuộc tính nào của bản mới cũng thắng, kể cả khi nó trống.`,
+Nhập cùng một số điện thoại hai lần đang tạo ra hai khách. Sửa model để chỉ còn **một** khách, và tên mới thắng.`,
+    'Đánh dấu một thuộc tính làm khoá.', `
+Kho tự gộp lúc «save()» nên bạn không cần tìm trước. Nhưng nhớ rằng gộp nghĩa là **ghi đè**, thuộc tính nào của bản mới cũng thắng, kể cả khi nó trống.`,
     swift({ title: 'Đề bài', run: '2' })`
 @Model
 final class Member {
@@ -760,9 +760,9 @@ let all = try context.fetch(FetchDescriptor<Member>())
 print(all.count, all[0].name)`)],
 'ke-thua': [
   ex('Bỏ kế thừa đi', MID, `
-Hai class con này không có gì riêng. Viết lại bằng một model và một enum, in ra số sách và số trò chơi.`,
+Hai class con này không có thuộc tính nào riêng. Viết lại bằng một model và một enum, rồi in ra số sách và số trò chơi.`,
     '«kind» lưu dạng chuỗi thì lọc được trên mọi phiên bản.', `
-Không có thuộc tính riêng thì class con chỉ thêm rắc rối, lại bắt buộc iOS 26. Enum làm được đúng việc đó trên mọi phiên bản.`,
+Khi không có thuộc tính riêng, class con chỉ thêm rắc rối mà lại bắt buộc iOS 26. Enum làm được đúng việc đó trên mọi phiên bản.`,
     swift({ title: 'Đề bài', run: '2 1' })`
 @Model
 class Item {
@@ -815,9 +815,9 @@ print(try count(.book, context), try count(.game, context))`)]
 Object.assign(EX, {
 'model-actor': [
   ex('Báo cáo ở nền', MID, `
-Viết actor «Accountant» có hàm «report()» trả về số cuốn và tổng số bản. Kết quả phải mang ra ngoài được, và không làm đứng màn hình.`,
-    'Trả về struct «Sendable», không trả về model. Gọi từ «Task.detached».', `
-Mọi thứ nặng (đọc, cộng) nằm trong actor, và lời gọi nằm trong «Task.detached» để rời main thread. Chỉ hai con số đi ra ngoài.`,
+Viết actor «Accountant» có hàm «report()» trả về số cuốn và tổng số bản. Kết quả phải mang ra ngoài được, và việc tính không được làm đứng màn hình.`,
+    'Trả về một struct «Sendable» chứ đừng trả về model, và gọi từ «Task.detached».', `
+Mọi việc nặng như đọc và cộng đều nằm trong actor, còn lời gọi nằm trong «Task.detached» để rời main thread. Chỉ có hai con số đi ra ngoài.`,
     swift({ title: 'Đề bài', bad: "cannot find 'Accountant' in scope" })`
 struct Report: Sendable { let titles: Int; let copies: Int }
 // viết actor ở đây
@@ -848,9 +848,9 @@ let report = try await Task.detached {
 print(report.titles, report.copies)`)],
 'nhap-lon': [
   ex('Lô nào hỏng thì bỏ lô đó', HARD, `
-Nhập các lô sau. Lô nào có giá âm thì **bỏ cả lô đó** nhưng vẫn nhập tiếp lô khác. In ra số cuốn đã vào kho.`,
-    'Mỗi lô một context, bọc trong «do catch».', `
-Context riêng cho từng lô khiến lỗi của lô này không dính tới lô kia. Lô hỏng chưa «save()» nên biến mất cùng context.`,
+Nhập các lô dưới đây. Lô nào có giá âm thì **bỏ cả lô đó** nhưng vẫn nhập tiếp những lô khác, rồi in ra số cuốn đã vào kho.`,
+    'Mỗi lô dùng một context, bọc trong «do catch».', `
+Vì mỗi lô có context riêng nên lỗi của lô này không dính tới lô kia. Lô hỏng chưa «save()» nên biến mất cùng context.`,
     swift({ title: 'Đề bài', run: '0' })`
 struct BadRow: Error {}
 let batches = [[3, 5], [4, -1], [2, 2]]
@@ -887,9 +887,9 @@ let check = ModelContext(container)
 print(try check.fetchCount(FetchDescriptor<Comic>()))`)],
 'doi-cau-truc': [
   ex('Cứu bản cập nhật', MID, `
-Bản mới thêm «note» và đổi «stock» thành «copies». Kho cũ không mở được. Sửa «New» để in ra «4 bản, ghi chú trống».`,
-    'Hai thay đổi, hai cách chữa khác nhau.', `
-«note» là thuộc tính mới nên cần giá trị mặc định hoặc optional. «copies» là tên mới của cột cũ nên cần «originalName».`,
+Bản mới thêm «note» và đổi «stock» thành «copies», nên kho cũ không mở được. Sửa «New» để in ra «4 bản, ghi chú trống».`,
+    'Có hai thay đổi, và mỗi cái có một cách chữa khác nhau.', `
+«note» là thuộc tính mới nên cần giá trị mặc định hoặc optional, còn «copies» là tên mới của cột cũ nên cần «originalName».`,
     swift({ title: 'Đề bài', run: 'Không mở được kho' })`
 enum Old {
     @Model final class Comic {
@@ -955,9 +955,9 @@ do {
 }`)],
 'tu-chuyen-doi': [
   ex('Điền cột mới', HARD, `
-Bản 2 thêm «series» và «number», tách từ tên kiểu “Conan 5”. Viết bước chuyển để in ra «Conan, tập 5».`,
-    'Hai cột mới có giá trị mặc định, rồi điền trong «didMigrate».', `
-«didMigrate» chạy khi kho đã có cột mới, nên thấy được model bản 2. Giá trị mặc định cần cho khoảnh khắc giữa hai bước.`,
+Bản 2 thêm «series» và «number», tách ra từ những tên kiểu “Conan 5”. Viết bước chuyển để in ra «Conan, tập 5».`,
+    'Cho hai cột mới giá trị mặc định, rồi điền chúng trong «didMigrate».', `
+«didMigrate» chạy khi kho đã có cột mới, nên thấy được model bản 2. Giá trị mặc định thì cần cho khoảng thời gian ở giữa hai bước.`,
     swift({ title: 'Đề bài', run: ', tập 0' })`
 enum V1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
@@ -1051,7 +1051,7 @@ print("\(comic.series), tập \(comic.number)")`)],
   ex('Bỏ qua việc của chính mình', MID, `
 App và widget cùng ghi vào kho. Sửa để chỉ in ra số lần **widget** ghi.`,
     'Lọc theo «author» trong «HistoryDescriptor».', `
-Đặt «author» cho mọi context ngay khi tạo. Không đặt thì «author» là «nil» và bạn không phân biệt được ai với ai.`,
+Bạn nên đặt «author» cho mọi context ngay khi tạo. Nếu không, «author» là «nil» và bạn không phân biệt được ai với ai.`,
     swift({ title: 'Đề bài', run: '3' })`
 let container = try ModelContainer(
     for: Comic.self,
@@ -1081,9 +1081,9 @@ let request = HistoryDescriptor<DefaultHistoryTransaction>(
 print(try reader.fetchHistory(request).count)`)],
 'theo-doi': [
   ex('Chỉ theo dõi cuốn đã hết', MID, `
-«Alert» cần biết số cuốn đã hết hàng, luôn mới. Truyền điều kiện vào «ResultsObserver» để in ra 1.`,
+«Alert» cần luôn biết số cuốn đã hết hàng. Truyền điều kiện vào «ResultsObserver» để in ra 1.`,
     '«ResultsObserver» có tham số «filterBy».', `
-Điều kiện và cách sắp xếp giống hệt «FetchDescriptor». Để kho lọc thì observer cũng chỉ giữ đúng những món cần.`,
+Điều kiện và cách sắp xếp giống hệt «FetchDescriptor». Khi để kho lọc, observer cũng chỉ giữ đúng những cuốn cần thiết.`,
     swift({ title: 'Đề bài', run: '5' })`
 let container = try openShop(Comic.self).container
 let context = container.mainContext
@@ -1106,7 +1106,7 @@ Object.assign(EX, {
   ex('Chỉ đường cho kho', MID, `
 Viết hàm «shopConfiguration» đặt kho vào App Group «group.com.example.tiemtruyen» để app và widget dùng chung.`,
     '«ModelConfiguration» có tham số «groupContainer».', `
-Mặc định «.automatic» cũng tự tìm App Group đầu tiên của app. Ghi rõ tên thì sau này thêm nhóm khác, kho không bị chuyển chỗ. Đặt hàm này trong tệp thuộc cả hai target.`,
+Mặc định «.automatic» cũng tự tìm App Group đầu tiên của app. Nhưng nếu ghi rõ tên thì sau này bạn thêm nhóm khác, kho không bị chuyển chỗ. Hàm này nên nằm trong một tệp thuộc cả hai target.`,
     swift({ title: 'Đề bài', lib: 1, now: 'Kho nằm ở chỗ mặc định' })`
 func shopConfiguration() -> ModelConfiguration {
     ModelConfiguration()
@@ -1119,8 +1119,8 @@ func shopConfiguration() -> ModelConfiguration {
 'icloud': [
   ex('Sửa model cho hợp iCloud', MID, `
 Hai model này dùng tốt trên máy nhưng iCloud không nhận. Sửa **bốn** chỗ.`,
-    'Khoá duy nhất, giá trị mặc định, quan hệ optional.', `
-Bỏ «.unique», cho «phone» và «title» giá trị mặc định, và để mảng «rentals» thành optional. Việc chống trùng số điện thoại giờ là của bạn: tìm trước khi thêm, và gộp sau khi đồng bộ.`,
+    'Để ý khoá duy nhất, giá trị mặc định và quan hệ optional.', `
+Bạn bỏ «.unique», cho «phone» và «title» giá trị mặc định, và để mảng «rentals» thành optional. Từ giờ việc chống trùng số điện thoại là của bạn: tìm trước khi thêm, và gộp sau khi đồng bộ.`,
     swift({ title: 'Đề bài', lib: 1, now: 'iCloud từ chối, kho không mở' })`
 @Model
 final class Customer {
@@ -1151,9 +1151,9 @@ final class Rental {
 }`)],
 'kiem-thu': [
   ex('Tách ra để thử được', HARD, `
-Quy tắc “trả trễ là quá 7 ngày” đang nằm trong View. Đưa nó ra thành «Rental.late» để thử được mà không cần màn hình.`,
-    'Một «FetchDescriptor» có tên, đặt trong «extension Rental».', `
-View viết «@Query(Rental.late)», test viết «context.fetch(Rental.late)». Cùng một quy tắc, một chỗ sửa. Hãy luôn thử cả giá trị ở ranh giới: đúng 7 ngày thì chưa trễ.`,
+Quy tắc “trả trễ là quá 7 ngày” đang nằm trong View. Đưa nó ra thành «Rental.late» để thử được mà không cần mở màn hình.`,
+    'Tạo một «FetchDescriptor» có tên, đặt trong «extension Rental».', `
+View viết «@Query(Rental.late)», còn test viết «context.fetch(Rental.late)», nên cả hai dùng chung một quy tắc và chỉ phải sửa ở một nơi. Bạn nên luôn thử cả giá trị ở ranh giới, như đúng 7 ngày thì chưa trễ.`,
     swift({ title: 'Đề bài', bad: "has no member 'late'" })`
 let context = try openShop(Customer.self, Rental.self)
 for days in [6, 7, 8, 20] {
@@ -1176,9 +1176,9 @@ for days in [6, 7, 8, 20] {
 print(try context.fetch(Rental.late).map(\.days))`)],
 'du-an': [
   ex('Cho thuê một cuốn', HARD, `
-Viết «rent(_:to:days:in:)»: giảm «stock» đi 1, tạo phiếu cho khách, lưu một lần. Hết hàng thì ném lỗi và **không đổi gì**.`,
-    'Kiểm tra trước, đổi sau, «save()» một lần.', `
-Hai thay đổi (bớt truyện, thêm phiếu) phải cùng thành công hoặc cùng không. Đặt chung trong một lần «save()», lỗi thì «rollback()». Đây là hàm mà nút “Cho thuê” của app gọi tới.`,
+Viết «rent(_:to:days:in:)» giảm «stock» đi 1, tạo phiếu cho khách và lưu một lần. Nếu hết hàng thì ném lỗi và **không đổi gì**.`,
+    'Kiểm tra trước, đổi sau, và chỉ «save()» một lần.', `
+Hai thay đổi (bớt truyện và thêm phiếu) phải cùng thành công hoặc cùng không. Vì vậy bạn đặt chúng trong một lần «save()», và có lỗi thì «rollback()». Nút “Cho thuê” của app sẽ gọi tới hàm này.`,
     swift({ title: 'Đề bài', bad: "cannot find 'rent' in scope" })`
 struct OutOfStock: Error {}
 // viết rent ở đây
