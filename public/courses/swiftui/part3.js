@@ -37,7 +37,7 @@ struct ContentView: View {
 }`, [
         ['insetGrouped', '.insetGrouped', 'Mặc định trên iPhone: từng nhóm là một thẻ.'],
         ['plain', '.plain', 'Dòng kéo dài hai mép, tiêu đề mục dính lại khi cuộn.'],
-        ['sidebar', '.sidebar', 'Hợp cho cột bên trái trên iPad, mỗi mục gập lại được.']]) },
+        ['sidebar', '.sidebar', 'Dành cho cột bên trái trên iPad. Trên iPhone trông gần như mặc định.']]) },
     { t: 'Vuốt để làm việc', s: 'Vuốt, kéo để tải lại', g: 'm', d: [`
 - «.onDelete» gắn vào **ForEach**: vuốt để xoá, đưa cho bạn vị trí các dòng.
 - «.swipeActions» gắn vào **dòng**: tự đặt nút, bên trái hoặc phải.

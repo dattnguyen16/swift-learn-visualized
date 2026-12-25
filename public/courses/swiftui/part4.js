@@ -394,11 +394,14 @@ struct ContentView: View {
             }
         }
         .chartXScale(domain: 0...100)
+        .chartYAxis {
+            AxisMarks(preset: .extended, position: .leading)
+        }
         .frame(height: 280)
         .padding()
     }
 }`, `
-VoiceOver đọc được từng cột mà bạn không phải làm gì thêm.`,
+«preset: .extended» để tên phim nằm ngoài vùng vẽ, không đè lên cột. VoiceOver đọc được từng cột mà bạn không phải làm gì thêm.`,
       apple('documentation/swiftui/drawing-and-graphics', 'Drawing and graphics', 'documentation/charts', 'Swift Charts')] }],
   quiz: [
     { q: 'Làm vòng tròn tiến độ 70% bằng cách nào?', a: ['«.trim(from: 0, to: 0.7)»', '«.frame(width: 70)»', '«.opacity(0.7)»'], c: 0, w: 'Nó chỉ giữ 70% đường viền.' },
@@ -480,14 +483,16 @@ struct ContentView: View {
             Text("Trạm Cuối").font(.title2.bold())
             Text("Phòng 2, ghế A2")
                 .foregroundStyle(.secondary)
-            Text("90.000đ").foregroundStyle(.tint)
+            Text("90.000đ")
+                .font(.title2.bold())
+                .foregroundStyle(.tint)
         }
         .padding(30)
         .background(.ultraThinMaterial,
                     in: .rect(cornerRadius: 20))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.orange.gradient)
-        .tint(.indigo)${x}
+        .background(.indigo.gradient)
+        .tint(.orange)${x}
     }
 }`, [
         ['Sáng', '', 'Chữ đen, thẻ mờ sáng.'],
