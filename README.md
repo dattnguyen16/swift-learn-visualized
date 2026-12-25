@@ -2,6 +2,8 @@
 
 Các khoá tự học lập trình bằng tiếng Việt. Mỗi bước là một ý ngắn, một hình bấm được và một ví dụ chạy được. Chương nào cũng có câu ôn và bài tập kèm lời giải.
 
+Học tại: https://swift-learn-visualized.dattnguyen16.workers.dev
+
 | Khoá | Nội dung | Cần biết trước |
 | --- | --- | --- |
 | [Swift Concurrency](public/courses/swift-concurrency) | Từ `async/await` tới Swift 6, 23 chương | Đã viết Swift cơ bản |
