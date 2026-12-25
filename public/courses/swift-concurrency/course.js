@@ -2,6 +2,7 @@
 course({
   id: 'swift-concurrency',        // trùng tên thư mục, cũng là tiền tố khi lưu tiến độ nên đừng đổi
   title: 'Swift Concurrency',
+  group: 'iOS Development',        // nhóm trên trang chủ, viết giống hệt nhau thì vào chung một nhóm
   sum: 'Từ async/await tới Swift 6: chạy nhiều việc cùng lúc mà trình biên dịch vẫn bắt lỗi giúp bạn.',
   need: 'Đã viết Swift cơ bản',
   lang: 'swift',

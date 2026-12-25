@@ -2,6 +2,7 @@
 course({
   id: 'swift',        // trùng tên thư mục, cũng là tiền tố khi lưu tiến độ nên đừng đổi
   title: 'Swift từ gốc',
+  group: 'iOS Development',        // nhóm trên trang chủ, viết giống hệt nhau thì vào chung một nhóm
   sum: 'Từ let và var tới protocol, generics và ARC: viết được Swift và hiểu vì sao nó được thiết kế như vậy.',
   need: 'Biến, điều kiện, vòng lặp và hàm ở một ngôn ngữ bất kỳ',
   lang: 'swift',

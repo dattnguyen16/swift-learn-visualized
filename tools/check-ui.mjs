@@ -78,7 +78,29 @@ async function flow(id) {
   await p.click('.lead .next'); await p.waitForSelector('.pager'); is('Học tiếp mở đúng bước đang dở', (await saved(`${id}-vi-tri`)) === await p.evaluate(() => location.hash));
 }
 
-const jobs = [() => walk('1440x900'), () => walk('1280x720', 1), () => walk('820x1180'), () => walk('375x740', 1, 1), ...(only ? [] : list.map(id => () => flow(id)))];
+// 3. Sao lưu, khôi phục và nhóm khoá ở trang chủ
+async function backup() {
+  const a = await open('1440x900'), b = await open('375x740', 0, 1), is = (what, ok) => { count++; if (!ok) bad.push(`sao lưu: ${what}`); };
+  const put = (p, o) => p.evaluate(o => { for (const k in o) localStorage.setItem(k, JSON.stringify(o[k])); }, o), all = p => p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+  const saved = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k)), k), give = async (p, text) => { const was = await p.locator('.said').elementHandle(); await p.setInputFiles('#tep', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(text) }); await p.waitForFunction(e => !e.isConnected, was); return p.locator('.said').innerText(); };
+  const id = IDS[0], ch = loadCourse(id).chapters, [s1, s2, s3] = [1, 2].map(k => `#${ch[1].id}-${k}`).concat(`#${ch[2].id}-1`), e1 = `${ch[1].id}/0`;
+  a.where = b.where = 'sao lưu'; await a.goto(base); await b.goto(base);
+  is('mọi khoá đều nằm trong một nhóm', await a.locator('.shelf .course').count() === IDS.length); is('chưa học gì thì không có mục Đang học dở', await a.locator('.lead').count() === 0); is('chưa học gì thì không tải được', await a.locator('#tai-ve').isDisabled());
+  await put(a, { [`${id}-da-hoc`]: [s1, s2], [`${id}-bai-tap`]: [e1], [`${id}-vi-tri`]: s2, [`${id}-luc`]: Date.now() - 5000, [`${id}-phien-ban`]: 0 }); await a.reload();
+  const [d] = await Promise.all([a.waitForEvent('download'), a.click('#tai-ve')]), text = fs.readFileSync(await d.path(), 'utf8');
+  is('tên tệp có ngày', /^tien-do-\d{4}-\d\d-\d\d\.json$/.test(d.suggestedFilename()));
+  await put(b, { [`${id}-da-hoc`]: [s3], [`${id}-vi-tri`]: s3, [`${id}-luc`]: 1 }); await b.reload(); const before = await all(b);
+  is('báo số mục được thêm', /thêm 3 /.test(await give(b, text)));
+  is('khôi phục là gộp', JSON.stringify((await saved(b, `${id}-da-hoc`)).sort()) === JSON.stringify([s1, s2, s3].sort()) && (await saved(b, `${id}-bai-tap`))[0] === e1); is('lấy vị trí học gần nhất', await saved(b, `${id}-vi-tri`) === s2);
+  await b.click('#hoan-tac'); is('hoàn tác trả lại y như cũ', await all(b) === before);
+  for (const junk of ['', 'abc', 'null', '[]', '{}', '{"loai":"tu-hoc-truc-quan","ban":1,"khoa":{"la":{"da-hoc":["#a-1"]}}}', '{"loai":"tu-hoc-truc-quan","ban":2,"khoa":{}}', `{"loai":"tu-hoc-truc-quan","ban":1,"khoa":{"${id}":{"da-hoc":["<img src=x>",5],"vi-tri":"javascript:1"}}}`]) { await give(b, junk); is(`tệp hỏng bị từ chối: ${junk.slice(0, 40)}`, await b.locator('.said.no').count() === 1 && await all(b) === before); }
+  // trang khoá học đang mở ở tab khác phải nhận tiến độ mới, không ghi đè bằng bản cũ
+  const tab = await b.context().newPage(); await tab.goto(`${base}courses/${id}/${s3}`); await give(b, text);
+  await tab.waitForFunction(k => document.querySelector('#nav .total small').textContent.startsWith(k), '3 /'); await tab.click('.pager .next'); is('tab đang mở không xoá mất phần vừa khôi phục', (await saved(b, `${id}-da-hoc`)).includes(s1));
+  if (shot) { await b.reload(); await b.screenshot({ path: `${shot}/nha-375.png`, fullPage: true }); await a.reload(); await a.screenshot({ path: `${shot}/nha-1440.png`, fullPage: true }); await a.click('#theme'); await a.goto(`${base}courses/${id}/${s1}`); await a.screenshot({ path: `${shot}/khoa-1440.png` }); }
+}
+
+const jobs = [() => walk('1440x900'), () => walk('1280x720', 1), () => walk('820x1180'), () => walk('375x740', 1, 1), ...(only ? [] : [backup, ...list.map(id => () => flow(id))])];
 await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.shift()().catch(e => bad.push(e.message.split('\n')[0])); }));
 await browser.close(); server.close();
 if (notes.length) console.log('Lưu ý:\n  ' + [...new Set(notes)].join('\n  '));

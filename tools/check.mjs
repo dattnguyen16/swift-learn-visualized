@@ -14,7 +14,7 @@ for (const id of pick.length ? pick : IDS) {
 
   /* Khai báo và trang chủ */
   if (INFO.id !== id) say('course.js', `id là "${INFO.id}", phải trùng tên thư mục "${id}"`);
-  for (const k of ['title', 'sum', 'lang', 'cover']) if (!INFO[k]) say('course.js', `thiếu ${k}`);
+  for (const k of ['title', 'group', 'sum', 'lang', 'cover']) if (!INFO[k]) say('course.js', `thiếu ${k}`);
   if (!LANGS[INFO.lang]) say('course.js', `lang "${INFO.lang}" chưa có trong lib/langs.js`);
   if (!home.includes(`courses/${id}/course.js`)) say('index.html', 'trang chủ chưa có thẻ <script> của khoá này');
   if (/MẪU:/.test(INFO.sum + INFO.need) || chapters.some(c => c.id === 'mau')) say('course.js', 'còn nội dung của khoá mẫu');

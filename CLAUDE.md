@@ -14,7 +14,7 @@ tools/                     tạo khoá và kiểm tra
 
 1. **Gửi dàn ý và chờ duyệt.** Dàn ý gồm: học xong làm được gì, cần biết gì trước, các phần và chương (mỗi chương một câu), ví dụ đời thường đi suốt khoá, ngôn ngữ và phiên bản dùng để chạy code. Chưa được duyệt thì chưa viết bài.
 2. **Tra nguồn gốc** (tài liệu chính thức, đặc tả, mã nguồn), nhất là những gì đổi theo phiên bản. Ghi các nguồn chính vào chương `tra-cuu`.
-3. `node tools/new-course.mjs <mã> "<Tên khoá>"`, rồi thay hết nội dung mẫu.
+3. `node tools/new-course.mjs <mã> "<Tên khoá>" "<Nhóm>"`, rồi thay hết nội dung mẫu.
 4. Viết từng phần. Xong phần nào chạy kiểm tra phần đó, đừng dồn tới cuối.
 5. Chạy đủ ba bộ kiểm tra bên dưới, rồi tự xem ảnh chụp của từng bước (`--shot`), cả bản điện thoại và nền tối.
 6. Thêm khoá vào bảng trong `README.md`, commit và đẩy lên nhánh đang làm. Nhánh `main` là bản đang chạy công khai, chỉ đưa lên khi người dùng đồng ý.
@@ -65,7 +65,7 @@ Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Li
 
 `course({...})`:
 
-- Bắt buộc: `id` (trùng tên thư mục, không đổi về sau vì là tiền tố lưu tiến độ), `title`, `sum`, `need`, `lang`, `icons` (mỗi phần một biểu tượng, tên lấy từ `ICON` trong `lib/core.js`), `size`, `cover`.
+- Bắt buộc: `id` (trùng tên thư mục, không đổi về sau vì là tiền tố lưu tiến độ), `title`, `group` (nhóm trên trang chủ, ví dụ `iOS Development`; dùng lại tên nhóm có sẵn nếu hợp), `sum`, `need`, `lang`, `icons` (mỗi phần một biểu tượng, tên lấy từ `ICON` trong `lib/core.js`), `size`, `cover`.
 - Tuỳ chọn: `story: { icon, name }`, `howto` (cách chạy code, hiện ở trang bài tập), `alt` (tên môi trường thứ hai), `bad` (chữ trên nhãn đỏ), `keys` (chú giải của dòng thời gian).
 
 Chương: `{ id, name, sum, steps, quiz: [{ q, a: [...], c: vị trí đáp án đúng, w: giải thích }] }`. Tối đa 5 câu ôn. Mã chương là chữ thường không dấu, không kết thúc bằng số. Chương đầu tiên trong khoá là chương 0. Chương tên `tra-cuu` được đưa lên thanh trên cùng.
@@ -97,10 +97,15 @@ Chủ đề cần thứ khác (cây, bộ nhớ, gói tin, hàng đợi…) thì
 
 Hình vẽ trong `lib/iso.js`: bệ `pad` và `pads`, nối bằng `rod` hoặc `arc`, vật đặt trên bệ (`pawn`, `card`, `crate`, `tower`, `chip`, `key`, `phone`, `mon`, `board`, `lock`, `flag`, `mark`, `cyl`, `box`…), màu trong `C`. Hình vẽ ở khung khoảng 600 × 400, tâm ở 0, 0.
 
+## Trang chủ và tiến độ
+
+- Khoá học dở gần nhất đứng trên cùng, bên dưới là các nhóm. Thứ tự nhóm và thứ tự khoá trong nhóm theo thứ tự thẻ `<script>` trong `public/index.html`, nên xếp khoá cần học trước lên trước.
+- Tiến độ nằm trong `localStorage` của người học. `lib/backup.js` tải nó về thành tệp và gộp lại từ tệp. Thêm khoá lưu mới (`keep`) thì thêm vào `KEYS` ở đó.
+
 ## Hay vấp
 
 - Các tệp là `<script>` thường, chung một không gian tên: tên hằng trong khoá không được trùng tên trong `lib/`. Hai khoá thì không đụng nhau vì mỗi khoá một trang.
 - `course.js` chạy trước `shell.js` và chỉ được dùng `core.js`, `iso.js`.
 - Kiểu riêng của trang chủ đều bắt đầu bằng `.home` ở cuối `style.css`.
 - Repo và web đều công khai: không để thông tin cá nhân, khoá bí mật hay code của công ty trong bài.
-- Đổi `id` khoá, mã chương hoặc số thứ tự bước là làm lệch tiến độ người đang học. Nếu buộc phải đổi, khai báo `moved` (xem đầu `lib/app.js`).
+- Đổi `id` khoá, mã chương hoặc số thứ tự bước là làm lệch tiến độ người đang học. Nếu buộc phải đổi, khai báo `moved` (xem `moveSteps` trong `lib/core.js`).

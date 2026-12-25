@@ -16,8 +16,7 @@ const main = q$('main'), nav = q$('#nav'), menu = q$('#menu');
 let seen = load('da-hoc'), solved = load('bai-tap'), last = read('vi-tri'), undo = null, cur, open = new Set();
 const VER = (INFO.moved || []).length;
 const save = () => { keep('da-hoc', [...seen]); keep('bai-tap', [...solved]); keep('vi-tri', last); keep('phien-ban', VER); };
-// tách hay gộp bước thì chuyển dấu đã học sang bước mới. INFO.moved: mỗi lần đổi là một mục {mã chương: [bước cũ 1 → [các bước mới], bước cũ 2 → …]}
-for (const m of (INFO.moved || []).slice(read('phien-ban') ?? VER)) seen = new Set([...seen].flatMap(h => { const [, id, k] = h.match(/^#(.+)-(\d+)$/) || []; return m[id] ? (m[id][k - 1] || []).map(n => `#${id}-${n}`) : h; }));
+seen = new Set(moveSteps([...seen], INFO.moved, read('phien-ban') ?? VER));
 const LEARN = ALL.filter(x => !isEx(x)), EXS = CH.flatMap(c => c.ex.map((_, i) => `${c.id}/${i}`));
 const pages = c => LEARN.filter(x => x.c === c), doneIn = c => pages(c).filter(x => seen.has(link(x))).length;
 const exDone = c => c.ex.filter((_, i) => solved.has(`${c.id}/${i}`)).length;
@@ -32,7 +31,7 @@ function drawNav() {
   const all = LEARN.length, did = LEARN.filter(done).length;
   nav.innerHTML = `<a class="up" href="${page('../../')}">${icon('back')}Tất cả khoá học</a><header>${icon('book')}Mục lục<small>${CH.length - 1} chương</small></header><div class="tree">${COURSE.map((p, i) => `<details class="${cur && PART(cur.c) === i ? 'in' : ''}" data-i="${i}" ${open.has(i) ? 'open' : ''}><summary>${icon('next')}${icon(PIC(i))}<span>${ROMAN[i]}. ${p.name}</span><small>${p.chapters.filter(c => doneIn(c) === c.learn).length}/${p.chapters.length}</small></summary>
     <ul>${p.chapters.map(c => `<li><a href="#${c.id}-1" ${cur?.c === c ? 'aria-current="page"' : ''}>${state(doneIn(c), c.learn, cur?.c === c)}<span>${c.no}. ${esc(c.name)}</span></a></li>`).join('')}</ul></details>`).join('')}</div>
-    <div class="total" style="--n:${did / all * 100}%"><div>Tiến độ<i></i><small>${did} / ${all}</small></div>${undo || did || solved.size ? `<button type="button" id="again">${undo ? 'Khôi phục tiến độ vừa xoá' : 'Học lại từ đầu'}</button>` : ''}</div>`;
+    <div class="total" style="--n:${did / all * 100}%"><div>Tiến độ<i></i><small>${did} / ${all}</small></div>${undo || did || solved.size ? `<button type="button" id="again">${undo ? 'Khôi phục tiến độ vừa xoá' : 'Học lại từ đầu'}</button>` : ''}<a href="${page('../../')}#sao-luu">Sao lưu</a></div>`;
   nav.querySelectorAll('details').forEach(d => d.ontoggle = () => open[d.open ? 'add' : 'delete'](+d.dataset.i));
   const again = nav.querySelector('#again');
   if (again) again.onclick = () => {
@@ -172,6 +171,10 @@ addEventListener('keydown', e => {
   const q = { ArrowLeft: '.pager .prev[href]', ArrowRight: '.pager .next' }[e.key], a = q && q$(q);
   if (a) a.click();
 });
+// tab khác, hoặc trang chủ vừa khôi phục, đã ghi tiến độ mới: đọc lại để không ghi đè bằng bản cũ
+const reread = () => { seen = load('da-hoc'); solved = load('bai-tap'); last = read('vi-tri'); undo = null; refresh(); main.querySelectorAll('[data-ex]').forEach(b => b.checked = solved.has(b.dataset.ex)); };
+addEventListener('storage', e => { if (e.key === null || [`${INFO.id}-da-hoc`, `${INFO.id}-bai-tap`].includes(e.key)) reread(); });
+addEventListener('pageshow', e => e.persisted && reread());
 addEventListener('hashchange', route);
 route();
 }

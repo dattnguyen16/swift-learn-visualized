@@ -2,6 +2,7 @@
 course({
   id: '__ID__',        // trùng tên thư mục, cũng là tiền tố khi lưu tiến độ nên đừng đổi
   title: '__TITLE__',
+  group: '__GROUP__',  // nhóm trên trang chủ, viết giống hệt nhau thì vào chung một nhóm
   sum: 'MẪU: một câu nói học xong thì làm được gì.',
   need: 'MẪU: cần biết gì trước',
   lang: 'python',                                       // ngôn ngữ code chính, xem lib/langs.js

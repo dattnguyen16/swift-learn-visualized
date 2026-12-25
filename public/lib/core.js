@@ -13,7 +13,10 @@ const EASY = 'Khởi động', MID = 'Vừa', HARD = 'Khó';
 /* Lưu trong trình duyệt. Mỗi khoá có tiền tố riêng, giao diện sáng tối thì dùng chung cho cả web */
 const read = (k, id = INFO.id) => { try { return JSON.parse(localStorage.getItem(`${id}-${k}`)); } catch {} };
 const keep = (k, v, id = INFO.id) => { try { localStorage.setItem(`${id}-${k}`, JSON.stringify(v ?? null)); } catch {} };
+const drop = (k, id = INFO.id) => { try { localStorage.removeItem(`${id}-${k}`); } catch {} };
 const load = (k, id) => new Set([read(k, id)].flat().filter(x => typeof x === 'string'));
+// tách hay gộp bước thì chuyển dấu đã học sang bước mới. moved: mỗi lần đổi là một mục {mã chương: [bước cũ 1 → [các bước mới], bước cũ 2 → …]}, ver là số lần đổi mà dấu cũ đã qua
+const moveSteps = (seen, moved = [], ver) => moved.slice(ver).reduce((s, m) => s.flatMap(h => { const [, id, k] = h.match(/^#(.+)-(\d+)$/) || []; return m[id] ? (m[id][k - 1] || []).map(n => `#${id}-${n}`) : h; }), seen);
 
 /* Biểu tượng nét mảnh dùng trên khung trang */
 const ICON = {
