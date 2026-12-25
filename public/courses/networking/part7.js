@@ -369,8 +369,8 @@ Tiệm bánh lớn thành công ty: trụ sở **100 máy**, chi nhánh **30 má
 - Rút đường nối chính, vài giây sau vẫn thông.
 - Có một trang sơ đồ và bảng địa chỉ đủ để người khác dựng lại.`],
       v: ['net', { title: 'Rút đường chính thì sao?', nodes: { a: [-216, 56, 'switch', 'Trụ sở'], r: [-90, -20, 'router', 'R1'], s: [96, -20, 'router', 'R2'], b: [216, 56, 'switch', 'Chi nhánh'], c: [0, -130, 'router', 'R3'], d: [0, 100, 'cloud', 'Internet'] }, links: ['a-r', 's-b', ['r-s', 'chính'], ['r-c', 'dự phòng'], 'c-s', 'r-d', 's-d'], modes: [
-        { name: 'Bình thường', frames: [{ run: ['a-r', 'r-s', 's-b'], p: [['a>r', 'ping', 'eth']], n: 'OSPF chọn đường nối chính.' }] },
-        { name: 'Đứt đường chính', frames: [{ run: ['a-r', 'r-c', 'c-s', 's-b'], cut: ['r-s'], p: [['a>r', 'ping', 'eth']], n: 'OSPF báo tin, tính lại, chuyển sang đường qua R3. Không ai phải gõ lệnh.' }] }] }] },
+        { name: 'Bình thường', frames: [{ run: ['a-r', 'r-s', 's-b'], n: 'OSPF chọn đường nối chính.' }] },
+        { name: 'Đứt đường chính', frames: [{ run: ['a-r', 'r-c', 'c-s', 's-b'], cut: ['r-s'], n: 'OSPF báo tin, tính lại, chuyển sang đường qua R3. Không ai phải gõ lệnh.' }] }] }] },
     { t: 'Dự án 4: ba lớp trên cloud', s: 'Ba lớp trên cloud', g: 'm', d: [`
 Dựng đúng sơ đồ ở chương 32, **toàn bộ bằng Terraform**, để trong Git.
 

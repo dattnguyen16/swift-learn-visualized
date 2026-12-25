@@ -63,7 +63,7 @@ Làm ngay trên máy bạn:
 - Mở Wireshark, chọn card mạng đang dùng (Wi-Fi trên Mac thường là «en0»).
 - Gõ «icmp» vào ô lọc phía trên, nhấn Enter.
 - Mở terminal, chạy lệnh dưới đây rồi quay lại xem.`,
-      bash({ title: 'Terminal', real: 'cần Internet và ICMP', solo: 1 })`ping -c 4 1.1.1.1`, `
+      bash({ title: 'Terminal', skip: 'cần Internet cho ping đi qua', solo: 1 })`ping -c 4 1.1.1.1`, `
 Mỗi lần ping sinh ra hai gói: **request** đi và **reply** về. Bấm vào một gói, bạn thấy nó có nhiều lớp: Ethernet, IP, ICMP. Bấm qua các bước bên cạnh để xem mỗi lớp trả lời câu hỏi gì. Chương 3 nói kỹ về các lớp này.
 
 ! Chỉ bắt gói tin và quét mạng trên máy của bạn, hoặc nơi bạn được phép.`],

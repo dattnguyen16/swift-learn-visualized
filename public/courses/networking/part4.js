@@ -372,11 +372,14 @@ fast = time.time() - start < 1
 print(sys.argv[1], "dưới" if fast else "hơn", "1 giây")' "$1"; }
 
 load "mạng sạch:"
+sudo ip -n tiem link set v1 gso_max_segs 1
 sudo ip netns exec tiem \
   tc qdisc add dev v1 root netem delay 50ms loss 2%
 load "mạng xấu:"
 wait
 sudo ip netns del tiem`, `
+Dòng «gso_max_segs 1» bảo Linux gửi từng gói nhỏ. Mặc định nó gộp tới 64 KB thành một khối cho nhanh, khi đó 2% mất gói gần như không xảy ra.
+
 Muốn thử với app của bạn trên máy ảo: thay «v1» bằng tên card thật, bỏ phần «ip netns exec tiem». Xong nhớ trả lại bình thường bằng «sudo tc qdisc del dev <card> root».`, from(rfcs(5681, 'điều khiển tắc nghẽn', 6928, 'bắt đầu với 10 gói', 9438, 'CUBIC', 8290, 'fq_codel'), links('https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/', 'BBR, bản nháp IETF'))] }],
   quiz: [
     { q: 'Điều khiển luồng và điều khiển tắc nghẽn khác nhau thế nào?', a: ['Một cái bảo vệ máy nhận, một cái bảo vệ mạng', 'Giống nhau', 'Một cái cho UDP'], c: 0, w: 'rwnd do bên nhận báo, cwnd do bên gửi tự ước lượng.' },

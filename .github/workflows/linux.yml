@@ -8,7 +8,7 @@ on:
         description: Tham số cho tools/check-code.mjs, ví dụ "networking --only 8"
         default: networking
   push:
-    paths: ['.github/workflows/linux.yml']
+    paths: ['.github/workflows/linux.yml', 'public/courses/networking/**']
 permissions:
   contents: read
 jobs:
