@@ -848,7 +848,7 @@ struct ContentView: View {
 'hieu-nang': [
   ex('Tách phần hay đổi', MID, `Mỗi lần gõ một chữ vào ô tìm, cả danh sách dài bị tạo lại mô tả. Tách để gõ chữ **không** làm «body» của phần danh sách chạy lại.`,
     'Ô nhập giữ state của riêng nó thì ai phải chạy lại?', '«NoteBox» tự giữ «note», nên chỉ «body» của nó chạy lại khi gõ. «ContentView» không đọc «note» nữa.',
-    deBai('Gõ một chữ, «body» của cả màn hình chạy lại.')`
+    deBai('Gõ một chữ, body của cả màn hình chạy lại.')`
 struct ContentView: View {
     @State private var note = ""
     var body: some View {
@@ -857,7 +857,7 @@ struct ContentView: View {
             List(Movie.all) { MovieRow(movie: $0) }
         }
     }
-}`, loiGiai('Gõ chữ chỉ làm «body» của «NoteBox» chạy lại.')`
+}`, loiGiai('Gõ chữ chỉ làm body của NoteBox chạy lại.')`
 struct NoteBox: View {
     @State private var note = ""
     var body: some View {
