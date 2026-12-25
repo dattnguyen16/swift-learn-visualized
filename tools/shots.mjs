@@ -40,18 +40,18 @@ fs.writeFileSync(`${dir}/host.swift`, `import SwiftUI
     let screen: AnyView
     init() {
         let lib = dlopen(Bundle.main.bundlePath + "/" + CommandLine.arguments[1] + ".dylib", RTLD_NOW)!
-        let make = unsafeBitCast(dlsym(lib, "makeScreen")!, to: (@convention(c) () -> UnsafeMutableRawPointer).self)
-        screen = Unmanaged<AnyObject>.fromOpaque(make()).takeRetainedValue() as! AnyView
+        let make = unsafeBitCast(dlsym(lib, "makeScreen")!, to: (@convention(c) () -> Int).self)
+        screen = Unmanaged<AnyObject>.fromOpaque(UnsafeRawPointer(bitPattern: make())!).takeRetainedValue() as! AnyView
     }
     var body: some Scene { WindowGroup { screen } }
 }
 `);
 fs.writeFileSync(`${dir}/entry.swift`, `import SwiftUI
-@_cdecl("makeScreen") public nonisolated func makeScreen() -> UnsafeMutableRawPointer {
-    MainActor.assumeIsolated { Unmanaged.passRetained(AnyView(ContentView()) as AnyObject).toOpaque() }
+@_cdecl("makeScreen") public nonisolated func makeScreen() -> Int {
+    MainActor.assumeIsolated { Int(bitPattern: Unmanaged.passRetained(AnyView(ContentView()) as AnyObject).toOpaque()) }
 }
 `);
-const swiftc = a => new Promise(done => execFile('xcrun', ['swiftc', ...swift, ...a], { maxBuffer: 1 << 26 }, (e, out, err) => done(e ? err || String(e) : '')));
+const swiftc = a => new Promise(done => execFile('xcrun', ['swiftc', ...swift, ...a], { maxBuffer: 1 << 26 }, (e, out, err) => done(e ? (err || String(e)).split('\n').filter(l => !/already enabled/.test(l)).join('\n') : '')));
 
 const phones = Object.entries(JSON.parse(run('xcrun', 'simctl', 'list', 'devices', 'available', '-j')).devices).filter(([r]) => /iOS-\d+-\d+$/.test(r)).sort(([a], [b]) => a < b ? 1 : -1).flatMap(([, d]) => d).filter(d => /^iPhone \d+ Pro$/.test(d.name));
 const { udid, name } = phones[0]; console.log(`Máy: ${name}, ${list.length} ảnh`);
