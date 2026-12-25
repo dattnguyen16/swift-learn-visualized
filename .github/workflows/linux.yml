@@ -26,7 +26,7 @@ jobs:
       - name: Cài công cụ mạng
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q iproute2 nftables tcpdump dnsutils iputils-ping traceroute wireguard-tools linux-modules-extra-$(uname -r)
+          sudo apt-get install -y -q iproute2 nftables tcpdump dnsutils iputils-ping traceroute wireguard-tools
           for m in sch_netem wireguard 8021q bridge vxlan; do sudo modprobe $m || echo "không có $m"; done
       - name: Chạy thử
         run: node tools/check-code.mjs $ARGS

@@ -1320,3 +1320,507 @@ for _ in range(3):
     c.getresponse().read()
 print(opened, "kết nối")`)]
 });
+
+/* VI. Bảo mật và mạng hiện đại */
+Object.assign(EX, {
+'tan-cong': [
+  ex('Tìm kẻ giả ARP', MID, `
+Đây là bảng ARP của máy bạn. Một MAC mà nhận hai IP, trong đó có gateway, là dấu hiệu có người giả mạo. In ra MAC đáng ngờ.`,
+    'Gom IP theo MAC, tìm MAC có nhiều hơn một IP.', `
+Đây là cách các công cụ như arpwatch làm. Một máy có hai IP cũng có khi là hợp lệ, nên hãy đối chiếu với MAC thật của router ghi trên nhãn máy.`,
+    python({ title: 'Đề bài', run: 'chưa kiểm tra' })`
+arp = {"192.168.1.1": "de:ad:01", "192.168.1.20": "3c:22:07",
+       "192.168.1.66": "de:ad:01"}
+
+print("chưa kiểm tra")`,
+    python({ title: 'Lời giải', run: "de:ad:01 nhận ['192.168.1.1', '192.168.1.66']" })`
+arp = {"192.168.1.1": "de:ad:01", "192.168.1.20": "3c:22:07",
+       "192.168.1.66": "de:ad:01"}
+
+owners = {}
+for ip, mac in arp.items():
+    owners.setdefault(mac, []).append(ip)
+for mac, ips in owners.items():
+    if len(ips) > 1:
+        print(mac, "nhận", ips)`),
+  ex('SYN cookie', HARD, `
+Viết «cookie» tính một số từ địa chỉ khách và một bí mật, để server kiểm tra ACK mà **không cần nhớ** gì.`,
+    '«hmac.new(secret, client.encode(), "sha256")», lấy 4 byte đầu làm số.', `
+Kẻ xấu không biết bí mật nên không đoán được con số, dù biết công thức. Cookie thật còn trộn thêm thời gian để hết hạn sau khoảng một phút.`,
+    python({ title: 'Đề bài', run: 'True True' })`
+import hmac
+secret = b"chi server biet"
+
+def cookie(client):
+    return 0   # viết ở đây
+
+def ack_ok(client, ack):
+    return ack == cookie(client) + 1
+
+good = cookie("203.0.113.5:40001") + 1
+print(ack_ok("203.0.113.5:40001", good),
+      ack_ok("198.51.100.9:5555", good))   # muốn: True False`,
+    python({ title: 'Lời giải', run: 'True False' })`
+import hmac
+secret = b"chi server biet"
+
+def cookie(client):
+    mac = hmac.new(secret, client.encode(), "sha256")
+    return int.from_bytes(mac.digest()[:4])
+
+def ack_ok(client, ack):
+    return ack == cookie(client) + 1
+
+good = cookie("203.0.113.5:40001") + 1
+print(ack_ok("203.0.113.5:40001", good),
+      ack_ok("198.51.100.9:5555", good))`)],
+'firewall': [
+  ex('Luật bị che khuất', MID, `
+Người quản trị thêm luật cho phép SSH mà vẫn không vào được. Tìm ra và sửa **thứ tự**, không thêm luật mới.`,
+    'Dòng khớp đầu tiên thắng. Dòng nào đang đứng trước?', `
+Luật cụ thể đặt trước, luật chung đặt sau. Nhiều công cụ cảnh báo được “luật không bao giờ được dùng”.`,
+    python({ title: 'Đề bài', run: 'chặn' })`
+from ipaddress import ip_address, ip_network
+rules = [("0.0.0.0/0", 443, "cho"),
+         ("0.0.0.0/0", None, "chặn"),
+         ("10.0.9.0/24", 22, "cho")]
+
+def check(src, port):
+    for net, want, action in rules:
+        if ip_address(src) in ip_network(net) \
+                and want in (port, None):
+            return action
+
+print(check("10.0.9.7", 22))   # muốn: cho`,
+    python({ title: 'Lời giải', run: 'cho' })`
+from ipaddress import ip_address, ip_network
+rules = [("0.0.0.0/0", 443, "cho"),
+         ("10.0.9.0/24", 22, "cho"),
+         ("0.0.0.0/0", None, "chặn")]
+
+def check(src, port):
+    for net, want, action in rules:
+        if ip_address(src) in ip_network(net) \
+                and want in (port, None):
+            return action
+
+print(check("10.0.9.7", 22))`),
+  ex('Firewall biết nhớ', HARD, `
+Hàm «inbound» đang chặn hết, kể cả gói trả lời. Thêm trí nhớ: gói từ ngoài vào được phép nếu nó là **chiều ngược lại** của một kết nối đã ra.`,
+    '«outbound» ghi «(src, dst)» vào một tập. «inbound» kiểm tra «(dst, src)».', `
+Đây là toàn bộ ý tưởng của «ct state established». Firewall thật còn theo dõi cờ TCP và xoá mục cũ sau một thời gian.`,
+    python({ title: 'Đề bài', run: 'chặn chặn' })`
+def outbound(src, dst):
+    return "cho"
+
+def inbound(src, dst):
+    return "chặn"
+
+outbound("10.0.2.5:51000", "198.51.100.7:443")
+print(inbound("198.51.100.7:443", "10.0.2.5:51000"),
+      inbound("203.0.113.66:443", "10.0.2.5:51000"))
+# muốn: cho chặn`,
+    python({ title: 'Lời giải', run: 'cho chặn' })`
+known = set()
+
+def outbound(src, dst):
+    known.add((src, dst))
+    return "cho"
+
+def inbound(src, dst):
+    return "cho" if (dst, src) in known else "chặn"
+
+outbound("10.0.2.5:51000", "198.51.100.7:443")
+print(inbound("198.51.100.7:443", "10.0.2.5:51000"),
+      inbound("203.0.113.66:443", "10.0.2.5:51000"))`)],
+'vpn': [
+  ex('Bọc rồi mở', MID, `
+Viết «unwrap» cho đầu kia của đường hầm: bỏ lớp ngoài, giải mã, trả lại gói gốc. Ở đây dùng phép lật bit thay cho mã hoá thật, chỉ để thấy cấu trúc.`,
+    'Lấy «packet["data"]», gọi «flip» lần nữa, rồi «json.loads».', `
+Lớp ngoài chỉ để đi qua Internet. Mọi thứ bên trong, kể cả địa chỉ nội bộ, đều nằm trong phần đã mã hoá.`,
+    python({ title: 'Đề bài', run: 'None' })`
+import json
+def flip(data, key=0x5a):
+    return bytes(b ^ key for b in data)
+
+def wrap(inner):
+    return {"src": "203.0.113.1", "dst": "198.51.100.1",
+            "data": flip(json.dumps(inner).encode())}
+
+def unwrap(packet):
+    return None   # viết ở đây
+
+p = wrap({"src": "10.1.0.5", "dst": "10.2.0.9"})
+print(unwrap(p))`,
+    python({ title: 'Lời giải', run: "{'src': '10.1.0.5', 'dst': '10.2.0.9'}" })`
+import json
+def flip(data, key=0x5a):
+    return bytes(b ^ key for b in data)
+
+def wrap(inner):
+    return {"src": "203.0.113.1", "dst": "198.51.100.1",
+            "data": flip(json.dumps(inner).encode())}
+
+def unwrap(packet):
+    return json.loads(flip(packet["data"]))
+
+p = wrap({"src": "10.1.0.5", "dst": "10.2.0.9"})
+print(unwrap(p))`),
+  ex('AllowedIPs của WireGuard', MID, `
+WireGuard bỏ gói nếu IP nguồn bên trong không thuộc danh sách của khoá đã gửi nó. Viết «accept» theo luật đó.`,
+    'Tìm danh sách theo khoá, rồi kiểm tra IP có nằm trong mạng nào không.', `
+Nhờ vậy chi nhánh không giả được IP của máy khác, dù đang ở trong đường hầm hợp lệ.`,
+    python({ title: 'Đề bài', run: 'True True' })`
+from ipaddress import ip_address, ip_network
+allowed = {"khoá chi nhánh": ["10.8.0.2/32", "10.2.0.0/16"]}
+
+def accept(key, src):
+    return True   # viết ở đây
+
+print(accept("khoá chi nhánh", "10.2.0.9"),
+      accept("khoá chi nhánh", "10.1.0.5"))`,
+    python({ title: 'Lời giải', run: 'True False' })`
+from ipaddress import ip_address, ip_network
+allowed = {"khoá chi nhánh": ["10.8.0.2/32", "10.2.0.0/16"]}
+
+def accept(key, src):
+    return any(ip_address(src) in ip_network(net)
+               for net in allowed.get(key, []))
+
+print(accept("khoá chi nhánh", "10.2.0.9"),
+      accept("khoá chi nhánh", "10.1.0.5"))`)],
+'cloud': [
+  ex('Tìm chỗ mở toang', MID, `
+Rà các security group, in ra những nhóm mở cổng **khác 80 và 443** cho cả thế giới.`,
+    'Nguồn là «0.0.0.0/0» hoặc «::/0».', `
+Nhiều người quên «::/0», tức là mở cho cả thế giới bằng IPv6. Nên chạy việc rà soát này tự động mỗi ngày.`,
+    python({ title: 'Đề bài', run: 'db 5432' })`
+groups = {"lb": [(443, "0.0.0.0/0"), (443, "::/0")],
+          "db": [(5432, "0.0.0.0/0")],
+          "app": [(8080, "sg-lb"), (22, "::/0")]}
+
+for name, rules in groups.items():
+    for port, source in rules:
+        if source == "0.0.0.0/0" and port != 443:
+            print(name, port)`,
+    python({ title: 'Lời giải', run: 'db 5432\napp 22' })`
+groups = {"lb": [(443, "0.0.0.0/0"), (443, "::/0")],
+          "db": [(5432, "0.0.0.0/0")],
+          "app": [(8080, "sg-lb"), (22, "::/0")]}
+
+world = {"0.0.0.0/0", "::/0"}
+for name, rules in groups.items():
+    for port, source in rules:
+        if source in world and port not in (80, 443):
+            print(name, port)`),
+  ex('Chia VPC cho hai zone', MID, `
+Từ «10.0.0.0/16», cấp sáu subnet /24: ba lớp (public, app, data), mỗi lớp ở hai zone a và b.`,
+    '«vpc.subnets(new_prefix=24)» cho lần lượt từng /24.', `
+/16 có 256 subnet /24 nên còn rất rộng. Để cách quãng cho mỗi lớp dễ mở rộng về sau, ví dụ public từ 0, app từ 10, data từ 20.`,
+    python({ title: 'Đề bài', run: 'chưa chia' })`
+import ipaddress
+vpc = ipaddress.ip_network("10.0.0.0/16")
+
+print("chưa chia")
+# muốn: public-a 10.0.0.0/24, public-b 10.0.1.0/24, app-a …`,
+    python({ title: 'Lời giải', run: 'public-a 10.0.0.0/24\npublic-b 10.0.1.0/24\napp-a 10.0.2.0/24\napp-b 10.0.3.0/24\ndata-a 10.0.4.0/24\ndata-b 10.0.5.0/24' })`
+import ipaddress
+vpc = ipaddress.ip_network("10.0.0.0/16")
+
+free = vpc.subnets(new_prefix=24)
+for layer in ["public", "app", "data"]:
+    for zone in "ab":
+        print(f"{layer}-{zone}", next(free))`)],
+'load-balancer': [
+  ex('Ít việc nhất', MID, `
+Chia lần lượt không hay khi có yêu cầu rất lâu. Viết «pick» chọn server đang có **ít kết nối nhất**, bỏ qua server chết.`,
+    'Lọc server còn sống rồi «min» theo số kết nối.', `
+Server chết thường có 0 kết nối, nên quên lọc là LB dồn hết khách vào đúng server chết. Lỗi này có thật ngoài đời.`,
+    python({ title: 'Đề bài', run: 'C' })`
+busy = {"A": 12, "B": 3, "C": 0}
+alive = {"A": True, "B": True, "C": False}
+
+def pick():
+    return min(busy, key=busy.get)
+
+print(pick())   # muốn: B`,
+    python({ title: 'Lời giải', run: 'B' })`
+busy = {"A": 12, "B": 3, "C": 0}
+alive = {"A": True, "B": True, "C": False}
+
+def pick():
+    ok = [s for s in busy if alive[s]]
+    return min(ok, key=busy.get)
+
+print(pick())`),
+  ex('Thêm một server mà ít xáo trộn', HARD, `
+Chọn server bằng «hash % số server» thì khi thêm server thứ tư, gần như mọi khách đổi chỗ. Viết «ring» theo kiểu **consistent hashing**: chọn server có «hash(khách + server)» lớn nhất.`,
+    '«max(servers, key=lambda s: h(client + s))».', `
+Kiểu này tên là rendezvous hashing. Thêm một server vào ba thì chỉ khoảng một phần tư số khách phải đổi chỗ, đúng bằng phần của server mới.`,
+    python({ title: 'Đề bài', run: 'modulo đổi 756, ring đổi 756' })`
+from hashlib import md5
+def h(text):
+    return int(md5(text.encode()).hexdigest(), 16)
+
+def modulo(client, servers):
+    return servers[h(client) % len(servers)]
+
+ring = modulo   # viết hàm riêng ở đây
+
+def moved(f):
+    old, new = ["A", "B", "C"], ["A", "B", "C", "D"]
+    return sum(f(str(i), old) != f(str(i), new)
+               for i in range(1000))
+
+print(f"modulo đổi {moved(modulo)}, ring đổi {moved(ring)}")`,
+    python({ title: 'Lời giải', run: 'modulo đổi 756, ring đổi 240' })`
+from hashlib import md5
+def h(text):
+    return int(md5(text.encode()).hexdigest(), 16)
+
+def modulo(client, servers):
+    return servers[h(client) % len(servers)]
+
+def ring(client, servers):
+    return max(servers, key=lambda s: h(client + s))
+
+def moved(f):
+    old, new = ["A", "B", "C"], ["A", "B", "C", "D"]
+    return sum(f(str(i), old) != f(str(i), new)
+               for i in range(1000))
+
+print(f"modulo đổi {moved(modulo)}, ring đổi {moved(ring)}")`)],
+'container': [
+  ex('Tính MTU sau mỗi lớp bọc', EASY, `
+Pod chạy trên VXLAN, và VXLAN lại chạy trong WireGuard. Tính MTU còn lại cho Pod.`,
+    'Trừ lần lượt phần bọc của từng lớp.', `
+Nhớ hai con số: VXLAN 50 byte, WireGuard 80 byte (tính cả trường hợp chạy trên IPv6). Quên chỉnh là trang lớn bị treo.`,
+    python({ title: 'Đề bài', run: 'MTU cho Pod: 1500' })`
+overhead = {"WireGuard": 80, "VXLAN": 50}
+mtu = 1500
+
+print("MTU cho Pod:", mtu)`,
+    python({ title: 'Lời giải', run: 'MTU cho Pod: 1370' })`
+overhead = {"WireGuard": 80, "VXLAN": 50}
+mtu = 1500
+
+for size in overhead.values():
+    mtu -= size
+print("MTU cho Pod:", mtu)`),
+  ex('NetworkPolicy bằng Python', HARD, `
+Luật của Kubernetes: Pod **không có** policy nào chọn thì ai gọi cũng được. Đã có policy thì chỉ những nhãn được ghi mới gọi được. Sửa «allowed».`,
+    'Lấy các policy có «target» là Pod đích. Danh sách rỗng nghĩa là cho hết.', `
+Thêm policy đầu tiên cho một Pod là chuyển nó từ “cho hết” sang “chặn mặc định”. Nhiều người ngạc nhiên vì vừa thêm một luật “cho phép” thì mọi thứ khác lại hỏng.`,
+    python({ title: 'Đề bài', run: 'True True True' })`
+policies = [{"target": "db", "from": ["app"]}]
+
+def allowed(src, dst):
+    return True   # viết ở đây
+
+print(allowed("app", "db"), allowed("web", "db"),
+      allowed("web", "app"))   # muốn: True False True`,
+    python({ title: 'Lời giải', run: 'True False True' })`
+policies = [{"target": "db", "from": ["app"]}]
+
+def allowed(src, dst):
+    rules = [p for p in policies if p["target"] == dst]
+    return not rules or any(src in p["from"] for p in rules)
+
+print(allowed("app", "db"), allowed("web", "db"),
+      allowed("web", "app"))`)],
+'giam-sat': [
+  ex('Tự viết terraform plan', MID, `
+Có trạng thái **muốn có** và **đang có**. In ra phần cần thêm và cần gỡ.`,
+    'Hai tập hợp trừ nhau, mỗi chiều một lần.', `
+Chạy lại khi đã khớp thì không ra gì cả. Tính chất đó (idempotent) là lý do kiểu khai báo an toàn hơn viết script từng lệnh.`,
+    python({ title: 'Đề bài', run: 'thêm []\ngỡ []' })`
+want = {"subnet A", "subnet B", "subnet C", "cổng 443"}
+have = {"subnet A", "subnet B", "cổng 443", "cổng 22"}
+
+print("thêm", [])
+print("gỡ", [])`,
+    python({ title: 'Lời giải', run: "thêm ['subnet C']\ngỡ ['cổng 22']" })`
+want = {"subnet A", "subnet B", "subnet C", "cổng 443"}
+have = {"subnet A", "subnet B", "cổng 443", "cổng 22"}
+
+print("thêm", sorted(want - have))
+print("gỡ", sorted(have - want))`),
+  ex('Đừng báo vì một nhịp nấc', MID, `
+Cảnh báo đang réo mỗi khi có **một** phút lỗi cao. Sửa để chỉ báo khi **ba phút liền** đều trên 5%.`,
+    'Đếm số phút liên tiếp vượt ngưỡng, dưới ngưỡng thì về 0.', `
+Đánh đổi: báo chậm hơn vài phút, nhưng mỗi lần báo là đáng tin. Hệ thống lớn thường dùng hai cửa sổ, một ngắn một dài.`,
+    python({ title: 'Đề bài', run: 'báo ở phút [1, 4, 5, 6]' })`
+errors = [1, 9, 2, 1, 8, 12, 15, 3]   # phần trăm mỗi phút
+
+print("báo ở phút", [i for i, e in enumerate(errors) if e > 5])`,
+    python({ title: 'Lời giải', run: 'báo ở phút [6]' })`
+errors = [1, 9, 2, 1, 8, 12, 15, 3]   # phần trăm mỗi phút
+
+alerts, streak = [], 0
+for i, e in enumerate(errors):
+    streak = streak + 1 if e > 5 else 0
+    if streak == 3:
+        alerts.append(i)
+print("báo ở phút", alerts)`)]
+});
+
+/* VII. Gỡ lỗi và dự án */
+Object.assign(EX, {
+'khoanh-vung': [
+  ex('Tầng đầu tiên bị hỏng', EASY, `
+Cho kết quả của bảy câu hỏi. In ra **câu đầu tiên** hỏng, vì những câu sau chỉ là hậu quả.`,
+    '«next(... for ... if not ok)».', `
+Đây là thói quen quan trọng nhất khi gỡ lỗi: đừng chữa hậu quả. DNS hỏng ở đây chỉ vì không có đường ra.`,
+    python({ title: 'Đề bài', run: 'cổng 443' })`
+checks = {"dây": True, "địa chỉ": True, "gateway": False,
+          "Internet": False, "DNS": False, "cổng 443": False}
+
+print([name for name, ok in checks.items() if not ok][-1])`,
+    python({ title: 'Lời giải', run: 'gateway' })`
+checks = {"dây": True, "địa chỉ": True, "gateway": False,
+          "Internet": False, "DNS": False, "cổng 443": False}
+
+print(next(name for name, ok in checks.items() if not ok))`),
+  ex('Chia đôi đường đi', MID, `
+Có 16 chặng, từ chặng nào đó trở đi thì hỏng. Tìm chặng hỏng đầu tiên với **ít lần thử nhất**.`,
+    'Tìm kiếm nhị phân: thử chặng ở giữa, bỏ đi một nửa.', `
+Đi từ đầu tới cuối mất 11 lần, chia đôi chỉ mất 4. Nhảy thẳng vào «dig» khi gỡ lỗi mạng cũng là ý này.`,
+    python({ title: 'Đề bài', run: 'chặng 11 sau 11 lần thử' })`
+tries = 0
+def works(hop):              # chặng 11 trở đi hỏng
+    global tries
+    tries += 1
+    return hop < 11
+
+hop = 1
+while works(hop):
+    hop += 1
+print(f"chặng {hop} sau {tries} lần thử")`,
+    python({ title: 'Lời giải', run: 'chặng 11 sau 4 lần thử' })`
+tries = 0
+def works(hop):              # chặng 11 trở đi hỏng
+    global tries
+    tries += 1
+    return hop < 11
+
+good, bad = 0, 16
+while bad - good > 1:
+    mid = (good + bad) // 2
+    if works(mid):
+        good = mid
+    else:
+        bad = mid
+print(f"chặng {bad} sau {tries} lần thử")`)],
+'trieu-chung': [
+  ex('Tìm MTU bằng cách chia đôi', MID, `
+«fits(size)» cho biết gói «size» byte (tính cả header) có đi lọt không. Tìm MTU của đường truyền, rồi in ra con số phải ghi sau «ping -s».`,
+    'Trừ 28 byte: 20 của IP và 8 của ICMP.', `
+1492 là dấu hiệu của PPPoE, 1420 là WireGuard. Thấy đúng con số là đoán được nguyên nhân.`,
+    python({ title: 'Đề bài', run: 'MTU ?, ping -s ?' })`
+def fits(size):
+    return size <= 1492
+
+print("MTU ?, ping -s ?")`,
+    python({ title: 'Lời giải', run: 'MTU 1492, ping -s 1464' })`
+def fits(size):
+    return size <= 1492
+
+good, bad = 576, 1501
+while bad - good > 1:
+    mid = (good + bad) // 2
+    if fits(mid):
+        good = mid
+    else:
+        bad = mid
+print(f"MTU {good}, ping -s {good - 28}")`),
+  ex('Đọc nhật ký tcpdump', HARD, `
+Mỗi dòng là một gói: ai gửi, cờ gì. Phân loại từng cổng: **mở** (có SYN-ACK), **refused** (có RST), hay **im lặng**.`,
+    'Gom theo cổng. Bắt đầu bằng “im lặng”, gặp câu trả lời thì đổi.', `
+Đây cũng là cách nmap quét cổng: nó gọi ba loại này là open, closed và filtered. Chỉ quét máy của mình hoặc nơi đã cho phép.`,
+    python({ title: 'Đề bài', run: '22 ?\n80 ?\n443 ?\n5432 ?' })`
+log = """khách S 22
+server R 22
+khách S 443
+server SA 443
+khách S 5432
+khách S 5432
+khách S 80
+server SA 80"""
+
+for port in [22, 80, 443, 5432]:
+    print(port, "?")`,
+    python({ title: 'Lời giải', run: '22 refused\n80 mở\n443 mở\n5432 im lặng' })`
+log = """khách S 22
+server R 22
+khách S 443
+server SA 443
+khách S 5432
+khách S 5432
+khách S 80
+server SA 80"""
+
+state = {}
+for line in log.splitlines():
+    who, flags, port = line.split()
+    state.setdefault(int(port), "im lặng")
+    if who == "server":
+        state[int(port)] = {"SA": "mở", "R": "refused"}[flags]
+for port in sorted(state):
+    print(port, state[port])`)],
+'du-an': [
+  ex('Đọc tên bị nén', HARD, `
+Phần khó nhất của dự án DNS. Trong gói này, tên thứ hai ở vị trí 13 là «www» rồi trỏ về vị trí 0. Viết phần đọc con trỏ.`,
+    'Byte từ 0xC0 trở lên là con trỏ. Vị trí = 6 bit còn lại ghép với byte kế tiếp.', `
+Nhờ nén mà gói có mười bản ghi cùng tên miền vẫn vừa trong UDP. Code thật phải giới hạn số lần nhảy, nếu không một gói ác ý trỏ vòng tròn sẽ làm chương trình chạy mãi.`,
+    python({ title: 'Đề bài', run: 'www.?' })`
+d = b"\x03may\x07example\0"[:13] + b"\x03www\xc0\x00"
+
+def read_name(d, i):
+    parts = []
+    while d[i]:
+        if d[i] >= 0xC0:
+            return ".".join(parts + ["?"])   # viết ở đây
+        parts.append(d[i + 1:i + 1 + d[i]].decode())
+        i += 1 + d[i]
+    return ".".join(parts)
+
+print(read_name(d, 13))`,
+    python({ title: 'Lời giải', run: 'www.may.example' })`
+d = b"\x03may\x07example\0"[:13] + b"\x03www\xc0\x00"
+
+def read_name(d, i):
+    parts = []
+    while d[i]:
+        if d[i] >= 0xC0:
+            at = (d[i] & 0x3F) << 8 | d[i + 1]
+            return ".".join(parts + [read_name(d, at)])
+        parts.append(d[i + 1:i + 1 + d[i]].decode())
+        i += 1 + d[i]
+    return ".".join(parts)
+
+print(read_name(d, 13))`),
+  ex('Chặn đường trèo ra ngoài', MID, `
+Hàm «safe» chỉ tìm chữ «..» nên bị qua mặt bởi mã «%2e». Sửa cho đúng.`,
+    'Giải mã, tính đường dẫn thật bằng «resolve()», rồi hỏi «is_relative_to».', `
+Đừng cố liệt kê những chuỗi xấu, luôn sót. Hãy tính ra kết quả cuối cùng rồi kiểm tra nó có nằm trong vùng cho phép.`,
+    python({ title: 'Đề bài', run: 'True True' })`
+from pathlib import Path
+from urllib.parse import unquote
+root = Path("/srv/web").resolve()
+
+def safe(target):
+    return ".." not in target
+
+print(safe("/banh/su.html"), safe("/%2e%2e/%2e%2e/etc/passwd"))
+# muốn: True False`,
+    python({ title: 'Lời giải', run: 'True False' })`
+from pathlib import Path
+from urllib.parse import unquote
+root = Path("/srv/web").resolve()
+
+def safe(target):
+    path = root / unquote(target).lstrip("/")
+    return path.resolve().is_relative_to(root)
+
+print(safe("/banh/su.html"), safe("/%2e%2e/%2e%2e/etc/passwd"))`)]
+});

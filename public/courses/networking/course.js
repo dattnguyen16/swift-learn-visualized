@@ -15,7 +15,7 @@ Bài viết bằng Python: bấm Sao chép, lưu thành «bai.py» rồi gõ «p
 <p>Bài viết bằng lệnh có «sudo»: làm trong máy Linux để tập (<a href="#bat-dau-3">cách tạo ở chương 0</a>), đừng làm trên máy đang dùng hằng ngày.</p>
 
 Bài cấu hình Cisco: gõ trong Packet Tracer. Phần này không chạy thử tự động được, chỉ đối chiếu với tài liệu.`,
-  size: { chapters: 0, steps: 0, sims: 0, ex: 0, learn: 0 },
+  size: { chapters: 39, steps: 161, sims: 136, ex: 71, learn: 199 },
   // hình bìa tự vẽ đủ thiết bị, vì trang chủ không nạp viz.js của khoá
   cover: () => { const R = [0, 4], A = [-196, -74], B = [0, -146], D = [198, -74], E = [-150, 104], F = [152, 104];
     const pc = box(-15, -8, 0, 30, 16, 4, C.steel) + at(0, 0, 4, box(-26, -3, 0, 52, 6, 38, C.dark) + on('L', 0, 3, 0, `<rect x="-22" y="-34" width="44" height="30" rx="2" fill="${lite(C.lav, .35)}"/><path d="M-15-25h22M-15-18h30M-15-11h15" stroke="${OL}" stroke-width="2" stroke-linecap="round" opacity=".55"/>`));
