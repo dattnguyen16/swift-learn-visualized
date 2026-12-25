@@ -1,0 +1,90 @@
+// Kiểm tra cấu trúc và nội dung của các khoá, chạy vài giây, không cần cài gì.
+//   node tools/check.mjs                 mọi khoá
+//   node tools/check.mjs <mã khoá>       một khoá
+//   thêm --fix                           ghi lại dòng size trong course.js cho đúng số chương, bước, bài tập
+import fs from 'node:fs';
+import { SITE, IDS, loadCourse } from './load.mjs';
+
+const args = process.argv.slice(2), fix = args.includes('--fix'), pick = args.filter(a => a[0] !== '-');
+const home = fs.readFileSync(`${SITE}/index.html`, 'utf8');
+let bad = 0;
+
+for (const id of pick.length ? pick : IDS) {
+  const no = [], say = (where, what) => no.push(`${where}: ${what}`), { INFO, COURSE, EX, SCENES, VIZ, LANGS, ICON, SNIPPETS, chapters, renderBody, renderCode, md } = loadCourse(id);
+
+  /* Khai báo và trang chủ */
+  if (INFO.id !== id) say('course.js', `id là "${INFO.id}", phải trùng tên thư mục "${id}"`);
+  for (const k of ['title', 'sum', 'lang', 'cover']) if (!INFO[k]) say('course.js', `thiếu ${k}`);
+  if (!LANGS[INFO.lang]) say('course.js', `lang "${INFO.lang}" chưa có trong lib/langs.js`);
+  if (!home.includes(`courses/${id}/course.js`)) say('index.html', 'trang chủ chưa có thẻ <script> của khoá này');
+  if (/MẪU:/.test(INFO.sum + INFO.need) || chapters.some(c => c.id === 'mau')) say('course.js', 'còn nội dung của khoá mẫu');
+  if (INFO.icons?.length !== COURSE.length) say('course.js', `có ${COURSE.length} phần nhưng khai báo ${INFO.icons?.length || 0} biểu tượng (icons)`);
+  for (const i of [...(INFO.icons || []), INFO.story?.icon].filter(Boolean)) if (!ICON[i]) say('course.js', `không có biểu tượng "${i}"`);
+
+  const draw = (where, f) => { let s; try { s = f(); } catch (e) { return say(where, `hình bị lỗi: ${e.message}`); } const t = JSON.stringify(s ?? 'undefined'); if (/NaN|undefined|\[object/.test(t)) say(where, `hình có ${t.match(/NaN|undefined|\[object/)[0]}`); };
+  draw('Hình bìa', () => INFO.cover?.());
+
+  /* Từng chương */
+  const n = { chapters: chapters.length - 1, steps: 0, sims: 0, ex: 0, learn: 0 }, pages = new Map(), html = [];
+  const dup = chapters.map(c => c.id).filter((x, i, a) => a.indexOf(x) !== i); if (dup.length) say('Chương', `trùng mã ${dup}`);
+  for (const k of Object.keys(EX)) if (!chapters.some(c => c.id === k)) say('exercises.js', `"${k}" không phải mã chương nào`);
+  for (const c of chapters) {
+    const at = `${c.no}. ${c.name}`;
+    if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(c.id) || /-\d+$/.test(c.id)) say(at, `mã "${c.id}" chỉ được có chữ thường không dấu, số, gạch nối, và không kết thúc bằng số`);
+    if (!c.sum) say(at, 'thiếu sum');
+    n.steps += c.steps.length; n.ex += c.ex.length; n.learn += c.steps.length + (c.quiz.length ? 1 : 0);
+    pages.set(c.id, c.steps.length + (c.quiz.length ? 1 : 0) + (c.ex.length ? 1 : 0));
+    if (c.quiz.length > 5) say(at, 'tối đa 5 câu ôn');
+    c.quiz.forEach((q, i) => { if (!(q.q && q.w && q.a?.length > 1 && q.a[q.c] !== undefined)) say(at, `câu ôn ${i + 1} thiếu câu hỏi, giải thích hoặc đáp án đúng`); });
+    c.steps.forEach((s, k) => {
+      const w = `${c.no}.${k + 1}`, key = `${c.id}-${k + 1}`;
+      if (!s.t || !s.s) say(w, 'thiếu t (tên bước) hoặc s (tên ngắn)');
+      if (s.s?.length > 22) say(w, `tên ngắn "${s.s}" dài quá 22 chữ, sẽ tràn thanh bước`);
+      if (!'kcvmtq'.includes(s.g || 'k')) say(w, `loại bước "${s.g}" không có, chỉ có k c v m t q`);
+      html.push([w, renderBody(s.d)]);
+      if (!s.v) return SCENES[key] ? draw(w, () => SCENES[key]()) : say(w, `chưa có hình: thêm v hoặc SCENES['${key}']`);
+      n.sims++;
+      const [name, v] = s.v;
+      if (!VIZ[name]) return say(w, `không có mô phỏng "${name}"`);
+      if (name === 'trace') {
+        if (!SCENES[key]?.vb) return say(w, `mô phỏng trace cần SCENES['${key}'] và SCENES['${key}'].vb`);
+        const lines = v.code.code.split('\n').length;
+        v.frames.forEach((f, i) => { if (f.l.some(l => l < 1 || l > lines)) say(w, `khung ${i + 1} tô dòng ${f.l}, đoạn code chỉ có ${lines} dòng`); if (!f.n) say(w, `khung ${i + 1} thiếu lời giải thích n`); draw(`${w} khung ${i + 1}`, () => SCENES[key](f.s, k => i > 0 && v.frames[i - 1].s?.[k] !== f.s?.[k], i)); });
+      }
+      if (name === 'decide') for (const [q, x] of Object.entries(v.nodes)) for (const to of [x.y, x.n]) if (x.q && !v.nodes[to]) say(w, `nút "${q}" dẫn tới "${to}" không có`);
+    });
+    c.ex.forEach((e, i) => {
+      const w = `${c.no} bài ${i + 1}`;
+      if (!(e.t && e.lv && e.d && e.hint && e.why)) say(w, 'thiếu tên, mức, đề, gợi ý hoặc giải thích');
+      if (e.sol && !e.start) say(w, 'có lời giải bằng code thì phải có đề bài bằng code');
+      html.push([w, md(e.d) + md(e.hint) + md(e.why) + [e.start, e.sol].filter(Boolean).map(renderCode).join('')]);
+    });
+  }
+  if (INFO.howto) html.push(['howto', md(INFO.howto)]);
+
+  /* Liên kết trong bài, số chương được nhắc, và chữ lạ */
+  for (const [w, h] of html) {
+    for (const [, to, text] of h.matchAll(/<a href="#([^"]*)"[^>]*>(.*?)<\/a>/g)) {
+      const [, ch, k] = to.match(/^(.+)-(\d+)$/) || [];
+      if (to !== 'bai-tap' && !(pages.get(ch) >= +k)) say(w, `liên kết #${to} không tới đâu`);
+      const said = text.replace(/<[^>]+>/g, '').match(/chương (\d+)/i)?.[1], c = chapters.find(c => c.id === ch);
+      if (said && c && +said !== c.no) say(w, `nói "chương ${said}" nhưng liên kết tới chương ${c.no}`);
+    }
+    const odd = h.replace(/<pre>[\s\S]*?<\/pre>/g, '').match(/\bundefined\b|\[object|«|»|\*\*/); if (odd && !/<code/.test(h.slice(odd.index - 40, odd.index))) say(w, `còn sót "${odd[0]}" trong chữ`);
+  }
+  for (const s of SNIPPETS) {
+    if (!LANGS[s.lang]) say(s.at || 'Đoạn code', `ngôn ngữ "${s.lang}" chưa có trong lib/langs.js`);
+    if (s.alt && !INFO.alt) say(s.at || 'Đoạn code', 'có alt nhưng course.js chưa khai báo alt là môi trường nào');
+  }
+
+  /* Số liệu trên thẻ khoá học */
+  const line = `size: { ${Object.entries(n).map(([k, v]) => `${k}: ${v}`).join(', ')} }`;
+  if (JSON.stringify(INFO.size) !== JSON.stringify(n)) {
+    const f = `${SITE}/courses/${id}/course.js`, src = fs.readFileSync(f, 'utf8');
+    if (fix && /size: \{[^}]*\}/.test(src)) { fs.writeFileSync(f, src.replace(/size: \{[^}]*\}/, line)); console.log(`Đã ghi lại ${line}`); }
+    else say('course.js', `size chưa đúng, phải là ${line} (chạy lại với --fix để tự ghi)`);
+  }
+  console.log(`${no.length ? 'HỎNG' : 'ĐẠT '} ${id}: ${n.chapters} chương, ${n.steps} bước, ${n.sims} mô phỏng, ${n.ex} bài tập, ${SNIPPETS.length} đoạn code${no.map(x => '\n  ' + x).join('')}`);
+  bad += no.length;
+}
+process.exit(bad ? 1 : 0);

@@ -1,0 +1,34 @@
+// Thanh trên của mọi trang, nút sáng tối và nút sao chép. Nạp ngay sau course.js để thanh trên hiện trước khi bài học tải xong.
+const HOME = document.body.classList.contains('home');
+// mở bằng cách bấm đúp vào tệp thì phải ghi rõ index.html, còn trên máy chủ thì địa chỉ gọn hơn
+const page = dir => dir + (location.protocol === 'file:' ? 'index.html' : '');
+const q$ = s => document.querySelector(s);
+
+document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#noi-dung">Tới nội dung</a>
+<header class="top">${HOME ? '' : `<button type="button" id="menu" class="ib" aria-expanded="false" aria-controls="nav" aria-label="Mục lục">${icon('menu')}</button>`}
+  <a class="brand" href="${page(HOME ? './' : '../../')}" ${HOME ? '' : `aria-label="${esc(INFO.title)}, về danh sách khoá học"`}>${LOGO}<span><b>${esc(HOME ? SITE : INFO.title)}</b><small>${HOME ? 'Khoá lập trình có hình bấm được' : SITE}</small></span></a>
+  ${HOME ? '' : `<nav class="tabs" aria-label="Khu vực"></nav>
+  <div class="find" role="search">${icon('search')}<input id="find" type="search" placeholder="Tìm bài…" aria-label="Tìm bài" autocomplete="off"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd><ul class="hits" hidden></ul></div>
+  <button type="button" id="look" class="ib" aria-label="Tìm bài">${icon('search')}</button>`}
+  <button type="button" id="theme" class="ib"></button>
+</header>
+${HOME ? '' : '<nav id="nav" aria-label="Mục lục"></nav>'}<main id="noi-dung" tabindex="-1">${HOME ? '' : '<p>Đang mở bài học…</p>'}</main>`);
+q$('.skip').onclick = e => { e.preventDefault(); q$('main').focus(); };
+
+{
+  const root = document.documentElement, night = matchMedia('(prefers-color-scheme:dark)');
+  const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : night.matches;
+  const paint = () => { root.classList.toggle('dark', dark()); q$('#theme').innerHTML = icon(dark() ? 'sun' : 'moon'); q$('#theme').setAttribute('aria-label', dark() ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'); };
+  if (read('giao-dien', 'web')) root.dataset.theme = read('giao-dien', 'web');
+  q$('#theme').onclick = () => keep('giao-dien', root.dataset.theme = dark() ? 'light' : 'dark', 'web');
+  night.addEventListener('change', paint);
+  new MutationObserver(paint).observe(root, { attributeFilter: ['data-theme'] });   // trang chứa web này cũng có thể đổi data-theme
+  paint();
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.copy');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(fullCode(SNIPPETS[b.dataset.n])); b.textContent = 'Đã chép'; }
+  catch { b.textContent = 'Không chép được'; }
+  setTimeout(() => b.textContent = 'Sao chép', 1500);
+});

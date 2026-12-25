@@ -1,0 +1,104 @@
+# Tự học trực quan
+
+Web tĩnh chứa nhiều khoá tự học lập trình bằng tiếng Việt. Người dùng nêu một chủ đề, bạn làm trọn khoá học. Không có bước build: `public/` là toàn bộ những gì được đưa lên mạng.
+
+```
+public/index.html          trang chủ, mỗi khoá một thẻ <script src="courses/<mã>/course.js">
+public/lib/                khung dùng chung cho mọi khoá
+public/courses/<mã>/       một khoá học
+templates/course/          khoá mẫu, chạy được, có đủ các loại bước
+tools/                     tạo khoá và kiểm tra
+```
+
+## Quy trình làm một khoá mới
+
+1. **Gửi dàn ý và chờ duyệt.** Dàn ý gồm: học xong làm được gì, cần biết gì trước, các phần và chương (mỗi chương một câu), ví dụ đời thường đi suốt khoá, ngôn ngữ và phiên bản dùng để chạy code. Chưa được duyệt thì chưa viết bài.
+2. **Tra nguồn gốc** (tài liệu chính thức, đặc tả, mã nguồn), nhất là những gì đổi theo phiên bản. Ghi các nguồn chính vào chương `tra-cuu`.
+3. `node tools/new-course.mjs <mã> "<Tên khoá>"`, rồi thay hết nội dung mẫu.
+4. Viết từng phần. Xong phần nào chạy kiểm tra phần đó, đừng dồn tới cuối.
+5. Chạy đủ ba bộ kiểm tra bên dưới, rồi tự xem ảnh chụp của từng bước (`--shot`), cả bản điện thoại và nền tối.
+6. Thêm khoá vào bảng trong `README.md`, commit và đẩy lên nhánh đang làm. Nhánh `main` là bản đang chạy công khai, chỉ đưa lên khi người dùng đồng ý.
+
+## Cách viết
+
+- Chính xác trước, rồi dễ hiểu, rồi ngắn. Câu ngắn, nói thẳng ý chính, thuật ngữ giữ tiếng Anh và giải thích ở lần đầu gặp.
+- Chương 0 nói rõ cần biết gì trước và cho người học tự thử. Không dùng khái niệm nào trước khi dạy nó.
+- Mỗi bước một ý, kèm một hình. Bước nào phải giải thích nhiều hơn một ý thì tách đôi.
+- Ví dụ lấy từ một chỗ quen thuộc ngoài đời và giữ nguyên suốt khoá.
+- Code phải chạy được trong dự án mặc định của người học, nói rõ cách tạo dự án đó ở chương 0 hoặc trong `howto`. Nếu có hai kiểu dự án phổ biến thì kiểm tra cả hai và ghi khác biệt vào `alt`.
+- Nút Sao chép đưa ra code dán vào tệp trống là chạy. Kiểu và hàm phụ đặt trong `prelude.js`, khung tự ghép đúng những gì cần.
+- Chương nào cũng có câu ôn và bài tập (từ Khởi động tới Khó), trừ chương 0 và chương tra cứu. Bài tập có gợi ý, lời giải và lý do.
+- Dòng code nên dưới 60 ký tự để ít phải xuống dòng trên điện thoại.
+
+## Kiểm tra
+
+```bash
+node tools/check.mjs <mã> --fix
+```
+
+```bash
+node tools/check-code.mjs <mã>
+```
+
+```bash
+node tools/check-ui.mjs <mã> --shot <thư mục nháp>
+```
+
+- `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, và ghi lại `size` trong `course.js`. Chạy vài giây.
+- `check-code.mjs`: chạy đúng những gì nút Sao chép đưa ra, so với `run`, `bad`, `crash`, `hang`. `--only 9` là chỉ chương 9, `--alt` là môi trường thứ hai của ngôn ngữ. Đoạn nào bị bỏ qua phải nói lại cho người dùng.
+- `check-ui.mjs`: mở mọi trang ở bốn cỡ màn hình, bấm thử mô phỏng, bắt lỗi JS và tràn ngang. `--only <mã chương>` là một chương.
+- Sửa gì trong `public/lib/` thì kiểm tra lại **mọi** khoá (bỏ mã khoá đi).
+
+Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.
+
+## Các tệp của một khoá
+
+| Tệp | Nội dung |
+| --- | --- |
+| `course.js` | Tên, mô tả, ngôn ngữ, hình bìa. Trang chủ cũng nạp tệp này nên không đặt bài học ở đây |
+| `prelude.js` | Tạo thẻ code cho từng ngôn ngữ, và các khối code phụ |
+| `part1.js`, `part2.js`… | Nội dung từng phần, mỗi tệp một `part(tên, ...chương)` |
+| `exercises.js` | Bài tập theo mã chương |
+| `scenes.js` | Hình isometric của từng bước |
+| `viz.js` | Mô phỏng riêng của khoá, nếu cần |
+| `index.html` | Danh sách `<script>`. Thêm tệp mới thì thêm vào đây, giữ nguyên thứ tự |
+
+`course({...})`:
+
+- Bắt buộc: `id` (trùng tên thư mục, không đổi về sau vì là tiền tố lưu tiến độ), `title`, `sum`, `need`, `lang`, `icons` (mỗi phần một biểu tượng, tên lấy từ `ICON` trong `lib/core.js`), `size`, `cover`.
+- Tuỳ chọn: `story: { icon, name }`, `howto` (cách chạy code, hiện ở trang bài tập), `alt` (tên môi trường thứ hai), `bad` (chữ trên nhãn đỏ), `keys` (chú giải của dòng thời gian).
+
+Chương: `{ id, name, sum, steps, quiz: [{ q, a: [...], c: vị trí đáp án đúng, w: giải thích }] }`. Tối đa 5 câu ôn. Mã chương là chữ thường không dấu, không kết thúc bằng số. Chương đầu tiên trong khoá là chương 0. Chương tên `tra-cuu` được đưa lên thanh trên cùng.
+
+Bước: `{ t, s, g, d, v }`
+
+- `t` tên bước, `s` tên ngắn ở thanh dưới (tối đa 22 chữ).
+- `g` loại bước: `k` khái niệm, `c` cách hoạt động, `v` vấn đề, `m` cách làm, `t` tra cứu, `q` thử sức.
+- `d` mảng gồm chữ và đoạn code. Trong chữ: `«code»`, `**đậm**`, dòng `- ` là danh sách, `~ ` là ví dụ đời thường, `! ` là cảnh báo, khối bắt đầu bằng `<` là HTML. Các khối cách nhau một dòng trống.
+- `v` là `[tên mô phỏng, cấu hình]`. Không có `v` thì phải có `SCENES['<mã chương>-<bước>']`.
+- Liên kết trong bài: `<a href="#<mã chương>-<bước>">chương N</a>`, chỉ dùng trong khối HTML. Trong bảng có cột "Chương" thì dùng `${chap(N, '<mã>-<bước>')}`.
+
+Đoạn code: `` python`...` `` hoặc `` python({ title, run, ... })`...` ``. Các tuỳ chọn ghi ở đầu hàm `code` trong `lib/core.js`. Đoạn nào cũng nên có `run` (kết quả in ra) hoặc `bad` (lỗi phải có) để được kiểm tra thật. Nội dung là chuỗi thô, nhưng dấu `` ` `` và `${` vẫn phải viết `${'`'}` và `${'$'}{`.
+
+Bài tập: `ex(tên, EASY | MID | HARD, đề, gợi ý, giải thích, code đề, code giải)`.
+
+Mô phỏng dùng chung trong `lib/viz.js`:
+
+| Tên | Dùng khi | Cấu hình |
+| --- | --- | --- |
+| `trace` | Đi từng dòng code | `title, code, frames: [{ l: [dòng], s: trạng thái, o: in ra, n: lời }]`, cần `SCENES[key] = (s, h) => [nền, vật]` và `SCENES[key].vb` |
+| `timeline` | So sánh theo thời gian | `title, unit, modes: [{ name, note, lanes: [{ n, segs: [[bắt đầu, dài, nhãn, run/wait/block/other]] }] }]` |
+| `sorter` | Đoán đúng hay sai | `title, ask, yes, no, items: [{ code hoặc txt, yes, why }]` |
+| `decide` | Chọn cách làm | `title, nodes: { start: { q, y, n }, ...: { r, d } }` |
+
+Chủ đề cần thứ khác (cây, bộ nhớ, gói tin, hàng đợi…) thì viết mô phỏng riêng trong `viz.js` của khoá: `VIZ.ten = (el, c) => {...}` với `lay`, `live`, `walk`, `every`. Khi khoá thứ hai cũng cần thì chuyển vào `lib/`. Xem `courses/swift-concurrency/viz.js` làm mẫu.
+
+Hình vẽ trong `lib/iso.js`: bệ `pad` và `pads`, nối bằng `rod` hoặc `arc`, vật đặt trên bệ (`pawn`, `card`, `crate`, `tower`, `chip`, `key`, `phone`, `mon`, `board`, `lock`, `flag`, `mark`, `cyl`, `box`…), màu trong `C`. Hình vẽ ở khung khoảng 600 × 400, tâm ở 0, 0.
+
+## Hay vấp
+
+- Các tệp là `<script>` thường, chung một không gian tên: tên hằng trong khoá không được trùng tên trong `lib/`. Hai khoá thì không đụng nhau vì mỗi khoá một trang.
+- `course.js` chạy trước `shell.js` và chỉ được dùng `core.js`, `iso.js`.
+- Kiểu riêng của trang chủ đều bắt đầu bằng `.home` ở cuối `style.css`.
+- Repo và web đều công khai: không để thông tin cá nhân, khoá bí mật hay code của công ty trong bài.
+- Đổi `id` khoá, mã chương hoặc số thứ tự bước là làm lệch tiến độ người đang học. Nếu buộc phải đổi, khai báo `moved` (xem đầu `lib/app.js`).

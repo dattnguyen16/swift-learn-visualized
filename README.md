@@ -1,1 +1,61 @@
-# swift-learn-visualized
+# Tự học trực quan
+
+Các khoá tự học lập trình bằng tiếng Việt. Mỗi bước là một ý ngắn, một hình bấm được và một ví dụ chạy được. Chương nào cũng có câu ôn và bài tập kèm lời giải.
+
+| Khoá | Nội dung | Cần biết trước |
+| --- | --- | --- |
+| [Swift Concurrency](public/courses/swift-concurrency) | Từ `async/await` tới Swift 6, 23 chương | Đã viết Swift cơ bản |
+
+## Thêm khoá mới
+
+Mở một phiên Claude Code trên repo này và nói chủ đề, ví dụ: *"Làm cho tôi khoá Git từ bên trong"*. Claude sẽ:
+
+1. Gửi dàn ý: các chương, cần biết gì trước, học xong làm được gì.
+2. Chờ bạn sửa và duyệt.
+3. Viết cả khoá, chạy thử mọi đoạn code, kiểm tra giao diện trên máy tính và điện thoại, rồi đẩy lên GitHub.
+
+Quy trình và định dạng bài học nằm trong [CLAUDE.md](CLAUDE.md).
+
+## Xem trên máy
+
+Mở thẳng `public/index.html`, hoặc:
+
+```bash
+python3 -m http.server 8000 --directory public
+```
+
+- Phím mũi tên trái, phải để chuyển bước. `Ctrl K` hoặc `⌘ K` để tìm bài.
+- Tiến độ lưu trong trình duyệt, không gửi đi đâu. Đổi máy, đổi trình duyệt hoặc đổi địa chỉ web thì tiến độ bắt đầu lại.
+
+## Đưa lên Cloudflare
+
+Chỉ cần nối repo một lần, sau đó mỗi lần nhánh `main` có thay đổi thì web tự cập nhật.
+
+1. Đăng nhập [dash.cloudflare.com](https://dash.cloudflare.com), vào **Workers & Pages** → **Create application**.
+2. Chọn **GitHub**, cho Cloudflare quyền đọc repo `swift-learn-visualized`, rồi chọn repo đó.
+3. Kiểm tra các ô:
+   - Tên dự án: `swift-learn-visualized`, phải trùng với `name` trong `wrangler.jsonc`, nếu không bản dựng sẽ lỗi.
+   - Build command: để trống.
+   - Deploy command: `npx wrangler deploy`.
+   - Nhánh chính: `main`.
+4. Bấm **Save and Deploy**.
+
+Trang này chỉ có tệp tĩnh nên không tốn phí: Cloudflare [không tính tiền và không giới hạn lượt tải tệp tĩnh](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). Gói miễn phí cho tối đa 20.000 tệp, mỗi tệp tối đa 25 MiB.
+
+## Kiểm tra
+
+Cần Node 22 trở lên. Kiểm tra giao diện cần thêm Playwright, chạy thử code thì cần trình biên dịch của ngôn ngữ đó.
+
+```bash
+node tools/check.mjs
+```
+
+```bash
+node tools/check-code.mjs
+```
+
+```bash
+node tools/check-ui.mjs
+```
+
+Lệnh đầu kiểm tra cấu trúc và liên kết. Lệnh thứ hai biên dịch và chạy mọi đoạn code đúng như nút Sao chép đưa ra. Lệnh thứ ba mở từng trang ở bốn cỡ màn hình.

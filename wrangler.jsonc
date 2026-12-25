@@ -1,0 +1,7 @@
+// Cấu hình Cloudflare: đưa thẳng thư mục public/ lên, không có bước build và không có máy chủ.
+{
+  "$schema": "https://www.unpkg.com/wrangler/config-schema.json",
+  "name": "swift-learn-visualized",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}
