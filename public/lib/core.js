@@ -79,6 +79,7 @@ function fullCode(n) {
 //   go: dòng gọi thử, chép kèm        alt: khác gì trong môi trường thứ hai (INFO.alt là tên môi trường đó)
 //   skip: lý do không kiểm tra được   min: bản thấp nhất của ngôn ngữ, ví dụ 6.2
 //   lib: tệp để đặt trong app (có View hay App), chỉ kiểm tra biên dịch chứ không chạy
+//   shot: 1 là chụp màn hình đoạn này trên simulator, View chính phải tên ContentView (tools/shots.mjs)
 //   solo, raw: chép y nguyên, không kèm gì
 //   hang: phải treo                   crash: phải dừng đột ngột, nhật ký có dòng này
 //   log: nhật ký chứ không phải code, nên không tô màu và không có nút Sao chép

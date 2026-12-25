@@ -33,5 +33,32 @@ VIZ.tabs = (el, c) => {
   show(0);
 };
 
-// bảng ba cột có số chương: table('Cột 1|Cột 2', [[ô, ô, số chương, '<mã>-<bước>'], …])
-const table = (head, rows) => `<div class="wrap"><table class="stack"><thead><tr>${[...head.split('|'), 'Chương'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([a, b, n, to]) => `<tr><td>${a}</td><td>${b}</td><td>${chap(n, to)}</td></tr>`).join('')}</tbody></table></div>`;
+// bảng hai cột, thêm cột số chương nếu dòng có: table('Cột 1|Cột 2', [[ô, ô, số chương, '<mã>-<bước>'], …]). Đầu bảng ghi sẵn chữ Chương hay không đều được
+const table = (head, rows) => { const cols = head.split('|').filter(h => h !== 'Chương'), no = rows[0].length > 2;
+  return `<div class="wrap"><table class="stack"><thead><tr>${[...cols, ...(no ? ['Chương'] : [])].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([a, b, n, to]) => `<tr><td>${a}</td><td>${b}</td>${no ? `<td>${chap(n, to)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`; };
+
+/* Ảnh chụp thật từ simulator (tools/shots.mjs tạo ra), đặt trong khung điện thoại.
+   crop chọn phần cần xem của màn hình 402 × 874: mid giữa, top nửa trên, low nửa dưới, full cả màn hình */
+const CROP = { mid: [262, 350], top: [0, 480], low: [394, 480], full: [0, 874] };
+const shotOf = (names, crop = 'mid') => { const [y, h] = CROP[crop], gap = 46, all = names.length * 402 + (names.length - 1) * gap, round = crop === 'full' ? 56 : 34;
+  return names.map((n, i) => `<g transform="translate(${i * (402 + gap) - all / 2} ${-h / 2})"><clipPath id="c-${n}"><rect width="402" height="${h}" rx="${round}"/></clipPath><rect class="bezel" x="-9" y="-9" width="420" height="${h + 18}" rx="${round + 9}"/><g clip-path="url(#c-${n})"><rect width="402" height="${h}" fill="#fff"/><image href="shots/${n}.webp" y="${-y}" width="402" height="874" preserveAspectRatio="none"/></g></g>`).join(''); };
+const shotBox = (n, crop = 'mid') => { const h = CROP[crop][1] + 40, w = Math.max(n * 402 + (n - 1) * 46 + 60, h * 1.3); return `${-w / 2} ${-h / 2} ${w} ${h}`; };
+
+/* Đổi một chỗ trong code, xem màn hình đổi theo. tabs: [{ name, n: giải thích, code: đoạn đầy đủ, shot }] */
+VIZ.shots = (el, c) => {
+  const paint = live(lay(el, c, bar(pick('m', c.tabs.map(t => t.name))) + NOTE), shotBox(1, c.crop));
+  const show = i => { press(el, 'm', i); paint(shotOf([c.tabs[i].shot], c.crop)); $(el, '.note').innerHTML = inline(c.tabs[i].n); };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => show(+b.dataset.m));
+  c.tabs.forEach(t => { if (typeof Image !== 'undefined') new Image().src = `shots/${t.shot}.webp`; });   // nạp sẵn để bấm là đổi ngay
+  show(0);
+};
+// v: turns('Tên', 'mid', x => ui`…${x}…`, [['nút', 'chỗ thay vào code', 'giải thích'], …])
+const turns = (title, crop, make, list) => ['shots', { title, crop, tabs: list.map(([name, x, n]) => ({ name, n, code: make(x) })) }];
+// gọi sau khi mọi phần đã nạp: đặt tên ảnh theo bước, và lấy ảnh làm hình cho bước nào chưa có hình riêng
+const shotScenes = () => COURSE.forEach(p => p.chapters.forEach(c => c.steps.forEach((s, i) => {
+  const key = `${c.id}-${i + 1}`, mine = s.v ? [] : s.d.filter(d => d.shot);
+  if (s.v) s.d.forEach(d => { if (d.shot) d.shot = 0; });   // bước đã có mô phỏng thì đoạn trong bài không cần ảnh
+  mine.forEach((d, k) => d.shot = key + (k ? 'bcdef'[k - 1] : ''));
+  if (s.v?.[0] === 'shots') s.v[1].tabs.forEach((t, k) => t.shot = t.code.shot = `${key}-${k + 1}`);
+  else if (!s.v && !SCENES[key] && mine.length) SCENES[key] = () => scene(shotOf(mine.map(d => d.shot), s.crop || mine[0].crop), shotBox(mine.length, s.crop || mine[0].crop));
+})));

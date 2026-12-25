@@ -23,6 +23,7 @@ export function loadCourse(id) {
       const v = s.v?.[1];
       s.d.filter(d => d.code !== undefined).forEach((d, j) => name(d, `${i}.${k + 1} đoạn ${j + 1}`));
       name(v?.code, `${i}.${k + 1} mô phỏng`, v?.frames?.map(f => f.o).filter(Boolean).join('\n'));
+      v?.tabs?.forEach((x, j) => name(x.code, `${i}.${k + 1} mô phỏng ${j + 1}`));
       v?.items?.forEach((x, j) => name(x.code, `${i}.${k + 1} câu ${j + 1}`));
     });
     c.ex.forEach((e, k) => { name(e.start, `${i} bài ${k + 1}, đề`); name(e.sol, `${i} bài ${k + 1}, giải`); });

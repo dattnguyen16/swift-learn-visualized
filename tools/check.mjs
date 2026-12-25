@@ -22,6 +22,7 @@ for (const id of pick.length ? pick : IDS) {
   for (const i of [...(INFO.icons || []), INFO.story?.icon].filter(Boolean)) if (!ICON[i]) say('course.js', `không có biểu tượng "${i}"`);
 
   const draw = (where, f) => { let s; try { s = f(); } catch (e) { return say(where, `hình bị lỗi: ${e.message}`); } const t = JSON.stringify(s ?? 'undefined'); if (/NaN|undefined|\[object/.test(t)) say(where, `hình có ${t.match(/NaN|undefined|\[object/)[0]}`); };
+  const shot = (w, n) => { if (!fs.existsSync(`${SITE}/courses/${id}/shots/${n}.webp`)) say(w, `thiếu ảnh shots/${n}.webp, chụp bằng tools/shots.mjs`); };
   draw('Hình bìa', () => INFO.cover?.());
 
   /* Từng chương */
@@ -42,6 +43,7 @@ for (const id of pick.length ? pick : IDS) {
       if (s.s?.length > 22) say(w, `tên ngắn "${s.s}" dài quá 22 chữ, sẽ tràn thanh bước`);
       if (!'kcvmtq'.includes(s.g || 'k')) say(w, `loại bước "${s.g}" không có, chỉ có k c v m t q`);
       html.push([w, renderBody(s.d)]);
+      s.d.forEach(d => { if (d.shot) shot(w, d.shot); });
       if (!s.v) return SCENES[key] ? draw(w, () => SCENES[key]()) : say(w, `chưa có hình: thêm v hoặc SCENES['${key}']`);
       n.sims++;
       const [name, v] = s.v;
@@ -51,6 +53,7 @@ for (const id of pick.length ? pick : IDS) {
         const lines = v.code.code.split('\n').length;
         v.frames.forEach((f, i) => { if (f.l.some(l => l < 1 || l > lines)) say(w, `khung ${i + 1} tô dòng ${f.l}, đoạn code chỉ có ${lines} dòng`); if (!f.n) say(w, `khung ${i + 1} thiếu lời giải thích n`); draw(`${w} khung ${i + 1}`, () => SCENES[key](f.s, k => i > 0 && v.frames[i - 1].s?.[k] !== f.s?.[k], i)); });
       }
+      if (name === 'shots') { v.tabs.forEach((x, i) => { if (!x.n) say(w, `trường hợp ${i + 1} thiếu lời giải thích n`); shot(w, x.shot); }); return; }
       if (v.tabs) { if (!SCENES[key]?.vb) return say(w, `mô phỏng ${name} cần SCENES['${key}'] và SCENES['${key}'].vb`); v.tabs.forEach((x, i) => { if (!x.n) say(w, `trường hợp ${i + 1} thiếu lời giải thích n`); draw(`${w} trường hợp ${i + 1}`, () => SCENES[key](x.s, () => false, i)); }); }
       if (name === 'decide') for (const [q, x] of Object.entries(v.nodes)) for (const to of [x.y, x.n]) if (x.q && !v.nodes[to]) say(w, `nút "${q}" dẫn tới "${to}" không có`);
     });

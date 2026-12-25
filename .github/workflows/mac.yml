@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: Tham số cho tools/check-code.mjs, ví dụ "swiftdata --only 5"
+        description: Tham số cho tools/check-code.mjs, ví dụ "swiftdata --only 5", hoặc "tools/shots.mjs swiftui" để chụp màn hình
         default: swiftdata
       files:
         description: Tệp chưa commit cần thử, dạng tar.gz mã hoá base64 (để trống cũng được)
@@ -31,4 +31,4 @@ jobs:
         run: sw_vers; xcodebuild -version; swiftc --version; node --version
       - name: Chạy thử
         run: |
-          if [ -f probe.sh ]; then bash probe.sh; elif [ -n "$ARGS" ]; then node tools/check-code.mjs $ARGS; fi
+          if [ -f probe.sh ]; then bash probe.sh; elif [[ "$ARGS" == tools/* ]]; then node $ARGS; elif [ -n "$ARGS" ]; then node tools/check-code.mjs $ARGS; fi

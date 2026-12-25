@@ -46,6 +46,11 @@ extension DispatchPredicate {
 }
 `]];
 
+export const APP_FLAGS = ['-default-isolation', 'MainActor', ...APPROACHABLE];
+// đoạn chỉ sống trong app (lib) thì biên dịch cho iPhone, vì nhiều thứ của SwiftUI không có trên macOS
+let phone;
+const PHONE = async exec => phone ||= await exec(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-path']).then(r => ['-sdk', r.out.trim(), '-target', `arm64-apple-ios${r.out.match(/Simulator(\d+)/)[1]}.0-simulator`]);
+
 export default {
   version: [...swiftc, '--version'],
   alt: 'app mới',
@@ -54,7 +59,7 @@ export default {
     const files = [`${dir}/main.swift`];
     fs.writeFileSync(files[0], (/URLSession|URLError/.test(code) ? NET : '') + code + '\n');
     if (os.platform() === 'linux') SHIMS.filter(([use]) => use.test(code)).forEach(([, text], k) => { files.push(`${dir}/Shim${k}.swift`); fs.writeFileSync(files.at(-1), text); });
-    const r = await exec([...swiftc, '-swift-version', '6', ...(alt ? ['-default-isolation', 'MainActor', ...APPROACHABLE] : []), ...(lib ? ['-parse-as-library', '-typecheck'] : ['-o', view(`${dir}/run`)]), ...files.map(view)]);
+    const r = await exec([...swiftc, '-swift-version', '6', ...(alt ? APP_FLAGS : []), ...(lib ? [...(os.platform() === 'darwin' ? await PHONE(exec) : []), '-parse-as-library', '-typecheck'] : ['-o', view(`${dir}/run`)]), ...files.map(view)]);
     return { ...r, warn: (r.log.match(/warning: .*/g) || []).filter(w => !w.includes('already enabled')), run: [...(process.env.RUN ? process.env.RUN.split(' ') : []), view(`${dir}/run`)] };
   }
 };
