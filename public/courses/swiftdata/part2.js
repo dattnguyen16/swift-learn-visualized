@@ -15,9 +15,13 @@ let comics = try context.fetch(request)
 print(comics.map(\.title))`, `
 Không có «sortBy» thì thứ tự là **bất kỳ**, đừng trông vào thứ tự lúc thêm.
 
-~ Bạn không tự vào kho lục. Bạn viết phiếu yêu cầu, người coi kho mang đúng những cuốn đó ra.`] },
+~ Bạn không tự vào kho lục. Bạn viết phiếu yêu cầu, người coi kho mang đúng những cuốn đó ra.
+
+Nhận về là **object thật**, không phải bản chép: sửa «comics[0].price» rồi «save()» là kho đổi. Fetch hai lần trong cùng một context, cùng một cuốn thì ra cùng một object.`] },
     { t: 'Sắp xếp theo nhiều cột', s: 'SortDescriptor', g: 'm', d: [`
-«sortBy» nhận một mảng. Hai cuốn bằng nhau ở tiêu chí đầu thì xét tiêu chí sau. Đổi chiều bằng «order: .reverse».`,
+«sortBy» nhận một mảng. Hai cuốn bằng nhau ở tiêu chí đầu thì xét tiêu chí sau. Đổi chiều bằng «order: .reverse».
+
+Nên luôn thêm một tiêu chí cuối để phân định khi bằng nhau, như tên. Thiếu nó thì hai cuốn cùng giá có thể đổi chỗ cho nhau mỗi lần mở app, trông như lỗi.`,
       swift({ run: '5 Conan\n5 Thám tử Kindaichi\n4 Dragon Ball\n3 Doraemon\n2 Tý Quậy' })`
 let context = try openShop(Comic.self)
 try fillShelf(context)
@@ -61,13 +65,18 @@ print(try find(id, in: context)?.title ?? "không còn")`,
   quiz: [
     { q: 'Không ghi «sortBy» thì kết quả theo thứ tự nào?', a: ['Thứ tự thêm vào', 'Bảng chữ cái', 'Không đảm bảo thứ tự nào'], c: 2, w: 'Có thể trông đúng lúc thử rồi đổi khi dữ liệu nhiều lên.' },
     { q: '«sortBy: [giá, tên]» nghĩa là gì?', a: ['Theo giá, bằng giá thì theo tên', 'Theo tên trước', 'Lấy trung bình hai cột'], c: 0, w: 'Tiêu chí sau chỉ được xét khi tiêu chí trước bằng nhau.' },
-    { q: 'Món có thể đã bị xoá thì tìm theo mã bằng cách nào?', a: ['«model(for:)»', '«fetch» với điều kiện theo mã', 'Lưu lại object từ trước'], c: 1, w: '«model(for:)» vẫn trả về một object cho món đã mất, và đọc nó là dừng app.' }]
+    { q: 'Món có thể đã bị xoá thì tìm theo mã bằng cách nào?', a: ['«model(for:)»', '«fetch» với điều kiện theo mã', 'Lưu lại object từ trước'], c: 1, w: '«model(for:)» vẫn trả về một object cho món đã mất, và đọc nó là dừng app.' },
+    { q: 'Danh sách trên màn hình cứ mở app lại là đổi thứ tự, dù không ai sửa gì. Sửa ở đâu?', a: ['Gọi «save()» nhiều hơn', 'Thêm «sortBy» với tiêu chí đủ để không còn món nào bằng nhau', 'Chuyển sang mảng thường'], c: 1, w: 'Kho không hứa thứ tự nào nếu bạn không yêu cầu.' }]
 },
 {
   id: 'predicate', name: '#Predicate', sum: 'Viết điều kiện lọc bằng Swift, để kho tự lọc trước khi mang ra.',
   steps: [
     { t: 'Điều kiện chạy ở trong kho', s: '#Predicate', g: 'k', d: [`
-**#Predicate** trông như một closure trả về «Bool», nhưng không chạy như closure. Macro dịch nó thành câu truy vấn, và cơ sở dữ liệu lọc ngay trên đĩa. Những món không khớp không bao giờ được đọc lên bộ nhớ.`,
+Kho có 10.000 cuốn, bạn cần 40. Đọc cả 10.000 lên rồi «filter» thì phí. Tốt hơn là đưa **điều kiện** xuống kho, để kho chỉ mang lên những cuốn khớp.
+
+**#Predicate** trông như một closure trả về «Bool», nhưng không chạy như closure. Macro dịch nó thành câu truy vấn, và cơ sở dữ liệu lọc ngay trên đĩa. Những món không khớp không bao giờ được đọc lên bộ nhớ.
+
+~ Người coi kho không đọc được code Swift, chỉ đọc được phiếu theo mẫu. «#Predicate» viết hộ bạn tờ phiếu đó. Điều gì không có trong mẫu thì không ghi vào phiếu được.`,
       swift({ run: '["Doraemon", "Dragon Ball"]' })`
 let context = try openShop(Comic.self)
 try fillShelf(context)
@@ -131,6 +140,8 @@ print(try names(#Predicate {
     { t: 'Những gì #Predicate không nhận', s: 'Giới hạn', g: 'v', d: [`
 Vì phải dịch được sang câu truy vấn, «#Predicate» chỉ hiểu một phần nhỏ của Swift.
 
+Quy tắc dễ nhớ: trong điều kiện chỉ đụng tới **thứ nằm trên đĩa** (stored property) và **giá trị có sẵn** (hằng, biến bên ngoài). Thứ gì phải chạy code Swift mới ra thì kho chịu.
+
 **Báo ngay lúc biên dịch**: gọi hàm của bạn, hàm không được hỗ trợ như «uppercased()», hoặc viết nhiều hơn một biểu thức.`,
       swift({ bad: 'not supported in this predicate' })`
 let p = #Predicate<Comic> {
@@ -159,6 +170,8 @@ Cách sửa: viết thẳng «$0.price < 5» vào điều kiện, hoặc lưu h�
         { code: 'favorites.contains($0.title)', yes: true, why: '«favorites» là một mảng ở ngoài, được chép vào câu truy vấn.' }] }] },
     { t: 'Ghép điều kiện lúc chạy', s: 'Ghép điều kiện', g: 'm', d: [`
 Người dùng bật tắt từng bộ lọc thì điều kiện phải ghép lúc chạy. Có hai cách:
+
+! Đừng ghép quá nhiều trong một biểu thức. Trình biên dịch Swift phải đoán kiểu của cả cụm, dài quá là báo không kịp kiểm tra. Tách thành vài điều kiện nhỏ như cách thứ hai thì hết.
 
 **Đưa công tắc vào trong điều kiện**, hợp với một hai bộ lọc:`,
       swift({ run: '5\n4' })`
@@ -218,7 +231,9 @@ print(try context.fetchCount(FetchDescriptor<Comic>(
 - «fetchLimit»: lấy tối đa bao nhiêu.
 - «fetchOffset»: bỏ qua bao nhiêu món đầu.
 
-Ghép lại là chia trang. Phải có «sortBy», không thì trang sau có thể lặp lại trang trước.`],
+Ghép lại là chia trang. Phải có «sortBy», không thì trang sau có thể lặp lại trang trước.
+
+Người dùng thường chỉ xem một hai màn đầu. Tải 50 món trước, cuộn gần hết mới tải tiếp, thì mở lên lúc nào cũng nhanh dù kho lớn tới đâu.`],
       v: ['trace', { title: 'Mỗi trang hai cuốn', code: swift({ run: 'Trang 1: ["Conan", "Doraemon"]\nTrang 2: ["Dragon Ball", "Thám tử Kindaichi"]\nTrang 3: ["Tý Quậy"]' })`
 let context = try openShop(Comic.self)
 try fillShelf(context)
@@ -264,5 +279,6 @@ print(total)`, `
   quiz: [
     { q: 'Chỉ cần hiện số lượng thì dùng gì?', a: ['«fetch(…).count»', '«fetchCount(…)»', '«@Query» rồi «.count»'], c: 1, w: 'Không object nào phải dựng lên.' },
     { q: 'Vì sao chia trang phải có «sortBy»?', a: ['Để chạy được', 'Không có thì thứ tự có thể đổi, trang bị lặp hoặc sót', 'Để đẹp hơn'], c: 1, w: '«fetchOffset» chỉ có nghĩa khi thứ tự cố định.' },
-    { q: 'Tìm cuốn đắt nhất sao cho gọn?', a: ['Đọc hết rồi «max»', 'Sắp giá giảm dần, «fetchLimit = 1»', 'Dùng «propertiesToFetch»'], c: 1, w: 'Kho chỉ mang ra đúng một cuốn.' }]
+    { q: 'Tìm cuốn đắt nhất sao cho gọn?', a: ['Đọc hết rồi «max»', 'Sắp giá giảm dần, «fetchLimit = 1»', 'Dùng «propertiesToFetch»'], c: 1, w: 'Kho chỉ mang ra đúng một cuốn.' },
+    { q: 'Màn hình chính chỉ hiện “Còn 128 cuốn”. Code đang là «try context.fetch(...).count». Đổi thành gì?', a: ['Giữ nguyên, vì kết quả đúng', '«try context.fetchCount(...)»', 'Thêm «fetchLimit = 1»'], c: 1, w: 'Kết quả giống nhau, nhưng cách cũ dựng 128 object chỉ để đếm rồi bỏ.' }]
 });

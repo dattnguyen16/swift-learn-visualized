@@ -3,6 +3,8 @@ part('Cùng SwiftUI',
   id: 'query', name: '@Query', sum: 'Danh sách trên màn hình luôn khớp với dữ liệu, không phải tự làm mới.',
   steps: [
     { t: 'Kệ trưng bày tự cập nhật', s: '@Query', g: 'k', d: [`
+Tự «fetch» rồi cất vào «@State» thì chạy được, cho tới khi có nơi khác thêm một cuốn. Lúc đó bạn phải nhớ tải lại ở **mọi chỗ** có thể đổi. Quên một chỗ là màn hình cũ.
+
 **@Query** đọc dữ liệu từ context trong môi trường rồi giao cho view như một mảng bình thường. Khi có thêm, sửa, xoá, nó đọc lại và SwiftUI vẽ lại màn hình.`,
       swift({ title: 'Màn hình danh sách', lib: 1 })`
 struct ShopView: View {
@@ -26,6 +28,8 @@ Nút bấm chỉ gọi «insert». Không có dòng nào bảo danh sách vẽ l
       v: ['shelf', { title: 'Ai đổi dữ liệu thì màn hình cũng biết', mode: 'live' }] },
     { t: 'Lọc và sắp xếp', s: 'filter, sort', g: 'm', d: [`
 Tham số của «@Query» giống hệt «FetchDescriptor». Chọn cách ngắn nhất đủ dùng:
+
+Để kho sắp và lọc, đừng viết «comics.sorted { … }» trong «body». «body» chạy lại rất nhiều lần, mỗi lần lại sắp xếp từ đầu.
 
 - «@Query(sort: \\Comic.title)»: một tiêu chí.
 - «@Query(filter:sort:order:)»: thêm điều kiện và chiều.
@@ -85,6 +89,8 @@ struct ShopView: View {
 - Nó chạy trên **main actor**, tức là cùng chỗ với giao diện. Lấy cả chục nghìn món là màn hình khựng.
 - Mỗi thay đổi có thể khiến query đọc lại. Màn hình lớn với năm query thì nên tách thành các view nhỏ, mỗi view một query.
 
+Nói gọn: «@Query» trả lời “**luôn cho tôi thấy** những cuốn này”. «fetch» trả lời “**ngay lúc này** có những cuốn nào”.
+
 Danh sách dài thì thêm «fetchLimit». Chỉ cần con số thì dùng «fetchCount» như ở chương 7.`,
       apple('documentation/swiftdata/query', 'Query', 'videos/play/wwdc2026/275/', 'WWDC26: Add persistence with SwiftData')],
       v: ['sorter', { title: 'Query hay fetch?', ask: 'Việc này có nên dùng @Query không?', yes: '@Query', no: 'fetch', items: [
@@ -95,7 +101,8 @@ Danh sách dài thì thêm «fetchLimit». Chỉ cần con số thì dùng «fet
   quiz: [
     { q: 'Sau khi «context.insert(…)», làm sao để danh sách «@Query» có món mới?', a: ['Gọi «reload()»', 'Gán lại mảng', 'Không phải làm gì'], c: 2, w: '«@Query» theo dõi context và tự cập nhật.' },
     { q: 'Query đọc hỏng thì «comics» là gì?', a: ['App dừng', 'Mảng rỗng, lỗi nằm ở «_comics.fetchError»', '«nil»'], c: 1, w: 'Vì vậy nên phân biệt “trống” và “lỗi” khi hiện thông báo.' },
-    { q: 'Trong một class không phải View thì dùng gì để đọc?', a: ['«@Query»', '«context.fetch»', '«@State»'], c: 1, w: '«@Query» cần môi trường của SwiftUI mới chạy.' }]
+    { q: 'Trong một class không phải View thì dùng gì để đọc?', a: ['«@Query»', '«context.fetch»', '«@State»'], c: 1, w: '«@Query» cần môi trường của SwiftUI mới chạy.' },
+    { q: 'Bấm nút “Đã trả”, app cần tìm phiếu đang mở của khách để đóng lại. Dùng gì?', a: ['«@Query» trong View', '«context.fetch» ngay trong hàm của nút', '«ResultsObserver»'], c: 1, w: 'Chỉ hỏi một lần đúng lúc bấm. «@Query» dành cho thứ phải hiện liên tục.' }]
 },
 {
   id: 'query-dong', name: 'Query thay đổi được', sum: 'Ô tìm kiếm, đổi cách sắp xếp, và chia danh sách thành mục.',
@@ -115,9 +122,13 @@ struct ShopView: View {
 }`, `
 Tham số của «@Query» được tính lúc view **đang được tạo**, khi «search» chưa sẵn sàng để đọc.
 
+~ Phiếu yêu cầu phải viết xong **trước khi** đưa cho người coi kho. Lúc đang viết phiếu thì khách còn chưa nói muốn tìm gì.
+
 Cách làm: tách danh sách thành một view con, rồi **truyền chữ cần tìm qua «init»**.`] },
     { t: 'Tạo Query trong init', s: 'Query trong init', g: 'm', d: [`
-View cha giữ ô tìm kiếm. View con nhận chữ và dựng query từ đó. Mỗi lần gõ, SwiftUI tạo lại view con với query mới.`,
+View cha giữ ô tìm kiếm. View con nhận chữ và dựng query từ đó. Mỗi lần gõ, SwiftUI tạo lại view con với query mới.
+
+Nghe như tốn kém, nhưng View chỉ là một mô tả nhẹ, tạo lại bao nhiêu lần cũng không sao.`,
       swift({ title: 'Cha giữ chữ, con giữ query', lib: 1 })`
 struct ShopView: View {
     @State private var search = ""
@@ -190,7 +201,8 @@ Trên iOS cũ hơn, chia bằng Swift: «Dictionary(grouping: comics, by: \\.she
   quiz: [
     { q: 'Vì sao «@Query» không đọc được «@State» cùng view?', a: ['SwiftData không hỗ trợ chữ', 'Nó được tạo cùng lúc với view, khi «@State» chưa sẵn sàng', 'Phải thêm «public»'], c: 1, w: 'Vì vậy mới cần view con nhận giá trị qua «init».' },
     { q: '«_comics» trong «init» là gì?', a: ['Mảng kết quả', 'Chính cái «Query» để thay bằng query khác', 'Một biến riêng'], c: 1, w: 'Property wrapper nào cũng có phần gốc với tên gạch dưới.' },
-    { q: 'App hỗ trợ iOS 18 muốn chia mục thì sao?', a: ['Dùng «sectionBy»', '«Dictionary(grouping:by:)» trên kết quả', 'Không làm được'], c: 1, w: '«sectionBy» cần iOS 27.' }]
+    { q: 'App hỗ trợ iOS 18 muốn chia mục thì sao?', a: ['Dùng «sectionBy»', '«Dictionary(grouping:by:)» trên kết quả', 'Không làm được'], c: 1, w: '«sectionBy» cần iOS 27.' },
+    { q: 'Thay vì view con, có người giữ «@Query» lấy hết rồi viết «comics.filter { $0.title.contains(search) }» trong «body». Khi nào cách này ổn?', a: ['Không bao giờ', 'Khi danh sách ngắn, vài trăm món', 'Khi có hàng chục nghìn món'], c: 1, w: 'Ngắn thì gọn và nhanh. Danh sách dài thì phải để kho lọc, nếu không cứ gõ một chữ là duyệt lại tất cả.' }]
 },
 {
   id: 'sua', name: 'Sửa trên màn hình', sum: 'Form sửa trực tiếp, form có nút Huỷ, xoá, và hoàn tác.',
@@ -222,7 +234,9 @@ struct ShopView: View {
         }
     }
 }`, `
-Gõ tới đâu, model đổi tới đó, và danh sách phía sau đổi theo. Autosave lo phần ghi xuống đĩa.`],
+Gõ tới đâu, model đổi tới đó, và danh sách phía sau đổi theo. Autosave lo phần ghi xuống đĩa.
+
+Vậy có cần nút Lưu không? Với thứ sửa qua sửa lại như ghi chú thì không, người dùng iPhone quen như vậy. Với thứ quan trọng, như số tiền, thì nên có nút Huỷ, ở bước 3.`],
       v: ['tabs', { title: 'Gõ thêm một chữ', tabs: [
         { name: 'Trước', s: { f: 'Cona', m: 'Cona', l: 'Cona' }, n: 'Form, model và danh sách cùng một giá trị.' },
         { name: 'Gõ n', s: { f: 'Conan', m: 'Conan', l: 'Conan' }, n: '«$comic.title» ghi thẳng vào model. Danh sách theo dõi cùng model đó nên đổi ngay.' }] }] },
@@ -289,7 +303,9 @@ print("Sau khi lưu:", saved.title)`, `
         { name: 'Huỷ', s: { l: 'Conan', d: '' }, n: 'Bỏ context riêng. Không có gì để dọn.' },
         { name: 'Lưu', s: { l: 'Conan 2', d: 'Conan 2', w: 1 }, n: '«draft.save()» ghi xuống kho, «@Query» của danh sách tự cập nhật.' }] }] },
     { t: 'Vuốt để xoá', s: 'Vuốt để xoá', g: 'm', d: [`
-«onDelete» đưa cho bạn **vị trí** trong danh sách. Đổi vị trí thành model rồi gọi «delete».`,
+«onDelete» đưa cho bạn **vị trí** trong danh sách. Đổi vị trí thành model rồi gọi «delete».
+
+Xoá nhiều vị trí cùng lúc thì lấy **hết các model ra trước**, rồi mới xoá. Vừa xoá vừa tra vị trí thì sau món đầu, các vị trí còn lại đã lệch.`,
       swift({ title: 'Xoá trong List', lib: 1 })`
 struct ShopView: View {
     @Environment(\.modelContext) private var context
@@ -348,7 +364,9 @@ Preview chạy một mình màn hình đó, **không đi qua** «App» của b�
 Hai điều preview cần:
 
 - Một container **trong bộ nhớ**.
-- Vài món **dữ liệu mẫu** đủ kiểu: tên dài, hết hàng, giá lớn.`],
+- Vài món **dữ liệu mẫu** đủ kiểu: tên dài, hết hàng, giá lớn.
+
+Dữ liệu mẫu đẹp quá thì vô ích. Hãy cố ý chọn món gây khó: tên dài ba dòng, giá 0 đồng, không có ảnh bìa. Lỗi bố cục lộ ra ở đó.`],
       v: ['tabs', { title: 'Cùng một ShopView', tabs: [
         { name: 'Chạy app', s: { a: 1, r: ['Conan', 'Shin'] }, n: '«App» gắn kho cho mọi màn hình.' },
         { name: 'Preview trơ trọi', s: { r: [] }, n: 'Không có kho. Danh sách trống trơn.' },
@@ -412,5 +430,6 @@ extension PreviewTrait where T == Preview.ViewTraits {
       apple('documentation/swiftui/previewmodifier', 'PreviewModifier', 'videos/play/wwdc2024/10137/', 'WWDC24: What’s new in SwiftData')] }],
   quiz: [
     { q: 'Vì sao app chạy đúng mà preview lại trống?', a: ['Preview không đi qua «App», nên chưa có container', 'Preview không hỗ trợ SwiftData', 'Thiếu mạng'], c: 0, w: 'Phải tự gắn «.modelContainer» cho preview.' },
-    { q: 'Kho mẫu nên nằm ở đâu?', a: ['«default.store»', 'Trong bộ nhớ', 'iCloud'], c: 1, w: 'Mỗi lần mở là như mới, và không lẫn với dữ liệu thật.' }]
+    { q: 'Kho mẫu nên nằm ở đâu?', a: ['«default.store»', 'Trong bộ nhớ', 'iCloud'], c: 1, w: 'Mỗi lần mở là như mới, và không lẫn với dữ liệu thật.' },
+    { q: 'Màn hình chi tiết nhận «let comic: Comic». Trong preview viết thẳng «Comic(title: "Conan", price: 5)» mà không có container thì sao?', a: ['Luôn an toàn, vì chỉ là một object', 'Dễ hỏng, nhất là khi model có quan hệ. Tạo container mẫu rồi «insert» trước', 'Lỗi biên dịch'], c: 1, w: 'Model được thiết kế để sống trong một context. Kho trong bộ nhớ tạo rất nhanh, nên cứ gắn cho chắc.' }]
 });

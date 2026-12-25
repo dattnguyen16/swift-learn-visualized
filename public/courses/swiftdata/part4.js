@@ -3,6 +3,8 @@ part('Thiết kế dữ liệu',
   id: 'quan-he', name: 'Quan hệ', sum: 'Nối các model với nhau: một khách nhiều phiếu, một truyện nhiều thể loại.',
   steps: [
     { t: 'Một khách, nhiều phiếu', s: 'Một và nhiều', g: 'k', d: [`
+Có thể ghi luôn tên khách vào từng phiếu thuê. Nhưng rồi An đổi số điện thoại, và bạn phải sửa hai chục tờ phiếu, sót một tờ là sai. Tốt hơn: phiếu chỉ **trỏ tới** An, thông tin của An nằm đúng một chỗ.
+
 Muốn nối hai model, cho model này một thuộc tính **kiểu model kia**. Khách có nhiều phiếu thuê thì khách giữ một mảng, phiếu giữ một optional.`,
       swift({ run: 'An 2\nAn' })`
 @Model
@@ -65,6 +67,8 @@ Không có lỗi nào, chỉ có con số sai. Vậy nên hãy theo hai thói qu
 - Phía “một” để **optional**, vì sẽ có lúc bên kia bị xoá. iCloud cũng đòi điều này.`] },
     { t: 'Mảng quan hệ không có thứ tự', s: 'Không có thứ tự', g: 'v', d: [`
 Mảng «rentals» trông như mảng thường, nhưng kho chỉ nhớ **ai nối với ai**, không nhớ thứ tự. Đọc lại lần sau, thứ tự có thể khác.
+
+~ Sổ ghi “An có phiếu 12, 15, 9”. Nó cho biết những phiếu nào là của An, không nói phiếu nào nằm trên phiếu nào.
 
 Cần thứ tự thì lưu một thuộc tính để sắp, như ngày hoặc số thứ tự.`,
       swift({ run: '[1, 2, 3, 4]' })`
@@ -133,7 +137,9 @@ Cần ghi thêm thông tin **về chính mối nối**, ví dụ ngày thuê, th
     { t: 'Tìm qua quan hệ', s: 'Tìm qua quan hệ', g: 'm', d: [`
 Trong «#Predicate» đi qua quan hệ được: «rentals.count», «contains», hoặc «customer?.name».
 
-Nếu dữ liệu ít và đã có sẵn khách trong tay thì cứ đọc «an.rentals». Cần lọc nhiều thì hỏi thẳng kho.`,
+Nếu dữ liệu ít và đã có sẵn khách trong tay thì cứ đọc «an.rentals». Cần lọc nhiều thì hỏi thẳng kho.
+
+Đọc «an» lên thì các phiếu **chưa** được đọc theo. Chúng chỉ được lấy khi bạn đụng tới «an.rentals». Tiện khi chỉ xem một khách, nhưng lặp qua 50 khách mà khách nào cũng đụng tới thì thành 50 lần hỏi kho. Chương 25 chỉ cách phát hiện.`,
       swift({ run: '["Bình"]\n["Bình"]\n["Conan", "Shin"]' })`
 let context = try openShop(Customer.self, Rental.self)
 let an = Customer(name: "An"), binh = Customer(name: "Bình")
@@ -161,7 +167,8 @@ print(try context.fetch(ofBinh).map(\.title))`,
   quiz: [
     { q: '«inverse» để làm gì?', a: ['Đảo thứ tự mảng', 'Nói hai thuộc tính là hai đầu của cùng một quan hệ', 'Xoá cả hai bên'], c: 1, w: 'Nhờ đó sửa một đầu thì đầu kia tự khớp.' },
     { q: 'Mảng quan hệ đọc lại từ kho có giữ thứ tự không?', a: ['Có', 'Không, cần tự lưu thứ tự', 'Chỉ khi có inverse'], c: 1, w: 'Kho chỉ nhớ ai nối với ai.' },
-    { q: 'Cần lưu ngày thuê cho mỗi lần khách thuê truyện. Làm sao?', a: ['Mảng ngày trong «Comic»', 'Một model ở giữa khách và truyện', 'Hai mảng chạy song song'], c: 1, w: 'Thông tin về mối nối thì để trong model của mối nối.' }]
+    { q: 'Cần lưu ngày thuê cho mỗi lần khách thuê truyện. Làm sao?', a: ['Mảng ngày trong «Comic»', 'Một model ở giữa khách và truyện', 'Hai mảng chạy song song'], c: 1, w: 'Thông tin về mối nối thì để trong model của mối nối.' },
+    { q: 'Hiện các tập của bộ truyện bằng «ForEach(series.volumes)». Hôm nay đúng thứ tự, mai thì lộn xộn. Vì sao?', a: ['Do «ForEach»', 'Mảng quan hệ không giữ thứ tự, phải sắp theo số tập', 'Do quên «inverse»'], c: 1, w: 'Trong lúc app chạy thì mảng còn nhớ thứ tự bạn thêm. Đọc lại từ kho thì không còn gì bảo đảm.' }]
 },
 {
   id: 'xoa', name: 'Xoá thì sao', sum: 'Xoá một khách thì những phiếu thuê của họ đi đâu.',
@@ -174,7 +181,9 @@ Xoá khách An, nhưng còn ba phiếu trỏ về An. «deleteRule» ghi ở ph�
 - «.deny»: tài liệu ghi là từ chối xoá khi còn phiếu.
 - «.noAction»: không làm gì, bạn tự dọn.
 
-Hai cái đầu là đủ cho hầu hết app.`],
+Hai cái đầu là đủ cho hầu hết app.
+
+Chọn bằng một câu hỏi: thiếu món cha thì món con **còn nghĩa** không? Trang của một cuốn sách thì không, dùng «.cascade». Hoá đơn đã thu tiền thì có, dùng «.nullify».`],
       v: ['tabs', { title: 'Xoá khách An, đang có ba phiếu', tabs: [
         { name: 'Trước khi xoá', s: { c: 1, r: 3, t: 1 }, n: 'An có ba phiếu.' },
         { name: '.nullify', s: { c: 0, r: 3, t: 0 }, n: 'Ba phiếu còn nguyên nhưng không thuộc về ai. Hợp khi phiếu vẫn có ý nghĩa riêng, như để tính doanh thu.' },
@@ -248,7 +257,8 @@ do {
   quiz: [
     { q: 'Không ghi «deleteRule» thì xoá khách, phiếu sẽ thế nào?', a: ['Bị xoá theo', 'Còn, «customer» thành «nil»', 'Không xoá được khách'], c: 1, w: 'Mặc định là «.nullify».' },
     { q: '«.cascade» nên đặt ở phía nào?', a: ['Phía cha, trên mảng các món con', 'Phía con', 'Cả hai'], c: 0, w: 'Đặt ở con nghĩa là xoá một phiếu sẽ xoá luôn khách!' },
-    { q: 'Muốn cấm xoá khách còn nợ truyện, cách chắc chắn nhất?', a: ['«.deny»', 'Tự kiểm tra trước khi «delete»', '«.noAction»'], c: 1, w: 'Vừa chắc, vừa có câu để nói với người dùng.' }]
+    { q: 'Muốn cấm xoá khách còn nợ truyện, cách chắc chắn nhất?', a: ['«.deny»', 'Tự kiểm tra trước khi «delete»', '«.noAction»'], c: 1, w: 'Vừa chắc, vừa có câu để nói với người dùng.' },
+    { q: 'Đặt nhầm «.cascade» ở phía phiếu thuê: «@Relationship(deleteRule: .cascade) var customer: Customer?». Xoá một phiếu thì sao?', a: ['Chỉ mất phiếu đó', 'Mất luôn khách, và có thể kéo theo mọi phiếu khác của khách', 'Lỗi biên dịch'], c: 1, w: 'Luật nói: xoá tôi thì xoá luôn thứ ở đầu dây bên kia. Đặt ngược chiều là mất dữ liệu.' }]
 },
 {
   id: 'kieu-luu', name: 'Lưu những kiểu khác', sum: 'Enum, struct nhỏ, ảnh lớn, và kiểu của thư viện khác.',
@@ -266,6 +276,8 @@ Kiểu khác thì macro báo lỗi lúc biên dịch. Hãy lưu thứ đơn gi�
         { code: 'var onReturn: () -> Void', yes: false, why: 'Hàm không phải dữ liệu.' },
         { code: 'var link: URL', yes: true, why: '«URL» được hỗ trợ sẵn.' }] }] },
     { t: 'Enum cho danh sách cố định', s: 'Enum', g: 'm', d: [`
+Lưu tình trạng bằng chữ «"het"» thì có ngày ai đó gõ «"hết"», và điều kiện lọc bỏ sót. Enum không cho gõ sai.
+
 Tình trạng của truyện chỉ có vài giá trị: dùng enum «String, Codable».`,
       swift({ run: '["Conan"]' })`
 enum Condition: String, Codable {
@@ -396,7 +408,9 @@ try context.save()
 let other = ModelContext(container)
 let again = try other.fetch(FetchDescriptor<Comic>())[0]
 print(again.cover?.count ?? 0)`, `
-Danh sách thì nên có thêm một ảnh nhỏ (thumbnail) lưu ở thuộc tính khác. Đọc ảnh gốc cho 50 dòng là rất phí.`,
+Danh sách thì nên có thêm một ảnh nhỏ (thumbnail) lưu ở thuộc tính khác. Đọc ảnh gốc cho 50 dòng là rất phí.
+
+~ Kệ ngoài chỉ để bìa nhỏ. Tấm áp phích khổ lớn cất trong kho, ai hỏi mới lấy ra.`,
       apple('documentation/swiftdata/schema/attribute/option', 'Attribute.Option', 'videos/play/wwdc2026/274/', 'WWDC26: What’s new in SwiftData')],
       v: ['tabs', { title: 'Tệp kho với 200 ảnh bìa', tabs: [
         { name: 'Để thẳng', s: { d: 400, o: 0 }, n: 'Ảnh nằm trong cơ sở dữ liệu. Tệp kho nặng, sao chép và chuyển đổi đều chậm.' },
@@ -411,9 +425,13 @@ Danh sách thì nên có thêm một ảnh nhỏ (thumbnail) lưu ở thuộc t�
   id: 'duy-nhat', name: 'Không trùng, tìm nhanh', sum: 'Kho tự gộp món trùng với .unique và #Unique, và tìm nhanh hơn với #Index.',
   steps: [
     { t: 'Trùng khoá thì gộp', s: '.unique', g: 'k', d: [`
+Tải danh sách truyện từ mạng hai lần thì có hai cuốn “Conan”. Tự kiểm tra trước khi thêm thì được, nhưng quên một chỗ là trùng. Để **kho** giữ luật này thì không ai lách được.
+
 Mỗi cuốn có mã ISBN riêng. Đánh dấu «@Attribute(.unique)» thì kho không bao giờ có hai món cùng mã.
 
-Thêm một món **trùng mã** không phải là lỗi. Lúc «save()», món mới **ghi đè** giá trị lên món cũ. Kiểu này gọi là **upsert**: có rồi thì cập nhật, chưa có thì thêm.`],
+Thêm một món **trùng mã** không phải là lỗi. Lúc «save()», món mới **ghi đè** giá trị lên món cũ. Kiểu này gọi là **upsert**: có rồi thì cập nhật, chưa có thì thêm.
+
+! Ghi đè là ghi đè **mọi** thuộc tính. Món mới tạo ra có «note» trống thì ghi chú người dùng đã viết trong món cũ cũng mất. Khi cần giữ lại vài thứ thì tìm món cũ trước rồi sửa từng phần.`],
       v: ['trace', { title: 'Nhập lại cùng một mã', code: swift({ run: 'trước save: 2\nsau save: 1\ngiá: 7' })`
 @Model
 final class Comic {
@@ -496,12 +514,15 @@ Mục lục không miễn phí: tốn chỗ, và mỗi lần ghi phải cập nh
   quiz: [
     { q: 'Thêm món trùng khoá «.unique» rồi «save()» thì sao?', a: ['Ném lỗi', 'Gộp vào món cũ, giá trị mới thắng', 'Giữ cả hai'], c: 1, w: 'Đó là upsert.' },
     { q: 'Cột nào nên có «#Index»?', a: ['Mọi cột', 'Cột hay dùng để lọc hoặc sắp xếp', 'Cột chứa ảnh'], c: 1, w: 'Mỗi mục lục làm việc ghi chậm đi một chút.' },
-    { q: '«#Unique<Volume>([\\.series, \\.number])» cấm điều gì?', a: ['Hai món cùng «series»', 'Hai món cùng «number»', 'Hai món cùng cả «series» lẫn «number»'], c: 2, w: 'Các cột trong một mảng được xét chung.' }]
+    { q: '«#Unique<Volume>([\\.series, \\.number])» cấm điều gì?', a: ['Hai món cùng «series»', 'Hai món cùng «number»', 'Hai món cùng cả «series» lẫn «number»'], c: 2, w: 'Các cột trong một mảng được xét chung.' },
+    { q: 'Đặt «#Index» cho cả mười thuộc tính của model cho chắc. Hậu quả?', a: ['Tìm gì cũng nhanh, không mất gì', 'Mỗi lần ghi phải cập nhật mười mục lục, kho to ra và lưu chậm đi', 'Lỗi biên dịch'], c: 1, w: 'Mục lục đổi tốc độ đọc lấy tốc độ ghi. Chỉ đặt cho cột hay lọc hoặc hay sắp xếp.' }]
 },
 {
   id: 'ke-thua', name: 'Kế thừa giữa các model', sum: 'Truyện, tạp chí và hộp trò chơi có phần chung. Khi nào nên dùng class cha.',
   steps: [
     { t: 'Class cha, class con', s: 'Class con', g: 'k', d: [`
+Tiệm bắt đầu cho thuê cả tạp chí lẫn cờ tỉ phú. Món nào cũng có tên, có giá, và chủ tiệm muốn **một danh sách** có tất cả.
+
 **Từ iOS 26**, một «@Model» kế thừa được từ model khác. Phần chung để ở cha, phần riêng ở con. Lấy cha thì ra **tất cả**, lấy con thì chỉ ra con.`,
       swift({ run: '3\n["Conan"]' })`
 @Model
@@ -593,5 +614,6 @@ Trả lời ba câu bên cạnh.`,
   quiz: [
     { q: '«FetchDescriptor<Item>» trả về gì khi có class con «Game»?', a: ['Chỉ «Item» thuần', 'Mọi món, gồm cả «Game»', 'Lỗi'], c: 1, w: 'Hỏi cha là hỏi mọi loại.' },
     { q: 'Vì sao class con phải có «@available»?', a: ['Để chạy nhanh hơn', 'Kế thừa chỉ có từ iOS 26', 'Vì nó là «final»'], c: 1, w: 'Macro bắt buộc bạn ghi rõ phiên bản.' },
-    { q: 'Hai loại chỉ khác nhau một nhãn thì nên làm gì?', a: ['Hai class con', 'Một model có enum «kind»', 'Hai container'], c: 1, w: 'Không có thuộc tính riêng thì kế thừa chỉ thêm rắc rối.' }]
+    { q: 'Hai loại chỉ khác nhau một nhãn thì nên làm gì?', a: ['Hai class con', 'Một model có enum «kind»', 'Hai container'], c: 1, w: 'Không có thuộc tính riêng thì kế thừa chỉ thêm rắc rối.' },
+    { q: 'Truyện và khách hàng đều có «name» và «createdAt». Cho cả hai kế thừa một model «Thing» có hợp lý không?', a: ['Có, bớt được hai dòng', 'Không. Khách không phải là một loại của cùng thứ với truyện, chỉ tình cờ trùng tên thuộc tính', 'Có, nếu là iOS 26'], c: 1, w: 'Kế thừa buộc hai thứ vào nhau mãi mãi, kể cả trong kho. Chung tên thuộc tính thì protocol là đủ.' }]
 });

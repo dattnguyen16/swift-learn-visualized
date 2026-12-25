@@ -7,6 +7,8 @@ Widget là **chương trình riêng**, chạy trong hộp cát riêng. Nó khôn
 
 **App Group** là một thư mục chung cho cả hai. Trong Xcode, chọn từng target → **Signing & Capabilities → + → App Groups**, rồi đánh dấu **cùng một** nhóm, tên dạng «group.com.tencuaban.tiemtruyen».
 
+~ Hai cửa hàng khác địa chỉ. Muốn dùng chung hàng thì phải thuê một nhà kho chung, và cả hai cùng có chìa khoá.
+
 Có App Group rồi, «ModelConfiguration()» mặc định **tự đặt kho vào đó** và chuyển kho cũ sang. Nếu bạn tự chọn «url» thì phải tự chép.`],
       v: ['tabs', { title: 'Widget có thấy kho không?', tabs: [
         { name: 'Chưa có App Group', s: { g: 0 }, n: 'Mỗi bên một thư mục. Widget mở ra một kho trống của riêng nó.' },
@@ -61,7 +63,8 @@ Hai chương trình cùng mở một kho thì phải rõ ai làm việc gì:
   quiz: [
     { q: 'Widget mở kho ra trống trơn. Nghĩ tới gì đầu tiên?', a: ['Widget không hỗ trợ SwiftData', 'Hai target chưa chung App Group', 'Thiếu mạng'], c: 1, w: 'Không chung nhóm thì mỗi bên một thư mục.' },
     { q: 'Vì sao không đưa «migrationPlan» cho widget?', a: ['Vì tốn chỗ', 'Vì chỉ một chương trình nên chuyển đổi kho', 'Vì widget chỉ đọc JSON'], c: 1, w: 'Để app làm, widget mở lỗi thì nhắc người dùng mở app.' },
-    { q: 'Widget đọc dữ liệu bằng gì?', a: ['«@Query»', '«context.fetch» trong provider', '«@State»'], c: 1, w: 'Widget vẽ sẵn, không theo dõi thay đổi.' }]
+    { q: 'Widget đọc dữ liệu bằng gì?', a: ['«@Query»', '«context.fetch» trong provider', '«@State»'], c: 1, w: 'Widget vẽ sẵn, không theo dõi thay đổi.' },
+    { q: 'Khách đánh dấu trả truyện ngay trên widget. Làm sao app biết chính xác widget vừa đổi gì?', a: ['Widget gọi thẳng một hàm của app', 'Đọc nhật ký từ token cũ, lọc theo «author»', 'Bật iCloud'], c: 1, w: 'Hai chương trình không gọi hàm của nhau được. Chỗ gặp nhau duy nhất là cái kho và nhật ký của nó.' }]
 },
 {
   id: 'icloud', name: 'Đồng bộ iCloud', sum: 'Bật đồng bộ, những luật phải theo, và điều dễ quên khi phát hành.',
@@ -72,6 +75,8 @@ Bật iCloud thì SwiftData giữ kho trên máy **và** chép thay đổi lên 
 - Mất mạng vẫn dùng bình thường, có mạng thì đồng bộ sau.
 - **Không tức thì**: hệ thống tự chọn lúc, có khi vài giây, có khi vài phút.
 - Bạn không xem được dữ liệu của người dùng.
+
+Vì vậy đừng thiết kế tính năng nào cần “bấm ở máy này, máy kia thấy ngay”. iCloud hợp với dữ liệu **của một người** đi theo các máy của họ, không hợp để làm phòng chat.
 
 ! Phần này cần tài khoản Apple Developer trả phí và hai máy thật. Nên khác các chương trước, code ở đây **chỉ được kiểm tra là biên dịch được**, chưa chạy thử với iCloud thật. Cách làm lấy từ tài liệu của Apple.`],
       v: ['tabs', { title: 'Thêm một cuốn trên iPhone', tabs: [
@@ -129,13 +134,16 @@ iCloud có hai môi trường: **Development** khi chạy từ Xcode, và **Prod
   quiz: [
     { q: 'Vì sao iCloud không cho «.unique»?', a: ['Vì chậm', 'Hai máy mất mạng có thể cùng tạo một mã', 'Vì Apple quên'], c: 1, w: 'Không ai kiểm tra được trùng khi các máy không nói chuyện với nhau.' },
     { q: 'Chạy từ Xcode đồng bộ tốt, bản App Store thì không. Vì sao?', a: ['App Store chặn', 'Chưa Deploy Schema Changes sang Production', 'Thiếu «@Query»'], c: 1, w: 'Hai môi trường có cấu trúc riêng.' },
-    { q: 'Đã lên Production rồi muốn đổi tên thuộc tính?', a: ['Đổi thoải mái', 'Không đổi được, chỉ thêm cái mới', 'Xoá rồi tạo lại'], c: 1, w: 'App cũ trên máy khác vẫn đang dùng tên cũ.' }]
+    { q: 'Đã lên Production rồi muốn đổi tên thuộc tính?', a: ['Đổi thoải mái', 'Không đổi được, chỉ thêm cái mới', 'Xoá rồi tạo lại'], c: 1, w: 'App cũ trên máy khác vẫn đang dùng tên cũ.' },
+    { q: 'iPad mất mạng sửa giá thành 7, iPhone cũng mất mạng sửa giá thành 9. Có mạng lại thì sao?', a: ['Giữ cả hai giá', 'Chỉ một giá được giữ, nên đừng dựa vào nó cho số liệu quan trọng', 'App hỏi người dùng chọn'], c: 1, w: 'Một thuộc tính chỉ có một giá trị cuối. Cần giữ đủ thì ghi mỗi lần đổi thành **một món mới**, rồi cộng lại.' }]
 },
 {
   id: 'kiem-thu', name: 'Kiểm thử và gỡ lỗi', sum: 'Test chạy trong nháy mắt với kho trong bộ nhớ, và cách nhìn vào bên trong kho.',
   steps: [
     { t: 'Mỗi test một kho mới', s: 'Viết test', g: 'm', d: [`
-Kho trong bộ nhớ tạo rất nhanh, nên **mỗi test tự tạo một cái**. Không test nào ảnh hưởng test nào.`,
+Kho trong bộ nhớ tạo rất nhanh, nên **mỗi test tự tạo một cái**. Không test nào ảnh hưởng test nào.
+
+Dùng chung một kho thì test chạy riêng đúng, chạy cùng nhau lại sai, và sai mỗi lần một kiểu. Đó là loại lỗi tốn thời gian nhất.`,
       swift({ title: 'ShopTests.swift', skip: 'Swift Testing' })`
 import Testing
 import SwiftData
@@ -205,7 +213,8 @@ Chậm mà không biết vì sao thì dùng Instruments, mẫu **Data Persistenc
       apple('documentation/swiftdata/swiftdataerror', 'SwiftDataError', 'documentation/xcode/testing', 'Testing')] }],
   quiz: [
     { q: 'Vì sao mỗi test nên có kho riêng?', a: ['Để chạy chậm lại', 'Để test này không ảnh hưởng test kia', 'Vì Xcode đòi'], c: 1, w: 'Kho trong bộ nhớ tạo rất nhanh, không có lý do để dùng chung.' },
-    { q: 'Muốn biết app đang gửi câu truy vấn nào thì làm gì?', a: ['Đoán', 'Thêm «-com.apple.CoreData.SQLDebug 1»', 'Mở tệp bằng Word'], c: 1, w: 'Mọi câu truy vấn hiện ra trong console.' }]
+    { q: 'Muốn biết app đang gửi câu truy vấn nào thì làm gì?', a: ['Đoán', 'Thêm «-com.apple.CoreData.SQLDebug 1»', 'Mở tệp bằng Word'], c: 1, w: 'Mọi câu truy vấn hiện ra trong console.' },
+    { q: 'Bật SQLDebug, cuộn danh sách 50 dòng thì thấy 51 câu truy vấn. Nghĩa là gì?', a: ['Bình thường, mỗi dòng một câu', 'Mỗi dòng đang tự đọc thêm một quan hệ, nên nạp sẵn quan hệ đó', 'Kho bị hỏng'], c: 1, w: 'Một câu lấy danh sách, rồi mỗi dòng hỏi thêm một lần. Nạp sẵn bằng «relationshipKeyPathsForPrefetching» thì chỉ còn vài câu.' }]
 },
 {
   id: 'du-an', name: 'Ráp thành một app', sum: 'Sắp xếp dự án, một app nhỏ hoàn chỉnh, và đường đi từ Core Data.',
@@ -363,7 +372,8 @@ SwiftData chạy trên nền Core Data, nên không phải viết lại một l�
 - Có nút xoá hết dữ liệu nếu app giữ thông tin cá nhân.`] }],
   quiz: [
     { q: 'App SwiftUI nhỏ có nên bọc SwiftData trong lớp riêng?', a: ['Luôn luôn', 'Không cần, dùng «@Query» ngay trong View', 'Cấm dùng «@Query»'], c: 1, w: 'Khi có phần tính toán phức tạp thì mới tách phần đó ra.' },
-    { q: 'Chạy Core Data và SwiftData chung một tệp thì cần gì?', a: ['Hai tệp riêng', 'Tên trùng nhau và bật history tracking', 'iCloud'], c: 1, w: 'Thiếu history tracking thì SwiftData mở kho ở chế độ chỉ đọc.' }]
+    { q: 'Chạy Core Data và SwiftData chung một tệp thì cần gì?', a: ['Hai tệp riêng', 'Tên trùng nhau và bật history tracking', 'iCloud'], c: 1, w: 'Thiếu history tracking thì SwiftData mở kho ở chế độ chỉ đọc.' },
+    { q: 'Trước khi phát hành bản có đổi model, bước nào đáng làm nhất?', a: ['Xoá app rồi cài lại cho sạch', 'Mở tệp kho của các bản trước bằng bản mới', 'Đổi tên tệp kho'], c: 1, w: 'Đó đúng là chuyện sẽ xảy ra trên máy người dùng. Cài lại cho sạch thì chỉ giấu lỗi đi.' }]
 },
 {
   id: 'tra-cuu', name: 'Tra cứu', sum: 'Cú pháp hay dùng, giới hạn cần nhớ, và nguồn của Apple.',

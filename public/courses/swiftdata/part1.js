@@ -5,6 +5,8 @@ part('Nền tảng',
     { t: 'SwiftData trong một hình', s: 'Toàn cảnh', g: 'k', d: [`
 **SwiftData** là thư viện của Apple giúp app nhớ dữ liệu sau khi tắt. Bạn viết class như bình thường, nó lo phần ghi xuống đĩa và tìm lại. Khoá học xoay quanh năm thứ:
 
+Điểm khác với cách lưu tệp thông thường: bạn không bao giờ viết “ghi thứ này xuống đĩa”. Bạn chỉ **đổi object**, và nói lúc nào thì chốt.
+
 - «@Model»: một class lưu được.
 - «ModelContainer»: cái kho, giữ dữ liệu trên đĩa.
 - «ModelContext»: mặt quầy, nơi bạn thêm, sửa, xoá.
@@ -104,6 +106,8 @@ Bạn có thể tự ghi ra tệp. Nhưng rồi sẽ phải tự lo: tìm nhanh 
     { t: 'Bốn mảnh ghép', s: 'Bốn mảnh ghép', g: 'k', d: [`
 Mọi app dùng SwiftData đều đi theo một đường:
 
+Vì sao cần lớp ở giữa là context, sao không ghi thẳng xuống đĩa? Đĩa chậm hơn bộ nhớ rất nhiều, và một việc thường gồm vài thay đổi phải **cùng thành công hoặc cùng bỏ**: tạo phiếu thuê **và** bớt một cuốn trong kho. Gom ở context rồi ghi một lần thì được cả hai.
+
 - **Model** mô tả một món dữ liệu trông thế nào.
 - **Container** giữ kho trên đĩa. Mỗi app thường chỉ có một.
 - **Context** là nơi làm việc trong bộ nhớ. Thêm, sửa, xoá đều ở đây, rồi «save()» đẩy xuống kho.
@@ -117,6 +121,8 @@ Mọi app dùng SwiftData đều đi theo một đường:
         { name: '4. Lên màn hình', s: { at: 3 }, n: '«@Query» thấy có cuốn mới và vẽ lại danh sách.' }] }] },
     { t: 'Khi nào dùng thứ khác', s: 'Chọn cách lưu', g: 'q', d: [`
 SwiftData hợp với **nhiều món cùng loại, cần tìm, lọc và sửa**: ghi chú, đơn hàng, bài tập, công thức nấu ăn. Có thứ khác hợp hơn cho việc nhỏ hoặc việc đặc biệt.
+
+Hỏi nhanh: bạn có bao giờ muốn viết “lấy những cái mà…” không? Có thì cần cơ sở dữ liệu. Nếu lúc nào cũng đọc hết và ghi hết thì một tệp là đủ.
 
 Trả lời vài câu bên cạnh cho dữ liệu của bạn.`,
       apple('documentation/swiftdata', 'SwiftData', 'videos/play/wwdc2026/275/', 'WWDC26: Add persistence with SwiftData')],
@@ -133,7 +139,8 @@ Trả lời vài câu bên cạnh cho dữ liệu của bạn.`,
   quiz: [
     { q: 'Vì sao danh sách trong «@State» mất khi tắt app?', a: ['SwiftUI tự xoá', 'Nó chỉ nằm trong bộ nhớ', 'iOS không cho lưu'], c: 1, w: 'Bộ nhớ của app bị thu hồi khi app tắt.' },
     { q: 'Mảnh nào giữ dữ liệu trên đĩa?', a: ['«ModelContext»', '«ModelContainer»', '«@Query»'], c: 1, w: 'Context chỉ là nơi làm việc trong bộ nhớ, container mới quản lý kho.' },
-    { q: 'Token đăng nhập nên để ở đâu?', a: ['SwiftData', 'UserDefaults', 'Keychain'], c: 2, w: 'Keychain được mã hoá riêng cho thứ bí mật.' }]
+    { q: 'Token đăng nhập nên để ở đâu?', a: ['SwiftData', 'UserDefaults', 'Keychain'], c: 2, w: 'Keychain được mã hoá riêng cho thứ bí mật.' },
+    { q: 'App nhật ký có 2.000 bài, cần tìm theo chữ và lọc theo tháng. Lưu cả mảng vào một tệp JSON thì vướng gì?', a: ['JSON không lưu được ngày tháng', 'Mỗi lần sửa một bài phải ghi lại cả tệp, và tìm thì phải đọc hết lên', 'Tệp JSON bị giới hạn 1.000 mục'], c: 1, w: 'Ít mục thì không sao. Càng nhiều mục, việc đọc hết và ghi hết càng chậm.' }]
 },
 {
   id: 'model', name: '@Model', sum: 'Biến một class thành thứ lưu được, và thuộc tính nào được lưu.',
@@ -156,13 +163,17 @@ Ba điều bắt buộc:
 
 - Phải là **class**. Struct bị chép ra mỗi nơi một bản, nên không có “cuốn gốc” nào để theo dõi.
 - Phải tự viết «init» nếu có thuộc tính chưa có giá trị.
-- Thuộc tính được lưu phải là «var», vì SwiftData cần gán lại nó khi đọc từ đĩa lên.`,
+- Thuộc tính được lưu phải là «var», vì SwiftData cần gán lại nó khi đọc từ đĩa lên.
+
+Vì sao lại cần “cuốn gốc”? Khi bạn viết «comic.price = 7», SwiftData phải biết **đúng dòng nào** trong kho cần sửa. Với struct, thứ bạn vừa sửa chỉ là một bản sao, chẳng còn dính gì tới dòng đó.`,
       swift({ title: 'Struct thì không được', bad: 'cannot be applied to struct type' })`
 @Model
 struct Comic {
     var title: String
 }`] },
     { t: 'Thuộc tính nào được lưu', s: 'Lưu gì, bỏ gì', g: 'c', d: [`
+Không phải thứ gì trong class cũng đáng ghi xuống đĩa. Ô này đang được chọn hay không thì tắt app là hết ý nghĩa. Tổng tiền thì tính lại lúc nào cũng được.
+
 Mặc định mọi **stored property** đều được lưu. Có hai thứ không:
 
 - **Computed property**: tính lại lúc cần nên không có gì để lưu.
@@ -196,6 +207,8 @@ print(again.title, again.views, again.isOut)`],
         { code: '@Transient var isSelected = false', yes: false, why: '«@Transient» nghĩa là chỉ sống trong bộ nhớ.' },
         { code: 'var stock = 1', yes: true, why: 'Có giá trị mặc định vẫn là stored property.' }] }] },
     { t: 'Macro làm gì giúp bạn', s: 'Bên trong macro', g: 'c', d: [`
+Bạn viết «comic.price = 7» như gán một biến bình thường, vậy mà màn hình đổi và kho cũng biết để ghi. Ai báo cho chúng?
+
 «@Model» là một macro: lúc biên dịch nó viết thêm code vào class của bạn. Bấm chuột phải vào «@Model» trong Xcode rồi chọn **Expand Macro** để xem. Nhờ phần đó mà:
 
 - Mỗi lần đọc, ghi thuộc tính đều đi qua SwiftData, nên nó biết bạn vừa sửa gì.
@@ -218,13 +231,16 @@ print("sau:", kind(comic))`, `
   quiz: [
     { q: 'Vì sao «@Model» đòi class?', a: ['Class chạy nhanh hơn', 'Cần một bản gốc duy nhất để theo dõi thay đổi', 'Struct không có init'], c: 1, w: 'Mọi nơi cùng cầm một object thì sửa ở đâu cũng thấy, và SwiftData biết object nào vừa đổi.' },
     { q: '«@Transient var isOpen = false» thì sao?', a: ['Lưu cùng model', 'Không lưu, đọc lên lại là «false»', 'Lỗi biên dịch'], c: 1, w: 'Nó chỉ sống trong bộ nhớ, đọc từ đĩa lên thì về giá trị mặc định.' },
-    { q: 'Khi nào «persistentModelID» không còn là mã tạm?', a: ['Ngay khi init', 'Khi «insert»', 'Sau khi «save» thành công'], c: 2, w: 'Mã chính thức do kho cấp lúc ghi xuống.' }]
+    { q: 'Khi nào «persistentModelID» không còn là mã tạm?', a: ['Ngay khi init', 'Khi «insert»', 'Sau khi «save» thành công'], c: 2, w: 'Mã chính thức do kho cấp lúc ghi xuống.' },
+    { q: 'Thêm «didSet { print("đổi giá") }» vào một thuộc tính của «@Model» rồi đợi nó chạy. Vì sao không nên trông vào nó?', a: ['«print» không chạy trong class', 'Macro đã viết lại thuộc tính đó, nên «didSet» có thể không chạy như mong đợi', '«didSet» chỉ dùng cho struct'], c: 1, w: 'Cần phản ứng thì viết hẳn một method đổi giá, hoặc theo dõi như ở chương 22.' }]
 },
 {
   id: 'container', name: 'ModelContainer', sum: 'Cái kho giữ dữ liệu: nằm ở đâu, tạo thế nào, và cắm vào app.',
   steps: [
     { t: 'Container giữ kho', s: 'Cái kho', g: 'k', d: [`
 **ModelContainer** cần biết hai thứ: lưu những model nào (**schema**) và lưu ở đâu (**ModelConfiguration**).
+
+Tạo container là việc nặng: mở tệp, so cấu trúc, có khi phải chuyển đổi dữ liệu cũ. Vì vậy cả app chỉ tạo **một lần** rồi dùng chung. Context thì ngược lại, nhẹ, cần bao nhiêu tạo bấy nhiêu.
 
 Đoạn dưới mở kho hai lần, như app được tắt rồi mở lại. Lần sau vẫn thấy cuốn truyện vì nó nằm trong một tệp.`],
       v: ['trace', { title: 'Mở kho hai lần', code: swift({ run: 'Lần 1: 1\nLần 2: Conan' })`
@@ -261,6 +277,8 @@ let place = ModelConfiguration()
 print(place.url.lastPathComponent)`, `
 Bên cạnh «default.store» còn có «-wal» và «-shm». Đó là phần nháp của SQLite, cơ sở dữ liệu mà SwiftData dùng bên dưới. Ba tệp đi cùng nhau, đừng chép hay xoá riêng một tệp.`] },
     { t: 'Cắm kho vào app', s: '.modelContainer', g: 'm', d: [`
+Mọi màn hình cần cùng nhìn vào một kho. Truyền container qua từng View thì rối, nên SwiftUI đặt nó vào environment: gắn một lần ở ngoài, bên trong ai cần thì lấy.
+
 Trong app SwiftUI, gắn «.modelContainer(for:)» vào «WindowGroup». Mọi màn hình bên trong đều dùng chung kho này.`,
       swift({ title: 'Tệp có @main', lib: 1 })`
 @main
@@ -309,7 +327,8 @@ Lỗi hay gặp nhất ở đây là **đổi model mà không chuyển đổi �
   quiz: [
     { q: 'Viết test thì nên dùng cấu hình nào?', a: ['«allowsSave: false»', '«isStoredInMemoryOnly: true»', '«ModelConfiguration()»'], c: 1, w: 'Mỗi test có một kho mới tinh trong bộ nhớ, không đụng tới dữ liệu thật.' },
     { q: '«.modelContainer(for:)» nên gắn ở đâu?', a: ['Ở từng màn hình', 'Ở «WindowGroup»', 'Ở từng nút'], c: 1, w: 'Gắn một lần ở gốc để mọi màn hình dùng chung một kho.' },
-    { q: 'Tệp «default.store-wal» là gì?', a: ['Bản sao lưu, xoá được', 'Phần ghi nháp của SQLite, đi cùng tệp chính', 'Tệp rác'], c: 1, w: 'Dữ liệu mới có thể còn nằm ở đó, xoá đi là mất.' }]
+    { q: 'Tệp «default.store-wal» là gì?', a: ['Bản sao lưu, xoá được', 'Phần ghi nháp của SQLite, đi cùng tệp chính', 'Tệp rác'], c: 1, w: 'Dữ liệu mới có thể còn nằm ở đó, xoá đi là mất.' },
+    { q: 'Trong mỗi màn hình đều viết «try ModelContainer(for: Comic.self)» rồi dùng. Chuyện gì đáng lo?', a: ['Không sao, vì cùng một tệp', 'Mở tệp nhiều lần, và mỗi màn một context riêng: thứ chưa lưu ở màn này thì màn kia không thấy', 'Lỗi biên dịch'], c: 1, w: 'Một container cho cả app, gắn ở «WindowGroup». Các màn hình dùng chung context chính của nó.' }]
 },
 {
   id: 'context', name: 'ModelContext', sum: 'Thêm, sửa, xoá, và lúc nào thì thay đổi thật sự xuống đĩa.',
@@ -320,12 +339,16 @@ Lỗi hay gặp nhất ở đây là **đổi model mà không chuyển đổi �
 - «hasChanges»: còn gì chưa lưu không.
 - «rollback()»: bỏ hết những gì chưa lưu.
 
+«save()» là **tất cả hoặc không gì cả**. Trong mười thay đổi có một cái không hợp lệ thì cả mười không xuống đĩa. Nhờ vậy kho không bao giờ ở trạng thái làm dở.
+
 Bấm thử các nút, rồi tắt app khi còn thay đổi chưa lưu xem mất gì.
 
 ~ Cả buổi bày truyện ra mặt quầy, xếp lại, gạch bỏ. Cuối buổi mới cất vào kho và ghi sổ.`],
       v: ['desk', { title: 'Thử làm chủ tiệm', ops: ['add', 'edit', 'del', 'save', 'undo', 'quit'] }] },
     { t: 'Không có hàm update', s: 'Sửa là gán', g: 'c', d: [`
 Sửa một model đang nằm trong context thì chỉ cần **gán giá trị mới**. Context tự ghi nhận.
+
+Đây là chỗ khác hẳn khi viết SQL bằng tay. Bạn không nói “cập nhật dòng số 5”, bạn chỉ sửa object, còn context tự biết dòng nào vừa đổi và đổi cột nào.
 
 Hai context trên cùng một kho giống hai người đứng hai quầy. Thay đổi của người này chỉ hiện ra với người kia **sau khi lưu**.`],
       v: ['trace', { title: 'Hai quầy, một kho', code: swift({ run: 'true\nquầy B thấy: 5\nquầy B thấy: 7' })`
@@ -371,6 +394,8 @@ try context.delete(
 try context.save()
 print(try left(context))`, `
 «delete(model:where:)» xoá thẳng theo điều kiện, không cần đọc từng object lên. Cẩn thận: bỏ «where» là xoá sạch.
+
+Vì xoá thẳng dưới kho nên nó nhanh, nhưng cũng không đi qua từng object đang cầm trên tay. Xoá vài món đang hiện trên màn hình thì dùng «delete» thường.
 
 ! Xoá xong đừng dùng tiếp object đó. Đặt biến giữ nó về «nil», nhất là khi màn hình chi tiết còn đang mở.`] },
     { t: 'Autosave và khi nào tự gọi save', s: 'Autosave', g: 'c', d: [`

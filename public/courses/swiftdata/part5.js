@@ -27,7 +27,9 @@ Nếu dùng model đó ở đây, hai nơi cùng đọc và ghi một object: ap
     { t: 'Actor có context riêng', s: '@ModelActor', g: 'm', d: [`
 Thêm **@ModelActor** trước một actor là nó có sẵn «modelContext» của riêng mình và một «init(modelContainer:)».
 
-**Container** thì truyền đi thoải mái giữa các actor. Context thì không.`,
+**Container** thì truyền đi thoải mái giữa các actor. Context thì không.
+
+~ Mỗi nhân viên một mặt quầy riêng, cùng nối vào một nhà kho. Không ai thò tay sang quầy người khác, chỉ gặp nhau qua kho.`,
       swift({ run: 'đã nhập 3\nmàn hình thấy 3' })`
 @ModelActor
 actor Warehouse {
@@ -161,7 +163,9 @@ Nhập 50.000 dòng rồi mới «save()» một lần thì có ba cái hại:
         { name: 'Một save cuối', s: { m: 5000, t: 1 }, n: 'Ghi một lần nhưng giữ 5.000 object, lỗi là mất hết.' },
         { name: 'Lô 500', s: { m: 500, t: 10 }, n: 'Ghi 10 lần, không bao giờ giữ quá 500 object. Lỗi thì chỉ mất một lô.' }] }] },
     { t: 'Mỗi lô một context', s: 'Chia lô', g: 'm', d: [`
-Dùng một context mới cho từng lô. Xong lô thì context biến mất, kéo theo mọi object nó giữ.`],
+Dùng một context mới cho từng lô. Xong lô thì context biến mất, kéo theo mọi object nó giữ.
+
+Lô bao nhiêu là vừa? Vài trăm tới vài nghìn, tuỳ mỗi món nặng nhẹ. Đo trên máy thật, và nhớ rằng lô lớn hơn thì khi lỗi cũng mất nhiều hơn.`],
       v: ['trace', { title: 'Nhập theo lô', code: swift({ run: 'xong 2\nxong 4\nxong 5\ntrong kho: 5' })`
 actor Importer {
     let container: ModelContainer
@@ -227,13 +231,17 @@ Tệp JSON đọc từ mạng thì giải mã thành struct trước (như «Row
   quiz: [
     { q: 'Vì sao mỗi lô dùng một context mới?', a: ['Để ghi song song', 'Để object của lô cũ được giải phóng', 'SwiftData bắt buộc'], c: 1, w: 'Context mất đi thì những object nó giữ cũng đi theo.' },
     { q: 'Nhập giữa chừng bị huỷ, các lô trước thì sao?', a: ['Mất hết', 'Đã nằm trong kho', 'Bị khoá'], c: 1, w: 'Mỗi lô đã «save()» riêng.' },
-    { q: 'Hai context cùng «save()» một lúc thì sao?', a: ['Ghi song song', 'Lần lượt, một bên chờ', 'Hỏng tệp'], c: 1, w: 'SQLite cho nhiều bên đọc nhưng chỉ một bên ghi.' }]
+    { q: 'Hai context cùng «save()» một lúc thì sao?', a: ['Ghi song song', 'Lần lượt, một bên chờ', 'Hỏng tệp'], c: 1, w: 'SQLite cho nhiều bên đọc nhưng chỉ một bên ghi.' },
+    { q: 'Khách bấm Huỷ khi đang nhập tới lô thứ 7. Vì sao app vẫn chạy thêm một chút rồi mới dừng?', a: ['Vì «Task» không huỷ được', 'Vì code chỉ hỏi “có ai huỷ không” ở đầu mỗi lô, nên lô đang làm vẫn làm cho xong', 'Vì SQLite bị khoá'], c: 1, w: 'Đó là chủ ý: dừng ở ranh giới giữa hai lô thì kho không bao giờ có lô làm dở.' },
+    { q: 'Nhập 10.000 dòng từ server, vài cuốn khách đã tự ghi chú. Dùng «.unique» rồi «insert» hết. Rủi ro gì?', a: ['Không có', 'Món mới ghi đè cả món cũ, ghi chú của khách có thể mất', 'Bị trùng dữ liệu'], c: 1, w: 'Ghi đè tính trên cả món. Cần giữ phần của khách thì tìm món cũ rồi chỉ sửa những cột đến từ server.' }]
 },
 {
   id: 'doi-cau-truc', name: 'Đổi cấu trúc dữ liệu', sum: 'Thêm, xoá, đổi tên thuộc tính khi người dùng đã có dữ liệu.',
   steps: [
     { t: 'Kho cũ, model mới', s: 'Kho cũ, model mới', g: 'k', d: [`
 Bản 1 của app đã ghi dữ liệu theo model cũ. Bản 2 đổi model. Lần đầu mở bản 2, SwiftData phải **chuyển đổi** (migration) kho cũ sang hình dạng mới.
+
+Đây là chỗ khác nhất giữa app có lưu dữ liệu và app không lưu. Code sai thì ra bản sửa. Dữ liệu của người dùng mà hỏng thì **không bản cập nhật nào cứu được**.
 
 Nhiều thay đổi nó tự làm được, gọi là **lightweight migration**:
 
@@ -374,7 +382,8 @@ Trên máy bạn thường không thấy lỗi này, vì bạn hay xoá app cài
   quiz: [
     { q: 'Thêm «var rating: Int» vào model đã phát hành thì sao?', a: ['Tự điền 0', 'Mở kho thất bại', 'Món cũ bị xoá'], c: 1, w: 'Hãy viết «var rating: Int = 0» hoặc «Int?».' },
     { q: 'Đổi tên thuộc tính mà quên «originalName»?', a: ['Báo lỗi biên dịch', 'Dữ liệu cột cũ mất trong im lặng', 'Vẫn giữ được'], c: 1, w: 'SwiftData hiểu là bỏ một cột và thêm cột khác.' },
-    { q: 'Vì sao lỗi chuyển đổi hay lọt tới người dùng?', a: ['Vì iOS khác nhau', 'Vì lúc phát triển hay cài app mới tinh, không có kho cũ', 'Vì thiếu mạng'], c: 1, w: 'Hãy giữ kho của từng bản để thử.' }]
+    { q: 'Vì sao lỗi chuyển đổi hay lọt tới người dùng?', a: ['Vì iOS khác nhau', 'Vì lúc phát triển hay cài app mới tinh, không có kho cũ', 'Vì thiếu mạng'], c: 1, w: 'Hãy giữ kho của từng bản để thử.' },
+    { q: 'App chạy tốt trên máy bạn, vừa lên App Store thì nhiều người mở không lên. Bản này có thêm một thuộc tính. Nghi gì trước?', a: ['Máy chủ của Apple', 'Thuộc tính mới không optional và không có mặc định, kho cũ không chuyển được', 'Người dùng hết dung lượng'], c: 1, w: 'Máy bạn hay cài mới nên không có kho cũ. Người dùng thì ai cũng có.' }]
 },
 {
   id: 'tu-chuyen-doi', name: 'Kế hoạch chuyển đổi', sum: 'Đánh số phiên bản cho cấu trúc và tự viết bước chuyển khó.',
@@ -386,7 +395,9 @@ Khi thay đổi không tự làm được, bạn cần kể cho SwiftData **lị
 - **SchemaMigrationPlan**: danh sách phiên bản và cách đi từ bản này sang bản kế.
 - **MigrationStage**: một bước, «.lightweight» hoặc «.custom».
 
-Người dùng bỏ qua vài bản cập nhật cũng không sao. SwiftData đi lần lượt từng bước.`],
+Người dùng bỏ qua vài bản cập nhật cũng không sao. SwiftData đi lần lượt từng bước.
+
+~ Chuyển sổ cũ sang sổ mới theo từng đời: từ mẫu năm 1 sang mẫu năm 2, rồi sang năm 3. Không ai phải nghĩ cách nhảy cóc.`],
       v: ['tabs', { title: 'Người dùng đang ở bản nào?', tabs: [
         { name: 'Từ bản 1', s: { at: 0 }, n: 'Chạy cả hai bước: 1 → 2 rồi 2 → 3.' },
         { name: 'Từ bản 2', s: { at: 1 }, n: 'Chỉ chạy bước 2 → 3.' },
@@ -506,12 +517,15 @@ Nên bắt đầu có «V1» **ngay từ bản phát hành đầu tiên**. Sau n
   quiz: [
     { q: 'Dọn món trùng trước khi thêm «.unique» thì viết ở đâu?', a: ['«didMigrate»', '«willMigrate»', '«init» của model'], c: 1, w: 'Phải dọn trước khi kho áp dụng luật mới.' },
     { q: 'Người dùng nhảy từ bản 1 lên bản 3 thì sao?', a: ['Hỏng', 'Chạy lần lượt 1 → 2 → 3', 'Phải cài lại'], c: 1, w: 'Vì vậy kế hoạch phải giữ đủ mọi bản đã phát hành.' },
-    { q: 'Có nên sửa «V1» sau khi đã phát hành?', a: ['Có, cho gọn', 'Không bao giờ'], c: 1, w: 'Nó là ảnh chụp kho mà người dùng đang có.' }]
+    { q: 'Có nên sửa «V1» sau khi đã phát hành?', a: ['Có, cho gọn', 'Không bao giờ'], c: 1, w: 'Nó là ảnh chụp kho mà người dùng đang có.' },
+    { q: 'Bản mới có cột «searchName» tính từ «title». Điền giá trị ở đâu?', a: ['«willMigrate»', '«didMigrate»', 'Trong «body» của màn hình'], c: 1, w: 'Cột mới chỉ tồn tại sau khi chuyển xong. «willMigrate» còn đang thấy model cũ.' }]
 },
 {
   id: 'lich-su', name: 'Lịch sử thay đổi', sum: 'Hỏi kho: từ lần trước tới giờ, ai đã đổi những gì.',
   steps: [
     { t: 'Cuốn nhật ký của kho', s: 'Nhật ký', g: 'k', d: [`
+Kho cho biết **hiện giờ** có gì. Nó không nói **vừa rồi** có gì đổi, và do ai. Muốn biết mà không có nhật ký thì chỉ còn cách so từng món với bản chép từ lần trước.
+
 **Từ iOS 18**, mỗi lần «save()» kho ghi một **transaction** vào nhật ký: ai lưu, lúc nào, thêm, sửa, xoá những gì.
 
 Cần nó khi có người khác cũng ghi vào kho:
@@ -608,7 +622,8 @@ Nhật ký dài ra mãi. Mọi bên đọc xong rồi thì xoá phần cũ bằn
   quiz: [
     { q: 'Token để làm gì?', a: ['Đăng nhập', 'Đánh dấu đã đọc tới đâu trong nhật ký', 'Mã hoá kho'], c: 1, w: 'Lần sau chỉ hỏi những gì sau token đó.' },
     { q: 'Muốn biết tên cuốn vừa bị xoá thì cần gì?', a: ['Không thể', '«.preserveValueOnDeletion» trên «title»', '«.unique»'], c: 1, w: 'Giá trị được giữ lại trong «tombstone».' },
-    { q: 'App bị mất token thì xử lý sao?', a: ['Dừng app', 'Đọc lại toàn bộ rồi nhớ token mới', 'Bỏ qua'], c: 1, w: 'Token hết hạn cũng xử lý như vậy.' }]
+    { q: 'App bị mất token thì xử lý sao?', a: ['Dừng app', 'Đọc lại toàn bộ rồi nhớ token mới', 'Bỏ qua'], c: 1, w: 'Token hết hạn cũng xử lý như vậy.' },
+    { q: 'Đồng bộ với server riêng: mỗi lần mở app gửi lên những gì mới đổi. Cách nào gọn nhất?', a: ['Gửi hết kho mỗi lần', 'Thêm cờ «isDirty» vào từng model và nhớ bật nó ở mọi chỗ sửa', 'Lưu token, đọc nhật ký từ token đó'], c: 2, w: 'Cờ thì có ngày quên bật, và món đã xoá thì chẳng còn chỗ để gắn cờ. Nhật ký ghi lại cả ba loại.' }]
 },
 {
   id: 'theo-doi', name: 'Theo dõi ngoài View', sum: 'Phản ứng với thay đổi ở chỗ không có SwiftUI, bằng hai thứ mới của iOS 27.',
@@ -662,6 +677,8 @@ final class Stats {
     { t: 'HistoryObserver: ai vừa ghi', s: 'HistoryObserver', g: 'm', d: [`
 «HistoryObserver» không giữ dữ liệu. Nó chỉ **rung chuông**: «eventCounter» tăng khi nhật ký có trang mới. Nghe chuông rồi thì đọc nhật ký như chương 21.
 
+Chọn cái nào? Cần **danh sách mới nhất** thì «ResultsObserver». Cần biết **cụ thể đã đổi gì**, để gửi đi hay ghi lại, thì «HistoryObserver» cùng với nhật ký.
+
 Lọc được theo người ghi («authors») để không tự phản ứng với chính mình. Chạy thử trên macOS 27 thì lần reo đầu tiên có thể do người khác ghi, nên khi đọc nhật ký vẫn lọc theo «author».`,
       swift({ run: 'có tin mới: true' })`
 let container = try ModelContainer(
@@ -685,5 +702,6 @@ print("có tin mới:", observer.eventCounter > before)`,
   quiz: [
     { q: 'Cần danh sách luôn mới trong một class không phải View, trên iOS 27?', a: ['«@Query»', '«ResultsObserver»', '«Timer» gọi «fetch»'], c: 1, w: 'Nó làm việc của «@Query» nhưng ở bất cứ đâu.' },
     { q: 'Bỏ mất token của «withContinuousObservation» thì sao?', a: ['Vẫn chạy', 'Ngừng theo dõi', 'App dừng'], c: 1, w: 'Phải giữ nó trong một thuộc tính.' },
-    { q: '«HistoryObserver» cho bạn biết gì?', a: ['Món nào vừa đổi', 'Chỉ là có thay đổi mới, bạn tự đọc nhật ký', 'Toàn bộ dữ liệu'], c: 1, w: 'Nó là cái chuông, không phải nội dung.' }]
+    { q: '«HistoryObserver» cho bạn biết gì?', a: ['Món nào vừa đổi', 'Chỉ là có thay đổi mới, bạn tự đọc nhật ký', 'Toàn bộ dữ liệu'], c: 1, w: 'Nó là cái chuông, không phải nội dung.' },
+    { q: '«observer.results» không đổi dù vừa «context.insert(...)». Vì sao?', a: ['Nó chỉ thấy dữ liệu đã lưu, cần «save()»', 'Phải tạo observer mới', 'Vì thiếu «@Query»'], c: 0, w: 'Khác với «@Query» cùng context: ở đây phải lưu xong thì kết quả mới có món mới.' }]
 });
