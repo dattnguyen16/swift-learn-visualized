@@ -3,8 +3,8 @@ const deBai = (now, o) => ui({ title: 'Đề bài', shot: 0, now, ...o }), loiGi
 /* I. Nền tảng */
 Object.assign(EX, {
 'view': [
-  ex('Thẻ rạp phim', EASY, `Viết «ContentView» hiện ba dòng: tên rạp, địa chỉ, giờ mở cửa. Dòng cuối tách ra một View riêng tên «OpenHours» nhận «hours».`,
-    '«OpenHours» là một struct có «let hours: String» và «body».', 'View con nhận dữ liệu qua «init» tự có của struct, y như mọi struct khác.',
+  ex('Thẻ rạp phim', EASY, `Viết «ContentView» hiện ba dòng: tên rạp, địa chỉ và giờ mở cửa. Dòng cuối tách ra một View riêng tên «OpenHours», nhận vào «hours».`,
+    '«OpenHours» là một struct có «let hours: String» và «body».', 'View con nhận dữ liệu qua «init» có sẵn của struct, y như mọi struct khác.',
     deBai('Chỉ có tên rạp.')`
 struct ContentView: View {
     var body: some View {
@@ -28,8 +28,8 @@ struct ContentView: View {
     }
 }`)],
 'modifier': [
-  ex('Nhãn hai viền', EASY, `Làm nhãn “IMAX” có nền tím sát chữ (đệm 10), rồi một viền vàng dày 6 bao ngoài.`,
-    'Viền vàng cũng chỉ là: đệm thêm 6 rồi tô nền vàng.', 'Mỗi «.background» trải ra sau **mọi thứ đứng trước nó**, nên thứ tự đệm, nền, đệm, nền cho hai lớp.',
+  ex('Nhãn hai viền', EASY, `Làm nhãn “IMAX” có nền tím cách chữ 10, rồi thêm một viền vàng dày 6 bao bên ngoài.`,
+    'Viền vàng thật ra cũng chỉ là thêm khoảng đệm 6 rồi tô nền vàng.', 'Mỗi «.background» trải ra sau **mọi thứ đứng trước nó**, nên thứ tự đệm, nền, đệm, nền sẽ cho hai lớp.',
     deBai('Chữ trần.')`
 struct ContentView: View {
     var body: some View {
@@ -47,8 +47,8 @@ struct ContentView: View {
             .background(.yellow)
     }
 }`),
-  ex('Sửa cho đúng ý', MID, `Người viết muốn **cả nút** mờ đi khi hết vé, kể cả nền. Hiện chỉ chữ mờ. Sửa bằng cách đổi chỗ, không thêm dòng nào.`,
-    '«.opacity» đang bọc những gì?', '«.opacity» chỉ làm mờ phần đứng trước nó. Đưa xuống cuối thì nó bọc cả nền.',
+  ex('Sửa cho đúng ý', MID, `Người viết muốn **cả nút** mờ đi khi hết vé, kể cả phần nền, nhưng hiện giờ chỉ chữ bị mờ. Hãy sửa bằng cách đổi chỗ, không thêm dòng nào.`,
+    '«.opacity» đang bọc những gì?', '«.opacity» chỉ làm mờ những gì đứng trước nó, nên đưa xuống cuối thì nó bọc luôn cả nền.',
     deBai('Chữ mờ, nền vẫn đậm.')`
 struct ContentView: View {
     let soldOut = true
@@ -69,8 +69,8 @@ struct ContentView: View {
     }
 }`)],
 'bo-cuc': [
-  ex('Dòng hoá đơn', EASY, `Xếp “Bắp rang” ở mép trái và “45.000đ” ở mép phải, cùng một dòng, cách mép màn hình một khoảng.`,
-    'Thứ gì lấy hết chỗ trống ở giữa?', '«Spacer» lấy phần thừa nên «HStack» rộng hết màn hình, hai chữ dạt về hai mép.',
+  ex('Dòng hoá đơn', EASY, `Xếp “Bắp rang” ở mép trái và “45.000đ” ở mép phải trên cùng một dòng, cách mép màn hình một khoảng.`,
+    'View nào sẽ lấy hết chỗ trống ở giữa?', '«Spacer» lấy hết phần thừa, nên «HStack» rộng ra cả màn hình và hai dòng chữ dạt về hai mép.',
     deBai('Hai chữ xếp dọc giữa màn hình.')`
 struct ContentView: View {
     var body: some View {
@@ -90,8 +90,8 @@ struct ContentView: View {
         .padding()
     }
 }`),
-  ex('Thẻ phim', MID, `Dựng thẻ: áp phích rộng 80 bên trái, bên phải là tên phim, thể loại, số phút xếp dọc và **thẳng mép trên** với áp phích.`,
-    'Có hai kiểu căn: của «HStack» và của «VStack».', '«HStack(alignment: .top)» căn trên dưới giữa áp phích và cột chữ. «VStack(alignment: .leading)» căn trái phải trong cột chữ.',
+  ex('Thẻ phim', MID, `Dựng một thẻ phim: áp phích rộng 80 ở bên trái, còn bên phải là tên phim, thể loại, số phút xếp dọc và **thẳng mép trên** với áp phích.`,
+    'Bạn cần hai kiểu căn, một của «HStack» và một của «VStack».', '«HStack(alignment: .top)» căn trên dưới giữa áp phích và cột chữ, còn «VStack(alignment: .leading)» căn trái phải bên trong cột chữ.',
     deBai('Chỉ có áp phích.')`
 struct ContentView: View {
     let movie = Movie.all[0]
@@ -115,8 +115,8 @@ struct ContentView: View {
     }
 }`)],
 'khung': [
-  ex('Nút dài hết màn', EASY, `Làm “Đặt vé” có nền cam bo góc 12, kéo dài hai mép màn hình, cách mép 16.`,
-    'Phải giãn khung **trước** khi tô nền.', 'Nền phủ những gì đứng trước nó. «.frame(maxWidth: .infinity)» trước thì nền mới dài theo.',
+  ex('Nút dài hết màn', EASY, `Làm nút “Đặt vé” có nền cam bo góc 12, kéo dài hết màn hình và cách mỗi mép 16.`,
+    'Bạn phải giãn khung **trước** khi tô nền.', 'Nền phủ những gì đứng trước nó, nên phải có «.frame(maxWidth: .infinity)» trước thì nền mới dài theo.',
     deBai('Nền chỉ ôm sát chữ.')`
 struct ContentView: View {
     var body: some View {
@@ -134,8 +134,8 @@ struct ContentView: View {
             .padding(.horizontal, 16)
     }
 }`),
-  ex('Dải “Hết vé”', MID, `Phủ lên áp phích một dải đen mờ ở **đáy**, dài hết bề ngang áp phích, chữ trắng “Hết vé”. Áp phích không được to ra.`,
-    'Dùng «.overlay(alignment: .bottom)».', 'Overlay được đề nghị đúng kích thước của áp phích, nên «maxWidth: .infinity» bên trong chỉ rộng tới mép áp phích.',
+  ex('Dải “Hết vé”', MID, `Phủ một dải đen mờ lên **đáy** áp phích, dài hết bề ngang, có chữ trắng “Hết vé”. Áp phích không được to ra.`,
+    'Dùng «.overlay(alignment: .bottom)».', 'Overlay được đề nghị đúng kích thước của áp phích, nên «maxWidth: .infinity» ở bên trong chỉ rộng tới mép áp phích.',
     deBai('Áp phích trơn.')`
 struct ContentView: View {
     var body: some View {
@@ -158,8 +158,8 @@ struct ContentView: View {
     }
 }`)],
 'chu-anh': [
-  ex('Nút xoá rõ nghĩa', EASY, `Đổi «Text» có «.onTapGesture» thành một nút thật: nhãn “Xoá vé”, biểu tượng «trash», báo cho hệ thống biết đây là việc xoá.`,
-    '«Button» có tham số «systemImage» và «role».', 'Với «role: .destructive», hệ thống tự tô đỏ, và VoiceOver biết đây là nút.',
+  ex('Nút xoá rõ nghĩa', EASY, `Đổi «Text» có «.onTapGesture» thành một nút thật, có nhãn “Xoá vé”, biểu tượng «trash», và báo cho hệ thống biết đây là việc xoá.`,
+    '«Button» có tham số «systemImage» và «role».', 'Với «role: .destructive», hệ thống tự tô đỏ, và VoiceOver cũng biết đây là một nút.',
     deBai('Bấm được nhưng không có hiệu ứng nhấn.')`
 struct ContentView: View {
     var body: some View {
@@ -178,8 +178,8 @@ struct ContentView: View {
 }`)],
 /* II. Dữ liệu */
 'state': [
-  ex('Bộ đếm ghế', EASY, `Sửa để bấm “Thêm ghế” thì số tăng, và không vượt quá 8.`,
-    'Lỗi báo rằng «self» không sửa được. Ai phải giữ giá trị này?', '«@State» đưa giá trị ra kho của SwiftUI, nên sửa được và màn hình đổi theo. «.disabled» khoá nút khi đủ 8.',
+  ex('Bộ đếm ghế', EASY, `Sửa để mỗi lần bấm “Thêm ghế” thì số tăng lên, nhưng không vượt quá 8.`,
+    'Lỗi báo rằng «self» không sửa được. Vậy ai phải giữ giá trị này?', '«@State» đưa giá trị ra kho của SwiftUI, nên bạn sửa được và màn hình đổi theo. «.disabled» khoá nút khi đã đủ 8.',
     deBai(undefined, { bad: 'mutating operator' })`
 struct ContentView: View {
     var seats = 1
@@ -200,8 +200,8 @@ struct ContentView: View {
         }
     }
 }`),
-  ex('Bỏ state thừa', MID, `Bấm nhanh thì tổng tiền có lúc sai, vì có hai state cùng nói một chuyện. Viết lại chỉ còn **một** «@State».`,
-    'Tổng tiền tính ra được từ đâu?', 'Tổng là computed property, nên không bao giờ lệch với số vé.',
+  ex('Bỏ state thừa', MID, `Khi bấm nhanh, tổng tiền có lúc sai vì có hai state cùng nói về một chuyện. Viết lại để chỉ còn **một** «@State».`,
+    'Tổng tiền tính được từ đâu?', 'Tổng giờ là computed property nên không bao giờ lệch với số vé.',
     deBai('Nút “Bớt” quên trừ tiền nên tổng sai.')`
 struct ContentView: View {
     @State private var tickets = 1
@@ -227,8 +227,8 @@ struct ContentView: View {
     }
 }`)],
 'binding': [
-  ex('Bộ chọn số lượng', MID, `Viết «QuantityPicker» gồm nút trừ, con số, nút cộng, sửa được số ở View cha. Dùng nó hai lần: bắp và nước.`,
-    'View con không sở hữu số lượng.', 'Mỗi «QuantityPicker» nhận một binding khác nhau nên hai số độc lập, và cha vẫn tính được tổng.',
+  ex('Bộ chọn số lượng', MID, `Viết «QuantityPicker» gồm nút trừ, con số và nút cộng, sửa được số lượng nằm ở View cha. Dùng nó hai lần, cho bắp và cho nước.`,
+    'View con không phải là nơi giữ số lượng.', 'Mỗi «QuantityPicker» nhận một binding khác nhau nên hai con số độc lập, còn View cha vẫn tính được tổng.',
     deBai('Hai con số đứng yên.')`
 struct ContentView: View {
     @State private var popcorn = 1
@@ -270,8 +270,8 @@ struct ContentView: View {
     }
 }`)],
 'observable': [
-  ex('Giỏ quên cập nhật', EASY, `Bấm nút mà số vé không đổi trên màn hình. Thêm đúng **một dòng** để sửa.`,
-    'SwiftUI chưa biết gì về class này.', '«@Observable» cho SwiftUI biết thuộc tính nào vừa đổi. «@State» chỉ giữ cho object sống, không theo dõi bên trong nó.',
+  ex('Giỏ quên cập nhật', EASY, `Bấm nút mà số vé trên màn hình không đổi. Thêm đúng **một dòng** để sửa.`,
+    'SwiftUI chưa biết gì về class này.', 'Nhờ «@Observable», SwiftUI biết thuộc tính nào vừa đổi. «@State» chỉ giữ cho object sống chứ không theo dõi bên trong nó.',
     deBai('Số vé luôn hiện 0.')`
 class Cart {
     var count = 0
@@ -294,8 +294,8 @@ struct ContentView: View {
         Button("\(cart.count) vé") { cart.count += 1 }
     }
 }`),
-  ex('Form sửa hồ sơ', MID, `«ProfileForm» nhận một «Profile» và cần ô nhập tên. Sửa cho biên dịch được.`,
-    'Cần «$profile.name», mà «profile» chỉ là «let».', '«@Bindable» tạo binding tới từng thuộc tính của một object được đưa vào.',
+  ex('Form sửa hồ sơ', MID, `«ProfileForm» nhận một «Profile» và cần một ô nhập tên. Sửa để đoạn code biên dịch được.`,
+    'Bạn cần «$profile.name», mà «profile» mới chỉ là «let».', '«@Bindable» tạo ra binding tới từng thuộc tính của một object được đưa vào.',
     deBai(undefined, { bad: "cannot find '$profile'" })`
 @Observable
 class Profile { var name = "An" }
@@ -316,8 +316,8 @@ struct ProfileForm: View {
     }
 }`)],
 'environment': [
-  ex('Chế độ giá vé', MID, `Tạo giá trị environment «showsPrice» (mặc định «true»). «PriceTag» chỉ hiện giá khi nó bật. Tắt cho cả nhóm thứ hai bằng một dòng.`,
-    'Khai báo bằng «@Entry» trong «extension EnvironmentValues».', 'Đặt giá trị ở nhóm thì mọi «PriceTag» bên trong đọc được, không phải truyền tay từng cái.',
+  ex('Chế độ giá vé', MID, `Tạo giá trị environment «showsPrice», mặc định là «true». «PriceTag» chỉ hiện giá khi giá trị này bật. Tắt nó cho cả nhóm thứ hai chỉ bằng một dòng.`,
+    'Khai báo bằng «@Entry» trong «extension EnvironmentValues».', 'Đặt giá trị ở nhóm thì mọi «PriceTag» bên trong đều đọc được, bạn không phải truyền tay cho từng cái.',
     deBai('Cả hai nhóm đều hiện giá.')`
 struct PriceTag: View {
     let price: Int
@@ -354,8 +354,8 @@ struct ContentView: View {
     }
 }`)],
 'danh-tinh': [
-  ex('Nút Làm lại', MID, `«Rating» tự giữ số sao trong «@State». Cha cần nút “Làm lại” đưa nó về 0 mà **không sửa** «Rating».`,
-    'Danh tính mới thì state mới.', 'Đổi «.id» làm SwiftUI coi đây là View khác: bỏ state cũ, dùng lại giá trị ban đầu.',
+  ex('Nút Làm lại', MID, `«Rating» tự giữ số sao trong «@State». View cha cần một nút “Làm lại” để đưa số sao về 0 mà **không sửa** «Rating».`,
+    'Danh tính mới thì state cũng mới.', 'Khi «.id» đổi, SwiftUI coi đây là một View khác, nên bỏ state cũ và dùng lại giá trị ban đầu.',
     deBai('Nút “Làm lại” chưa làm gì.')`
 struct Rating: View {
     @State private var stars = 0
@@ -391,8 +391,8 @@ struct ContentView: View {
     }
 }`)],
 'vong-doi': [
-  ex('Tìm kiếm có chờ', HARD, `Gõ mỗi chữ là một lần tìm, quá phí. Chỉ tìm khi người dùng **ngừng gõ 0,4 giây**, chỉ dùng «.task(id:)» và «Task.sleep».`,
-    'Khi «id» đổi, việc cũ bị huỷ. «Task.sleep» bị huỷ thì ném lỗi.', 'Gõ thêm chữ thì «sleep» của việc cũ ném lỗi và dừng luôn, không tới dòng tìm. Chỉ lần gõ cuối cùng ngủ đủ 0,4 giây.',
+  ex('Tìm kiếm có chờ', HARD, `Hiện giờ gõ mỗi chữ là một lần tìm, quá tốn. Sửa để chỉ tìm khi người dùng **ngừng gõ 0,4 giây**, và chỉ dùng «.task(id:)» với «Task.sleep».`,
+    'Khi «id» đổi thì việc cũ bị huỷ, và «Task.sleep» bị huỷ sẽ ném lỗi.', 'Khi người dùng gõ thêm chữ, «sleep» của việc cũ ném lỗi và dừng luôn trước khi tới dòng tìm. Chỉ có lần gõ cuối cùng ngủ đủ 0,4 giây.',
     deBai('Gõ chữ nào tìm chữ đó.')`
 struct ContentView: View {
     @State private var text = ""
@@ -429,8 +429,8 @@ struct ContentView: View {
 }`)],
 /* III. Màn hình */
 'danh-sach': [
-  ex('Vuốt để yêu thích', MID, `Vuốt một dòng **từ trái sang phải** thì đánh dấu yêu thích, hiện trái tim ở cuối dòng.`,
-    '«.swipeActions(edge: .leading)» gắn vào dòng. Cất mã của các phim đã thích.', 'Giữ «Set» các mã ở View cha, nên dòng cuộn đi rồi quay lại vẫn còn dấu.',
+  ex('Vuốt để yêu thích', MID, `Khi người dùng vuốt một dòng **từ trái sang phải**, đánh dấu phim đó là yêu thích và hiện trái tim ở cuối dòng.`,
+    'Gắn «.swipeActions(edge: .leading)» vào dòng, và cất mã của các phim đã thích.', '«Set» chứa các mã nằm ở View cha, nên dòng có cuộn đi rồi quay lại thì vẫn còn dấu tim.',
     deBai('Danh sách chưa vuốt được.')`
 struct ContentView: View {
     var body: some View {
@@ -462,7 +462,7 @@ struct ContentView: View {
 }`)],
 'luoi': [
   ex('Lưới ghế', MID, `Vẽ 30 ghế thành lưới **đúng 6 cột đều nhau**, mỗi ghế là một ô vuông xanh bo góc.`,
-    '«Array(repeating:count:)» và «.aspectRatio(1, contentMode: .fit)».', 'Sáu cột «.flexible()» chia đều bề ngang, còn tỉ lệ 1 làm ô luôn vuông dù màn hình rộng hẹp.',
+    '«Array(repeating:count:)» và «.aspectRatio(1, contentMode: .fit)».', 'Sáu cột «.flexible()» chia đều bề ngang, còn tỉ lệ 1 giữ cho ô luôn vuông dù màn hình rộng hay hẹp.',
     deBai('30 ô xếp thành một cột dài.')`
 struct ContentView: View {
     var body: some View {
@@ -490,8 +490,8 @@ struct ContentView: View {
     }
 }`)],
 'dieu-huong': [
-  ex('Mở thẳng một phim', MID, `Thêm nút “Phim ngẫu nhiên” trên thanh, bấm thì mở luôn màn chi tiết của một phim bất kỳ.`,
-    'Chồng màn hình là một mảng, bạn thêm vào được.', 'Nút và «NavigationLink» cùng đi qua «path», nên chung một «navigationDestination».',
+  ex('Mở thẳng một phim', MID, `Thêm nút “Phim ngẫu nhiên” trên thanh. Khi bấm, app mở luôn màn chi tiết của một phim bất kỳ.`,
+    'Chồng màn hình là một mảng, nên bạn thêm phần tử vào được.', 'Nút này và «NavigationLink» đều đi qua «path», nên dùng chung một «navigationDestination».',
     deBai('Chỉ mở được bằng cách bấm vào dòng.')`
 struct ContentView: View {
     var body: some View {
@@ -524,8 +524,8 @@ struct ContentView: View {
     }
 }`)],
 'tab-sheet': [
-  ex('Hỏi trước khi xoá', EASY, `Bấm “Huỷ mọi vé” thì hỏi lại. Chỉ khi chọn “Huỷ hết” số vé mới về 0.`,
-    '«.confirmationDialog» cần một «Bool» để mở.', 'Nút chỉ mở hộp thoại, việc xoá nằm trong hộp thoại, nên lỡ tay thì không mất gì.',
+  ex('Hỏi trước khi xoá', EASY, `Khi bấm “Huỷ mọi vé” thì hỏi lại, và chỉ khi người dùng chọn “Huỷ hết” số vé mới về 0.`,
+    '«.confirmationDialog» cần một «Bool» để mở.', 'Nút này chỉ mở hộp thoại, còn việc xoá nằm bên trong hộp thoại, nên lỡ tay bấm cũng không mất gì.',
     deBai('Bấm là mất hết vé.')`
 struct ContentView: View {
     @State private var tickets = 3
@@ -555,8 +555,8 @@ struct ContentView: View {
     }
 }`)],
 'nhap-lieu': [
-  ex('Mã giảm giá', MID, `Ô nhập mã: tự viết hoa, không tự sửa lỗi. Nút Áp dụng chỉ bật khi mã đủ 6 ký tự. Bấm Áp dụng thì bàn phím hạ xuống.`,
-    'Ba thứ: hai modifier bàn phím, một computed property, một «@FocusState».', '«isValid» tính từ «code» nên nút luôn đúng. Gán «false» cho focus là hạ bàn phím.',
+  ex('Mã giảm giá', MID, `Làm ô nhập mã giảm giá tự viết hoa và không tự sửa lỗi. Nút Áp dụng chỉ bật khi mã đủ 6 ký tự, và bấm vào thì bàn phím hạ xuống.`,
+    'Bạn cần hai modifier cho bàn phím, một computed property và một «@FocusState».', '«isValid» tính từ «code» nên nút lúc nào cũng đúng. Gán «false» cho focus thì bàn phím hạ xuống.',
     deBai('Ô nhập trơn, nút lúc nào cũng bấm được.')`
 struct ContentView: View {
     @State private var code = ""
@@ -583,8 +583,8 @@ struct ContentView: View {
     }
 }`)],
 'tim-kiem': [
-  ex('Tìm và lọc cùng lúc', HARD, `Thêm bộ lọc “Chỉ phim dưới 100 phút” bên cạnh ô tìm kiếm đã có. Hai điều kiện phải cùng đúng, và không có kết quả thì hiện màn hình trống.`,
-    'Gom cả hai điều kiện vào một computed property.', 'Mọi thứ tính từ hai state «text» và «short», nên đổi cái nào danh sách cũng đúng.',
+  ex('Tìm và lọc cùng lúc', HARD, `Thêm bộ lọc “Chỉ phim dưới 100 phút” bên cạnh ô tìm kiếm đã có. Phim phải thoả cả hai điều kiện, và khi không có kết quả thì hiện màn hình trống.`,
+    'Gom cả hai điều kiện vào một computed property.', 'Mọi thứ đều tính từ hai state «text» và «short», nên đổi giá trị nào thì danh sách cũng đúng.',
     deBai('Chỉ tìm được theo tên.')`
 struct ContentView: View {
     @State private var text = ""
@@ -628,8 +628,8 @@ struct ContentView: View {
 }`)],
 /* IV. Sống động */
 'chuyen-dong': [
-  ex('Thanh tiến độ mượt', EASY, `Thanh ghế đã bán nhảy cục mỗi lần bấm. Cho **chỉ thanh** chuyển động, còn chữ số đổi ngay.`,
-    'Gắn animation vào View, đừng bọc thay đổi.', '«.animation(_:value:)» chỉ tác động lên View được gắn, nên chữ không bị ảnh hưởng.',
+  ex('Thanh tiến độ mượt', EASY, `Thanh ghế đã bán đang nhảy cục mỗi lần bấm. Làm cho **chỉ thanh** chuyển động, còn chữ số vẫn đổi ngay.`,
+    'Gắn animation vào View, đừng bọc quanh thay đổi.', '«.animation(_:value:)» chỉ tác động lên View được gắn, nên chữ không bị ảnh hưởng.',
     deBai('Thanh nhảy cục.')`
 struct ContentView: View {
     @State private var sold = 3.0
@@ -655,8 +655,8 @@ struct ContentView: View {
     }
 }`)],
 'chuyen-canh': [
-  ex('Thông báo trượt lên', MID, `“Đã thêm vào giỏ” phải trượt từ **đáy** lên kèm mờ dần, và tự biến mất sau 2 giây.`,
-    'Cần «.transition», «withAnimation» và một «.task» trong thông báo.', '«.task» gắn với tuổi thọ của thông báo: hiện ra thì bắt đầu đếm, bị tắt sớm thì việc cũng huỷ.',
+  ex('Thông báo trượt lên', MID, `Dòng “Đã thêm vào giỏ” phải trượt từ **đáy** lên kèm mờ dần, rồi tự biến mất sau 2 giây.`,
+    'Bạn cần «.transition», «withAnimation» và một «.task» đặt trong thông báo.', '«.task» gắn với chính dòng thông báo. Thông báo hiện ra thì bắt đầu đếm, và nếu bị tắt sớm thì việc đếm cũng huỷ theo.',
     deBai('Hiện ra đột ngột và nằm luôn đó.')`
 struct ContentView: View {
     @State private var added = false
@@ -689,8 +689,8 @@ struct ContentView: View {
     }
 }`)],
 'cu-chi': [
-  ex('Vuốt thẻ để bỏ qua', HARD, `Kéo áp phích theo chiều ngang. Thả ra khi đã kéo quá 120 thì bỏ qua phim đó, chưa tới thì bật về giữa.`,
-    'Dùng một «@State» cho quãng kéo, và quyết định ở «.onEnded».', 'Dùng «@State» thay «@GestureState» vì khi thả còn phải tự quyết định đi tiếp hay quay về, bằng chuyển động của mình.',
+  ex('Vuốt thẻ để bỏ qua', HARD, `Cho kéo áp phích theo chiều ngang. Khi thả ra mà đã kéo quá 120 thì bỏ qua phim đó, còn chưa tới thì áp phích bật về giữa.`,
+    'Dùng một «@State» cho quãng kéo, rồi quyết định ở «.onEnded».', 'Ở đây dùng «@State» thay cho «@GestureState», vì khi thả ra bạn còn phải tự quyết định đi tiếp hay quay về, và bằng chuyển động nào.',
     deBai('Áp phích đứng yên.')`
 struct ContentView: View {
     @State private var index = 0
@@ -721,8 +721,8 @@ struct ContentView: View {
     }
 }`)],
 've': [
-  ex('Vòng ghế đã bán', MID, `Vẽ vòng tròn cho biết đã bán 45 trên 60 ghế: vòng nền xám, vòng cam bắt đầu từ **đỉnh**, giữa có chữ “45/60”.`,
-    'Hai «Circle» chồng nhau, cái trên có «.trim».', '«.trim» bắt đầu ở bên phải (hướng 3 giờ), nên xoay ngược 90 độ để bắt đầu từ đỉnh.',
+  ex('Vòng ghế đã bán', MID, `Vẽ vòng tròn cho biết đã bán 45 trên 60 ghế, gồm vòng nền xám, vòng cam bắt đầu từ **đỉnh**, và chữ “45/60” ở giữa.`,
+    'Xếp chồng hai «Circle», cái ở trên có «.trim».', '«.trim» bắt đầu từ bên phải (hướng 3 giờ), nên bạn xoay ngược 90 độ để nó bắt đầu từ đỉnh.',
     deBai('Chỉ có chữ.')`
 struct ContentView: View {
     let sold = 45.0, all = 60.0
@@ -745,8 +745,8 @@ struct ContentView: View {
     }
 }`)],
 'phong-cach': [
-  ex('Nút viền', MID, `Viết «OutlineButton: ButtonStyle»: viền cam bo góc 12, chữ cam, khi nhấn thì mờ còn một nửa. Áp cho cả hai nút bằng một dòng.`,
-    'Trạng thái nhấn nằm trong «configuration.isPressed».', 'Kiểu nút truyền xuống như environment, nên gắn vào «VStack» là đủ cho mọi nút bên trong.',
+  ex('Nút viền', MID, `Viết «OutlineButton: ButtonStyle» có viền cam bo góc 12 và chữ cam, khi nhấn thì mờ còn một nửa. Áp cho cả hai nút bằng một dòng.`,
+    'Trạng thái nhấn nằm trong «configuration.isPressed».', 'Kiểu nút truyền xuống như environment, nên gắn vào «VStack» thì mọi nút bên trong đều nhận được.',
     deBai('Hai nút kiểu mặc định.')`
 struct ContentView: View {
     var body: some View {
@@ -780,8 +780,8 @@ struct ContentView: View {
 }`)],
 /* V. App thật */
 'tai-du-lieu': [
-  ex('Thêm nút Thử lại', MID, `Màn hình lỗi chưa có lối ra. Thêm nút “Thử lại” chạy lại việc tải, và hiện vòng xoay trong lúc chờ.`,
-    'Đổi «id» của «.task» thì nó chạy lại.', 'Bấm nút tăng «attempt», «.task(id:)» chạy lại từ đầu. Vẫn được huỷ tự động khi rời màn hình, điều mà «Task { }» tự tạo không có.',
+  ex('Thêm nút Thử lại', MID, `Màn hình lỗi đang không có lối ra. Thêm nút “Thử lại” để chạy lại việc tải, và hiện vòng xoay trong lúc chờ.`,
+    'Đổi «id» của «.task» thì nó chạy lại.', 'Bấm nút thì «attempt» tăng, và «.task(id:)» chạy lại từ đầu. Việc này vẫn tự huỷ khi rời màn hình, điều mà một «Task { }» tự tạo không có.',
     deBai('Báo lỗi rồi đứng yên.')`
 struct ContentView: View {
     @State private var failed = false
@@ -818,8 +818,8 @@ struct ContentView: View {
     }
 }`)],
 'tro-nang': [
-  ex('Đọc được số sao', MID, `VoiceOver đọc năm ngôi sao thành năm lần “favorite”. Sửa để nó đọc một câu “4 trên 5 sao”.`,
-    'Gộp cả hàng thành một phần tử rồi đặt nhãn.', '«children: .ignore» bỏ lời đọc của từng ngôi sao, và nhãn mới nói đúng ý nghĩa.',
+  ex('Đọc được số sao', MID, `VoiceOver đang đọc năm ngôi sao thành năm lần “favorite”. Sửa để nó đọc một câu “4 trên 5 sao”.`,
+    'Gộp cả hàng thành một phần tử rồi đặt nhãn.', '«children: .ignore» bỏ lời đọc của từng ngôi sao, còn nhãn mới thì nói đúng ý nghĩa.',
     deBai('Năm phần tử, lời đọc vô nghĩa.')`
 struct ContentView: View {
     let stars = 4
@@ -846,8 +846,8 @@ struct ContentView: View {
     }
 }`)],
 'hieu-nang': [
-  ex('Tách phần hay đổi', MID, `Mỗi lần gõ một chữ vào ô tìm, cả danh sách dài bị tạo lại mô tả. Tách để gõ chữ **không** làm «body» của phần danh sách chạy lại.`,
-    'Ô nhập giữ state của riêng nó thì ai phải chạy lại?', '«NoteBox» tự giữ «note», nên chỉ «body» của nó chạy lại khi gõ. «ContentView» không đọc «note» nữa.',
+  ex('Tách phần hay đổi', MID, `Mỗi lần gõ một chữ vào ô tìm, cả danh sách dài phải tạo lại mô tả. Hãy tách ra để việc gõ chữ **không** làm «body» của phần danh sách chạy lại.`,
+    'Nếu ô nhập tự giữ state của nó thì ai phải chạy lại?', '«NoteBox» tự giữ «note», nên khi gõ chỉ có «body» của nó chạy lại. «ContentView» không còn đọc «note» nữa.',
     deBai('Gõ một chữ, body của cả màn hình chạy lại.')`
 struct ContentView: View {
     @State private var note = ""
@@ -874,8 +874,8 @@ struct ContentView: View {
     }
 }`)],
 'uikit': [
-  ex('Bọc một UILabel', MID, `Bọc «UILabel» thành «OldLabel» nhận «text», và chữ phải đổi theo khi state đổi.`,
-    'Tạo ở một hàm, đưa chữ vào ở hàm kia.', '«makeUIView» chỉ chạy một lần. Đặt chữ ở đó thì lần sau state đổi, nhãn vẫn đứng yên.',
+  ex('Bọc một UILabel', MID, `Bọc «UILabel» thành «OldLabel» nhận «text», sao cho chữ đổi theo khi state đổi.`,
+    'Tạo nhãn ở một hàm, còn đưa chữ vào ở hàm kia.', '«makeUIView» chỉ chạy một lần. Nếu đặt chữ ở đó thì lần sau state đổi, nhãn vẫn đứng yên.',
     deBai('Bấm nút mà nhãn không đổi.')`
 struct OldLabel: UIViewRepresentable {
     let text: String
@@ -910,8 +910,8 @@ struct ContentView: View {
     }
 }`)],
 'kiem-thu': [
-  ex('Rút quy tắc ra khỏi View', MID, `Quy tắc “học sinh giảm 20%, từ 5 vé giảm thêm 10%” đang nằm trong «body». Viết thành hàm «total(tickets:isStudent:)» và in thử ba trường hợp. Giá một vé là 100.`,
-    'Hàm thuần: vào số, ra số.', 'Không dính tới View nên thử được ngay bằng vài dòng, và chỗ nào cần cũng gọi lại được.',
+  ex('Rút quy tắc ra khỏi View', MID, `Quy tắc “học sinh giảm 20%, từ 5 vé giảm thêm 10%” đang nằm trong «body». Viết nó thành hàm «total(tickets:isStudent:)» rồi in thử ba trường hợp, với giá một vé là 100.`,
+    'Đây là một hàm thuần, nhận vào số và trả về số.', 'Hàm không dính tới View nên bạn thử được ngay bằng vài dòng, và nơi nào cần cũng gọi lại được.',
     swift({ title: 'Đề bài', bad: "cannot find 'total'" })`
 print(total(tickets: 1, isStudent: false))
 print(total(tickets: 1, isStudent: true))
@@ -928,8 +928,8 @@ print(total(tickets: 1, isStudent: false))
 print(total(tickets: 1, isStudent: true))
 print(total(tickets: 5, isStudent: true))`)],
 'du-an': [
-  ex('Vé có bắp rang', HARD, `Trong app ở bước 4, thêm lựa chọn “Kèm bắp rang, thêm 45.000đ” khi giữ vé. Giá ở tab Vé phải tính cả bắp. Ở đây chỉ cần làm phần dữ liệu và màn vé.`,
-    'Thêm một «Bool» vào «Ticket» và sửa «price».', 'Giá là computed property nên chỉ sửa một chỗ, dòng vé lẫn tổng đều đúng theo.',
+  ex('Vé có bắp rang', HARD, `Trong app ở bước 4, thêm lựa chọn “Kèm bắp rang, thêm 45.000đ” khi giữ vé, và giá ở tab Vé phải tính cả bắp. Ở đây bạn chỉ cần làm phần dữ liệu và màn vé.`,
+    'Thêm một «Bool» vào «Ticket» và sửa «price».', 'Giá là computed property nên bạn chỉ sửa một nơi, cả dòng vé lẫn tổng tiền đều đúng theo.',
     deBai('Vé có bắp vẫn tính 90.000đ.')`
 struct Ticket: Identifiable {
     let id = UUID()

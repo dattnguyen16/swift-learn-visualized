@@ -1,10 +1,9 @@
 part('Dữ liệu và màn hình',
 {
-  id: 'state', name: '@State', sum: 'Giá trị mà View sở hữu. Đổi nó là màn hình đổi theo.',
+  id: 'state', name: '@State', sum: 'Giá trị do View giữ, và khi nó đổi thì màn hình đổi theo.',
   steps: [
     { t: 'View không tự nhớ được gì', s: 'Vì sao cần', g: 'v', d: [`
-Bạn cần đếm số vé khách đang chọn. Phản xạ đầu tiên là khai báo «var tickets = 1». Không được: View là struct và được tạo lại liên tục. Thuộc tính thường thì không sửa được trong «body», mà có sửa được thì lần tạo sau cũng mất.`,
-      ui({ title: 'Không được', shot: 0, bad: 'left side of mutating operator' })`
+Bạn cần đếm số vé khách đang chọn, và nghĩ ngay tới «var tickets = 1». Cách này không được. Trong «body» bạn không sửa được thuộc tính thường, mà giả sử sửa được thì cũng mất, vì View là struct và được tạo lại liên tục.`, ui({ title: 'Không được', shot: 0, bad: 'left side of mutating operator' })`
 struct ContentView: View {
     var tickets = 1
     var body: some View {
@@ -13,18 +12,18 @@ struct ContentView: View {
         }
     }
 }`, `
-Thêm **@State** thì SwiftUI giữ giá trị ở **một chỗ riêng ngoài struct**, và nhớ rằng View này đang dùng nó.
+Khi bạn thêm **@State**, SwiftUI cất giá trị ở **một nơi riêng bên ngoài struct** và nhớ rằng nó thuộc về View này.
 
-~ Bạn gửi áo ở quầy và cầm một cái thẻ. View là cái thẻ, in lại bao nhiêu lần cũng được. Áo thì vẫn treo ở quầy.`],
+~ Bạn gửi áo ở quầy và cầm về một chiếc thẻ. View giống như chiếc thẻ, in lại bao nhiêu lần cũng được, còn chiếc áo thì vẫn treo ở quầy.`],
       v: ['tabs', { title: 'Tạo lại View thì giá trị còn không?', tabs: [
-        { name: 'var thường', s: { v: '1', k: '' }, n: 'Giá trị nằm trong struct. Struct mới là giá trị mới.' },
-        { name: '@State', s: { v: 'mới', k: '3' }, n: 'Struct mới, nhưng giá trị nằm ở kho của SwiftUI nên vẫn là 3.' }] }] },
+        { name: 'var thường', s: { v: '1', k: '' }, n: 'Giá trị nằm trong struct, nên struct mới là giá trị cũng mới.' },
+        { name: '@State', s: { v: 'mới', k: '3' }, n: 'Struct đã là cái mới, nhưng giá trị nằm trong kho của SwiftUI nên vẫn là 3.' }] }] },
     { t: 'Đổi giá trị, body chạy lại', s: 'Vòng cập nhật', g: 'k', d: [`
-Quy tắc: «@State private var», có giá trị ban đầu, và luôn để **private** vì chỉ View này được giữ nó.
+Bạn luôn khai báo «@State private var» kèm một giá trị ban đầu. Nó phải là **private**, vì chỉ View này được giữ giá trị đó.
 
-Vì sao biết phải chạy lại View nào? Lúc «body» **đọc** «tickets», SwiftUI ghi lại. View nào không đọc thì không bị gọi.
+Mỗi khi «body» **đọc** «tickets», SwiftUI ghi lại điều đó. Nhờ vậy khi «tickets» đổi, nó biết phải chạy lại đúng những View đã đọc, còn View khác thì để yên.
 
-! Gán xong, màn hình **không** đổi ngay ở dòng đó. SwiftUI đợi việc của bạn xong rồi mới vẽ một lần. Gán năm thứ liền nhau cũng chỉ vẽ một lần.`],
+! Vừa gán xong thì màn hình **chưa** đổi ngay tại dòng đó. SwiftUI đợi code của bạn chạy xong rồi mới vẽ lại một lần, nên có gán liền năm giá trị thì cũng chỉ vẽ một lần.`],
       v: ['trace', { title: 'Bấm nút hai lần', code: ui({ shot: 0 })`
 struct ContentView: View {
     @State private var tickets = 1
@@ -37,15 +36,14 @@ struct ContentView: View {
         }
     }
 }`, frames: [
-        { l: [2], s: { k: 1 }, n: 'Lần đầu hiện ra, SwiftUI cất số 1 vào kho.' },
-        { l: [3, 4, 5], s: { k: 1, m: 'Vé: 1' }, n: '«body» đọc «tickets». SwiftUI ghi nhớ: View này phụ thuộc vào nó.' },
-        { l: [6, 7], s: { k: 2, m: 'Vé: 1' }, n: 'Bấm nút: số trong kho thành 2. Màn hình chưa đổi ngay ở dòng này.' },
-        { l: [3, 4, 5], s: { k: 2, m: 'Vé: 2' }, n: 'SwiftUI chạy lại «body», thấy chữ khác nên cập nhật chữ.' },
+        { l: [2], s: { k: 1 }, n: 'Khi View hiện ra lần đầu, SwiftUI cất số 1 vào kho.' },
+        { l: [3, 4, 5], s: { k: 1, m: 'Vé: 1' }, n: '«body» đọc «tickets», và SwiftUI ghi nhớ rằng View này phụ thuộc vào nó.' },
+        { l: [6, 7], s: { k: 2, m: 'Vé: 1' }, n: 'Bấm nút thì số trong kho thành 2. Màn hình chưa đổi ngay ở dòng này.' },
+        { l: [3, 4, 5], s: { k: 2, m: 'Vé: 2' }, n: 'SwiftUI chạy lại «body», thấy chữ khác đi nên cập nhật chữ.' },
         { l: [6, 7], s: { k: 3, m: 'Vé: 2' }, n: 'Bấm lần nữa.' },
-        { l: [3, 4, 5], s: { k: 3, m: 'Vé: 3' }, n: 'Lại một vòng như vậy. Bạn chưa hề đụng tới nhãn chữ.' }] }] },
+        { l: [3, 4, 5], s: { k: 3, m: 'Vé: 3' }, n: 'Lại một vòng như vậy nữa, mà bạn chưa hề đụng tới nhãn chữ.' }] }] },
     { t: 'Đừng lưu thứ tính ra được', s: 'Tính thay vì lưu', g: 'm', d: [`
-Tổng tiền tính được từ số vé thì **đừng** làm thêm một «@State». Hai giá trị cùng nói một điều thì sớm muộn cũng lệch nhau. Dùng computed property:`,
-      ui`
+Tổng tiền tính được từ số vé, nên bạn **đừng** tạo thêm một «@State» cho nó. Khi hai giá trị cùng nói về một chuyện, sớm muộn chúng cũng lệch nhau. Hãy dùng computed property:`, ui`
 struct ContentView: View {
     @State private var tickets = 2
     private var total: Int { tickets * 90 }
@@ -59,19 +57,17 @@ struct ContentView: View {
         .padding()
     }
 }`, `
-Dấu «$» trước «tickets» sẽ học ở chương sau. Còn đây là quy tắc chung: mỗi dữ kiện chỉ có **một nguồn duy nhất**, mọi thứ khác tính ra từ nó.
+Dấu «$» trước «tickets» sẽ được giải thích ở chương sau.
 
-Trước khi thêm một «@State», thử hỏi: thứ này có **suy ra được** từ thứ đang có không? Suy ra được thì đó không phải state.`] },
+Quy tắc chung là mỗi dữ kiện chỉ có **một nguồn duy nhất**, còn những gì khác thì tính ra từ đó. Vì vậy trước khi thêm một «@State», bạn hãy tự hỏi xem có **suy ra được** nó từ những gì đang có không.`] },
     { t: 'Giá trị đầu chỉ dùng một lần', s: 'Giá trị ban đầu', g: 'v', d: [`
-Giá trị ban đầu của «@State» chỉ được dùng **khi View xuất hiện lần đầu**. Cha truyền số mới xuống thì state không đổi theo.
+Giá trị ban đầu của «@State» chỉ được dùng **khi View xuất hiện lần đầu**. Sau đó View cha có truyền xuống số mới thì state cũng không đổi theo.
 
-Vì sao lại thế? Giả sử khách đã chỉnh từ 2 lên 5 ghế. Cha vẽ lại vì một lý do chẳng liên quan. Nếu state bị đặt về 2 thì công chọn của khách mất. Vì vậy sau lần đầu, state thuộc về View này, cha không được đụng.
+SwiftUI làm vậy để giữ công sức của người dùng. Giả sử khách đã chỉnh từ 2 lên 5 ghế, rồi View cha vẽ lại vì một lý do chẳng liên quan. Nếu lúc đó state bị đặt về 2 thì khách phải chọn lại từ đầu.
 
-- Chỉ cần hiện: dùng «let», không dùng «@State».
-- Cần cả hai cùng sửa: dùng «@Binding», ở chương sau.
+Nếu View chỉ cần hiện giá trị của cha, bạn dùng «let» thay cho «@State». Nếu cả hai cùng cần sửa, bạn dùng «@Binding», sẽ học ở chương sau.
 
-**Từ Xcode 27**, «@State» là một macro. Đặt giá trị trong «init» thì **đừng** ghi giá trị ở chỗ khai báo nữa:`,
-      ui({ shot: 0, title: 'Đặt giá trị đầu trong init' })`
+**Từ Xcode 27**, «@State» là một macro. Khi đặt giá trị trong «init», bạn **đừng** ghi giá trị ở chỗ khai báo nữa:`, ui({ shot: 0, title: 'Đặt giá trị đầu trong init' })`
 struct SeatPicker: View {
     @State private var count: Int
     init(suggested: Int) {
@@ -80,29 +76,27 @@ struct SeatPicker: View {
     var body: some View {
         Stepper("Số ghế: \(count)", value: $count)
     }
-}`,
-      apple('documentation/swiftui/state()', 'State()', 'documentation/swiftui/managing-user-interface-state', 'Managing user interface state')],
+}`, apple('documentation/swiftui/state()', 'State()', 'documentation/swiftui/managing-user-interface-state', 'Managing user interface state')],
       v: ['tabs', { title: 'Cha đổi gợi ý từ 2 sang 4', tabs: [
         { name: 'Lần đầu', s: { p: '2', k: '2' }, n: 'State nhận 2 làm giá trị ban đầu.' },
-        { name: 'Cha gửi 4', s: { p: '4', k: '2' }, n: 'View vẫn là View cũ nên state giữ nguyên 2. Đây là chỗ hay bị hiểu nhầm nhất.' }] }] }],
+        { name: 'Cha gửi 4', s: { p: '4', k: '2' }, n: 'View vẫn là View cũ nên state giữ nguyên 2. Rất nhiều người hiểu nhầm chỗ này.' }] }] }],
   quiz: [
-    { q: '«@State» lưu giá trị ở đâu?', a: ['Trong struct', 'Ở chỗ SwiftUI giữ riêng, ngoài struct', 'Trên đĩa'], c: 1, w: 'Nên struct có tạo lại thì giá trị vẫn còn. Tắt app thì mất.' },
-    { q: 'Có danh sách ghế và cần số ghế. Nên làm gì?', a: ['Thêm một «@State» cho số ghế', 'Dùng «seats.count»'], c: 1, w: 'Tính ra được thì đừng lưu hai nơi.' },
-    { q: 'Cha truyền giá trị mới vào «init», «@State» trong con ra sao?', a: ['Đổi theo', 'Giữ nguyên giá trị cũ'], c: 1, w: 'Giá trị ban đầu chỉ dùng một lần.' },
-    { q: 'Màn sửa hồ sơ nhận «name» từ cha và chép vào «@State». Cha tải xong tên mới từ mạng thì ô nhập vẫn hiện tên cũ. Vì sao?', a: ['Vì mạng chậm', 'Vì state chỉ nhận giá trị ban đầu một lần', 'Vì quên «private»'], c: 1, w: 'State đã có giá trị từ lần đầu. Muốn theo cha thì dùng «@Binding», hoặc chỉ hiện màn này khi đã có dữ liệu.' }]
+    { q: '«@State» lưu giá trị ở đâu?', a: ['Trong struct', 'Ở chỗ SwiftUI giữ riêng, ngoài struct', 'Trên đĩa'], c: 1, w: 'Vì nằm ngoài struct nên View có tạo lại thì giá trị vẫn còn. Nhưng khi tắt app thì nó mất.' },
+    { q: 'Có danh sách ghế và cần số ghế. Nên làm gì?', a: ['Thêm một «@State» cho số ghế', 'Dùng «seats.count»'], c: 1, w: 'Số ghế đã tính được từ danh sách, lưu thêm một nơi nữa chỉ tạo cơ hội để hai số lệch nhau.' },
+    { q: 'View cha truyền giá trị mới vào «init» thì «@State» trong View con ra sao?', a: ['Đổi theo', 'Giữ nguyên giá trị cũ'], c: 1, w: 'Giá trị ban đầu chỉ được dùng một lần, lúc View xuất hiện.' },
+    { q: 'Màn sửa hồ sơ nhận «name» từ View cha và chép vào «@State». Khi cha tải xong tên mới từ mạng, ô nhập vẫn hiện tên cũ. Vì sao?', a: ['Vì mạng chậm', 'Vì state chỉ nhận giá trị ban đầu một lần', 'Vì quên «private»'], c: 1, w: 'State đã có giá trị từ lần đầu nên không nhận thêm nữa. Muốn theo cha thì bạn dùng «@Binding», hoặc chỉ mở màn hình này khi đã có dữ liệu.' }]
 },
 {
-  id: 'binding', name: '@Binding', sum: 'Cho View con sửa giá trị của cha mà không giữ bản sao.',
+  id: 'binding', name: '@Binding', sum: 'Cho View con sửa được giá trị của cha mà không phải giữ một bản sao.',
   steps: [
     { t: 'Dấu $ là sợi dây hai chiều', s: 'Dấu $', g: 'k', d: [`
-Ô nhập tên nằm trong «TextField» của Apple, còn giá trị nằm trong View của bạn. Đưa «name» vào thì nó chỉ nhận được **một bản sao**: đọc được, mà gõ xong không gửi lại được.
+«TextField» là View của Apple, còn cái tên cần nhập lại nằm trong View của bạn. Nếu chỉ đưa «name» vào, nó nhận được **một bản sao**: hiện lên thì được, nhưng người dùng gõ xong thì không có đường gửi về.
 
-«tickets» là giá trị. «$tickets» là một **Binding**: đường dây để đọc **và ghi** vào chính giá trị đó.
+Vì vậy bạn đưa vào «$name». Khi thêm dấu «$», bạn nhận được một **Binding**, tức là một đường dây vừa đọc **vừa ghi** được vào chính giá trị gốc.
 
-~ Điều khiển từ xa của máy chiếu: đọc được đang ở mức sáng nào, và chỉnh được luôn. Máy chiếu thì vẫn chỉ có một.
+~ Giống điều khiển từ xa của máy chiếu: bạn xem được độ sáng hiện tại và chỉnh được luôn, còn máy chiếu thì vẫn chỉ có một.
 
-Mọi ô nhập của SwiftUI đều cần binding, vì chúng vừa hiện vừa sửa:`,
-      ui`
+Mọi ô nhập của SwiftUI đều cần binding, vì chúng vừa hiện giá trị vừa sửa nó:`, ui`
 struct ContentView: View {
     @State private var name = "An"
     @State private var withPopcorn = true
@@ -117,11 +111,11 @@ struct ContentView: View {
     }
 }`] },
     { t: 'View con nhận Binding', s: '@Binding', g: 'm', d: [`
-View con khai báo «@Binding var», không có giá trị ban đầu. Cha giữ «@State» và đưa «$…» xuống.
+View con khai báo «@Binding var» và không ghi giá trị ban đầu. View cha giữ «@State» rồi đưa «$…» xuống.
 
-Con không cần biết giá trị nằm ở đâu, chỉ cần biết đọc và ghi được. Nhờ vậy «SeatButton» dùng lại được ở mọi màn hình.
+View con không cần biết giá trị thật nằm ở đâu, chỉ cần đọc và ghi được là đủ. Vì vậy «SeatButton» dùng lại được ở bất cứ màn hình nào.
 
-! Đừng để con chép giá trị vào «@State» riêng rồi tìm cách báo lại cho cha. Có hai bản là sẽ có lúc hai bản khác nhau.`],
+! Đừng để View con chép giá trị vào một «@State» riêng rồi tìm cách báo lại cho cha. Đã có hai bản thì sẽ có lúc hai bản khác nhau.`],
       v: ['trace', { title: 'Con sửa, cha đổi', code: ui({ shot: 0 })`
 struct SeatButton: View {
     @Binding var isTaken: Bool
@@ -139,32 +133,31 @@ struct ContentView: View {
         Text(seat ? "1 ghế" : "0 ghế")
     }
 }`, frames: [
-        { l: [11], s: { k: 'false' }, n: 'Cha sở hữu giá trị. Chỉ có một bản duy nhất.' },
-        { l: [13], s: { k: 'false', b: '$seat' }, n: 'Cha đưa sợi dây «$seat» cho con.' },
-        { l: [4], s: { k: 'false', b: '$seat', c: 'Trống' }, n: 'Con đọc qua dây, hiện “Trống”.' },
-        { l: [5], s: { k: 'true', b: '$seat', c: 'Trống' }, n: 'Bấm: con ghi qua dây, giá trị của cha đổi.' },
-        { l: [4, 14], s: { k: 'true', b: '$seat', c: 'Đã chọn', t: '1 ghế' }, n: 'Cả con lẫn cha cùng đọc một giá trị nên cùng cập nhật.' }] }] },
+        { l: [11], s: { k: 'false' }, n: 'Giá trị do View cha giữ, và chỉ có đúng một bản.' },
+        { l: [13], s: { k: 'false', b: '$seat' }, n: 'View cha đưa «$seat», tức sợi dây dẫn tới giá trị đó, cho View con.' },
+        { l: [4], s: { k: 'false', b: '$seat', c: 'Trống' }, n: 'View con đọc qua sợi dây và hiện “Trống”.' },
+        { l: [5], s: { k: 'true', b: '$seat', c: 'Trống' }, n: 'Khi bấm, View con ghi qua sợi dây và giá trị của cha đổi theo.' },
+        { l: [4, 14], s: { k: 'true', b: '$seat', c: 'Đã chọn', t: '1 ghế' }, n: 'Cả hai View đọc cùng một giá trị nên cùng được cập nhật.' }] }] },
     { t: 'Chọn cái nào', s: 'let, State, Binding', g: 'q', d: [`
-Hỏi hai câu: View này có **sửa** giá trị không, và **ai sở hữu** nó?
+Bạn chọn được ngay khi trả lời hai câu: View này có **sửa** giá trị không, và **ai đang giữ** giá trị đó?
 
-- Chỉ đọc: «let».
-- Sửa, và là của riêng mình: «@State».
-- Sửa, nhưng của người khác: «@Binding».
+- Nếu chỉ đọc thì dùng «let».
+- Nếu có sửa, và giá trị là của riêng View này, thì dùng «@State».
+- Nếu có sửa, nhưng giá trị do View khác giữ, thì dùng «@Binding».
 
-Nguyên tắc chung: đặt giá trị ở **View thấp nhất mà vẫn bao trùm mọi nơi cần nó**. Đặt cao quá thì đổi một chút là vẽ lại nhiều, đặt thấp quá thì nơi khác không với tới.`],
+Còn nên đặt giá trị ở đâu? Hãy đặt ở **View thấp nhất mà vẫn bao trùm mọi nơi cần tới nó**. Đặt cao quá thì đổi một chút cũng phải vẽ lại nhiều, đặt thấp quá thì nơi khác không với tới.`],
       v: ['decide', { title: 'Khai báo thế nào?', nodes: {
         start: { q: 'View này có sửa giá trị không?', y: 'own', n: 'let' },
         own: { q: 'Có nơi nào khác cũng cần giá trị này không?', y: 'up', n: 'state' },
         up: { q: 'Nơi đó có phải là View cha không?', y: 'binding', n: 'model' },
-        let: { r: 'let', d: 'Cha đổi thì View được tạo lại với giá trị mới.' },
+        let: { r: 'let', d: 'Khi cha đổi, View được tạo lại với giá trị mới.' },
         state: { r: '@State private var', d: 'Của riêng View này.' },
-        binding: { r: '@Binding var', d: 'Cha giữ «@State», con nhận «$…».' },
-        model: { r: '@Observable', d: 'Nhiều màn hình cùng dùng thì đưa vào một class, ở chương 8.' } } }] },
+        binding: { r: '@Binding var', d: 'View cha giữ «@State», còn View con nhận «$…».' },
+        model: { r: '@Observable', d: 'Khi nhiều màn hình cùng dùng, bạn đưa giá trị vào một class, sẽ học ở chương 8.' } } }] },
     { t: 'Binding tới một phần tử', s: 'Trong mảng', g: 'm', d: [`
-Sửa một dòng trong danh sách thì cần biết sửa phần tử nào của mảng. Tự tìm vị trí bằng «firstIndex» thì dài và dễ sai khi mảng đổi.
+Để sửa một dòng trong danh sách, bạn phải biết nó ứng với phần tử nào của mảng. Tự dò bằng «firstIndex» thì dài dòng, lại dễ sai khi mảng thay đổi.
 
-Có mảng thì «ForEach($seats) { $seat in … }» đưa cho mỗi dòng một binding tới **đúng phần tử của nó**.`,
-      ui`
+Thay vào đó, bạn viết «ForEach($seats) { $seat in … }», và mỗi dòng nhận được một binding tới **đúng phần tử của nó**.`, ui`
 struct Seat: Identifiable {
     let id: String
     var isTaken = false
@@ -185,22 +178,20 @@ struct ContentView: View {
         .padding()
     }
 }`, `
-Xem trước một View nhận binding thì dùng «.constant(true)»: một binding đứng yên.`,
-      apple('documentation/swiftui/binding', 'Binding')] }],
+Khi muốn xem trước một View nhận binding, bạn đưa vào «.constant(true)», tức là một binding có giá trị cố định.`, apple('documentation/swiftui/binding', 'Binding')] }],
   quiz: [
-    { q: '«TextField» cần «$name» chứ không phải «name» vì sao?', a: ['Vì cú pháp', 'Vì nó phải ghi ngược chữ người dùng gõ'], c: 1, w: 'Binding là đường đọc và ghi.' },
-    { q: 'Khai báo «@Binding» có cần giá trị ban đầu không?', a: ['Có', 'Không, giá trị là của nơi khác'], c: 1, w: 'Con chỉ giữ sợi dây.' },
-    { q: 'View con chỉ hiện tên phim thì dùng gì?', a: ['«@Binding var»', '«@State var»', '«let»'], c: 2, w: 'Không sửa thì không cần gì hơn.' },
-    { q: 'Màn chọn ghế và thanh tổng tiền là hai View anh em. Cả hai cần danh sách ghế đã chọn. Đặt «@State» ở đâu?', a: ['Trong màn chọn ghế', 'Mỗi View một «@State»', 'Trong View cha chứa cả hai'], c: 2, w: 'Cha là nơi thấp nhất bao trùm cả hai. Màn chọn ghế nhận «@Binding», thanh tổng tiền chỉ cần «let».' }]
+    { q: 'Vì sao «TextField» cần «$name» chứ không phải «name»?', a: ['Vì cú pháp bắt buộc như vậy', 'Vì nó phải ghi ngược chữ người dùng gõ'], c: 1, w: 'Binding vừa đọc được vừa ghi được vào giá trị gốc.' },
+    { q: 'Khai báo «@Binding» có cần giá trị ban đầu không?', a: ['Có', 'Không, giá trị là của nơi khác'], c: 1, w: 'View con chỉ giữ đường dây dẫn tới giá trị, còn giá trị thật nằm ở View cha.' },
+    { q: 'View con chỉ hiện tên phim thì dùng gì?', a: ['«@Binding var»', '«@State var»', '«let»'], c: 2, w: 'Đã không sửa gì thì «let» là đủ.' },
+    { q: 'Màn chọn ghế và thanh tổng tiền là hai View nằm cạnh nhau, và cả hai đều cần danh sách ghế đã chọn. Bạn đặt «@State» ở đâu?', a: ['Trong màn chọn ghế', 'Mỗi View một «@State»', 'Trong View cha chứa cả hai'], c: 2, w: 'View cha là nơi thấp nhất bao trùm cả hai. Từ đó, màn chọn ghế nhận «@Binding», còn thanh tổng tiền chỉ cần «let».' }]
 },
 {
-  id: 'observable', name: '@Observable', sum: 'Đưa dữ liệu vào một class dùng chung, và chỉ vẽ lại chỗ thật sự đọc nó.',
+  id: 'observable', name: '@Observable', sum: 'Gom dữ liệu vào một class dùng chung, và chỉ vẽ lại nơi thật sự đọc nó.',
   steps: [
     { t: 'Một class mà màn hình theo dõi được', s: 'Dữ liệu chung', g: 'k', d: [`
-Giỏ vé có danh sách vé, tổng tiền, luật giảm giá, và năm màn hình cùng dùng. Nhét hết vào «@State» rồi chuyền năm sợi binding thì rối, mà logic lại nằm lẫn trong giao diện.
+Giỏ vé có danh sách vé, tổng tiền, quy tắc giảm giá, và có tới năm màn hình cùng dùng. Nếu giữ hết bằng «@State» rồi chuyền năm sợi binding đi khắp nơi thì rất rối, mà phần tính toán lại nằm lẫn trong giao diện.
 
-Lúc đó hãy gom dữ liệu **và** logic vào một class **@Observable** (iOS 17). Vì sao là class? Vì mọi màn hình phải cùng nhìn vào **một** giỏ, không phải mỗi nơi một bản sao.`,
-      ui`
+Lúc này bạn nên gom cả dữ liệu **lẫn** phần xử lý vào một class **@Observable** (iOS 17). Phải là class, vì mọi màn hình cần cùng nhìn vào **một** giỏ hàng, chứ không phải mỗi nơi một bản sao.`, ui`
 @Observable
 class Cart {
     var tickets: [String] = ["Mưa Đầu Mùa"]
@@ -220,24 +211,23 @@ struct ContentView: View {
         }
     }
 }`, `
-Nơi **tạo ra** class thì giữ bằng «@State», để nó sống cùng View. Nơi chỉ nhận thì dùng «let» hoặc «var» thường.`] },
+View nào **tạo ra** object thì giữ nó bằng «@State» để object sống cùng View. View nào chỉ nhận vào thì khai báo bằng «let» hoặc «var» bình thường.`] },
     { t: 'Đọc gì thì theo dõi nấy', s: 'Theo dõi chính xác', g: 'c', d: [`
-SwiftUI ghi lại **từng thuộc tính** mà «body» đã đọc. Thuộc tính khác đổi thì View đó không chạy lại.
+SwiftUI ghi lại **từng thuộc tính** mà «body» đã đọc. Nếu một thuộc tính khác thay đổi, View đó không phải chạy lại.
 
-Bên dưới, macro «@Observable» biến mỗi thuộc tính thành một cặp đọc và ghi có báo cáo: ai vừa đọc tôi, và tôi vừa đổi. Vì vậy không phải tự đánh dấu gì.
+Bạn không cần đánh dấu gì cả, vì macro «@Observable» đã biến mỗi thuộc tính thành một cặp đọc và ghi có báo cáo: báo khi có người đọc, và báo khi giá trị vừa đổi.
 
-~ Người soát vé chỉ gọi đúng hàng ghế có thay đổi, không đánh thức cả phòng chiếu.
+~ Hàng ghế nào có thay đổi thì nhân viên chỉ tới báo hàng đó, không đánh thức cả phòng chiếu.
 
-Kiểu cũ «ObservableObject» với «@Published» thì khác: một thứ đổi là mọi View đang theo dõi object đều chạy lại.`],
+Kiểu cũ dùng «ObservableObject» với «@Published» thì kém tinh hơn: chỉ cần một thuộc tính đổi là mọi View đang theo dõi object đều chạy lại.`],
       v: ['tabs', { title: 'Cart có tickets và note', tabs: [
-        { name: 'Đang yên', s: {}, n: 'Màn A đọc «tickets». Màn B đọc «note».' },
+        { name: 'Đang yên', s: {}, n: 'Màn A đọc «tickets», còn màn B đọc «note».' },
         { name: 'tickets đổi', s: { a: 1, t: 1 }, n: 'Chỉ «body» của A chạy lại.' },
         { name: 'note đổi', s: { b: 1, o: 1 }, n: 'Chỉ «body» của B chạy lại.' }] }] },
     { t: 'Cần binding thì thêm @Bindable', s: '@Bindable', g: 'm', d: [`
-«let booking» đủ để đọc, và đủ để gọi «booking.seats = 3» trong một nút. Nhưng «TextField» thì đòi một sợi dây, mà «$» chỉ có khi thuộc tính được bọc.
+Với «let booking», bạn đọc được dữ liệu và gán được «booking.seats = 3» trong một nút. Nhưng «TextField» lại đòi binding, mà «let» thì không cho bạn dùng dấu «$».
 
-Nhận một object mà muốn dùng «$» với thuộc tính của nó, như cho «TextField», thì khai báo **@Bindable**.`,
-      ui`
+Khi nhận một object và muốn dùng «$» với thuộc tính của nó, bạn khai báo bằng **@Bindable**.`, ui`
 @Observable
 class Booking {
     var name = "An"
@@ -261,36 +251,35 @@ struct ContentView: View {
         BookingForm(booking: booking)
     }
 }`, `
-«@State private var booking» đã cho dùng «$booking.name» sẵn, không cần thêm «@Bindable».`] },
+Nếu object được giữ bằng «@State private var booking» thì «$booking.name» đã dùng được sẵn, không cần thêm «@Bindable».`] },
     { t: 'Gặp code cũ thì đọc thế nào', s: 'Code cũ', g: 't', d: [`
-Dự án viết trước iOS 17 dùng bộ tên khác. Ý nghĩa giống nhau:`, `
-<div class="wrap"><table class="stack"><thead><tr><th>Cũ</th><th>Mới</th></tr></thead><tbody><tr><td><code>class X: ObservableObject</code></td><td><code>@Observable class X</code></td></tr><tr><td><code>@Published var a</code></td><td><code>var a</code></td></tr><tr><td><code>@StateObject</code></td><td><code>@State</code></td></tr><tr><td><code>@ObservedObject</code></td><td><code>let</code> hoặc <code>@Bindable</code></td></tr><tr><td><code>@EnvironmentObject</code></td><td><code>@Environment(X.self)</code></td></tr></tbody></table></div>`, `
-Thuộc tính nào không cần theo dõi thì thêm «@ObservationIgnored».
+Những dự án viết trước iOS 17 dùng một bộ tên khác, nhưng ý nghĩa thì giống nhau. Bạn dùng bảng này để đọc code cũ hoặc chuyển nó sang kiểu mới:
 
-! Chuyển từng class một thì được, nhưng đừng trộn: một class đã «@Observable» mà vẫn khai báo bằng «@StateObject» là lỗi biên dịch.`,
-      apple('documentation/swiftui/managing-model-data-in-your-app', 'Managing model data in your app', 'documentation/swiftui/migrating-from-the-observable-object-protocol-to-the-observable-macro', 'Migrating to the Observable macro')],
-      v: ['sorter', { title: 'Có cần class không?', ask: 'Nên đưa vào một class @Observable?', yes: 'Nên', no: 'Không cần', items: [
-        { txt: 'Giỏ vé, dùng ở ba màn hình', yes: true, why: 'Nhiều nơi cùng đọc và sửa.' },
-        { txt: 'Một nút đang mở hay đóng', yes: false, why: '«@State» là đủ, chỉ View đó quan tâm.' },
-        { txt: 'Danh sách phim tải từ mạng, có trạng thái đang tải và lỗi', yes: true, why: 'Có logic đi kèm, tách ra còn dễ kiểm thử.' },
+<div class="wrap"><table class="stack"><thead><tr><th>Cũ</th><th>Mới</th></tr></thead><tbody><tr><td><code>class X: ObservableObject</code></td><td><code>@Observable class X</code></td></tr><tr><td><code>@Published var a</code></td><td><code>var a</code></td></tr><tr><td><code>@StateObject</code></td><td><code>@State</code></td></tr><tr><td><code>@ObservedObject</code></td><td><code>let</code> hoặc <code>@Bindable</code></td></tr><tr><td><code>@EnvironmentObject</code></td><td><code>@Environment(X.self)</code></td></tr></tbody></table></div>
+
+Thuộc tính nào không cần theo dõi thì bạn thêm «@ObservationIgnored».
+
+! Bạn có thể chuyển dần từng class, nhưng đừng trộn hai kiểu trên cùng một class. Một class đã là «@Observable» mà vẫn được khai báo bằng «@StateObject» thì không biên dịch được.`, apple('documentation/swiftui/managing-model-data-in-your-app', 'Managing model data in your app', 'documentation/swiftui/migrating-from-the-observable-object-protocol-to-the-observable-macro', 'Migrating to the Observable macro')],
+      v: ['sorter', { title: 'Có cần class không?', ask: 'Có nên đưa vào một class @Observable không?', yes: 'Nên', no: 'Không cần', items: [
+        { txt: 'Giỏ vé, dùng ở ba màn hình', yes: true, why: 'Có nhiều nơi cùng đọc và cùng sửa nó.' },
+        { txt: 'Một nút đang mở hay đóng', yes: false, why: 'Chỉ View đó quan tâm nên «@State» là đủ.' },
+        { txt: 'Danh sách phim tải từ mạng, có trạng thái đang tải và lỗi', yes: true, why: 'Có phần xử lý đi kèm, và tách ra thì dễ kiểm thử hơn.' },
         { txt: 'Một phim để hiện chi tiết', yes: false, why: 'Truyền struct bằng «let».' }] }] }],
   quiz: [
-    { q: 'View tạo ra class «@Observable» thì giữ bằng gì?', a: ['«@State private var»', '«@Binding»', '«let» thường'], c: 0, w: 'Dùng «let» thì mỗi lần View được tạo lại là một object mới.' },
-    { q: 'Class có 10 thuộc tính, «body» chỉ đọc 1. Khi nào nó chạy lại?', a: ['Khi bất kỳ cái nào đổi', 'Chỉ khi thuộc tính đã đọc đổi'], c: 1, w: 'Đó là điểm hơn của «@Observable» so với «ObservableObject».' },
-    { q: 'Nhận «var cart: Cart» và cần «$cart.note». Sửa sao?', a: ['Thêm «@Bindable»', 'Thêm «@State»', 'Thêm «@Published»'], c: 0, w: 'Object không phải của View này nên không dùng «@State».' },
-    { q: 'Viết «let cart = Cart()» trong View thay vì «@State private var cart = Cart()». Hậu quả?', a: ['Không khác gì', 'Mỗi lần View được tạo lại là một giỏ mới, vé đã chọn mất', 'Lỗi biên dịch'], c: 1, w: 'Struct tạo lại thì thuộc tính thường cũng tạo lại. «@State» giữ object đó ngoài struct.' }]
+    { q: 'View tạo ra một object «@Observable» thì giữ nó bằng gì?', a: ['«@State private var»', '«@Binding»', '«let» thường'], c: 0, w: 'Nếu dùng «let», mỗi lần View được tạo lại bạn sẽ có một object mới.' },
+    { q: 'Class có 10 thuộc tính, «body» chỉ đọc 1. Khi nào nó chạy lại?', a: ['Khi bất kỳ cái nào đổi', 'Chỉ khi thuộc tính đã đọc đổi'], c: 1, w: 'Đây là điểm «@Observable» hơn «ObservableObject».' },
+    { q: 'View nhận «var cart: Cart» và cần dùng «$cart.note». Bạn sửa thế nào?', a: ['Thêm «@Bindable»', 'Thêm «@State»', 'Thêm «@Published»'], c: 0, w: 'Object này do nơi khác giữ, nên không dùng «@State» được.' },
+    { q: 'Nếu trong View bạn viết «let cart = Cart()» thay vì «@State private var cart = Cart()» thì sao?', a: ['Không khác gì', 'Mỗi lần View được tạo lại là một giỏ mới, vé đã chọn mất', 'Lỗi biên dịch'], c: 1, w: 'Khi struct được tạo lại, thuộc tính thường cũng được tạo lại theo. «@State» thì giữ object ở ngoài struct.' }]
 },
 {
-  id: 'environment', name: 'Environment', sum: 'Truyền dữ liệu xuống sâu mà không phải đưa qua từng lớp.',
+  id: 'environment', name: 'Environment', sum: 'Đưa dữ liệu xuống những View nằm sâu mà không phải chuyền qua từng lớp.',
   steps: [
     { t: 'Không khí quanh mọi View', s: 'Environment', g: 'k', d: [`
-App có 6 lớp màn hình lồng nhau, và nút ở lớp cuối cần biết đang sáng hay tối. Chuyền tay qua cả 6 lớp, trong khi 5 lớp giữa không hề dùng tới, thì phí công.
+Giả sử app có 6 lớp màn hình lồng nhau, và một nút ở lớp cuối cần biết đang ở chế độ sáng hay tối. Chuyền thông tin đó qua cả 6 lớp, trong khi 5 lớp giữa chẳng dùng tới, thì rất phí công.
 
-**Environment** là bộ giá trị mà View nào bên trong cũng đọc được, không cần ai truyền tay: chế độ sáng tối, cỡ chữ, ngôn ngữ…
+**Environment** là một bộ giá trị mà View nào ở bên trong cũng đọc được mà không cần ai chuyền tay, như chế độ sáng tối, cỡ chữ, ngôn ngữ. View cha đặt giá trị cho **cả nhánh bên dưới** bằng «.environment(…)».
 
-Cha đặt giá trị cho **cả nhánh bên dưới** bằng «.environment(…)».
-
-~ Đèn trong phòng chiếu: tắt một công tắc, mọi hàng ghế đều tối, không phải báo từng người.`],
+~ Giống đèn trong phòng chiếu. Bạn tắt một công tắc thì mọi hàng ghế đều tối, không phải đi báo từng người.`],
       v: turns('Đặt cho nhánh bên dưới', 'mid', x => ui`
 struct Greeting: View {
     @Environment(\.colorScheme) private var scheme
@@ -313,8 +302,7 @@ struct ContentView: View {
         ['Mặc định', '', 'Theo máy của người dùng, ở đây là nền sáng.'],
         ['Ép sang tối', '\n            .environment(\\.colorScheme, .dark)', '«Greeting» không đổi dòng nào mà vẫn hiện khác, vì nó đọc từ environment.']]) },
     { t: 'Đưa object của bạn vào', s: 'Object dùng chung', g: 'm', d: [`
-Giỏ vé mà mười màn hình cùng dùng thì đặt vào environment ở trên cùng, chỗ nào cần mới lấy ra bằng **kiểu của nó**.`,
-      ui`
+Khi có mười màn hình cùng dùng một giỏ vé, bạn đặt giỏ vào environment ở trên cùng. Màn hình nào cần thì lấy ra bằng **kiểu của nó**.`, ui`
 @Observable
 class Cart {
     var count = 2
@@ -335,18 +323,17 @@ struct ContentView: View {
             .environment(cart)
     }
 }`, `
-! Quên «.environment(cart)» thì app **dừng lúc chạy**, trình biên dịch không báo. Preview của View đó cũng phải gắn vào.
+! Nếu bạn quên «.environment(cart)», app sẽ **dừng lúc chạy** mà trình biên dịch không báo trước. Preview của View đó cũng phải được gắn giỏ vào.
 
-Có thể khai báo «@Environment(Cart.self) private var cart: Cart?» để nhận «nil» thay vì dừng app. Hợp với View dùng ở cả nơi có giỏ lẫn nơi không có.`] },
+Với những View dùng ở cả nơi có giỏ lẫn nơi không có, bạn khai báo «@Environment(Cart.self) private var cart: Cart?». Khi thiếu giỏ, bạn nhận được «nil» thay vì app bị dừng.`] },
     { t: 'Hành động có sẵn', s: 'dismiss, openURL', g: 'm', d: [`
-Environment còn chứa những **hành động** gọi được như hàm:
+Environment còn chứa sẵn vài **hành động** mà bạn gọi như gọi hàm, và một số thông tin về trạng thái app:
 
-- «dismiss»: đóng màn hình đang mở.
-- «openURL»: mở một trang web.
-- «scenePhase»: app đang hiện hay đã xuống nền.
+- «dismiss» đóng màn hình đang mở.
+- «openURL» mở một trang web.
+- «scenePhase» cho biết app đang hiện hay đã xuống nền.
 
-Cái hay của «dismiss»: màn chi tiết không cần biết mình được mở bằng sheet hay bằng cách đẩy vào. Ai mở thì người đó quyết định, còn nó chỉ nói “tôi xong rồi”.`,
-      ui({ shot: 0 })`
+Với «dismiss», màn hình chi tiết không cần biết mình được mở ra bằng cách nào, trượt lên từ dưới hay đẩy sang từ bên phải. Nó chỉ báo “tôi xong rồi”, còn đóng lại thế nào thì nơi mở nó tự lo.`, ui({ shot: 0 })`
 struct TicketView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -360,12 +347,11 @@ struct TicketView: View {
     }
 }`],
       v: ['tabs', { title: 'dismiss() đóng cái gì?', tabs: [
-        { name: 'Trong sheet', s: { a: 'sheet', r: 'sheet đóng' }, n: 'Đóng tấm sheet chứa View này.' },
+        { name: 'Trong sheet', s: { a: 'sheet', r: 'sheet đóng' }, n: '«dismiss» đóng tấm sheet đang chứa View này.' },
         { name: 'Trong NavigationStack', s: { a: 'chi tiết', r: 'về danh sách' }, n: 'Quay lại màn trước.' },
-        { name: 'Màn đầu tiên', s: { a: 'gốc', r: 'không có gì' }, n: 'Không có gì để đóng nên không xảy ra gì.' }] }] },
+        { name: 'Màn đầu tiên', s: { a: 'gốc', r: 'không có gì' }, n: 'Ở đây không có gì để đóng nên không xảy ra gì cả.' }] }] },
     { t: 'Tự thêm một giá trị', s: '@Entry', g: 'm', d: [`
-Macro **@Entry** tạo một giá trị environment mới trong một dòng. Rất hợp cho màu chủ đề, cờ cấu hình.`,
-      ui`
+Với macro **@Entry**, bạn thêm một giá trị environment mới chỉ bằng một dòng. Cách này rất hợp cho màu chủ đề hay các tuỳ chọn cấu hình.`, ui`
 extension EnvironmentValues {
     @Entry var roomColor: Color = .gray
 }
@@ -390,38 +376,37 @@ struct ContentView: View {
         .font(.title2)
     }
 }`, `
-Đừng dùng environment để khỏi phải nghĩ. Truyền xuống một hai lớp thì tham số thường **rõ hơn**: nhìn «init» là biết View cần gì.
+Dù vậy, bạn đừng dùng environment chỉ để khỏi phải truyền tham số. Khi chỉ đưa xuống một hai lớp, tham số bình thường **rõ ràng hơn**, vì nhìn vào «init» là biết View cần gì.
 
-Hợp với environment: thứ **cả một nhánh** đều cần và hiếm khi đổi, như màu chủ đề, giỏ vé, người đang đăng nhập. Không hợp: tên phim của riêng một dòng.`,
-      apple('documentation/swiftui/environment', 'Environment')] }],
+Environment hợp với những gì **cả một nhánh** đều cần và ít khi đổi, như màu chủ đề, giỏ vé, người đang đăng nhập. Tên phim của riêng một dòng thì không nên để vào đó.`, apple('documentation/swiftui/environment', 'Environment')] }],
   quiz: [
-    { q: 'Quên gắn «.environment(cart)» thì sao?', a: ['Lỗi biên dịch', 'App dừng khi View đó hiện ra', '«cart» là nil'], c: 1, w: 'Trình biên dịch không kiểm tra được, nên hãy gắn ở nơi cao nhất.' },
-    { q: 'Đặt «.environment» lên một View thì ai nhận được?', a: ['Cả app', 'View đó và mọi thứ bên trong', 'View cha'], c: 1, w: 'Environment chỉ chảy xuống.' },
-    { q: 'View con trực tiếp cần tên phim. Nên truyền kiểu gì?', a: ['Tham số thường', 'Environment'], c: 0, w: 'Gần thì truyền thẳng cho rõ.' },
-    { q: 'Đặt «.environment(cart)» lên màn chính, nhưng màn mở bằng Preview vẫn crash. Vì sao?', a: ['Preview không hỗ trợ class', 'Preview mở thẳng View đó, không đi qua màn chính nên không có giỏ', 'Phải thêm «@Bindable»'], c: 1, w: 'Preview là một cây View riêng. Gắn «.environment(Cart())» ngay trong «#Preview».' }]
+    { q: 'Bạn quên gắn «.environment(cart)» thì chuyện gì xảy ra?', a: ['Lỗi biên dịch', 'App dừng khi View đó hiện ra', '«cart» là nil'], c: 1, w: 'Trình biên dịch không kiểm tra được chuyện này, nên tốt nhất là gắn ở nơi cao nhất của app.' },
+    { q: 'Đặt «.environment» lên một View thì ai nhận được?', a: ['Cả app', 'View đó và mọi thứ bên trong', 'View cha'], c: 1, w: 'Giá trị trong environment chỉ truyền xuống dưới, không đi ngược lên cha.' },
+    { q: 'View con nằm ngay bên dưới cần tên phim. Bạn nên truyền kiểu gì?', a: ['Tham số thường', 'Environment'], c: 0, w: 'Chỉ cách nhau một lớp thì truyền thẳng qua tham số là rõ nhất.' },
+    { q: 'Bạn đã đặt «.environment(cart)» lên màn chính, nhưng mở một màn khác bằng Preview thì vẫn crash. Vì sao?', a: ['Preview không hỗ trợ class', 'Preview mở thẳng View đó, không đi qua màn chính nên không có giỏ', 'Phải thêm «@Bindable»'], c: 1, w: 'Mỗi Preview là một cây View riêng, nên bạn phải gắn «.environment(Cart())» ngay trong «#Preview».' }]
 },
 {
-  id: 'danh-tinh', name: 'Danh tính của View', sum: 'SwiftUI làm sao biết đây vẫn là View cũ, và vì sao trạng thái đôi khi tự mất.',
+  id: 'danh-tinh', name: 'Danh tính của View', sum: 'SwiftUI nhận ra View cũ bằng cách nào, và vì sao đôi khi trạng thái tự mất.',
   steps: [
     { t: 'Vẫn là nó, hay là cái mới?', s: 'Danh tính', g: 'k', d: [`
-«@State» nằm ở kho ngoài struct, vậy khi View được tạo lại, SwiftUI biết lấy đúng món nào trong kho? Câu trả lời giải thích gần hết những lần “tự nhiên mất chữ”, “tự nhiên giật”.
+«@State» được cất ở ngoài struct. Vậy khi View được tạo lại, làm sao SwiftUI biết phải lấy đúng giá trị nào ra? Hiểu được chuyện này thì bạn sẽ giải thích được gần hết những lần “tự nhiên mất chữ” hay “tự nhiên bị giật”.
 
-Mỗi lần «body» chạy lại, SwiftUI phải khớp bản mới với bản cũ. Nó dựa vào **danh tính**:
+Mỗi lần «body» chạy lại, SwiftUI phải khớp bản mới với bản cũ. Nó dựa vào **danh tính** của từng View:
 
-- **Theo vị trí**: “cái thứ hai trong VStack này”. Đây là mặc định.
-- **Theo mã**: bạn đặt bằng «.id(…)» hoặc mã trong «ForEach».
+- **Theo vị trí**, ví dụ “cái thứ hai trong VStack này”. Đây là cách mặc định.
+- **Theo mã**, do bạn đặt bằng «.id(…)» hoặc lấy từ mã trong «ForEach».
 
-Cùng danh tính thì **giữ «@State»** và chuyển động mượt. Khác danh tính là View mới, state làm lại từ đầu.
+Nếu danh tính vẫn như cũ, SwiftUI **giữ lại «@State»** và chuyển động mượt mà. Nếu danh tính khác đi, đó là một View mới và state bắt đầu lại từ đầu.
 
-~ Kho gửi áo nhớ theo **số thẻ**, không nhớ mặt. Đưa số thẻ khác thì dù vẫn là bạn, bạn nhận về một cái móc trống.`],
+~ Quầy gửi áo nhận khách theo **số thẻ** chứ không nhớ mặt. Bạn đưa nhầm số thẻ thì nhận về một cái móc trống, dù bạn vẫn là bạn.`],
       v: ['tabs', { title: 'Counter đang đếm tới 3', tabs: [
-        { name: 'Lúc đầu', s: { i: 'số 1', k: '3' }, n: 'Kho giữ số 3 cho “View ở vị trí 1”.' },
-        { name: 'Cha vẽ lại', s: { i: 'số 1', k: '3' }, n: 'Vẫn ở vị trí 1, nên vẫn là 3.' },
-        { name: 'Đổi .id', s: { i: 'mã mới', k: '0' }, n: 'Mã khác, coi như View mới. Đếm lại từ 0.' }] }] },
+        { name: 'Lúc đầu', s: { i: 'số 1', k: '3' }, n: 'Kho đang giữ số 3 cho “View ở vị trí 1”.' },
+        { name: 'Cha vẽ lại', s: { i: 'số 1', k: '3' }, n: 'View vẫn ở vị trí 1 nên số vẫn là 3.' },
+        { name: 'Đổi .id', s: { i: 'mã mới', k: '0' }, n: 'Mã đã khác nên SwiftUI coi là View mới và đếm lại từ 0.' }] }] },
     { t: 'if else tạo hai danh tính', s: 'if và else', g: 'v', d: [`
-Hai nhánh của «if» là **hai vị trí khác nhau**, dù bên trong viết y hệt. Đổi nhánh là bỏ View cũ, tạo View mới: state mất.
+Hai nhánh của «if» là **hai vị trí khác nhau**, dù bên trong bạn viết y hệt. Khi điều kiện đổi, SwiftUI bỏ View ở nhánh này và tạo View mới ở nhánh kia, nên state mất theo.
 
-! Lỗi này khó thấy vì code trông hoàn toàn hợp lý, và chỉ lộ ra khi người dùng đang gõ dở mà đúng lúc điều kiện đổi.`],
+! Lỗi này khó phát hiện vì code nhìn hoàn toàn hợp lý. Nó chỉ lộ ra khi người dùng đang gõ dở mà điều kiện lại đổi đúng lúc đó.`],
       v: ['trace', { title: 'Ghi chú biến mất', code: ui({ shot: 0 })`
 struct NoteField: View {
     @State private var note = ""
@@ -443,11 +428,10 @@ struct ContentView: View {
 }`, frames: [
         { l: [13, 14], s: { b: 'ghế gần' }, n: 'Người dùng gõ “ghế gần” vào ô ở nhánh «else».' },
         { l: [16], s: { b: 'ghế gần', v: 'bật' }, n: 'Bật VIP.' },
-        { l: [13, 14], s: { b: 'nil', v: 'bật' }, n: 'Nhánh «else» biến mất, kéo theo state của nó.' },
-        { l: [11, 12], s: { b: 'nil', a: 'trống', v: 'bật' }, n: 'Nhánh «if» tạo một «NoteField» mới, ô trống trơn.' }] }] },
+        { l: [13, 14], s: { b: 'nil', v: 'bật' }, n: 'Nhánh «else» biến mất và kéo theo cả state của nó.' },
+        { l: [11, 12], s: { b: 'nil', a: 'trống', v: 'bật' }, n: 'Nhánh «if» tạo ra một «NoteField» mới với ô trống trơn.' }] }] },
     { t: 'Giữ một View, đổi giá trị', s: 'Cách chữa', g: 'm', d: [`
-Viết **một** View và đưa điều kiện vào modifier. Danh tính không đổi, chữ vẫn còn, khoảng đệm còn chuyển động được.`,
-      ui`
+Cách sửa là chỉ viết **một** View và đưa điều kiện vào trong modifier. Danh tính vẫn như cũ nên chữ đang gõ còn nguyên, và khoảng đệm cũng thay đổi mượt mà.`, ui`
 struct NoteField: View {
     @State private var note = "ghế gần"
     var body: some View {
@@ -467,38 +451,35 @@ struct ContentView: View {
         .padding()
     }
 }`, `
-«if» vẫn đúng khi hai nhánh thật sự là hai thứ khác nhau, như danh sách và màn hình lỗi.
-
-Quy tắc: **cùng một thứ, khác vẻ ngoài** thì một View và đổi giá trị. **Hai thứ khác nhau** thì «if».`] },
+Không phải lúc nào «if» cũng sai. Nếu hai nhánh thật sự là **hai View khác nhau**, như danh sách phim và màn hình báo lỗi, bạn cứ dùng «if». Còn nếu vẫn là **một View, chỉ khác vẻ ngoài**, thì hãy giữ một View và đổi giá trị.`] },
     { t: 'Mã trong ForEach phải bền', s: 'Mã của dòng', g: 'v', d: [`
-Trong danh sách, danh tính là **mã của phần tử**. Mã phải thuộc về dữ liệu và không đổi.
+Trong danh sách, danh tính của mỗi dòng là **mã của phần tử**. Mã này phải thuộc về dữ liệu và giữ nguyên từ đầu tới cuối.
 
-Lấy gì làm mã? Mã từ máy chủ hoặc từ cơ sở dữ liệu. Dữ liệu tự tạo thì đặt «let id = UUID()» trong **model**, tạo một lần cùng với phần tử.
+Bạn nên lấy mã có sẵn từ máy chủ hoặc cơ sở dữ liệu. Nếu dữ liệu do bạn tự tạo, hãy đặt «let id = UUID()» trong **model**, để mã được tạo đúng một lần cùng với phần tử.
 
-- Dùng **vị trí** làm mã: xoá dòng đầu thì mọi dòng nhận nhầm state của dòng khác.
-- Dùng **UUID() tạo trong body**: lần nào vẽ cũng là dòng mới, state mất và danh sách giật.
+Có hai cách làm sai rất hay gặp:
 
-Ngược lại, cố ý đổi «.id» là cách gọn để **làm lại từ đầu** một View.`],
+- Lấy **vị trí** làm mã. Khi dòng đầu bị xoá, mọi dòng phía sau nhận nhầm state của dòng khác.
+- Gọi **UUID() ngay trong body**. Lần vẽ nào cũng thành những dòng mới, nên state mất và danh sách bị giật.
+
+Ngược lại, khi muốn một View **làm lại từ đầu**, bạn chỉ cần chủ động đổi «.id» của nó.`],
       v: ['tabs', { title: 'Tim đỏ ở dòng B, rồi xoá dòng A', tabs: [
-        { name: 'Trước', s: { r: ['A', 'B ♥', 'C'] }, n: 'Dòng B đang được yêu thích, lưu trong «@State» của dòng.' },
-        { name: 'Mã là vị trí', s: { r: ['B', 'C ♥'], x: 1 }, n: 'Tim nằm ở “dòng số 2”. Xoá A, dòng số 2 giờ là C. Sai.' },
-        { name: 'Mã là phim', s: { r: ['B ♥', 'C'], x: 0 }, n: 'Tim đi theo mã của phim B. Đúng.' }] }] }],
+        { name: 'Trước', s: { r: ['A', 'B ♥', 'C'] }, n: 'Người dùng đã thả tim ở dòng B, và tim được lưu trong «@State» của dòng.' },
+        { name: 'Mã là vị trí', s: { r: ['B', 'C ♥'], x: 1 }, n: 'Tim thuộc về “dòng số 2”. Xoá A thì dòng số 2 lại là C, nên tim nằm sai phim.' },
+        { name: 'Mã là phim', s: { r: ['B ♥', 'C'], x: 0 }, n: 'Tim đi theo mã của phim B nên vẫn nằm đúng chỗ.' }] }] }],
   quiz: [
-    { q: 'Khi nào «@State» của một View bị làm lại từ đầu?', a: ['Mỗi khi cha vẽ lại', 'Khi danh tính của View đổi', 'Không bao giờ'], c: 1, w: 'Đổi «.id», đổi nhánh «if», hoặc View biến mất rồi hiện lại.' },
-    { q: '«ForEach(movies.indices, id: \\.self)» nguy hiểm khi nào?', a: ['Danh sách có thêm, xoá, đổi chỗ', 'Danh sách dài', 'Không bao giờ'], c: 0, w: 'Vị trí không đi theo dữ liệu.' },
-    { q: 'Muốn xoá trắng cả form, cách gọn nhất?', a: ['Gán lại từng state', 'Đổi «.id» của form'], c: 1, w: 'Danh tính mới thì mọi state bên trong về ban đầu.' },
-    { q: 'Màn hồ sơ mở cho An, đang gõ dở, rồi đổi sang Bình mà chữ của An vẫn còn. Sửa gọn nhất?', a: ['Gắn «.id(user.id)» lên form', 'Đổi «@State» thành «let»', 'Gọi lại «body»'], c: 0, w: 'Cùng vị trí nên SwiftUI coi là cùng một form. Đổi mã thì nó hiểu đây là form khác và làm lại từ đầu.' }]
+    { q: 'Khi nào «@State» của một View bị làm lại từ đầu?', a: ['Mỗi khi cha vẽ lại', 'Khi danh tính của View đổi', 'Không bao giờ'], c: 1, w: 'Danh tính đổi khi bạn đổi «.id», khi «if» chuyển sang nhánh khác, hoặc khi View biến mất rồi hiện lại.' },
+    { q: '«ForEach(movies.indices, id: \\.self)» nguy hiểm khi nào?', a: ['Danh sách có thêm, xoá, đổi chỗ', 'Danh sách dài', 'Không bao giờ'], c: 0, w: 'Khi các phần tử đổi chỗ, vị trí vẫn đứng yên chứ không đi theo dữ liệu.' },
+    { q: 'Cách nào gọn nhất để xoá trắng cả một form?', a: ['Gán lại từng state', 'Đổi «.id» của form'], c: 1, w: 'Danh tính mới nghĩa là View mới, nên mọi state bên trong trở về ban đầu.' },
+    { q: 'Màn hồ sơ đang mở cho An và đang gõ dở. Bạn đổi sang Bình mà chữ của An vẫn còn trong ô. Cách sửa nào gọn nhất?', a: ['Gắn «.id(user.id)» lên form', 'Đổi «@State» thành «let»', 'Gọi lại «body»'], c: 0, w: 'Form vẫn ở cùng vị trí nên SwiftUI coi là form cũ. Khi mã đổi, nó hiểu đây là một form khác và làm lại từ đầu.' }]
 },
 {
-  id: 'vong-doi', name: 'Việc theo vòng đời', sum: 'Chạy việc khi màn hình hiện ra, khi giá trị đổi, và tự huỷ khi rời đi.',
+  id: 'vong-doi', name: 'Việc theo vòng đời', sum: 'Chạy việc khi màn hình hiện ra, khi giá trị đổi, và huỷ việc khi người dùng rời đi.',
   steps: [
     { t: 'task: việc gắn với màn hình', s: '.task', g: 'm', d: [`
-Danh sách phim phải tải từ mạng. Đặt trong «body» thì tải lại mỗi lần vẽ, đặt trong «init» cũng vậy vì View được tạo lại liên tục. Cần một chỗ gắn với **màn hình đang hiện**, không phải với struct.
+Danh sách phim phải tải từ mạng. Nếu bạn tải trong «body» thì lần vẽ nào cũng tải lại, mà đặt trong «init» thì cũng vậy, vì View được tạo lại liên tục. Việc tải cần gắn với **màn hình đang hiện** chứ không phải với struct.
 
-«.task» chạy một việc «async» **trước khi View hiện ra**, và **tự huỷ** khi View biến mất. Đây là chỗ đúng để tải dữ liệu.
-
-Tự huỷ đáng giá hơn bạn nghĩ: khách mở rồi thoát ngay thì không còn việc tải nào chạy thừa, và không có kết quả nào quay về một màn hình đã đóng.`,
-      ui`
+Đó là việc của «.task». Nó chạy một việc «async» **trước khi View hiện ra** và **tự huỷ** khi View biến mất.`, ui`
 struct ContentView: View {
     @State private var titles: [String] = []
     var body: some View {
@@ -512,19 +493,20 @@ struct ContentView: View {
             }
     }
 }`, `
+Khả năng tự huỷ đáng giá hơn bạn nghĩ. Khi khách mở màn hình rồi thoát ngay, việc tải cũng dừng theo, và không có kết quả nào quay về một màn hình đã đóng.
+
 <p>Đoạn chờ một giây giả làm mạng chậm. Muốn hiểu kỹ về <code>async</code> thì xem khoá <a href="../swift-concurrency/">Swift Concurrency</a>.</p>`] },
     { t: 'Chạy lại khi giá trị đổi', s: 'task(id:)', g: 'c', d: [`
-«.task(id: day)»: khi «day» đổi, việc cũ **bị huỷ** rồi việc mới bắt đầu. Hợp để tải lại theo ngày đang chọn, hoặc tìm kiếm khi người dùng đang gõ.
+Với «.task(id: day)», mỗi khi «day» đổi thì việc cũ **bị huỷ** rồi việc mới bắt đầu. Bạn dùng nó để tải lại theo ngày đang chọn, hoặc để tìm kiếm trong lúc người dùng đang gõ.
 
-! Bị huỷ không có nghĩa là dừng ngay lập tức. Việc của bạn phải **để ý** mình đã bị huỷ. Các hàm mạng và «Task.sleep» của Apple đã làm sẵn: chúng ném lỗi huỷ.`],
+! Bị huỷ không có nghĩa là việc dừng lại ngay. Code của bạn phải **tự để ý** xem mình đã bị huỷ hay chưa. Các hàm mạng của Apple và «Task.sleep» đã làm sẵn phần này, chúng ném ra lỗi huỷ.`],
       v: ['timeline', { title: 'Người dùng đổi ngày trong lúc đang tải', unit: 'giây', modes: [
-        { name: 'task(id:)', note: 'Việc cũ bị huỷ. Chỉ kết quả của ngày mới được hiện.', lanes: [{ n: 'Thứ 6', segs: [[0, 1.2, 'tải', 'run'], [1.2, .3, 'huỷ', 'block']] }, { n: 'Thứ 7', segs: [[1.2, 2, 'tải', 'run'], [3.2, .8, 'hiện', 'other']] }] },
-        { name: 'Tự gọi Task { }', note: 'Hai việc cùng chạy. Cái chậm về sau ghi đè, màn hình hiện sai ngày.', lanes: [{ n: 'Thứ 6', segs: [[0, 3.4, 'tải chậm', 'run'], [3.4, .6, 'đè!', 'block']] }, { n: 'Thứ 7', segs: [[1.2, 1.4, 'tải', 'run'], [2.6, .8, 'hiện', 'other']] }] }] }] },
+        { name: 'task(id:)', note: 'Việc cũ bị huỷ, nên chỉ kết quả của ngày mới được hiện ra.', lanes: [{ n: 'Thứ 6', segs: [[0, 1.2, 'tải', 'run'], [1.2, .3, 'huỷ', 'block']] }, { n: 'Thứ 7', segs: [[1.2, 2, 'tải', 'run'], [3.2, .8, 'hiện', 'other']] }] },
+        { name: 'Tự gọi Task { }', note: 'Hai việc cùng chạy. Việc chậm hơn về sau và ghi đè, nên màn hình hiện sai ngày.', lanes: [{ n: 'Thứ 6', segs: [[0, 3.4, 'tải chậm', 'run'], [3.4, .6, 'đè!', 'block']] }, { n: 'Thứ 7', segs: [[1.2, 1.4, 'tải', 'run'], [2.6, .8, 'hiện', 'other']] }] }] }] },
     { t: 'onChange: phản ứng với thay đổi', s: '.onChange', g: 'm', d: [`
-«.onChange(of:)» chạy khi một giá trị đổi. Dùng cho **việc phụ**: ghi nhật ký, rung máy, lưu nháp.
+«.onChange(of:)» chạy một đoạn code mỗi khi giá trị đổi. Nó dành cho **việc phụ**, như ghi nhật ký, rung máy hay lưu nháp.
 
-Phân biệt: kết quả là **thứ hiện trên màn hình** thì tính ra trong «body». Kết quả là **việc làm ra ngoài màn hình** thì «.onChange».`,
-      ui`
+Để biết có nên dùng nó không, bạn nhìn vào kết quả mình muốn. Nếu là **thứ hiện trên màn hình** thì cứ tính ra trong «body». Nếu là **một việc nằm ngoài màn hình** thì mới dùng «.onChange».`, ui`
 struct ContentView: View {
     @State private var seats = 2
     @State private var message = "Chưa đổi gì"
@@ -539,14 +521,11 @@ struct ContentView: View {
         }
     }
 }`, `
-! Đừng dùng «.onChange» để giữ hai state khớp nhau. Tính ra được thì tính, như ở chương 6.`] },
+! Đừng dùng «.onChange» để giữ cho hai state khớp nhau. Giá trị nào tính ra được thì cứ tính, như đã học ở chương 6.`] },
     { t: 'onAppear có thể chạy nhiều lần', s: 'Lúc nào chạy', g: 'v', d: [`
-«.onAppear» và «.task» chạy **mỗi lần View hiện ra**: quay lại từ màn chi tiết, đổi tab rồi về, dòng cuộn ra rồi cuộn vào.
+Nghe tên thì tưởng «.onAppear» chỉ chạy một lần. Thật ra cả nó lẫn «.task» đều chạy **mỗi lần View hiện ra**: khi quay lại từ màn chi tiết, khi đổi tab rồi trở về, khi một dòng cuộn ra rồi cuộn vào. Nếu chỉ muốn tải một lần, bạn tự kiểm tra bằng «if movies.isEmpty».
 
-Chỉ muốn tải một lần thì tự kiểm tra: «if movies.isEmpty».
-
-Muốn biết app vừa quay lại từ nền thì dùng «scenePhase», vì lúc đó View không “hiện ra” lại.`,
-      ui({ shot: 0 })`
+Trường hợp app vừa quay lại từ nền thì khác, lúc đó View không “hiện ra” lại nên bạn phải dùng «scenePhase».`, ui({ shot: 0 })`
 struct ContentView: View {
     @Environment(\.scenePhase) private var phase
     @State private var opened = 0
@@ -557,14 +536,14 @@ struct ContentView: View {
             }
     }
 }`],
-      v: ['sorter', { title: '.task có chạy lại không?', ask: 'Chuyện này làm .task của màn danh sách chạy lại?', yes: 'Có', no: 'Không', items: [
-        { txt: 'Vào chi tiết rồi quay lại danh sách', yes: true, why: 'Danh sách biến mất rồi hiện ra lần nữa.' },
-        { txt: 'Một @State trong màn đó đổi', yes: false, why: '«body» chạy lại, nhưng View không biến mất.' },
-        { txt: 'Khoá máy rồi mở lại', yes: false, why: 'Màn hình vẫn đó. Dùng «scenePhase».' },
+      v: ['sorter', { title: '.task có chạy lại không?', ask: 'Việc này có làm .task của màn danh sách chạy lại không?', yes: 'Có', no: 'Không', items: [
+        { txt: 'Vào chi tiết rồi quay lại danh sách', yes: true, why: 'Màn danh sách biến mất rồi hiện ra thêm một lần nữa.' },
+        { txt: 'Một @State trong màn đó đổi', yes: false, why: '«body» chạy lại, nhưng View vẫn ở đó.' },
+        { txt: 'Khoá máy rồi mở lại', yes: false, why: 'Màn hình vẫn còn đó, nên muốn biết thì phải dùng «scenePhase».' },
         { txt: 'Giá trị trong task(id:) đổi', yes: true, why: 'Việc cũ bị huỷ, việc mới chạy.' }] }] }],
   quiz: [
-    { q: 'Rời màn hình khi «.task» đang tải thì sao?', a: ['Việc vẫn chạy tới cùng', 'Việc bị huỷ', 'App dừng'], c: 1, w: '«.task» gắn với tuổi thọ của View.' },
-    { q: 'Ô tìm kiếm gọi máy chủ theo chữ đang gõ. Nên dùng gì?', a: ['«.task(id: text)»', '«.onAppear»', 'Gọi trong «body»'], c: 0, w: 'Gõ thêm chữ thì việc cũ tự huỷ.' },
-    { q: 'Cần tổng tiền đổi theo số vé. Dùng gì?', a: ['«.onChange» rồi gán vào state', 'Computed property'], c: 1, w: 'Không cần phản ứng, chỉ cần tính.' },
-    { q: 'Mỗi lần quay lại từ màn chi tiết, danh sách lại chớp vòng xoay và tải lại từ đầu. Vì sao?', a: ['«.task» chạy lại khi màn danh sách hiện ra lần nữa', 'Vì «List» quên dữ liệu', 'Vì «@State» bị xoá'], c: 0, w: 'State vẫn còn. Thêm «guard movies.isEmpty else { return }» ở đầu việc tải là hết chớp.' }]
+    { q: 'Người dùng rời màn hình khi «.task» đang tải thì sao?', a: ['Việc vẫn chạy tới cùng', 'Việc bị huỷ', 'App dừng'], c: 1, w: '«.task» sống và kết thúc cùng với View.' },
+    { q: 'Ô tìm kiếm gọi máy chủ theo chữ đang gõ. Nên dùng gì?', a: ['«.task(id: text)»', '«.onAppear»', 'Gọi trong «body»'], c: 0, w: 'Mỗi khi người dùng gõ thêm chữ, việc tìm cũ tự bị huỷ.' },
+    { q: 'Tổng tiền phải đổi theo số vé. Bạn dùng gì?', a: ['«.onChange» rồi gán vào state', 'Computed property'], c: 1, w: 'Ở đây chỉ cần một phép tính, không cần phản ứng với thay đổi nào cả.' },
+    { q: 'Mỗi lần quay lại từ màn chi tiết, danh sách lại chớp vòng xoay và tải lại từ đầu. Vì sao?', a: ['«.task» chạy lại khi màn danh sách hiện ra lần nữa', 'Vì «List» quên dữ liệu', 'Vì «@State» bị xoá'], c: 0, w: 'State vẫn còn nguyên. Bạn thêm «guard movies.isEmpty else { return }» ở đầu việc tải là hết chớp.' }]
 });

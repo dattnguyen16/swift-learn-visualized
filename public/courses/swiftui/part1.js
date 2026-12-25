@@ -1,18 +1,21 @@
 part('Nền tảng',
 {
-  id: 'bat-dau', name: 'Trước khi bắt đầu', sum: 'Toàn cảnh khoá học, những gì cần biết trước, và chỗ để chạy thử code.',
+  id: 'bat-dau', name: 'Trước khi bắt đầu', sum: 'Khoá này dạy gì, bạn cần biết gì trước, và chạy thử code ở đâu.',
   steps: [
     { t: 'SwiftUI trong một hình', s: 'Toàn cảnh', g: 'k', d: [`
-**SwiftUI** là bộ công cụ của Apple để dựng giao diện. Bạn **tả màn hình phải trông thế nào**, nó lo vẽ và lo cập nhật khi dữ liệu đổi. Cả khoá xoay quanh một câu: **màn hình là kết quả của dữ liệu**. Muốn màn hình đổi, bạn đổi dữ liệu, không bao giờ sửa thẳng màn hình.
+**SwiftUI** là bộ công cụ của Apple để dựng giao diện. Bạn chỉ cần **tả màn hình phải trông thế nào**, còn vẽ ra và cập nhật khi dữ liệu đổi là việc của nó. Cả khoá xoay quanh một ý: **màn hình là kết quả của dữ liệu**. Muốn màn hình đổi, bạn đổi dữ liệu chứ không bao giờ sửa thẳng lên màn hình.
 
-- **View**: một mảnh giao diện, viết bằng struct.
-- **Stack, List**: cách xếp các mảnh cạnh nhau.
-- **@State**: dữ liệu mà đổi thì màn hình đổi theo.
-- **Animation**: cho thay đổi đó diễn ra mượt mà.
+Bạn sẽ gặp bốn khái niệm này suốt khoá:
 
-~ Cả khoá dựng một app cho rạp phim: xem phim đang chiếu, chọn ghế, giữ vé.`] },
+- **View** là một mảnh giao diện, được viết bằng struct.
+- **Stack, List** là cách xếp các mảnh đó cạnh nhau.
+- **@State** giữ những dữ liệu mà khi đổi thì màn hình đổi theo.
+- **Animation** giúp những thay đổi đó diễn ra mượt mà.
+
+~ Ta sẽ dựng dần một app cho rạp phim, từ xem phim đang chiếu, chọn ghế cho tới giữ vé.`] },
     { t: 'Bạn đã sẵn sàng chưa', s: 'Tự kiểm tra', g: 'q', d: [`
-Khoá này cho rằng bạn đã viết Swift cơ bản. Đoán thử bốn câu bên cạnh.`, `
+Khoá này dành cho người đã viết được Swift cơ bản. Bạn thử đoán bốn câu bên cạnh xem sao.
+
 <p>Sai từ hai câu trở lên thì xem trước khoá <a href="../swift/">Swift từ gốc</a>.</p>`],
       v: ['sorter', { title: 'Đọc được Swift chưa?', ask: 'Chú thích ở dòng cuối đúng hay sai?', yes: 'Đúng', no: 'Sai', items: [
         { code: swift({ run: '3' })`
@@ -20,7 +23,7 @@ struct Seat { var row = 3 }
 let a = Seat()
 var b = a
 b.row = 5
-print(a.row)   // in ra 3`, yes: true, why: 'Struct được chép ra khi gán, nên sửa «b» không đụng tới «a».' },
+print(a.row)   // in ra 3`, yes: true, why: 'Struct được chép ra khi gán, nên sửa «b» thì «a» vẫn như cũ.' },
         { code: swift({ run: '[2, 4]' })`
 let seats = [1, 2, 3, 4]
 let even = seats.filter { $0 % 2 == 0 }
@@ -34,35 +37,32 @@ struct Movie: Named { let name = "Phim" }
 let x: any Named = Movie()
 print(x.name)  // in ra Phim`, yes: true, why: '«Movie» có đủ thứ protocol đòi, nên dùng được ở chỗ cần «Named».' }] }] },
     { t: 'Chỗ để chạy thử code', s: 'Chạy thử', g: 'm', d: [`
-Cần máy Mac có **Xcode 27**. Chọn **File → New → Project → iOS → App**, đặt tên, Interface để **SwiftUI**.
+Bạn cần một máy Mac có **Xcode 27**. Chọn **File → New → Project → iOS → App**, đặt tên cho dự án và để Interface là **SwiftUI**.
 
-Mở «ContentView.swift», dán đè đoạn này lên cả tệp:`,
-      ui`
+Sau đó mở «ContentView.swift» và dán đoạn này đè lên cả tệp:`, ui`
 struct ContentView: View {
     var body: some View {
         Text("Xin chào rạp phim")
     }
 }`, `
-Khung **Preview** bên phải hiện màn hình ngay, không cần chạy app. Không thấy thì bấm **Editor → Canvas**.
+Khung **Preview** ở bên phải hiện ngay màn hình mà không cần chạy app. Nếu không thấy nó, bạn bấm **Editor → Canvas**.
 
-Nút Sao chép luôn đưa ra một tệp đầy đủ. Đoạn nào cần phim mẫu thì đã kèm sẵn kiểu «Movie» và áp phích «Poster».`] },
+Nút Sao chép luôn đưa ra một tệp đầy đủ. Đoạn nào dùng tới phim mẫu thì đã kèm sẵn kiểu «Movie» và áp phích «Poster».`] },
     { t: 'Bản nào có gì', s: 'Phiên bản', g: 't', d: [`
-SwiftUI thêm tính năng mỗi năm. Khoá viết theo **Xcode 27, iOS 27**. Thứ nào cần bản mới thì trong bài có ghi.`,
-      table('Có từ|Đáng nhớ', [
+Mỗi năm SwiftUI lại có thêm tính năng mới. Khoá này viết theo **Xcode 27, iOS 27**, và chỗ nào cần bản mới thì trong bài sẽ ghi rõ.`, table('Có từ|Đáng nhớ', [
         ['iOS 16', '«NavigationStack», «Layout», Charts', 14, 'dieu-huong-1'],
         ['iOS 17', '«@Observable», «phaseAnimator», «containerRelativeFrame»', 8, 'observable-1'],
         ['iOS 18', '«Tab», «@Entry», chuyển cảnh kiểu phóng to', 15, 'tab-sheet-1'],
         ['iOS 26', 'Liquid Glass, «TabView» thu nhỏ khi cuộn', 22, 'phong-cach-4'],
         ['iOS 27', '«@State» thành macro, kéo thả đổi chỗ, «swipeActions» ngoài List', 12, 'danh-sach-4']]), `
-Ảnh màn hình trong khoá chụp từ iPhone giả lập chạy iOS 27, máy và app đều đặt tiếng Việt. App chạy trên bản cũ hơn thì nút và thanh trông khác đôi chút, code không đổi.`] }],
+Ảnh màn hình trong khoá được chụp từ iPhone giả lập chạy iOS 27, đặt tiếng Việt. Trên bản iOS cũ hơn, nút và các thanh trông hơi khác, còn code thì vẫn vậy.`] }],
   quiz: []
 },
 {
-  id: 'view', name: 'View là gì', sum: 'Một struct tả giao diện, một body, và vì sao nó nhẹ tới mức tạo lại liên tục cũng được.',
+  id: 'view', name: 'View là gì', sum: 'Một View là gì, body làm gì, và vì sao tạo lại View liên tục cũng không sao.',
   steps: [
     { t: 'Một View, một body', s: 'body', g: 'k', d: [`
-View là một **struct** theo protocol «View». Nó phải có «body»: phần tả xem bên trong gồm những gì.`,
-      ui`
+Mỗi View là một **struct** theo protocol «View». Nó phải có «body», phần tả xem bên trong gồm những gì.`, ui`
 struct ContentView: View {
     var body: some View {
         VStack {
@@ -71,28 +71,25 @@ struct ContentView: View {
         }
     }
 }`, `
-- «Text» cũng là một View, có sẵn của Apple.
+- «Text» cũng là một View, do Apple làm sẵn.
 - «VStack» xếp các View bên trong **từ trên xuống**.
-- «some View» nghĩa là “một kiểu View nào đó, trình biên dịch tự biết”. Bạn không phải viết tên kiểu thật, vốn rất dài.
+- «some View» nghĩa là “một kiểu View nào đó, trình biên dịch tự biết”. Tên kiểu thật rất dài, nên bạn được miễn phần viết nó ra.
 
-Màn hình nào cũng là một cây View: View lớn chứa View nhỏ, nhỏ nữa thì tới «Text», «Image» có sẵn của Apple là hết.`] },
+Màn hình nào cũng là một cái cây như vậy: View lớn chứa View nhỏ, cứ thế cho tới những View có sẵn như «Text» và «Image».`] },
     { t: 'Tả kết quả, không tả từng bước', s: 'Tả kết quả', g: 'k', d: [`
-Cách cũ (UIKit): tạo nhãn, thêm vào màn hình, lúc dữ liệu đổi thì tự tìm nhãn đó mà sửa. Quên một chỗ là màn hình sai.
+Với UIKit, cách làm cũ, bạn tạo một nhãn, thêm nó vào màn hình, rồi khi dữ liệu đổi thì tự tìm lại nhãn đó mà sửa. Chỉ cần quên một chỗ là màn hình hiện sai.
 
-SwiftUI: bạn viết “với dữ liệu này, màn hình trông thế này”. Dữ liệu đổi, SwiftUI đọc lại «body» và **tự sửa phần khác đi**.
+Với SwiftUI, bạn viết “nếu dữ liệu thế này thì màn hình trông thế này”. Khi dữ liệu đổi, SwiftUI đọc lại «body» và **tự sửa phần khác đi**.
 
-Lợi ở chỗ nào? Một màn có 5 thứ thay đổi được thì cách cũ phải nghĩ tới từng **bước chuyển**: từ còn vé sang hết vé, từ hết vé sang mở bán lại… Ở đây bạn chỉ tả từng **trạng thái**, còn đường đi giữa chúng là việc của SwiftUI.
+~ Bạn đưa bảng giờ chiếu mới cho nhân viên. Họ đặt cạnh bảng cũ, so hai bên rồi chỉ thay đúng những dòng khác nhau.
 
-~ Bạn dán bảng giờ chiếu mới lên cửa. Người soát vé nhìn hai bảng, chỉ thay đúng dòng khác nhau.`],
+Cách này nhẹ đầu hơn hẳn. Trước đây bạn phải lo từng **bước chuyển**, như từ còn vé sang hết vé, rồi từ hết vé sang mở bán lại. Bây giờ bạn chỉ tả từng **trạng thái**, còn đi từ trạng thái này sang trạng thái kia là việc của SwiftUI.`],
       v: ['tabs', { title: 'Phim hết vé', tabs: [
-        { name: 'Còn vé', s: { d: 'còn 3', b: 'Nút Mua', u: 'Nút Mua' }, n: '«body» nói: còn vé thì hiện nút Mua.' },
-        { name: 'Vé cuối vừa bán', s: { d: 'còn 0', b: 'Hết vé', u: 'Nút Mua' }, n: 'Dữ liệu đổi. SwiftUI đọc lại «body», bản mô tả mới nói “Hết vé”.' },
-        { name: 'Màn hình cập nhật', s: { d: 'còn 0', b: 'Hết vé', u: 'Hết vé' }, n: 'So với bản cũ, chỉ chỗ này khác, nên chỉ chỗ này được vẽ lại.' }] }] },
+        { name: 'Còn vé', s: { d: 'còn 3', b: 'Nút Mua', u: 'Nút Mua' }, n: '«body» cho biết: khi còn vé thì hiện nút Mua.' },
+        { name: 'Vé cuối vừa bán', s: { d: 'còn 0', b: 'Hết vé', u: 'Nút Mua' }, n: 'Dữ liệu vừa đổi. SwiftUI đọc lại «body» và nhận bản mô tả mới là “Hết vé”.' },
+        { name: 'Màn hình cập nhật', s: { d: 'còn 0', b: 'Hết vé', u: 'Hết vé' }, n: 'So với bản cũ thì chỉ phần này khác, nên SwiftUI chỉ vẽ lại phần này.' }] }] },
     { t: 'Tách thành View nhỏ', s: 'Tách nhỏ', g: 'm', d: [`
-View nhận dữ liệu qua thuộc tính, như mọi struct. Phần nào lặp lại hoặc dài thì tách ra.
-
-Khi nào thì tách? Khi một đoạn lặp lại, khi «body» dài quá một màn hình, hoặc khi một phần có dữ liệu riêng của nó.`,
-      ui`
+View nhận dữ liệu qua thuộc tính như mọi struct khác. Khi một đoạn lặp lại, khi «body» dài quá một màn hình, hoặc khi một phần có dữ liệu riêng, bạn nên tách nó thành View riêng.`, ui`
 struct MovieLine: View {
     let title: String
     let minutes: Int
@@ -114,34 +111,33 @@ struct ContentView: View {
         }
     }
 }`, `
-Tách View **không làm app chậm đi**. View chỉ là một struct nhỏ mang mô tả, còn phần vẽ thật nằm ở nơi khác. Tách ra còn giúp SwiftUI cập nhật ít hơn.
+Nhiều người ngại tách vì sợ app chậm đi. Thật ra View chỉ là một struct nhỏ mang mô tả, còn phần vẽ thật nằm ở nơi khác, nên tạo thêm vài View **gần như không tốn gì**.
 
-Lý do: mỗi View là một ranh giới. Dữ liệu của «MovieLine» không đổi thì SwiftUI bỏ qua cả «body» của nó. Viết hết vào một «body» khổng lồ thì đổi một chữ cũng phải chạy lại tất cả.`] },
+Tách ra thậm chí còn có lợi, vì mỗi View là một ranh giới. Nếu dữ liệu của «MovieLine» không đổi, SwiftUI bỏ qua luôn «body» của nó. Còn nếu bạn viết tất cả vào một «body» khổng lồ thì chỉ đổi một chữ cũng phải chạy lại toàn bộ.`] },
     { t: 'body phải nhanh và trong sạch', s: 'Luật của body', g: 'v', d: [`
-SwiftUI gọi «body» **lúc nào nó muốn, bao nhiêu lần tuỳ nó**. Vì vậy trong «body» đừng:
+SwiftUI gọi «body» **bất cứ lúc nào, bao nhiêu lần cũng được**, và bạn không kiểm soát được chuyện đó. Vì vậy trong «body», bạn đừng:
 
-- Tải dữ liệu, đọc tệp, sắp xếp mảng lớn.
-- Thay đổi dữ liệu mà chính nó đang đọc.
-- Trông cậy vào số lần nó được gọi.
+- Tải dữ liệu, đọc tệp hay sắp xếp một mảng lớn.
+- Sửa chính dữ liệu mà «body» đang đọc.
+- Trông vào việc nó được gọi đúng mấy lần.
 
-~ Bảng giờ chiếu chỉ để đọc. Nếu mỗi lần có người nhìn mà bảng lại tự bán một vé thì cuối ngày không ai biết còn mấy chỗ.`],
-      v: ['sorter', { title: 'Đặt trong body được không?', ask: 'Việc này làm ngay trong body có ổn không?', yes: 'Ổn', no: 'Không', items: [
-        { txt: 'Ghép tên phim và số phút thành một câu', yes: true, why: 'Rất nhẹ và lần nào cũng ra cùng kết quả.' },
-        { txt: 'Tải danh sách phim từ máy chủ', yes: false, why: 'Mỗi lần vẽ lại sẽ tải một lần. Chỗ đúng là «.task», ở chương 11.' },
-        { txt: 'Chọn màu theo việc còn vé hay hết', yes: true, why: 'Tả giao diện theo dữ liệu, đúng việc của «body».' },
-        { txt: 'Tăng một biến đếm rồi hiện nó ra', yes: false, why: 'Đổi dữ liệu trong lúc vẽ thì phải vẽ lại, rồi lại đổi, không dứt.' }] }] }],
+~ Bảng giờ chiếu chỉ để đọc. Nếu cứ có người nhìn vào là bảng tự bán đi một vé thì cuối ngày chẳng ai biết còn mấy chỗ.`],
+      v: ['sorter', { title: 'Đặt trong body được không?', ask: 'Có nên làm việc này ngay trong body không?', yes: 'Ổn', no: 'Không', items: [
+        { txt: 'Ghép tên phim và số phút thành một câu', yes: true, why: 'Việc này rất nhẹ và lần nào cũng ra cùng một kết quả.' },
+        { txt: 'Tải danh sách phim từ máy chủ', yes: false, why: 'Mỗi lần vẽ lại là một lần tải. Bạn nên đặt nó trong «.task», ở chương 11.' },
+        { txt: 'Chọn màu theo việc còn vé hay hết', yes: true, why: 'Tả giao diện theo dữ liệu đúng là việc của «body».' },
+        { txt: 'Tăng một biến đếm rồi hiện nó ra', yes: false, why: 'Đổi dữ liệu trong lúc vẽ thì phải vẽ lại, rồi lại đổi tiếp, không bao giờ dừng.' }] }] }],
   quiz: [
-    { q: 'View trong SwiftUI là gì?', a: ['Một object nằm sẵn trên màn hình', 'Một struct tả giao diện', 'Một tệp giao diện kéo thả'], c: 1, w: 'Nó chỉ là bản mô tả, tạo ra và bỏ đi rất rẻ.' },
-    { q: 'Dữ liệu đổi thì ai sửa màn hình?', a: ['Bạn tìm nhãn rồi gán chữ mới', 'SwiftUI đọc lại «body» và sửa phần khác đi'], c: 1, w: 'Bạn chỉ tả kết quả ứng với dữ liệu.' },
-    { q: 'Vì sao không tải dữ liệu trong «body»?', a: ['Swift không cho phép', '«body» có thể chạy lại rất nhiều lần'], c: 1, w: 'Số lần gọi do SwiftUI quyết định.' },
-    { q: 'Muốn đổi chữ trên nút sau khi khách đặt xong. Làm thế nào?', a: ['Tìm cái nút rồi gán chữ mới cho nó', 'Đổi dữ liệu mà «body» dùng để chọn chữ', 'Gọi «body» lại bằng tay'], c: 1, w: 'Trong SwiftUI bạn không cầm được “cái nút”. Bạn đổi dữ liệu, bản mô tả mới có chữ mới.' }]
+    { q: 'View trong SwiftUI là gì?', a: ['Một object nằm sẵn trên màn hình', 'Một struct tả giao diện', 'Một tệp giao diện kéo thả'], c: 1, w: 'View chỉ là bản mô tả, tạo ra rồi bỏ đi đều rất rẻ.' },
+    { q: 'Dữ liệu đổi thì ai sửa màn hình?', a: ['Bạn tìm nhãn rồi gán chữ mới', 'SwiftUI đọc lại «body» và sửa phần khác đi'], c: 1, w: 'Bạn chỉ tả màn hình ứng với dữ liệu, còn sửa chỗ nào là việc của SwiftUI.' },
+    { q: 'Vì sao không tải dữ liệu trong «body»?', a: ['Swift không cho phép', '«body» có thể chạy lại rất nhiều lần'], c: 1, w: 'SwiftUI quyết định gọi «body» lúc nào và mấy lần, nên bạn có thể vô tình tải đi tải lại.' },
+    { q: 'Bạn muốn đổi chữ trên nút sau khi khách đặt xong thì làm thế nào?', a: ['Tìm cái nút rồi gán chữ mới cho nó', 'Đổi dữ liệu mà «body» dùng để chọn chữ', 'Gọi «body» lại bằng tay'], c: 1, w: 'Trong SwiftUI bạn không cầm được “cái nút” để sửa. Bạn đổi dữ liệu, và bản mô tả mới sẽ có chữ mới.' }]
 },
 {
-  id: 'modifier', name: 'Modifier', sum: 'Khoác thêm cỡ chữ, màu, khoảng đệm. Thứ tự khoác quyết định kết quả.',
+  id: 'modifier', name: 'Modifier', sum: 'Thêm cỡ chữ, màu, khoảng đệm cho một View, và vì sao thứ tự thêm lại quan trọng.',
   steps: [
     { t: 'Mỗi modifier bọc thêm một lớp', s: 'Bọc thêm lớp', g: 'k', d: [`
-**Modifier** là hàm gọi trên một View và trả về **một View mới** bọc lấy View cũ. Vì vậy bạn nối chúng thành chuỗi được.`,
-      ui`
+**Modifier** là một hàm gọi trên View và trả về **một View mới** bọc lấy View cũ. Vì mỗi lần đều nhận lại một View nên bạn nối chúng thành chuỗi được.`, ui`
 struct ContentView: View {
     var body: some View {
         Text("Mưa Đầu Mùa")
@@ -151,19 +147,17 @@ struct ContentView: View {
             .background(.indigo)
     }
 }`, `
-Đọc từ trên xuống: lấy chữ, chỉnh cỡ, tô trắng, thêm khoảng đệm, rồi trải nền phía sau tất cả.
+Bạn đọc đoạn trên từ trên xuống: lấy chữ, chỉnh cỡ, tô trắng, thêm khoảng đệm, rồi trải nền ra phía sau tất cả.
 
-~ Áp phích phim: dán lên bìa, viền khung, rồi mới lồng kính. Tấm giấy bên trong vẫn là tấm giấy ban đầu.
+~ Giống như làm áp phích phim: dán tờ giấy lên bìa, viền khung, rồi lồng kính. Tờ giấy bên trong vẫn là tờ giấy ban đầu.
 
-Để ý: View cũ không hề thay đổi. Muốn thấy kết quả thì phải dùng đúng cái View mới mà modifier trả về. Đó là lý do các modifier luôn được nối thành một chuỗi.`] },
+Bản thân View cũ không hề thay đổi. Muốn thấy kết quả, bạn phải dùng View mới mà modifier trả về, và đó là lý do các modifier luôn được viết nối tiếp nhau.`] },
     { t: 'Thứ tự quan trọng', s: 'Thứ tự', g: 'c', d: [`
-Vì mỗi modifier bọc lấy **những gì đứng trước nó**, đổi chỗ hai dòng là đổi kết quả.
+Mỗi modifier bọc lấy **những gì đứng trước nó**, nên chỉ cần đổi chỗ hai dòng là kết quả đã khác.
 
-~ Bọc quà rồi cho vào hộp khác với cho vào hộp rồi bọc cả hộp.
+~ Bọc món quà rồi bỏ vào hộp thì khác với bỏ vào hộp rồi bọc cả chiếc hộp.
 
-Khi màn hình không như ý, hãy đọc lại chuỗi modifier từng dòng một.
-
-Mẹo dò lỗi: gắn tạm «.border(.red)» vào giữa chuỗi. Viền đỏ cho thấy chính xác khung của View **tại chỗ đó**.`],
+Khi màn hình trông không như ý, bạn đọc lại chuỗi modifier từng dòng một. Nếu vẫn chưa thấy, hãy gắn tạm «.border(.red)» vào giữa chuỗi, viền đỏ sẽ cho bạn thấy chính xác khung của View **tại chỗ đó**.`],
       v: turns('Đổi chỗ hai dòng', 'mid', x => ui`
 struct ContentView: View {
     var body: some View {
@@ -176,10 +170,7 @@ ${x}
         ['background, padding', '            .background(.yellow)\n            .padding(30)', 'Nền chỉ ôm chữ. Phần đệm vẫn có nhưng nằm ngoài nền nên trong suốt.'],
         ['hai lớp nền', '            .padding(20)\n            .background(.yellow)\n            .padding(20)\n            .background(.orange)', 'Lặp lại thì được nhiều lớp: đệm, nền vàng, đệm, nền cam.']]) },
     { t: 'Gắn vào nhóm thì truyền xuống', s: 'Truyền xuống', g: 'c', d: [`
-Mười dòng chữ cùng một cỡ thì không ai muốn viết «.font» mười lần. Đặt một lần ở nhóm là đủ.
-
-Một số modifier như «.font», «.foregroundStyle», «.tint» **truyền xuống mọi View bên trong**. View con tự đặt thì của con thắng.`,
-      ui`
+Khi mười dòng chữ dùng chung một cỡ, chẳng ai muốn viết «.font» mười lần. Bạn chỉ cần đặt nó một lần ở nhóm, vì những modifier như «.font», «.foregroundStyle», «.tint» **truyền xuống mọi View bên trong**. View con nào tự đặt riêng thì nó theo cái của nó.`, ui`
 struct ContentView: View {
     var body: some View {
         VStack(spacing: 12) {
@@ -192,12 +183,11 @@ struct ContentView: View {
         .foregroundStyle(.indigo)
     }
 }`, `
-Còn «.padding», «.background», «.frame» thì chỉ tác động lên cả nhóm **như một khối**, không áp cho từng con.
+Không phải modifier nào cũng truyền xuống. Những cái nói về **kiểu chữ, màu sắc, cách hiện** thì có. Còn những cái nói về **khung và vị trí**, như «.padding», «.background», «.frame», thì tác động lên cả nhóm **như một khối**.
 
-Cách phân biệt: thứ nói về **kiểu chữ, màu, cách hiện** thì truyền xuống. Thứ nói về **khung và chỗ đứng** thì tác động lên cả khối. Phần truyền xuống chính là environment, chương 9 sẽ nói kỹ.`] },
+Cơ chế truyền xuống này có tên là environment, chương 9 sẽ nói kỹ.`] },
     { t: 'Bật tắt bằng giá trị, đừng bằng if', s: 'Đổi theo dữ liệu', g: 'm', d: [`
-Muốn modifier đổi theo dữ liệu thì đưa điều kiện vào **bên trong giá trị**:`,
-      ui`
+Khi muốn modifier đổi theo dữ liệu, bạn đưa điều kiện vào **bên trong giá trị**:`, ui`
 struct ContentView: View {
     let soldOut = true
     var body: some View {
@@ -209,25 +199,26 @@ struct ContentView: View {
             .opacity(soldOut ? 0.6 : 1)
     }
 }`, `
-<p>Viết <code>if soldOut { Text(…) } else { Text(…) }</code> thì SwiftUI coi đó là <b>hai View khác nhau</b>. Đổi qua lại sẽ mất trạng thái và chuyển động bị giật. Lý do nằm ở <a href="#danh-tinh-1">chương 10</a>.</p>`,
-      apple('documentation/swiftui/configuring-views', 'Configuring views')] }],
+<p>Viết <code>if soldOut { Text(…) } else { Text(…) }</code> thì SwiftUI coi đó là <b>hai View khác nhau</b>. Đổi qua lại sẽ mất trạng thái và chuyển động bị giật. Lý do nằm ở <a href="#danh-tinh-1">chương 10</a>.</p>`, apple('documentation/swiftui/configuring-views', 'Configuring views')] }],
   quiz: [
-    { q: '«Text("A").background(.red).padding()» thì nền đỏ phủ tới đâu?', a: ['Chỉ sát chữ', 'Cả phần đệm', 'Cả màn hình'], c: 0, w: 'Nền được gắn trước nên chỉ biết tới chữ.' },
-    { q: 'Gắn «.font(.title)» lên «VStack» thì sao?', a: ['Lỗi', 'Mọi chữ bên trong dùng cỡ đó, trừ chữ nào tự đặt riêng', 'Chỉ chữ đầu tiên đổi'], c: 1, w: 'Font truyền xuống qua environment, con đặt riêng thì con thắng.' },
-    { q: 'Modifier có sửa View cũ không?', a: ['Có', 'Không, nó trả về một View mới bọc ngoài'], c: 1, w: 'Vì vậy thứ tự mới quan trọng.' },
-    { q: 'Muốn nút có nền vàng rộng hơn chữ 16 điểm mỗi bên. Thứ tự nào đúng?', a: ['«.background(.yellow).padding()»', '«.padding().background(.yellow)»', 'Thứ tự nào cũng được'], c: 1, w: 'Nền phủ những gì đứng trước nó. Có đệm trước thì nền mới phủ cả phần đệm.' }]
+    { q: '«Text("A").background(.red).padding()» thì nền đỏ phủ tới đâu?', a: ['Chỉ sát chữ', 'Cả phần đệm', 'Cả màn hình'], c: 0, w: 'Nền được gắn khi chưa có phần đệm, nên nó chỉ phủ vừa tới chữ.' },
+    { q: 'Gắn «.font(.title)» lên «VStack» thì chuyện gì xảy ra?', a: ['Lỗi', 'Mọi chữ bên trong dùng cỡ đó, trừ chữ nào tự đặt riêng', 'Chỉ chữ đầu tiên đổi'], c: 1, w: 'Cỡ chữ truyền xuống qua environment, nhưng View con nào tự đặt riêng thì dùng cỡ của nó.' },
+    { q: 'Modifier có sửa View cũ không?', a: ['Có', 'Không, nó trả về một View mới bọc ngoài'], c: 1, w: 'Mỗi modifier bọc thêm một lớp mới, và đó là lý do thứ tự lại quan trọng.' },
+    { q: 'Bạn muốn nút có nền vàng rộng hơn chữ 16 điểm mỗi bên. Thứ tự nào đúng?', a: ['«.background(.yellow).padding()»', '«.padding().background(.yellow)»', 'Thứ tự nào cũng được'], c: 1, w: 'Nền phủ những gì đứng trước nó, nên phải thêm phần đệm trước thì nền mới phủ cả phần đệm.' }]
 },
 {
-  id: 'bo-cuc', name: 'Bố cục với Stack', sum: 'Xếp dọc, xếp ngang, xếp chồng, và cuộc thương lượng kích thước giữa cha và con.',
+  id: 'bo-cuc', name: 'Bố cục với Stack', sum: 'Xếp dọc, xếp ngang, xếp chồng, và cách cha con thoả thuận với nhau về kích thước.',
   steps: [
     { t: 'Ba kiểu xếp', s: 'VStack HStack ZStack', g: 'k', d: [`
-- **VStack**: từ trên xuống.
-- **HStack**: từ trái sang.
-- **ZStack**: chồng lên nhau, cái viết sau nằm trên.
+SwiftUI có ba cách xếp cơ bản:
 
-Lồng chúng vào nhau là dựng được hầu hết màn hình. «spacing» là khoảng cách giữa các con.
+- **VStack** xếp từ trên xuống.
+- **HStack** xếp từ trái sang.
+- **ZStack** xếp chồng lên nhau, View viết sau nằm trên.
 
-Gặp màn hình phức tạp thì chia từ ngoài vào trong: cả màn là một cột, trong cột có một hàng, trong hàng có hai cột nhỏ. Vẽ các khung đó ra giấy trước rồi viết code theo.`],
+Lồng ba kiểu này vào nhau là bạn dựng được hầu hết màn hình. Tham số «spacing» đặt khoảng cách giữa các View con.
+
+Gặp một màn hình phức tạp, bạn chia từ ngoài vào trong: cả màn là một cột, trong cột có một hàng, trong hàng lại có hai cột nhỏ. Vẽ sơ các khung đó ra giấy trước, rồi viết code theo sẽ dễ hơn nhiều.`],
       v: turns('Cùng ba tấm áp phích', 'mid', x => ui`
 struct ContentView: View {
     var body: some View {
@@ -244,11 +235,11 @@ struct ContentView: View {
         ['HStack', 'HStack(spacing: 12)', 'Xếp ngang.'],
         ['ZStack', 'ZStack', 'Xếp chồng. Phim cuối cùng nằm trên cùng.']]) },
     { t: 'Căn lề', s: 'alignment', g: 'm', d: [`
-«alignment» quyết định các con thẳng hàng theo mép nào, **ở chiều còn lại** của stack: «VStack» căn trái phải, «HStack» căn trên dưới.
+Tham số «alignment» quyết định các View con thẳng hàng theo mép nào, **ở chiều còn lại** của stack. Nghĩa là «VStack» thì căn trái phải, còn «HStack» thì căn trên dưới.
 
-Khung màu trong ảnh là phạm vi của «VStack». Để ý: stack chỉ rộng bằng con rộng nhất, nên căn lề là căn **trong khung đó**, không phải trong màn hình.
+Khung màu trong ảnh cho thấy phạm vi của «VStack». Nó chỉ rộng bằng View con rộng nhất, nên các dòng được căn **trong khung đó** chứ không phải trong cả màn hình.
 
-Vì vậy căn «.leading» mà chữ vẫn nằm giữa màn hình thì không phải lỗi. Cho stack rộng ra hết màn bằng «.frame(maxWidth: .infinity, alignment: .leading)», ở chương 4.`],
+Vì vậy, nếu bạn đã đặt «.leading» mà chữ vẫn nằm giữa màn hình thì cũng không có gì sai. Muốn sát mép trái, bạn phải cho stack rộng ra hết màn bằng «.frame(maxWidth: .infinity, alignment: .leading)», sẽ học ở chương 4.`],
       v: turns('VStack(alignment: …)', 'mid', x => ui`
 struct ContentView: View {
     var body: some View {
@@ -266,17 +257,17 @@ struct ContentView: View {
         ['.center', '.center', 'Mặc định.'],
         ['.trailing', '.trailing', 'Thẳng mép cuối dòng.']]) },
     { t: 'Cha đề nghị, con tự chọn', s: 'Ba bước bố cục', g: 'c', d: [`
-Hầu hết lần “sao nó to thế”, “sao nó không giãn ra” đều có câu trả lời ở đây. Đây là bước quan trọng nhất chương.
+“Sao nó to thế này?”, “Sao nó không chịu giãn ra?”. Hầu hết những câu hỏi kiểu đó đều được trả lời ở đây, nên đây là bước quan trọng nhất chương.
 
-Bố cục trong SwiftUI luôn qua ba bước:
+SwiftUI lúc nào cũng xếp chỗ theo ba bước:
 
-- Cha **đề nghị** một kích thước.
-- Con **tự chọn** kích thước của mình. Cha không ép được.
-- Cha **đặt** con vào chỗ.
+- Cha **đề nghị** cho con một kích thước.
+- Con **tự chọn** kích thước của mình, cha không ép được.
+- Cha **đặt** con vào vị trí.
 
-Có con chỉ lấy vừa đủ, như «Text». Có con lấy hết những gì được đề nghị, như «Color» và «Rectangle».
+Có View chỉ lấy vừa đủ, như «Text». Có View lấy hết những gì được đề nghị, như «Color» và «Rectangle».
 
-~ Rạp đưa cho nhóm khách một hàng 10 ghế. Nhóm 3 người ngồi 3 ghế, nhóm đông ngồi hết. Rạp chỉ quyết định hàng đó nằm ở đâu.`],
+~ Rạp đưa cho một nhóm khách cả hàng 10 ghế. Nhóm 3 người chỉ ngồi 3 ghế, nhóm đông thì ngồi kín. Rạp chỉ quyết định hàng ghế đó nằm ở đâu.`],
       v: ['trace', { title: 'Chữ và màu trong một HStack', code: ui({ shot: 0 })`
 struct ContentView: View {
     var body: some View {
@@ -290,11 +281,11 @@ struct ContentView: View {
         { l: [7], s: { p: '300 × 60' }, n: '«.frame» đề nghị cho «HStack» đúng 300 × 60.' },
         { l: [3], s: { p: '300 × 60', t: '?', c: '?' }, n: '«HStack» có hai con. Nó hỏi con **kém linh hoạt nhất** trước, ở đây là «Text».' },
         { l: [4], s: { p: '300 × 60', t: '63 × 22', c: '?' }, n: '«Text» chỉ lấy vừa đủ chữ, khoảng 63 × 22.' },
-        { l: [5], s: { p: '300 × 60', t: '63 × 22', c: '237 × 60' }, n: 'Phần còn lại dành cho «Color». Nó lấy hết.' }] }] },
+        { l: [5], s: { p: '300 × 60', t: '63 × 22', c: '237 × 60' }, n: 'Phần còn lại được đề nghị cho «Color», và nó lấy hết.' }] }] },
     { t: 'Spacer đẩy ra xa', s: 'Spacer', g: 'm', d: [`
-**Spacer** là khoảng trống co giãn: nó lấy hết chỗ thừa, đẩy những thứ hai bên ra xa nhau.
+**Spacer** là một khoảng trống co giãn. Nó lấy hết phần thừa và đẩy những View ở hai bên ra xa nhau, theo chiều của stack chứa nó: trong «HStack» thì đẩy ngang, trong «VStack» thì đẩy dọc.
 
-«Spacer» đẩy theo chiều của stack chứa nó: trong «HStack» đẩy ngang, trong «VStack» đẩy dọc. Chỉ cần đẩy một thứ ra mép thì «.frame(maxWidth: .infinity, alignment:)» cũng được, và không thêm một View vô hình.`],
+Nếu chỉ muốn đẩy một View ra sát mép, bạn cũng có thể dùng «.frame(maxWidth: .infinity, alignment:)» và đỡ phải thêm một View vô hình.`],
       v: turns('Spacer đặt ở đâu?', 'mid', x => ui`
 struct ContentView: View {
     var body: some View {
@@ -311,12 +302,11 @@ ${x}
         ['Ở giữa', '            Text("Vé")\n            Spacer()\n            Text("90.000đ")', 'Hai chữ dạt về hai mép, rất hay gặp ở một dòng hoá đơn.'],
         ['Ở đầu', '            Spacer()\n            Text("Vé")\n            Text("90.000đ")', 'Cả hai bị đẩy sang phải.']]) },
     { t: 'Chật thì ai nhường ai', s: 'layoutPriority', g: 'v', d: [`
-Tên phim trên máy bạn ngắn, trên máy khách thì dài, lại có người để cỡ chữ to gấp đôi. Phải quyết định trước: khi chật, **phần nào được giữ trọn**.
+Tên phim trên máy bạn thì ngắn, trên máy khách lại dài, chưa kể có người để cỡ chữ to gấp đôi. Vì vậy bạn nên quyết định trước, khi chật chội thì **phần nào phải được giữ trọn vẹn**.
 
-Không đủ chỗ thì chữ bị cắt. «.layoutPriority(1)» cho View đó được chọn chỗ **trước** các con khác.
+Mặc định, không đủ chỗ thì chữ bị cắt. Bạn gắn «.layoutPriority(1)» cho View quan trọng để nó được chọn chỗ **trước** các View khác.
 
-Còn «.lineLimit» giới hạn số dòng, và «ViewThatFits» thử lần lượt vài cách xếp rồi lấy cách đầu tiên vừa chỗ.`,
-      apple('documentation/swiftui/layout-fundamentals', 'Layout fundamentals')],
+Ngoài ra còn có «.lineLimit» để giới hạn số dòng, và «ViewThatFits» thử lần lượt vài cách xếp rồi lấy cách đầu tiên vừa chỗ.`, apple('documentation/swiftui/layout-fundamentals', 'Layout fundamentals')],
       v: turns('Tên dài, chỗ chật', 'mid', x => ui`
 struct ContentView: View {
     var body: some View {
@@ -333,22 +323,22 @@ struct ContentView: View {
         ['Để mặc định', '', 'Hai chữ đều dài quá một nửa, nên mỗi chữ được một nửa và cả hai bị cắt.'],
         ['Ưu tiên phòng', '\n                .layoutPriority(1)', 'Phòng được lấy đủ chỗ trước, tên phim nhận phần còn lại.']]) }],
   quiz: [
-    { q: 'Ai quyết định kích thước cuối cùng của một View?', a: ['Cha ép xuống', 'Chính nó, dựa trên đề nghị của cha', 'Màn hình'], c: 1, w: 'Cha chỉ đề nghị rồi đặt chỗ.' },
-    { q: '«VStack(alignment: .leading)» mà chữ vẫn nằm giữa màn hình. Vì sao?', a: ['Stack chỉ rộng bằng con rộng nhất, và cả stack được đặt giữa', 'Lỗi của SwiftUI', 'Phải dùng HStack'], c: 0, w: 'Muốn stack rộng cả màn hình thì dùng «.frame(maxWidth: .infinity)», ở chương sau.' },
-    { q: 'Trong «ZStack», View nào nằm trên cùng?', a: ['Viết đầu tiên', 'Viết cuối cùng'], c: 1, w: 'Viết sau thì chồng lên trên.' },
-    { q: '«Color.red» đặt một mình trong «body» thì chiếm bao nhiêu?', a: ['Không hiện, vì chưa có «.frame»', 'Hết chỗ được đề nghị', 'Một ô vuông nhỏ'], c: 1, w: 'Màu không có kích thước riêng nên lấy hết những gì cha đề nghị. Muốn nhỏ thì đề nghị nhỏ bằng «.frame».' }]
+    { q: 'Ai quyết định kích thước cuối cùng của một View?', a: ['Cha ép xuống', 'Chính nó, dựa trên đề nghị của cha', 'Màn hình'], c: 1, w: 'View cha chỉ đề nghị một kích thước, rồi đặt View con vào vị trí.' },
+    { q: 'Bạn đã dùng «VStack(alignment: .leading)» mà chữ vẫn nằm giữa màn hình. Vì sao?', a: ['Stack chỉ rộng bằng con rộng nhất, và cả stack được đặt giữa', 'Lỗi của SwiftUI', 'Phải dùng HStack'], c: 0, w: 'Muốn stack rộng ra cả màn hình, bạn dùng «.frame(maxWidth: .infinity)», sẽ học ở chương sau.' },
+    { q: 'Trong «ZStack», View nào nằm trên cùng?', a: ['Viết đầu tiên', 'Viết cuối cùng'], c: 1, w: 'View nào viết sau thì chồng lên trên View viết trước.' },
+    { q: '«Color.red» đặt một mình trong «body» thì chiếm bao nhiêu?', a: ['Không hiện, vì chưa có «.frame»', 'Hết chỗ được đề nghị', 'Một ô vuông nhỏ'], c: 1, w: 'Màu không có kích thước riêng nên lấy hết những gì View cha đề nghị. Muốn nó nhỏ lại, bạn đề nghị một khung nhỏ bằng «.frame».' }]
 },
 {
-  id: 'khung', name: 'Khung và vùng an toàn', sum: 'frame, overlay, background, và phần màn hình bị tai thỏ che mất.',
+  id: 'khung', name: 'Khung và vùng an toàn', sum: 'frame, overlay, background, và phần màn hình bị camera che mất.',
   steps: [
     { t: 'frame là một khung bao quanh', s: 'frame', g: 'k', d: [`
-«.frame» **không đổi kích thước View**. Nó thêm một khung vô hình bao quanh, rồi đặt View vào trong khung.
+Tên gọi «.frame» dễ làm bạn nghĩ nó đổi kích thước của View. Thật ra nó chỉ thêm một khung vô hình bao quanh rồi đặt View vào bên trong.
 
-- «.frame(width: 200, height: 80)»: khung cố định.
-- «.frame(maxWidth: .infinity)»: khung giãn hết chỗ được cho.
+- «.frame(width: 200, height: 80)» tạo khung có kích thước cố định.
+- «.frame(maxWidth: .infinity)» tạo khung giãn hết chỗ được cho.
 - «alignment:» đặt View vào góc nào của khung.
 
-! Vì thế «Image("phim").frame(width: 100)» không thu nhỏ tấm ảnh: khung rộng 100, còn ảnh vẫn to và tràn ra ngoài. Ảnh phải có «.resizable()» thì mới chịu theo kích thước được đề nghị.`],
+! Vì vậy «Image("phim").frame(width: 100)» không thu nhỏ được tấm ảnh. Khung rộng 100, còn ảnh vẫn to và tràn ra ngoài. Ảnh phải có «.resizable()» thì mới chịu theo kích thước được đề nghị.`],
       v: turns('Khung quanh một nút', 'mid', x => ui`
 struct ContentView: View {
     var body: some View {
@@ -365,12 +355,9 @@ ${x}
         ['maxWidth', '            .frame(maxWidth: .infinity)', 'Khung rộng hết chỗ. Đây là cách làm nút kéo dài hai mép.'],
         ['alignment', '            .frame(maxWidth: .infinity, minHeight: 120, alignment: .bottomTrailing)', 'Chữ được đặt vào góc dưới, cuối dòng của khung.']]) },
     { t: 'overlay và background', s: 'Đặt trên, đặt sau', g: 'm', d: [`
-«.overlay» đặt thứ khác **lên trên**, «.background» đặt **ra sau**. Khác với «ZStack»: chúng lấy đúng kích thước của View chính và không làm nó to ra.
+«.overlay» đặt một View **lên trên** View chính, còn «.background» đặt **ra phía sau**. Cả hai lấy đúng kích thước của View chính và không làm nó to ra.
 
-Vậy khi nào dùng cái nào? Có một **nhân vật chính** và một thứ phụ dán lên nó thì «.overlay». Hai thứ ngang hàng, cái nào to thì khung to theo cái đó, thì «ZStack».
-
-~ Dán nhãn “Mới” lên áp phích: tấm áp phích không to thêm vì có cái nhãn.`,
-      ui`
+~ Dán nhãn “Mới” lên áp phích thì tấm áp phích đâu có to thêm.`, ui`
 struct ContentView: View {
     var body: some View {
         Poster(movie: Movie.all[1])
@@ -384,13 +371,15 @@ struct ContentView: View {
             }
     }
 }`, `
-«.background(màu, in: hình)» là cách gọn nhất để có nền bo góc. «.capsule» là hình viên thuốc.`] },
+Đây cũng là điểm khác với «ZStack». Khi có một **View chính** và một thứ phụ dán lên nó, bạn dùng «.overlay». Khi hai View ngang vai nhau, bạn dùng «ZStack», và khung sẽ to theo View lớn hơn.
+
+Để có một nền bo góc, cách gọn nhất là «.background(màu, in: hình)», trong đó «.capsule» là hình viên thuốc.`] },
     { t: 'Vùng an toàn', s: 'Safe area', g: 'v', d: [`
-**Safe area** là phần màn hình không bị camera, góc bo hay thanh vuốt che. SwiftUI tự giữ nội dung trong đó.
+**Safe area** là phần màn hình không bị camera, góc bo hay thanh vuốt che mất. SwiftUI tự giữ nội dung của bạn trong vùng này.
 
-Nền thì ngược lại, nên tràn ra tận mép. Dùng «.ignoresSafeArea()» cho **riêng phần nền**, đừng cho cả màn hình.
+Riêng phần nền thì nên tràn ra tận mép cho đẹp. Bạn dùng «.ignoresSafeArea()» cho **riêng phần nền**, đừng gắn cho cả màn hình.
 
-! Thấy hở mép mà gắn «.ignoresSafeArea()» cho cả màn thì hết hở, nhưng tiêu đề chui xuống dưới camera. Lỗi này hay lọt vì trên Preview của máy đời cũ trông vẫn ổn.`],
+! Thấy hở mép mà gắn «.ignoresSafeArea()» cho cả màn thì đúng là hết hở, nhưng tiêu đề lại chui xuống dưới camera. Lỗi này hay bị bỏ sót, vì xem Preview của một máy đời cũ thì trông vẫn ổn.`],
       v: turns('Nền tím phủ tới đâu?', 'full', x => ui`
 struct ContentView: View {
     var body: some View {
@@ -420,10 +409,9 @@ struct ContentView: View {
         .background(.indigo.opacity(0.3))
         .ignoresSafeArea()`, 'Chữ chui vào chỗ camera và thanh vuốt. Tránh cách này.']]) },
     { t: 'Kích thước theo chỗ chứa', s: 'Theo chỗ chứa', g: 'm', d: [`
-Đừng ghi cứng 390 điểm vì đó là chiều rộng của một chiếc iPhone. Người dùng còn có iPad, và cửa sổ thì kéo được.
+Bạn đừng ghi cứng 390 điểm chỉ vì đó là chiều rộng của một chiếc iPhone. Người dùng còn có iPad, và cửa sổ trên đó còn kéo to nhỏ được.
 
-«containerRelativeFrame» (iOS 17) tính theo **chỗ chứa gần nhất**, như màn hình hay vùng cuộn:`,
-      ui`
+Từ iOS 17, «containerRelativeFrame» tính kích thước theo **chỗ chứa gần nhất**, chẳng hạn màn hình hoặc một vùng cuộn:`, ui`
 struct ContentView: View {
     var body: some View {
         ScrollView(.horizontal) {
@@ -439,22 +427,20 @@ struct ContentView: View {
         .contentMargins(.horizontal, 16)
     }
 }`, `
-Ở đây chia bề ngang làm 5 phần, mỗi áp phích chiếm 2, nên luôn thấy hai tấm rưỡi: gợi ý là còn kéo tiếp được.
+Ở đây bề ngang được chia làm 5 phần và mỗi áp phích chiếm 2, nên người dùng luôn thấy hai tấm rưỡi. Nửa tấm bị khuất ngầm nhắc họ là còn kéo tiếp được.
 
-! «GeometryReader» cũng cho biết kích thước, nhưng nó **chiếm hết chỗ được đề nghị** và dễ làm hỏng bố cục xung quanh. Chỉ dùng khi không còn cách nào khác.`,
-      apple('documentation/swiftui/layout-adjustments', 'Layout adjustments')] }],
+! «GeometryReader» cũng cho biết kích thước, nhưng nó **chiếm hết chỗ được đề nghị** và dễ làm hỏng bố cục xung quanh. Bạn chỉ nên dùng khi không còn cách nào khác.`, apple('documentation/swiftui/layout-adjustments', 'Layout adjustments')] }],
   quiz: [
-    { q: '«Text("A").frame(width: 200)» làm gì?', a: ['Phóng chữ rộng 200', 'Đặt chữ vào một khung rộng 200, chữ giữ nguyên'], c: 1, w: 'Muốn thấy khung thì tô nền sau «.frame».' },
-    { q: 'Gắn nhãn “Mới” lên góc áp phích thì dùng gì?', a: ['«.overlay(alignment:)»', 'Một «HStack»', '«Spacer»'], c: 0, w: 'Nhãn bám theo áp phích và không làm nó to ra.' },
-    { q: 'Muốn nền phủ cả màn hình thì đặt «.ignoresSafeArea()» ở đâu?', a: ['Ở riêng phần nền', 'Ở cả màn hình'], c: 0, w: 'Nội dung phải nằm trong vùng an toàn.' },
-    { q: 'Hai nút cạnh nhau, muốn mỗi nút rộng đúng một nửa màn hình trên mọi máy. Cách nào?', a: ['«.frame(width: 195)» cho mỗi nút', '«.frame(maxWidth: .infinity)» cho nhãn của mỗi nút, đặt trong «HStack»', 'Thêm «Spacer()» ở giữa'], c: 1, w: 'Hai con cùng muốn giãn hết cỡ thì «HStack» chia đều. Ghi 195 thì chỉ đúng với một cỡ máy.' }]
+    { q: '«Text("A").frame(width: 200)» làm gì?', a: ['Phóng chữ rộng 200', 'Đặt chữ vào một khung rộng 200, chữ giữ nguyên'], c: 1, w: 'Bạn tô nền sau «.frame» thì sẽ nhìn thấy cái khung đó.' },
+    { q: 'Gắn nhãn “Mới” lên góc áp phích thì dùng gì?', a: ['«.overlay(alignment:)»', 'Một «HStack»', '«Spacer»'], c: 0, w: 'Nhãn bám theo áp phích mà không làm áp phích to ra.' },
+    { q: 'Muốn nền phủ cả màn hình thì đặt «.ignoresSafeArea()» ở đâu?', a: ['Ở riêng phần nền', 'Ở cả màn hình'], c: 0, w: 'Phần nội dung vẫn phải nằm trong vùng an toàn, nếu không sẽ bị camera che mất.' },
+    { q: 'Bạn muốn hai nút cạnh nhau, mỗi nút rộng đúng nửa màn hình trên mọi máy. Cách nào đúng?', a: ['«.frame(width: 195)» cho mỗi nút', '«.frame(maxWidth: .infinity)» cho nhãn của mỗi nút, đặt trong «HStack»', 'Thêm «Spacer()» ở giữa'], c: 1, w: 'Khi hai View con cùng muốn giãn hết cỡ, «HStack» chia đều chỗ cho chúng. Còn ghi 195 thì chỉ đúng với một cỡ máy.' }]
 },
 {
-  id: 'chu-anh', name: 'Chữ, ảnh và nút', sum: 'Cỡ chữ tự lớn theo người dùng, biểu tượng có sẵn, ảnh từ mạng, và nút bấm.',
+  id: 'chu-anh', name: 'Chữ, ảnh và nút', sum: 'Cỡ chữ lớn theo ý người dùng, biểu tượng có sẵn, ảnh từ mạng, và nút bấm.',
   steps: [
     { t: 'Dùng cỡ chữ có tên', s: 'Cỡ chữ', g: 'm', d: [`
-Dùng «.title», «.headline», «.body»… thay vì số cụ thể. Người dùng chỉnh cỡ chữ trong Cài đặt thì những cỡ này **tự lớn theo** (gọi là Dynamic Type), còn số cứng thì không.`,
-      ui({ crop: 'mid' })`
+Bạn nên dùng «.title», «.headline», «.body» thay vì ghi một con số cụ thể. Khi người dùng chỉnh cỡ chữ trong Cài đặt, những cỡ có tên này **tự lớn theo** (gọi là Dynamic Type), còn số ghi cứng thì đứng yên.`, ui({ crop: 'mid' })`
 struct ContentView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -469,14 +455,11 @@ struct ContentView: View {
         }
     }
 }`, `
-Hai dòng cuối: «Text» hiểu Markdown đơn giản, và tự định dạng số, tiền, ngày theo vùng của người dùng nhờ «format:».
+Hai dòng cuối cho thấy thêm hai khả năng của «Text»: hiểu Markdown đơn giản, và nhờ «format:» mà tự viết số, tiền, ngày theo vùng của người dùng.
 
-! Đừng tự ghép «"\\(price)đ"». Chỗ thì viết 90.000, chỗ thì 90,000. «format:» theo đúng thói quen của nơi người dùng sống.`] },
+! Bạn đừng tự ghép «"\\(price)đ"». Có nơi viết 90.000, có nơi lại viết 90,000, và «format:» luôn chọn đúng kiểu quen thuộc với người dùng.`] },
     { t: 'SF Symbols', s: 'Biểu tượng', g: 'm', d: [`
-Tự vẽ biểu tượng thì phải xuất nhiều cỡ, nhiều độ đậm, và đặt cạnh chữ thì lệch.
-
-**SF Symbols** là hàng nghìn biểu tượng có sẵn, vẽ cho khớp với chữ. Gọi bằng tên, và chỉnh như chỉnh chữ: «.font», «.foregroundStyle».`,
-      ui`
+Nếu tự vẽ biểu tượng, bạn phải xuất ra đủ cỡ, đủ độ đậm, mà đặt cạnh chữ thì vẫn hay bị lệch. **SF Symbols** là hàng nghìn biểu tượng Apple làm sẵn, vẽ khớp với chữ. Bạn gọi chúng bằng tên và chỉnh y như chỉnh chữ, bằng «.font» và «.foregroundStyle».`, ui`
 struct ContentView: View {
     var body: some View {
         VStack(spacing: 24) {
@@ -490,12 +473,13 @@ struct ContentView: View {
         .font(.title2)
     }
 }`, `
-«Label» là chữ kèm biểu tượng. Nên dùng nó thay cho tự ghép «HStack»: trong menu hay thanh công cụ, hệ thống biết tự ẩn chữ hoặc hình cho hợp.
+«Label» là chữ kèm biểu tượng. Nó tốt hơn tự ghép bằng «HStack», vì khi nằm trong menu hay thanh công cụ, hệ thống biết ẩn bớt chữ hoặc hình cho vừa.
 
-Tải ứng dụng **SF Symbols** của Apple để tìm tên.`] },
+Để tìm tên biểu tượng, bạn tải ứng dụng **SF Symbols** của Apple.`] },
     { t: 'Ảnh của bạn và ảnh từ mạng', s: 'Image', g: 'm', d: [`
-Ảnh trong dự án: kéo vào **Assets**, rồi «Image("ten-anh")». Mặc định ảnh giữ kích thước gốc, muốn co giãn thì phải nói «.resizable()».`,
-      ui`
+Với ảnh trong dự án, bạn kéo nó vào **Assets** rồi viết «Image("ten-anh")». Mặc định ảnh giữ kích thước gốc, muốn nó co giãn thì phải thêm «.resizable()».
+
+Với ảnh từ mạng, bạn dùng «AsyncImage». Đường dẫn dưới đây không có ảnh thật nên bạn sẽ thấy trường hợp lỗi:`, ui`
 struct ContentView: View {
     let url = URL(string: "https://example.com/phim.jpg")
     var body: some View {
@@ -515,17 +499,16 @@ struct ContentView: View {
         .clipShape(.rect(cornerRadius: 16))
     }
 }`, `
-«AsyncImage» tải ảnh từ mạng. Đường dẫn ở đây không có ảnh thật nên bạn thấy trường hợp lỗi.
+Khi ảnh và khung không cùng tỉ lệ, bạn phải chọn một trong hai cách:
 
-- «.scaledToFit()»: thấy trọn ảnh, có thể hở viền.
-- «.scaledToFill()»: phủ kín khung, phần thừa phải cắt bằng «.clipShape».
+- «.scaledToFit()» cho thấy trọn tấm ảnh, có thể hở hai bên.
+- «.scaledToFill()» phủ kín khung, còn phần thừa bạn cắt bằng «.clipShape».
 
-~ Áp phích dọc treo vào khung ngang: hoặc treo trọn tấm và chịu hở hai bên, hoặc phóng to cho kín và chịu mất phần đầu, phần chân.
+~ Một áp phích dọc treo vào khung ngang thì hoặc thấy trọn tấm nhưng hở hai bên, hoặc phóng to cho kín khung rồi mất phần đầu và phần chân.
 
-**Từ iOS 27**, «AsyncImage» tự nhớ ảnh đã tải theo quy tắc của máy chủ. Bản cũ hơn thì tải lại mỗi lần.`] },
+**Từ iOS 27**, «AsyncImage» tự nhớ ảnh đã tải theo quy tắc của máy chủ. Các bản cũ hơn thì lần nào cũng tải lại.`] },
     { t: 'Nút bấm', s: 'Button', g: 'm', d: [`
-«Button» gồm **việc cần làm** và **nhãn**. Kiểu dáng do «.buttonStyle» lo, đừng tự vẽ nền rồi gắn «.onTapGesture»: bạn sẽ mất hiệu ứng nhấn và VoiceOver không biết đó là nút.`,
-      ui`
+Một «Button» gồm **việc cần làm** và **nhãn**, còn kiểu dáng thì để «.buttonStyle» lo. Bạn đừng tự vẽ nền rồi gắn «.onTapGesture», vì như vậy nút không có hiệu ứng nhấn, và VoiceOver cũng không biết đó là nút.`, ui`
 struct ContentView: View {
     var body: some View {
         VStack(spacing: 16) {
@@ -542,15 +525,14 @@ struct ContentView: View {
         .tint(.indigo)
     }
 }`, `
-- «role: .destructive» báo đây là việc xoá, hệ thống tự tô đỏ.
-- «.disabled» làm mờ và khoá nút.
-- «.controlSize», «.tint» gắn vào nhóm thì mọi nút bên trong đổi theo.
+- «role: .destructive» báo đây là việc xoá, và hệ thống tự tô đỏ.
+- «.disabled» làm nút mờ đi và không bấm được.
+- «.controlSize» và «.tint» gắn vào nhóm thì mọi nút bên trong đổi theo.
 
-Nút hay gặp có sẵn vai trò và kiểu dáng thì bạn nói **ý nghĩa**, còn hệ thống lo **vẻ ngoài**. Đổi sang iOS mới, sang iPad hay Mac, nút tự trông đúng kiểu của nơi đó.`,
-      apple('documentation/swiftui/asyncimage', 'AsyncImage', 'documentation/swiftui/view-styles', 'View styles')] }],
+Nói cách khác, bạn khai báo **ý nghĩa** của nút, còn **vẻ ngoài** thì hệ thống lo. Nhờ vậy khi sang iOS mới, sang iPad hay Mac, nút tự trông đúng kiểu ở đó.`, apple('documentation/swiftui/asyncimage', 'AsyncImage', 'documentation/swiftui/view-styles', 'View styles')] }],
   quiz: [
-    { q: 'Vì sao nên dùng «.font(.body)» thay vì «.font(.system(size: 17))»?', a: ['Chữ đẹp hơn', 'Tự lớn theo cỡ chữ người dùng chọn', 'Chạy nhanh hơn'], c: 1, w: 'Rất nhiều người dùng chữ to hơn mặc định.' },
-    { q: 'Ảnh to tràn cả màn hình dù đã «.frame(width: 100)». Thiếu gì?', a: ['«.resizable()»', '«.padding()»', '«Spacer()»'], c: 0, w: 'Không có nó thì ảnh giữ kích thước gốc, khung chỉ bao quanh.' },
-    { q: 'Gắn «.onTapGesture» lên «Text» để làm nút có gì dở?', a: ['Không bấm được', 'Không có hiệu ứng nhấn, VoiceOver không biết là nút'], c: 1, w: '«Button» lo sẵn cả hai.' },
-    { q: 'Người dùng chỉnh cỡ chữ lớn nhất, và nhãn “Còn 3 ghế” bị cắt. Nên sửa thế nào?', a: ['Đổi sang cỡ chữ cố định', 'Cho chữ được xuống dòng, hoặc đổi cách xếp bằng «ViewThatFits»', 'Thu nhỏ mọi chữ khác'], c: 1, w: 'Họ chọn chữ lớn vì cần đọc được. Bố cục phải nhường, không phải chữ.' }]
+    { q: 'Vì sao nên dùng «.font(.body)» thay vì «.font(.system(size: 17))»?', a: ['Chữ đẹp hơn', 'Tự lớn theo cỡ chữ người dùng chọn', 'Chạy nhanh hơn'], c: 1, w: 'Có rất nhiều người dùng để chữ to hơn mặc định.' },
+    { q: 'Ảnh to tràn cả màn hình dù đã «.frame(width: 100)». Thiếu gì?', a: ['«.resizable()»', '«.padding()»', '«Spacer()»'], c: 0, w: 'Thiếu «.resizable()» thì ảnh giữ kích thước gốc, còn khung chỉ bao quanh nó.' },
+    { q: 'Gắn «.onTapGesture» lên «Text» để làm nút có gì dở?', a: ['Không bấm được', 'Không có hiệu ứng nhấn, VoiceOver không biết là nút'], c: 1, w: 'Cả hai phần này «Button» đã lo sẵn cho bạn.' },
+    { q: 'Người dùng chỉnh cỡ chữ lớn nhất, và nhãn “Còn 3 ghế” bị cắt. Nên sửa thế nào?', a: ['Đổi sang cỡ chữ cố định', 'Cho chữ được xuống dòng, hoặc đổi cách xếp bằng «ViewThatFits»', 'Thu nhỏ mọi chữ khác'], c: 1, w: 'Người dùng chọn chữ lớn vì họ cần đọc được, nên bố cục phải nhường chỗ cho chữ chứ không phải ngược lại.' }]
 });
