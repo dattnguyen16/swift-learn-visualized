@@ -375,7 +375,7 @@ Tên miền nằm ở **subjectAltName**. Trình duyệt không còn nhìn ô CN
       v: ['ladder', { title: 'Hai lần nối thử', cols: [['Client', 'pc'], ['Server', 'server']], modes: [
         { name: 'Có tin CA', rows: [[0, 1, 'Client Hello', 'ask', 'Xin gặp tiembanh.example.'], [1, 0, 'chứng chỉ, ký bởi CA tiệm', 'ans', 'Client có «ca.pem» nên kiểm được chữ ký.'], [0, 0, 'TLSv1.3', 'safe', 'Đúng tên, đúng CA, còn hạn.']] },
         { name: 'Không tin', rows: [[0, 1, 'Client Hello', 'ask', 'Xin gặp tiembanh.example.'], [1, 0, 'chứng chỉ, ký bởi CA tiệm', 'ans', 'Client chỉ có các root của hệ điều hành.'], [0, 1, 'unknown CA', 'bad', 'Không lần ra root nào quen. Client **tự ngắt** và ném lỗi.']] }] }] },
-    { t: 'Những thứ đang thay đổi', s: 'Đang thay đổi', g: 't', d: [`
+    { t: 'Những điều đang thay đổi', s: 'Đang thay đổi', g: 't', d: [`
 Vài năm nay TLS đổi khá nhanh. Dưới đây là bốn điều bạn nên biết, cập nhật tới cuối 2026:
 
 - **Chứng chỉ ngày càng ngắn hạn.** Thời hạn tối đa là 200 ngày từ 15/3/2026, 100 ngày từ 15/3/2027, và 47 ngày từ 15/3/2029. Gia hạn bằng tay sẽ không kịp nên phải **tự động** (giao thức ACME, công cụ certbot, Caddy).

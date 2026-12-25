@@ -237,7 +237,7 @@ Bên nhận không báo “mất gói 2” mà chỉ nhắc lại **mình đang 
     { t: 'Khi nào thì gửi lại', s: 'Gửi lại', g: 'c', d: [`
 Bên gửi nhận ra gói bị mất theo hai cách:
 
-- **Ba ACK trùng**: bên nhận cứ nhắc lại “tôi vẫn chờ 1001”. Lặp tới lần thứ ba là bên gửi gửi lại **ngay**, gọi là **fast retransmit**.
+- **Ba ACK trùng**: bên nhận cứ nhắc lại “tôi vẫn chờ 1001”. Lặp tới lần thứ ba là bên gửi phát lại **ngay**, gọi là **fast retransmit**.
 - **Hết giờ chờ** (RTO): không có ACK nào về. Cách này phải đợi ít nhất vài trăm ms, và mỗi lần hỏng lại đợi **gấp đôi**.
 
 Vì thế mất gói **cuối cùng** thường tệ hơn mất gói ở giữa, bởi phía sau không còn gói nào để tạo ra ACK trùng.
@@ -337,7 +337,7 @@ print(f"cửa sổ 64 KB: {speed(65536, 50):.1f} Mbps")
 print(f"RTT 5 ms: {speed(65536, 5):.1f} Mbps")`, `
 Với cùng một cửa sổ, RTT giảm 10 lần thì tốc độ tăng 10 lần. Đây là thêm một lý do để đặt server gần người dùng.`],
       v: ['tabs', { title: 'Ống dài, đường 100 Mbps, RTT 50 ms', tabs: [
-        { name: 'Cửa sổ 64 KB', s: { n: 1 }, n: 'Ống gần như rỗng. Bên gửi gửi một mẻ rồi chờ, nên chỉ được khoảng **10 Mbps**.' },
+        { name: 'Cửa sổ 64 KB', s: { n: 1 }, n: 'Ống gần như rỗng. Bên gửi đẩy đi một mẻ rồi chờ, nên chỉ được khoảng **10 Mbps**.' },
         { name: '312 KB', s: { n: 5 }, n: 'Ống đầy một nửa nên được khoảng **50 Mbps**.' },
         { name: '625 KB', s: { n: 10 }, n: 'Dữ liệu đầy ống, đúng bằng BDP, nên dùng hết **100 Mbps**.' }] }] },
     { t: 'CUBIC, BBR và hàng đợi quá dài', s: 'CUBIC và BBR', g: 'k', d: [`

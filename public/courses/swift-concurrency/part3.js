@@ -374,7 +374,7 @@ Khi đọc bất kỳ bài viết nào về Swift Concurrency, bạn nên xem tr
         { txt: 'Server viết bằng Swift.', yes: false, why: 'Server không có giao diện. Nếu dồn mọi việc về một thread thì chẳng khác gì server một nhân.' },
         { txt: 'Module chứa các view và view model của một app lớn.', yes: true, why: 'Đây đúng là loại code mà mặc định này sinh ra để phục vụ.' }] }] }],
   quiz: [
-    { q: 'Theo mặc định cũ (chưa bật cờ), bạn gọi nonisolated func parse() async từ MainActor. parse chạy ở đâu?', a: ['Main thread', 'Thread pool chung', 'Tuỳ hàm có tính toán nặng hay không'], c: 1, w: 'Bật NonisolatedNonsendingByDefault thì câu trả lời đổi thành main thread.' },
+    { q: 'Theo mặc định cũ (chưa bật cờ), bạn gọi nonisolated func parse() async từ MainActor. Hàm parse chạy ở đâu?', a: ['Main thread', 'Thread pool chung', 'Tuỳ hàm có tính toán nặng hay không'], c: 1, w: 'Bật NonisolatedNonsendingByDefault thì câu trả lời đổi thành main thread.' },
     { q: 'Khi đã bật cờ mới, muốn giải mã JSON lớn ngoài main thread thì viết gì?', a: ['nonisolated', '@concurrent', 'Task { }'], c: 1, w: '@concurrent luôn rời sang thread pool. Còn nonisolated async nay ở lại nơi gọi, và Task { } thừa hưởng MainActor.' },
     { q: 'Trong app mới, hàm @concurrent gọi hàm phụ half() không ghi gì. Trình biên dịch gợi ý thêm await. Nên làm gì?', a: ['Thêm await như gợi ý', 'Ghi nonisolated ở half()', 'Bỏ @concurrent đi'], c: 1, w: 'Nếu thêm await, half() vẫn chạy trên main thread, đúng điều bạn đang muốn tránh.' }]
 },

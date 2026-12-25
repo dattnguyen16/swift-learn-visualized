@@ -93,7 +93,7 @@ SCENES['ke-thua-4'] = () => { const step = (x, y, w, d, h, c, a, b, ink) => at(x
   return scene(pads(
     pad(-150, -24, 170, 176, 'MainActor', step(0, -42, 140, 58, 70, C.sage, 'UIViewController', '@MainActor') + step(0, 32, 140, 58, 44, '#c9dfc6', 'MenuScreen', 'tự theo cha')),
     pad(148, 34, 170, 176, 'Ngoài mọi actor', step(0, -42, 140, 58, 70, C.stone, 'Job', 'không ghi gì') + step(0, 32, 140, 58, 44, C.peach, 'PrintJob', '@MainActor'), { hot: 1, R: 1 })) +
-    tag(-150, -178, 'cha con cùng chỗ', { c: 'fin' }) + tag(148, -122, 'override run() theo lời hứa của cha', { c: 'bad' }), '-306 -206 612 420'); };
+    tag(-150, -178, 'cha con cùng chỗ', { c: 'fin' }) + tag(148, -122, 'override run() theo lớp cha', { c: 'bad' }), '-306 -206 612 420'); };
 
 /* Hai bên cùng giữ một đối tượng; ai buông sau cùng thì việc dọn bắt đầu ở đó */
 SCENES['ke-thua-5'] = (s, h) => { const A = [-160, 62], B = [160, 62], F = [0, -86], held = +s.count > 0, m = /giữ/.test(s.main), b = /giữ/.test(s.nền);
