@@ -102,7 +102,7 @@ Danh sách dài thì thêm «fetchLimit». Chỉ cần con số thì dùng «fet
   steps: [
     { t: 'Điều kiện không đọc được @State', s: 'Vấn đề', g: 'v', d: [`
 Muốn lọc theo chữ người dùng gõ, cách viết đầu tiên ai cũng nghĩ tới lại không biên dịch được:`,
-      swift({ title: 'Không được', lib: 1, bad: "cannot use instance member 'search'" })`
+      swift({ title: 'Không được', lib: 1, bad: "instance member 'search' cannot be used" })`
 struct ShopView: View {
     @State private var search = ""
     @Query(filter: #Predicate<Comic> {

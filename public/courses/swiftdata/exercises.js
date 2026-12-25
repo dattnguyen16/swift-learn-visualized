@@ -357,7 +357,7 @@ struct OutOfStock: View {
 Class này đếm truyện nhưng dùng nhầm công cụ. Sửa để in ra 5.`,
     'Đây không phải View.', `
 Class thường không có môi trường SwiftUI. Nhận context từ ngoài vào rồi hỏi khi cần, vừa đúng chỗ vừa dễ kiểm thử.`,
-    swift({ title: 'Đề bài', bad: "extra argument 'context' in call" })`
+    swift({ title: 'Đề bài', bad: 'argument passed to call' })`
 import SwiftUI
 
 @MainActor
@@ -489,20 +489,20 @@ let main = try openShop(Comic.self)
 let conan = Comic(title: "Conan", price: 5)
 main.insert(conan)
 try main.save()
-func stored() throws -> String {
-    try ModelContext(main.container)
+func stored(_ box: ModelContainer) throws -> String {
+    try ModelContext(box)
         .fetch(FetchDescriptor<Comic>())[0].title
 }
 
 let first = Draft(conan.persistentModelID, main.container)
 first.comic.title = "Conan sửa dở"
 first.cancel()
-print(try stored())
+print(try stored(main.container))
 
 let second = Draft(conan.persistentModelID, main.container)
 second.comic.title = "Conan tập 2"
 try second.save()
-print(try stored())`)],
+print(try stored(main.container))`)],
 'xem-truoc': [
   ex('Preview cho một cuốn', MID, `
 «ComicRow» cần **một** «Comic». Viết preview cho hai trường hợp: tên rất dài, và đã hết hàng.`,

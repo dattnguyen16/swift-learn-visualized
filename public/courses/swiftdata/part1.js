@@ -157,7 +157,7 @@ Ba điều bắt buộc:
 - Phải là **class**. Struct bị chép ra mỗi nơi một bản, nên không có “cuốn gốc” nào để theo dõi.
 - Phải tự viết «init» nếu có thuộc tính chưa có giá trị.
 - Thuộc tính được lưu phải là «var», vì SwiftData cần gán lại nó khi đọc từ đĩa lên.`,
-      swift({ title: 'Struct thì không được', bad: 'requires that' })`
+      swift({ title: 'Struct thì không được', bad: 'cannot be applied to struct type' })`
 @Model
 struct Comic {
     var title: String
@@ -205,12 +205,12 @@ print(again.title, again.views, again.isOut)`],
 let context = try openShop(Comic.self)
 let comic = Comic(title: "Conan", price: 5)
 context.insert(comic)
-func kind() -> String {
+func kind(_ comic: Comic) -> String {
     comic.persistentModelID.isTemporary ? "tạm" : "chính thức"
 }
-print("trước:", kind())
+print("trước:", kind(comic))
 try context.save()
-print("sau:", kind())`, `
+print("sau:", kind(comic))`, `
 ~ Truyện mới về được dán số tạm. Vào sổ xong mới có mã chính thức.
 
 ! Vì macro đã viết lại các thuộc tính, «didSet» và «lazy» có thể không chạy như bạn nghĩ. Cần phản ứng khi giá trị đổi thì viết một method, hoặc theo dõi như ở chương 22.`,
@@ -355,21 +355,21 @@ print("quầy B thấy:", later)`, frames: [
       swift({ run: 'Còn 4\nCòn 5\nCòn 2' })`
 let context = try openShop(Comic.self)
 try fillShelf(context)
-func left() throws -> String {
+func left(_ context: ModelContext) throws -> String {
     "Còn \(try context.fetchCount(FetchDescriptor<Comic>()))"
 }
 let first = try context.fetch(FetchDescriptor<Comic>())[0]
 context.delete(first)
-print(try left())
+print(try left(context))
 
 context.rollback()
-print(try left())
+print(try left(context))
 
 // xoá cả loạt theo điều kiện
 try context.delete(
     model: Comic.self, where: #Predicate { $0.price < 5 })
 try context.save()
-print(try left())`, `
+print(try left(context))`, `
 «delete(model:where:)» xoá thẳng theo điều kiện, không cần đọc từng object lên. Cẩn thận: bỏ «where» là xoá sạch.
 
 ! Xoá xong đừng dùng tiếp object đó. Đặt biến giữ nó về «nil», nhất là khi màn hình chi tiết còn đang mở.`] },

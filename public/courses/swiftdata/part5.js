@@ -92,7 +92,7 @@ if let info = try await warehouse.raisePrice(of: id) {
 Dự án app mới của Xcode coi mọi thứ là «@MainActor» nếu bạn không nói gì. Class «@Model» thì macro lo sẵn, dùng trong actor được ngay.
 
 Nhưng **hàm và kiểu phụ** của bạn thì thuộc main actor, nên actor ở nền không gọi thẳng được. Thêm «nonisolated» để ai gọi cũng được:`,
-      swift({ run: 'Conan', alt: 'Thiếu «nonisolated» thì ở đây báo lỗi: hàm thuộc main actor.' })`
+      swift({ run: 'Conan' })`
 nonisolated func clean(_ title: String) -> String {
     title.split(separator: " ").joined(separator: " ")
 }

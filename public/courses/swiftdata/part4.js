@@ -188,14 +188,14 @@ context.insert(an)
 an.rentals = [Rental(title: "Conan", days: 2),
               Rental(title: "Shin", days: 3)]
 try context.save()
-func rentals() throws -> Int {
+func rentals(_ context: ModelContext) throws -> Int {
     try context.fetchCount(FetchDescriptor<Rental>())
 }
-print("phiếu:", try rentals())
+print("phiếu:", try rentals(context))
 context.delete(an)
 try context.save()
 let people = try context.fetchCount(FetchDescriptor<Customer>())
-print("khách:", people, "phiếu:", try rentals())`, frames: [
+print("khách:", people, "phiếu:", try rentals(context))`, frames: [
         { l: [1, 2, 3], s: { c: 1, r: 0 }, n: 'Một khách, chưa có phiếu.' },
         { l: [4, 5, 6], s: { c: 1, r: 2 }, n: 'Gán hai phiếu. Phiếu nối với khách nên tự vào context, không cần «insert».' },
         { l: [7, 8, 9, 10], s: { c: 1, r: 2 }, o: 'phiếu: 2', n: 'Đếm phiếu trong kho.' },
