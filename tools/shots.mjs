@@ -69,15 +69,15 @@ const sim = (...a) => run('xcrun', 'simctl', ...a);
 sim('status_bar', udid, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100', '--wifiBars', '3', '--cellularBars', '4');
 sim('install', udid, app);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-let first = true;
+const BLANK = 30000; let first = true;
 for (const d of list) {
   if (!fs.existsSync(`${app}/${d.shot}.dylib`)) continue;
   try {
     sim('launch', '--terminate-running-process', udid, 'com.example.shots', d.shot, '-AppleLanguages', '(vi)', '-AppleLocale', 'vi_VN');
     await wait(first ? 15000 : 3500); first = false;
-    sim('io', udid, 'screenshot', `${dir}/a.png`);
     if (!sim('spawn', udid, 'launchctl', 'list').includes('com.example.shots')) throw new Error('app đã tắt');
-    run('sips', '-Z', '1748', '-s', 'format', 'jpeg', '-s', 'formatOptions', '88', `${dir}/a.png`, '--out', `${dir}/a.jpg`);
+    const snap = () => { sim('io', udid, 'screenshot', `${dir}/a.png`); run('sips', '-Z', '1748', '-s', 'format', 'jpeg', '-s', 'formatOptions', '88', `${dir}/a.png`, '--out', `${dir}/a.jpg`); return fs.statSync(`${dir}/a.jpg`).size; };
+    if (snap() < BLANK) { await wait(8000); snap(); }   // gần như trống: có thể chưa vẽ xong (Charts nạp lâu)
     console.log(`IMG ${d.shot}\n${fs.readFileSync(`${dir}/a.jpg`, 'base64').match(/.{1,40000}/g).join('\n')}\nEND`);
   } catch (e) { bad.push(`${d.shot}\n${e.stderr || e.message}`); }
 }

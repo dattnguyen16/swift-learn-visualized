@@ -289,14 +289,14 @@ struct ContentView: View {
         HStack {
             Text("Chuyến phiêu lưu của người giữ đèn biển")
                 .lineLimit(1)
-            Text("Phòng số 2, tầng 5")
+            Text("Phòng số 2, tầng 5, cổng B")
                 .lineLimit(1)${x}
         }
         .font(.title3)
         .padding()
     }
 }`, [
-        ['Để mặc định', '', 'Hai chữ cùng thiếu chỗ, cả hai bị cắt.'],
+        ['Để mặc định', '', 'Hai chữ đều dài quá một nửa, nên mỗi chữ được một nửa và cả hai bị cắt.'],
         ['Ưu tiên phòng', '\n                .layoutPriority(1)', 'Phòng được lấy đủ chỗ trước, tên phim nhận phần còn lại.']]) }],
   quiz: [
     { q: 'Ai quyết định kích thước cuối cùng của một View?', a: ['Cha ép xuống', 'Chính nó, dựa trên đề nghị của cha', 'Màn hình'], c: 1, w: 'Cha chỉ đề nghị rồi đặt chỗ.' },
