@@ -341,6 +341,7 @@ for n in khach rt web; do sudo ip netns del $n; done`, `
 IPv4 chỉ có khoảng 4,3 tỉ địa chỉ và đã cấp hết. **IPv6** dài **128 bit**, nhiều tới mức mỗi thiết bị có một địa chỉ công cộng riêng, không cần NAT.
 
 ! Có địa chỉ công cộng không có nghĩa là ai cũng vào được. Router nhà vẫn có **firewall** chặn kết nối từ ngoài vào, chỉ là không còn đổi địa chỉ nữa.
+
 ~ IPv4 với NAT như số tổng đài: gọi vào phải qua lễ tân. IPv6 thì mỗi bàn một số riêng, nhưng cửa toà nhà vẫn có bảo vệ.
 
 Viết thành tám nhóm hex, cách nhau bằng dấu hai chấm. Hai quy tắc viết gọn:
