@@ -663,7 +663,7 @@ Phần có viền đỏ là một tấm ảnh thật, bạn lưu lại hay chia 
 - «scale» mặc định bằng 1, nên nếu quên đặt theo màn hình thì ảnh ra bị mờ.
 - View được vẽ **một mình**, không nằm trong màn hình nào. Vì vậy những gì nó lấy từ environment, như giỏ vé, bạn phải gắn lại ngay trong «content».
 
-! «ImageRenderer» chỉ vẽ được chữ, hình và những View ghép từ chúng. Trang web, video hay bản đồ thì ra một ô trống.`, apple('documentation/swiftui/drawing-and-graphics', 'Drawing and graphics', 'documentation/charts', 'Swift Charts', 'documentation/swiftui/imagerenderer', 'ImageRenderer')] }],
+! «ImageRenderer» chỉ vẽ được chữ, hình và những View ghép từ chúng. Trang web, video và phần lớn View của UIKit thì chỉ ra một hình giữ chỗ.`, apple('documentation/swiftui/drawing-and-graphics', 'Drawing and graphics', 'documentation/charts', 'Swift Charts', 'documentation/swiftui/imagerenderer', 'ImageRenderer')] }],
   quiz: [
     { q: 'Bạn vẽ vòng tròn tiến độ 70% bằng cách nào?', a: ['«.trim(from: 0, to: 0.7)»', '«.frame(width: 70)»', '«.opacity(0.7)»'], c: 0, w: '«.trim» chỉ giữ lại 70% đường viền.' },
     { q: 'Vẽ 500 chấm chuyển động, không cần chạm. Dùng gì?', a: ['500 «Circle»', '«Canvas»'], c: 1, w: 'Vẽ tất cả lên một mặt giấy thì nhẹ hơn nhiều so với hàng trăm View.' },

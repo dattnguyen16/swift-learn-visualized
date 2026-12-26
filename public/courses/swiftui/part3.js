@@ -500,7 +500,7 @@ struct ContentView: View {
 }`, `
 Closure đầu rút ra con số bạn cần, closure sau chỉ chạy khi con số đó khác đi. Nhờ vậy View không phải vẽ lại vì những thay đổi mà bạn không quan tâm.
 
-«GeometryReader» trong code cũ thì khác. Nó là một **View** chiếm hết chỗ được cho rồi đưa kích thước đó cho phần bên trong, nên đặt nó vào giữa màn hình là bố cục quanh nó thay đổi theo. Bạn chỉ cần tới nó khi muốn tự tay xếp mọi thứ trong một vùng.
+«GeometryReader» trong code cũ thì khác. Nó là một **View** chiếm hết chỗ được cho rồi đưa kích thước đó cho phần bên trong, nên đặt nó vào giữa màn hình là bố cục quanh nó thay đổi theo. Bạn chỉ cần tới nó khi muốn tự tay đặt vị trí từng View trong một vùng.
 
 ! Đừng lấy số đo của một View để đổi kích thước của **chính nó**. Đổi kích thước thì lại đo, đo xong lại đổi, và màn hình có thể nhấp nháy không dừng.`] },
     { t: 'Tự viết một cách xếp mới', s: 'Layout', g: 'm', d: [`
@@ -868,7 +868,7 @@ struct ContentView: View {
 Khi người dùng đi **sâu hơn** vào cùng một nội dung, bạn mở thêm màn hình trong stack. Khi đó là một **việc riêng**, làm xong rồi quay lại, bạn dùng sheet.`, apple('documentation/swiftui/modal-presentations', 'Modal presentations', 'documentation/swiftui/tabview', 'TabView')],
       v: ['decide', { title: 'Mở màn hình này bằng gì?', nodes: {
         start: { q: 'Đây có phải một khu chính của app, lúc nào cũng cần tới không?', y: 'tab', n: 'deep' },
-        deep: { q: 'Có phải người dùng muốn xem kỹ hơn thứ vừa bấm không?', y: 'push', n: 'ask' },
+        deep: { q: 'Có phải người dùng muốn xem kỹ hơn mục vừa bấm không?', y: 'push', n: 'ask' },
         ask: { q: 'Có phải chỉ là một câu hỏi hay thông báo ngắn không?', y: 'warn', n: 'full' },
         full: { q: 'Có cần che kín màn hình, như khi xem phim hay đăng nhập không?', y: 'cover', n: 'sheet' },
         tab: { r: 'Tab', d: 'Một mục trong «TabView».' }, push: { r: 'NavigationLink', d: 'Mở thêm một màn hình trong stack.' },
@@ -1109,7 +1109,7 @@ struct ContentView: View {
     }
 }`, [
         ['Chưa gõ', '', 'Ô trống thì hiện tất cả.'],
-        ['Gõ “mua”', 'mua', 'Gõ “mua” vẫn ra “Mưa”: «localizedStandardContains» bỏ qua hoa thường và dấu của nguyên âm.'],
+        ['Gõ “mua”', 'mua', 'Phim “Mưa Đầu Mùa” vẫn hiện ra, vì «localizedStandardContains» bỏ qua hoa thường và dấu của nguyên âm.'],
         ['Không thấy', 'xyz', '«ContentUnavailableView.search» là màn hình trống có sẵn cho việc tìm.']]) },
     { t: 'Gợi ý từ khoá và thu hẹp phạm vi tìm', s: 'Gợi ý, phạm vi', g: 'm', crop: 'full', d: [`
 Khách mở ô tìm kiếm rồi ngồi nghĩ xem nên gõ gì. Bạn giúp họ bằng hai cách, đều gắn ngay sau «.searchable»:

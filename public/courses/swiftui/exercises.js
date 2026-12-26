@@ -685,7 +685,7 @@ struct ContentView: View {
     }
 }`)],
 'app': [
-  ex('Nhớ cách xem danh sách', MID, `Khách đổi từ danh sách sang lưới, tắt app rồi mở lại thì lại thấy danh sách. Sửa để app nhớ lựa chọn này.`,
+  ex('Nhớ cách xem danh sách', EASY, `Khách đổi từ danh sách sang lưới, tắt app rồi mở lại thì lại thấy danh sách. Sửa để app nhớ lựa chọn này.`,
     'Enum phải đổi được ra chữ thì mới cất xuống máy được.', '«@AppStorage» cất được enum có «rawValue» là «String» hoặc «Int». Bạn đọc, ghi và lấy «$» y như với «@State», nên phần còn lại của màn hình không phải sửa.',
     deBai('Mở lại app thì luôn về “Danh sách”.')`
 enum Look { case list, grid }

@@ -15,7 +15,15 @@ course({
 
 Đoạn nào có «@main» thì thay cho tệp «…App.swift». Một số đề bài cố ý chưa biên dịch được, vì còn thiếu phần bạn phải viết.`,
   // các bước mới chen vào giữa chương: bước cũ thứ 1, 2, 3… giờ là bước nào
-  moved: [{ 'chu-anh': [[1], [3], [4], [5]], 'danh-sach': [[1], [2], [3], [6]], 'tab-sheet': [[1], [2], [3], [5]], 'nhap-lieu': [[1], [3], [4], [6]], 'tim-kiem': [[1], [3], [4], [6]], 've': [[1], [3], [5], [6]], 'phong-cach': [[1], [2], [4], [5]], 'tro-nang': [[1], [3], [5], [6]], 'uikit': [[1], [2], [4]], 'tra-cuu': [[1], [2], [3], [6]] }],
+  // số cũ của bước và câu ôn → số mới
+  moved: [{
+    'chu-anh': [[1], [3], [4], [5], [6]], binding: [[1], [2], [3], [4], [6]], environment: [[1], [2], [3], [4], [6]],
+    'danh-sach': [[1], [2], [3], [6], [7]], luoi: [[1], [2], [3], [4], [6]], 'dieu-huong': [[1], [2], [3], [4], [6]],
+    'tab-sheet': [[1], [2], [3], [5], [6]], 'nhap-lieu': [[1], [3], [4], [6], [7]], 'tim-kiem': [[1], [3], [4], [6], [7]],
+    'chuyen-dong': [[1], [2], [3], [4], [7]], 'chuyen-canh': [[1], [2], [3], [4], [6]], 'cu-chi': [[1], [2], [3], [5]], ve: [[1], [3], [5], [6], [8]],
+    'phong-cach': [[1], [2], [4], [5], [6]], 'tai-du-lieu': [[1], [2], [3], [5]], 'tro-nang': [[1], [3], [5], [6], [7]], uikit: [[1], [2], [4], [5]],
+    'du-an': [[1], [2], [3], [4], [6]], 'tra-cuu': [[1], [2], [3], [6]]
+  }],
   size: { chapters: 32, steps: 160, sims: 88, ex: 63, learn: 191 },   // node tools/check.mjs --fix tự ghi
   cover: () => { const A = [-196, -70], B = [6, -148], D = [200, -62], E = [-120, 112], F = [130, 116], M = [2, 4];
     const lines = (c, w) => box(-30, -4, 0, 60, 8, 50, '#fffaf5', { r: 3 }) + on('L', 0, 4, 0, `<rect x="-24" y="-44" width="48" height="16" rx="3" fill="${c}"/><path d="M-24-20h${w}M-24-11h${w - 14}" stroke="${OL}" stroke-width="2.600" stroke-linecap="round"/>`);

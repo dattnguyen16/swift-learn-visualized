@@ -680,7 +680,7 @@ class OldScreen: UIViewController {
             screen, animated: true)
     }
 }`, `
-Trong các bảng cũ, bạn dùng «UIHostingConfiguration» để viết từng ô bằng SwiftUI.
+Với những danh sách viết bằng «UITableView» hay «UICollectionView», bạn còn có «UIHostingConfiguration» để viết riêng từng ô bằng SwiftUI.
 
 Trước khi bọc, bạn xem SwiftUI đã có sẵn chưa. Bản đồ, chọn ảnh, chia sẻ và trang web đều có rồi, như ở chương 26.`, apple('documentation/swiftui/uiviewrepresentable', 'UIViewRepresentable', 'documentation/swiftui/uikit-integration', 'UIKit integration')],
       v: ['decide', { title: 'Có cần UIKit không?', nodes: {
@@ -722,8 +722,14 @@ struct SeatToggle: View {
 #Preview("Nền tối") {
     SeatToggle(isTaken: .constant(true))
         .preferredColorScheme(.dark)
+}
+
+#Preview("Trống và đã bán", arguments: [false, true]) { taken in
+    SeatToggle(isTaken: .constant(taken))
 }`, `
-Từ Xcode 16, «@Previewable» cho phép đặt «@State» ngay trong preview để thử những View cần binding.
+- Từ Xcode 16, «@Previewable» cho phép đặt «@State» ngay trong preview để thử những View cần binding.
+- Từ Xcode 27, khi các trạng thái chỉ khác nhau ở dữ liệu, bạn đưa cả danh sách vào «arguments» và Xcode bày chúng thành một lưới.
+- Trong code cũ bạn sẽ gặp «PreviewProvider». Nó làm cùng việc với «#Preview» và đã bị Apple đánh dấu là lỗi thời.
 
 Viết preview dễ hay khó cũng nói lên nhiều điều. Nếu phải dựng nửa cái app mới hiện được một View thì View đó đang phụ thuộc vào quá nhiều nơi.`],
       v: turns('Ba preview của một View', 'mid', x => ui`
@@ -1052,7 +1058,7 @@ Bạn thử ngay với app rạp phim vừa ghép. Có ít nhất một dòng tr
     { t: 'Lỗi hay gặp và nguyên nhân', s: 'Lỗi hay gặp', g: 't', d: [table('Hiện tượng|Thường do|Chương', [['«left side of mutating operator isn\'t mutable»', 'Quên «@State»', 6, 'state-1'], ['Cha đổi mà con không đổi', 'Con chép vào «@State»', 6, 'state-4'], ['App dừng: “No Observable object of type…”', 'Quên «.environment(object)»', 9, 'environment-2'], ['State tự mất', 'Đổi nhánh «if» hoặc đổi «.id»', 10, 'danh-tinh-2'], ['Danh sách nhầm dòng', 'Mã là vị trí', 10, 'danh-tinh-4'], ['Link bấm không đi', 'Thiếu «navigationDestination»', 16, 'dieu-huong-2'], ['Ảnh tràn khung', 'Thiếu «.resizable()»', 5, 'chu-anh-4'], ['Nút to mà chỉ bấm trúng chữ mới ăn', 'Khung và nền nằm ngoài «label»', 5, 'chu-anh-5'], ['Không có chuyển động', 'Đổi dữ liệu ngoài «withAnimation»', 20, 'chuyen-dong-3'], ['Đổ bóng mà không thấy bóng', '«.shadow» đứng trước «.clipShape»', 23, 've-2'], ['Màn trắng khi mất mạng', 'Chưa làm trường hợp lỗi', 25, 'tai-du-lieu-1']]), `
 Khi gặp “The compiler is unable to type-check this expression in reasonable time”, thường không phải do biểu thức quá khó mà vì có một lỗi nằm đâu đó trong một «body» dài. Bạn tách «body» thành vài View nhỏ thì lỗi thật sẽ hiện ra.`] },
     { t: 'Những điểm mới từ iOS 26 và iOS 27', s: 'Mới từ iOS 26, 27', g: 't', d: [`
-Bài viết và video cách đây một hai năm sẽ không nhắc tới những phần dưới đây. Bảng này gom lại những gì mới mà khoá có dạy:`, table('Từ bản nào, có gì|Dùng để làm gì|Chương', [['iOS 26, «.glassEffect»', 'Phủ Liquid Glass lên phần tự vẽ', 24, 'phong-cach-5'], ['iOS 26, «WebView»', 'Hiện trang web ngay trong app', 26, 'he-thong-4'], ['iOS 26, «.dropDestination» kiểu mới', 'Nhận dữ liệu được kéo thả vào', 22, 'cu-chi-4'], ['Xcode 26, «@Animatable»', 'Cho hình tự vẽ chuyển động', 23, 've-4'], ['iOS 27, «.reorderable()»', 'Kéo đổi thứ tự ở cả lưới và stack', 13, 'danh-sach-6'], ['Xcode 27, «.alert(_:item:)»', 'Mở hộp thoại từ một giá trị optional', 17, 'tab-sheet-3'], ['Xcode 27, «@State» là macro', 'Class đặt trong «@State» chỉ được tạo một lần', 8, 'observable-1']]), `
+Bài viết và video cách đây một hai năm sẽ không nhắc tới những phần dưới đây. Bảng này gom lại những gì mới mà khoá có dạy:`, table('Từ bản nào, có gì|Dùng để làm gì|Chương', [['iOS 26, «.glassEffect»', 'Phủ Liquid Glass lên phần tự vẽ', 24, 'phong-cach-5'], ['iOS 26, «WebView»', 'Hiện trang web ngay trong app', 26, 'he-thong-4'], ['iOS 26, «.dropDestination» kiểu mới', 'Nhận dữ liệu được kéo thả vào', 22, 'cu-chi-4'], ['Xcode 26, «@Animatable»', 'Cho hình tự vẽ chuyển động', 23, 've-4'], ['iOS 27, «.reorderable()»', 'Kéo đổi thứ tự ở cả lưới và stack', 13, 'danh-sach-6'], ['Xcode 27, «.alert(_:item:)»', 'Mở hộp thoại từ một giá trị optional', 17, 'tab-sheet-3'], ['Xcode 27, «@State» là macro', 'Class đặt trong «@State» chỉ được tạo một lần', 8, 'observable-1'], ['Xcode 27, «#Preview(arguments:)»', 'Xem một View với nhiều dữ liệu cùng lúc', 30, 'kiem-thu-1']]), `
 Còn vài phần khoá chưa dùng tới, bạn biết tên để khi cần thì tìm:
 
 - Từ iOS 26, «TextEditor» nhận «AttributedString» nên soạn được chữ đậm, chữ màu. «ToolbarSpacer» tách các nhóm nút trên thanh, còn «.tabBarMinimizeBehavior» thu nhỏ thanh tab khi cuộn.

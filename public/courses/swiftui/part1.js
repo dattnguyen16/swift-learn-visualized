@@ -561,12 +561,12 @@ struct ContentView: View {
 - «.disabled» làm nút mờ đi và không bấm được.
 - «.controlSize» và «.tint» gắn vào nhóm thì mọi nút bên trong đổi theo.
 
-! Khi cần một nút có dáng riêng, bạn đặt khung và nền **vào trong** phần nhãn, theo kiểu «Button { … } label: { Text("Đặt vé").padding().background(.orange) }». Nếu gắn chúng ra ngoài nút, nền trông vẫn to nhưng phải bấm trúng chữ mới ăn.
+Nói cách khác, bạn khai báo **ý nghĩa** của nút, còn **vẻ ngoài** thì hệ thống lo. Nhờ vậy khi sang iOS mới, sang iPad hay Mac, nút tự trông đúng kiểu ở đó.
 
-Nói cách khác, bạn khai báo **ý nghĩa** của nút, còn **vẻ ngoài** thì hệ thống lo. Nhờ vậy khi sang iOS mới, sang iPad hay Mac, nút tự trông đúng kiểu ở đó.`, apple('documentation/swiftui/asyncimage', 'AsyncImage', 'documentation/swiftui/view-styles', 'View styles')] }],
+! Khi cần một nút có dáng riêng, bạn đặt khung và nền **vào trong** phần nhãn, theo kiểu «Button { … } label: { Text("Đặt vé").padding().background(.orange) }». Nếu gắn chúng ra ngoài nút, nền trông vẫn to nhưng phải bấm trúng chữ mới ăn.`, apple('documentation/swiftui/asyncimage', 'AsyncImage', 'documentation/swiftui/view-styles', 'View styles')] }],
   quiz: [
     { q: 'Vì sao nên dùng «.font(.body)» thay vì «.font(.system(size: 17))»?', a: ['Chữ đẹp hơn', 'Tự lớn theo cỡ chữ người dùng chọn', 'Chạy nhanh hơn'], c: 1, w: 'Có rất nhiều người dùng để chữ to hơn mặc định.' },
     { q: 'Ảnh to tràn cả màn hình dù đã «.frame(width: 100)». Thiếu gì?', a: ['«.resizable()»', '«.padding()»', '«Spacer()»'], c: 0, w: 'Thiếu «.resizable()» thì ảnh giữ kích thước gốc, còn khung chỉ bao quanh nó.' },
     { q: 'Gắn «.onTapGesture» lên «Text» để làm nút có gì dở?', a: ['Không bấm được', 'Không có hiệu ứng nhấn, VoiceOver không biết là nút'], c: 1, w: 'Cả hai phần này «Button» đã lo sẵn cho bạn.' },
-    { q: 'Người dùng chỉnh cỡ chữ lớn nhất, và nhãn “Còn 3 ghế” bị cắt. Nên sửa thế nào?', a: ['Đổi sang cỡ chữ cố định', 'Cho chữ được xuống dòng, hoặc đổi cách xếp bằng «ViewThatFits»', 'Thu nhỏ mọi chữ khác'], c: 1, w: 'Người dùng chọn chữ lớn vì họ cần đọc được, nên bố cục phải nhường chỗ cho chữ chứ không phải ngược lại.' }]
+    { q: 'Người dùng chỉnh cỡ chữ lớn nhất, và nhãn “Còn 3 ghế” bị cắt. Nên sửa thế nào?', a: ['Đổi sang cỡ chữ cố định', 'Cho chữ được xuống dòng, hoặc chuyển từ xếp ngang sang xếp dọc', 'Thu nhỏ mọi chữ khác'], c: 1, w: 'Người dùng chọn chữ lớn vì họ cần đọc được, nên bố cục phải nhường chỗ cho chữ chứ không phải ngược lại. Chương 15 có cách để màn hình tự đổi cách xếp khi thiếu chỗ.' }]
 });
