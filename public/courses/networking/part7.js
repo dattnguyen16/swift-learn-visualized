@@ -68,7 +68,7 @@ Bảy câu hỏi ở bước 2 dùng khi mạng hỏng hẳn. Nhiều hôm mạn
 - «mtr» là «traceroute» chạy lặp đi lặp lại. Nó cho biết gói đi tới từng chặng thì trễ bao nhiêu và mất bao nhiêu phần trăm.
 - «iperf3» gửi dữ liệu hết sức giữa hai máy của bạn để đo tốc độ thật. Nếu cắm dây được 900 Mbps mà qua Wi-Fi chỉ còn 60 Mbps thì đoạn chậm là Wi-Fi, có gọi nhà mạng cũng vô ích.
 
-Đây là báo cáo của «mtr» sau 100 lượt hỏi, chỉ in phần trăm gói mất và độ trễ trung bình:`, bash({ title: 'Báo cáo mtr', real: 'phụ thuộc đường đi của từng máy', solo: 1 })`
+Đây là báo cáo của «mtr» sau 100 lượt hỏi, chỉ in phần trăm gói mất và độ trễ trung bình. Khi tự chạy, bạn thay «203.0.113.10» bằng địa chỉ hoặc tên miền của server đang chậm, rồi chờ gần hai phút cho đủ 100 lượt:`, bash({ title: 'Báo cáo mtr', skip: 'địa chỉ mẫu, máy thật không tới được', solo: 1 })`
 mtr -rn -c 100 -o LA 203.0.113.10
 #                      Loss%   Avg
 #  1.|-- 192.168.1.1    0.0%   2.1

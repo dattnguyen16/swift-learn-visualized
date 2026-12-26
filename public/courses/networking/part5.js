@@ -621,7 +621,7 @@ App của bạn gửi email xác nhận mà khách toàn thấy trong thư rác 
     { t: 'Đăng nhập máy ở xa bằng khoá SSH', s: 'Đăng nhập SSH', g: 'm', d: [`
 Server của tiệm nằm trong trung tâm dữ liệu, không có màn hình hay bàn phím. **SSH** mở cho bạn một cửa sổ dòng lệnh trên máy đó, qua một kết nối đã mã hoá ở cổng 22.
 
-Thay vì dùng mật khẩu, bạn nên dùng một **cặp khoá** như ở chương 26. Khoá riêng ở lại máy bạn, còn khoá công khai được chép sang server, vào tệp «~/.ssh/authorized_keys».`, bash({ title: 'Terminal', skip: 'cần một server có SSH' })`
+Thay vì dùng mật khẩu, bạn nên dùng một **cặp khoá** như ở chương 26. Khoá riêng ở lại máy bạn, còn khoá công khai được chép sang server, vào tệp «~/.ssh/authorized_keys». Trong các lệnh dưới đây, «an» là tên đăng nhập trên server và «203.0.113.10» là địa chỉ của nó, bạn thay bằng của mình:`, bash({ title: 'Terminal', skip: 'cần một server có SSH' })`
 # tạo cặp khoá, chỉ làm một lần
 ssh-keygen -t ed25519
 

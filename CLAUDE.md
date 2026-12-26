@@ -63,6 +63,8 @@ Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Li
 
 Đoạn Swift có dòng `import Testing` được chạy như một tệp test. `run` của nó là các dòng `✔` và `✘` theo thứ tự trong code, đã bỏ thời gian và số dòng, kể cả khi test cố ý hỏng. Đoạn dạng này chỉ chạy thử trên Linux.
 
+Khoá `networking` có những đoạn ghi `real`, cần Internet hoặc nhân Linux đủ tính năng nên máy đám mây bỏ qua. Mỗi lần khoá này được đẩy lên, workflow **Chạy thử code trên Linux** chạy lại cả khoá trên máy thật, kèm những đoạn đó. Đợi lần chạy ấy xong và đọc kết quả rồi mới báo là đạt.
+
 SwiftData, SwiftUI và WidgetKit chỉ có trên máy Apple, nên trên Linux những đoạn đó bị bỏ qua. Chạy chúng trên macOS bằng GitHub Actions: tab **Actions → Chạy thử code trên macOS → Run workflow**, hoặc gọi `POST /repos/{owner}/{repo}/actions/workflows/mac.yml/dispatches` với `inputs.args` là tham số của `check-code.mjs` (ví dụ `swiftdata --alt`). Đoạn có `lib: 1` được biên dịch với SDK iPhone. `inputs.files` nhận tệp chưa commit (tar.gz mã hoá base64, dưới 64 KB). Hàng đợi máy macOS có khi mất hơn 10 phút, nên gom việc vào ít lần chạy.
 
 ### Ảnh chụp màn hình thật cho SwiftUI

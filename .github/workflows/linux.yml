@@ -1,5 +1,5 @@
 # Chạy thử code của một khoá trên máy Linux thật, có Internet và nhân đủ tính năng: độ trễ giả, VLAN, WireGuard.
-# Chỉ chạy khi có người bấm Run workflow, hoặc khi chính tệp này đổi.
+# Chạy khi có người bấm Run workflow, khi khoá Mạng máy tính đổi, hoặc khi chính tệp này đổi.
 name: Chạy thử code trên Linux
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
       - name: Cài công cụ mạng
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q iproute2 nftables tcpdump dnsutils iputils-ping traceroute wireguard-tools
+          sudo apt-get install -y -q iproute2 nftables tcpdump dnsutils iputils-ping traceroute wireguard-tools mtr-tiny iperf3
           for m in sch_netem wireguard 8021q bridge vxlan; do sudo modprobe $m || echo "không có $m"; done
       - name: Chạy thử
         run: node tools/check-code.mjs $ARGS

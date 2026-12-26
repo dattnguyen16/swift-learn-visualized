@@ -289,7 +289,7 @@ for name, km in [
 Muốn trễ thấp hơn thì chỉ có cách **đưa dữ liệu lại gần**, và đó là việc của CDN ở chương 34.`] },
     { t: 'Đọc kết quả ping: jitter và mất gói', s: 'Jitter và mất gói', g: 'm', d: [`
 Con số trung bình của ping dễ làm bạn yên tâm nhầm. Một đường có trung bình 46 ms vẫn có thể làm cuộc gọi rè và đứng hình, trong khi đường 181 ms lại chạy rất đều. Vì vậy bạn cần đọc cả hai dòng tổng kết mà ping in ra ở cuối:`, bash({ title: 'Dòng tổng kết của ping', skip: 'cần Internet cho ping đi qua', solo: 1 })`
-ping -c 10 203.0.113.10
+ping -c 10 1.1.1.1
 # 10 packets transmitted, 8 received, 20% packet loss
 # rtt min/avg/max/mdev = 8.0/46.1/130.0/42.0 ms`, `
 - **packet loss** là phần trăm gói đi mà không có trả lời. Với gọi thoại và gọi video, mức thường được khuyên là dưới 1%.
