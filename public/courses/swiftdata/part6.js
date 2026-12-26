@@ -28,7 +28,7 @@ final class Comic {
 }
 let container = try ModelContainer(
     for: Comic.self,
-    configurations: ModelConfiguration(url: newStore("nhat-ky")))
+    configurations: ModelConfiguration(url: newStore("lich-su")))
 let context = ModelContext(container)
 context.author = "widget"
 let conan = Comic(title: "Conan", price: 5)
@@ -154,7 +154,7 @@ context.insert(Comic(title: "Shin", price: 3))
 try context.save()
 try await Task.sleep(for: .milliseconds(300))
 print("đang có", observer.results.count)`, `
-Kiểu «Never» trong ví dụ nghĩa là không chia mục. Khi muốn chia, bạn ghi kiểu của tiêu đề vào đó và thêm «sectionBy:».
+Kiểu «Never» trong ví dụ nghĩa là không chia mục. Khi muốn chia, bạn ghi kiểu của tiêu đề vào đó và thêm «sectionBy:». Còn khi người dùng gõ vào ô tìm kiếm hay đổi cách sắp xếp, bạn chỉ cần gán lại «observer.filterBy» hoặc «observer.sortBy», kết quả đổi theo mà không phải tạo observer mới.
 
 ! Nó chỉ thấy dữ liệu **đã lưu**. Nếu bạn «insert» mà chưa «save()», «results» vẫn như cũ.
 
@@ -273,7 +273,8 @@ final class Stats {
     }
 }
 
-let context = try openShop(Comic.self).container.mainContext
+let container = try openShop(Comic.self).container
+let context = container.mainContext
 let stats = Stats(context: context)
 let task = Task { try await stats.follow() }
 try await Task.sleep(for: .milliseconds(200))
@@ -286,7 +287,7 @@ print("còn", stats.stock, "cuốn")
 task.cancel()`, `
 Đi kèm thông báo còn có mã của những object vừa được thêm, sửa và xoá, nằm trong «userInfo» với các khoá ở «ModelContext.NotificationKey». Nhờ đó khi dữ liệu lớn, bạn chỉ đọc lại đúng những object vừa đổi.
 
-! «didSave» chỉ báo những lần lưu **trong chính app này**. Widget ghi vào kho thì app không nhận được gì.
+! «didSave» chỉ báo những lần lưu **trong chính app này**. Nếu widget cũng ghi vào kho, bạn nghe thêm thông báo «.NSPersistentStoreRemoteChange» của Core Data, vì nó được gửi cả khi một chương trình khác lưu.
 
 Trên iOS 17, nhiều người gặp trường hợp thông báo này không được gửi. Nếu còn hỗ trợ iOS 17, bạn gọi hàm đọc lại ngay sau mỗi lần «save()» cho chắc.`, apple('documentation/swiftdata/resultsobserver', 'ResultsObserver', 'documentation/swiftdata/historyobserver', 'HistoryObserver', 'documentation/swiftdata/modelcontext/didsave', 'didSave', 'videos/play/wwdc2026/274/', 'WWDC26: What’s new in SwiftData')] }],
   quiz: [

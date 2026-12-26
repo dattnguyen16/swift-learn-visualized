@@ -909,7 +909,49 @@ context.insert(Rental(title: "Shin", days: 1))
 context.insert(Rental(title: "Dora", days: 1))
 try context.save()
 let removed = try cleanUp(context)
-print(removed, try context.fetchCount(FetchDescriptor<Rental>()))`)],
+print(removed, try context.fetchCount(FetchDescriptor<Rental>()))`),
+  ex('Xoá những phiếu đã quá 30 ngày', MID, `
+Chủ tiệm muốn dọn những phiếu thuê quá 30 ngày mà vẫn giữ lại khách. Hàm «removeOld» chạy tốt với phiếu không gắn với ai, còn phiếu của An thì báo lỗi. Sửa lại để An chỉ còn 1 phiếu.`,
+    '«rentals» của khách là mảng không optional, nên kho không cho xoá hàng loạt những phiếu còn nằm trong đó.', `
+Khi bạn xoá từng object, SwiftData gỡ phiếu khỏi mảng của khách trước rồi mới xoá, nên kho không phản đối. Phiếu quá hạn thường chỉ có vài chục tờ, đọc lên rồi xoá cũng không chậm. Nếu có hàng chục nghìn tờ thì bạn chia thành từng lô.`,
+    swift({ title: 'Đề bài', run: 'không xoá được\nAn còn 2 phiếu' })`
+func removeOld(_ context: ModelContext) throws {
+    try context.delete(
+        model: Rental.self,
+        where: #Predicate { $0.days > 30 })
+    try context.save()
+}
+let context = try openShop(Customer.self, Rental.self)
+let an = Customer(name: "An")
+context.insert(an)
+an.rentals = [Rental(title: "Conan", days: 45),
+              Rental(title: "Shin", days: 2)]
+try context.save()
+do {
+    try removeOld(context)
+} catch {
+    print("không xoá được")
+}
+print("An còn", an.rentals.count, "phiếu")`,
+    swift({ title: 'Lời giải', run: 'An còn 1 phiếu' })`
+func removeOld(_ context: ModelContext) throws {
+    let old = try context.fetch(FetchDescriptor<Rental>(
+        predicate: #Predicate { $0.days > 30 }))
+    for rental in old { context.delete(rental) }
+    try context.save()
+}
+let context = try openShop(Customer.self, Rental.self)
+let an = Customer(name: "An")
+context.insert(an)
+an.rentals = [Rental(title: "Conan", days: 45),
+              Rental(title: "Shin", days: 2)]
+try context.save()
+do {
+    try removeOld(context)
+} catch {
+    print("không xoá được")
+}
+print("An còn", an.rentals.count, "phiếu")`)],
 'kieu-luu': [
   ex('Lưu màu bìa', MID, `
 Model cần nhớ màu bìa, nhưng «Color» của SwiftUI không đặt vào được. Hãy lưu ba số đỏ, lục, lam trong một struct.`,
@@ -1739,7 +1781,57 @@ try fillShelf(context)
 let observer = try ResultsObserver<Comic, Never>(
     filterBy: #Predicate { $0.stock == 0 },
     modelContext: context)
-print(observer.results.count)`)],
+print(observer.results.count)`),
+  ex('Ô tìm kiếm trong view model', MID, `
+Màn hình tìm truyện để phần tìm kiếm trong một view model. Gõ gì vào «text» thì danh sách vẫn đủ năm cuốn, vì observer chỉ được tạo một lần. Sửa để gõ “conan” thì chỉ còn 1 cuốn, và xoá hết chữ thì hiện lại tất cả.`,
+    'Mỗi lần «text» đổi, gán lại «filterBy» của observer.', `
+Bạn không cần tạo observer mới, chỉ đổi điều kiện của observer đang có. «didSet» chạy sau mỗi lần gõ, và chữ người dùng gõ được chép vào một hằng trước khi đưa vào «#Predicate». «titles» đọc từ «results» nên màn hình tự vẽ lại theo.`,
+    swift({ title: 'Đề bài', run: '5' })`
+@MainActor @Observable
+final class SearchModel {
+    var text = ""
+    private let observer: ResultsObserver<Comic, Never>
+    var titles: [String] { observer.results.map(\.title) }
+
+    init(context: ModelContext) throws {
+        observer = try ResultsObserver(
+            sortBy: [SortDescriptor(\.title)],
+            modelContext: context)
+    }
+}
+let container = try openShop(Comic.self).container
+try fillShelf(container.mainContext)
+let search = try SearchModel(context: container.mainContext)
+search.text = "conan"
+print(search.titles.count)`,
+    swift({ title: 'Lời giải', run: '1\n5' })`
+@MainActor @Observable
+final class SearchModel {
+    var text = "" {
+        didSet {
+            let search = text
+            observer.filterBy = #Predicate {
+                search.isEmpty
+                || $0.title.localizedStandardContains(search)
+            }
+        }
+    }
+    private let observer: ResultsObserver<Comic, Never>
+    var titles: [String] { observer.results.map(\.title) }
+
+    init(context: ModelContext) throws {
+        observer = try ResultsObserver(
+            sortBy: [SortDescriptor(\.title)],
+            modelContext: context)
+    }
+}
+let container = try openShop(Comic.self).container
+try fillShelf(container.mainContext)
+let search = try SearchModel(context: container.mainContext)
+search.text = "conan"
+print(search.titles.count)
+search.text = ""
+print(search.titles.count)`)],
 
 'widget': [
   ex('Chỉ đường cho kho', MID, `
@@ -1758,7 +1850,7 @@ func shopConfiguration() -> ModelConfiguration {
   ex('Nút nhập thêm một bản', HARD, `
 Widget có nút “+1” cho từng cuốn, nhưng bấm mãi mà số lượng trong app không đổi. Viết nốt «perform()» để nút cộng thêm một bản vào đúng cuốn đó, và app biết được là do widget sửa.`,
     'Mở kho, tìm theo tên, sửa, đặt «author», rồi tự lưu.', `
-Context ở đây do bạn tạo nên không ai lưu giúp. Đặt «author» thì phía app lọc được đúng những thay đổi tới từ widget (chương 22). Không tìm thấy cuốn đó thì chỉ việc bỏ qua, vì có thể nó vừa bị xoá trong app.`,
+Bạn phải gọi «save()» trước khi hàm kết thúc, vì ngay sau đó hệ thống có thể cho widget ngủ luôn, không chờ SwiftData tự lưu. Đặt «author» thì phía app lọc được đúng những thay đổi tới từ widget (chương 22). Không tìm thấy cuốn đó thì chỉ việc bỏ qua, vì có thể nó vừa bị xoá trong app.`,
     swift({ title: 'Đề bài', lib: 1, now: 'Bấm nút mà không có gì đổi' })`
 import AppIntents
 

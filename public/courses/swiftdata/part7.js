@@ -3,7 +3,7 @@ part('Làm app thật',
   id: 'kiem-thu', name: 'Kiểm thử và gỡ lỗi', sum: 'Viết test chạy trong nháy mắt, thử với dữ liệu của bản cũ, và xem SwiftData đang làm gì bên dưới.',
   steps: [
     { t: 'Mỗi test một container mới', s: 'Viết test', g: 'm', d: [`
-Kho trong bộ nhớ được tạo rất nhanh, nên **mỗi test tự tạo một container** và không test nào ảnh hưởng tới test nào. Nếu dùng chung, từng test chạy riêng thì đúng mà chạy cùng nhau lại sai, mỗi lần sai một kiểu, và loại lỗi này tìm rất mất thời gian.`, swift({ title: 'ShopTests.swift', skip: 'Swift Testing' })`
+Kho trong bộ nhớ được tạo rất nhanh, nên **mỗi test tự tạo một container** và không test nào ảnh hưởng tới test nào. Nếu dùng chung, từng test chạy riêng thì đúng mà chạy cùng nhau lại sai, mỗi lần sai một kiểu, và loại lỗi này tìm rất mất thời gian.`, swift({ title: 'ShopTests.swift', solo: 1, skip: 'cần dự án có target test' })`
 import Testing
 import SwiftData
 @testable import ComicShop
@@ -42,7 +42,7 @@ print(try context.fetch(Comic.available).map(\.title))`, `
     { t: 'Thử chuyển đổi với dữ liệu của bản cũ', s: 'Thử với kho cũ', g: 'm', d: [`
 Test ở bước 1 lúc nào cũng bắt đầu bằng một kho mới tinh, nên không bao giờ phát hiện được lỗi chuyển đổi dữ liệu. Muốn phát hiện, test phải mở **đúng tệp kho của bản cũ**, giống như app sẽ làm trên máy người dùng.
 
-Mỗi lần phát hành, bạn chạy bản đó trên máy giả lập, thêm vài dữ liệu, rồi chép tệp kho vào thư mục của test với tên như «v1.store». Từ đó về sau, bản code nào cũng phải mở được tất cả những tệp ấy.`, swift({ title: 'MigrationTests.swift', skip: 'Swift Testing' })`
+Mỗi lần phát hành, bạn chạy bản đó trên máy giả lập, thêm vài dữ liệu, rồi chép tệp kho vào thư mục của test với tên như «v1.store». Từ đó về sau, bản code nào cũng phải mở được tất cả những tệp ấy.`, swift({ title: 'MigrationTests.swift', solo: 1, skip: 'cần dự án có target test' })`
 import Foundation
 import SwiftData
 import Testing
