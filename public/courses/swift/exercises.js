@@ -1031,8 +1031,8 @@ let all: [any Discount] = [Percent(off: 10), Fixed(off: 50)]
 for discount in all {
     print(discount.apply(to: 40))
 }`),
-  ex('Cam kết còn thiếu', EASY, `
-Trình biên dịch nói «Tray» chưa làm đúng cam kết. Bạn sửa «Tray» chứ không sửa protocol.`,
+  ex('Method chưa đúng với protocol', EASY, `
+Trình biên dịch nói «Tray» chưa tuân theo «Fillable», dù nó đã có hàm «add()». Bạn sửa «Tray» chứ không sửa protocol.`,
     'Muốn một method của struct sửa được chính nó thì cần từ khoá gì?', `
 Method này sửa «count» nên phải là «mutating», và protocol cũng đã cho phép điều đó.`,
     swift({ title: 'Đề bài', bad: 'mutable' })`
@@ -1062,7 +1062,7 @@ print(tray.count)`)],
 'protocol-them': [
   ex('Xếp hạng món', MID, `
 Bạn cho «Drink» so sánh được theo số ly đã bán, để «max()» tìm ra món bán chạy nhất.`,
-    'Thêm cam kết «Comparable» và viết toán tử «<».', `
+    'Cho «Drink» tuân theo «Comparable» rồi viết toán tử «<».', `
 Các property đều so được bằng «==» nên Swift tự viết phần «Equatable». Bạn chỉ phải định nghĩa thế nào là “nhỏ hơn”.`,
     swift({ title: 'Đề bài', bad: 'Comparable' })`
 struct Drink {
@@ -1138,7 +1138,38 @@ let decoder = JSONDecoder()
 decoder.keyDecodingStrategy = .convertFromSnakeCase
 let menu = try decoder
     .decode([Drink].self, from: Data(json.utf8))
-print(menu.reduce(0) { $0 + $1.soldCount })`)],
+print(menu.reduce(0) { $0 + $1.soldCount })`),
+  ex('Khoá đặt tên tiếng Việt', MID, `
+Server cũ của tiệm đặt khoá là «ten» và «gia», còn code của bạn dùng «name» và «price». Bạn sửa struct để đọc được mà không đổi tên property.`,
+    'Hai tên khác hẳn nhau nên «convertFromSnakeCase» không giúp được. Cần một enum nằm trong struct.', `
+«CodingKeys» chỉ nói tên khoá trong JSON. Phần còn lại của dự án vẫn dùng «name» và «price», nên ngày server đổi tên khoá, bạn chỉ sửa đúng enum này.`,
+    swift({ title: 'Đề bài', crash: "Key 'name' not found" })`
+import Foundation
+
+struct Drink: Codable {
+    let name: String
+    let price: Int
+}
+let json = #"{"ten": "Olong", "gia": 35}"#
+let drink = try JSONDecoder()
+    .decode(Drink.self, from: Data(json.utf8))
+print(drink.name, drink.price)`,
+    swift({ title: 'Lời giải', run: 'Olong 35' })`
+import Foundation
+
+struct Drink: Codable {
+    let name: String
+    let price: Int
+
+    enum CodingKeys: String, CodingKey {
+        case name = "ten"
+        case price = "gia"
+    }
+}
+let json = #"{"ten": "Olong", "gia": 35}"#
+let drink = try JSONDecoder()
+    .decode(Drink.self, from: Data(json.utf8))
+print(drink.name, drink.price)`)],
 'generics': [
   ex('Đếm cho mọi kiểu', MID, `
 Bạn viết hàm generic «count(_:in:)» đếm xem một giá trị xuất hiện mấy lần trong mảng, dùng được cho cả số lẫn chuỗi.`,
@@ -1175,7 +1206,34 @@ struct Queue<Element> {
 var line = Queue<String>()
 line.join("An")
 line.join("Bình")
-print(line.next() ?? "-", line.next() ?? "-", line.next() ?? "-")`)],
+print(line.next() ?? "-", line.next() ?? "-", line.next() ?? "-")`),
+  ex('Duyệt hàng đợi như một mảng', MID, `
+«Queue» giấu mảng bên trong, nên vòng «for» ở cuối không biên dịch được. Bạn cho «Queue» chạy được trong «for-in» mà vẫn giữ «items» là «private».`,
+    'Tuân theo «Sequence» trong một extension, và trả về iterator của mảng.', `
+Bên ngoài duyệt được từng người nhưng vẫn không sửa được mảng. Có «Sequence» rồi thì «contains», «map» hay «sorted» cũng dùng được luôn.`,
+    swift({ title: 'Đề bài', bad: "to conform to 'Sequence'" })`
+struct Queue<Element> {
+    private var items: [Element] = []
+    mutating func join(_ item: Element) { items.append(item) }
+}
+var line = Queue<String>()
+line.join("An")
+line.join("Bình")
+for name in line { print(name) }`,
+    swift({ title: 'Lời giải', run: 'An\nBình' })`
+struct Queue<Element> {
+    private var items: [Element] = []
+    mutating func join(_ item: Element) { items.append(item) }
+}
+extension Queue: Sequence {
+    func makeIterator() -> [Element].Iterator {
+        items.makeIterator()
+    }
+}
+var line = Queue<String>()
+line.join("An")
+line.join("Bình")
+for name in line { print(name) }`)],
 'some-any': [
   ex('Chọn từ khoá đúng', MID, `
 Bạn điền «some» hoặc «any» vào hai chỗ «___» để biên dịch được. Nơi nào dùng được «some» thì ưu tiên «some».`,
@@ -1196,11 +1254,35 @@ struct Cake: Priced { let price = 30 }
 
 func show(_ item: some Priced) { print(item.price) }
 let items: [any Priced] = [Tea(), Cake()]
-for item in items { show(item) }`)],
+for item in items { show(item) }`),
+  ex('Trả về trà hoặc bánh', MID, `
+Hàm «gift(for:)» tặng trà cho khách mới và tặng bánh cho khách quen, nhưng không biên dịch được. Bạn sửa **một từ**.`,
+    'Hai nhánh trả về mấy kiểu khác nhau? «some» chỉ cho phép một kiểu.', `
+«some» đòi mọi nhánh trả về cùng một kiểu, còn «any» thì mỗi lần gọi trả về một kiểu khác cũng được. Đổi lại, người gọi chỉ dùng được những gì có trong «Gift».`,
+    swift({ title: 'Đề bài', bad: 'do not have matching underlying types' })`
+protocol Gift { var name: String { get } }
+struct Tea: Gift { let name = "trà" }
+struct Cake: Gift { let name = "bánh" }
+
+func gift(for visits: Int) -> some Gift {
+    if visits > 5 { return Cake() }
+    return Tea()
+}
+print(gift(for: 1).name, gift(for: 9).name)`,
+    swift({ title: 'Lời giải', run: 'trà bánh' })`
+protocol Gift { var name: String { get } }
+struct Tea: Gift { let name = "trà" }
+struct Cake: Gift { let name = "bánh" }
+
+func gift(for visits: Int) -> any Gift {
+    if visits > 5 { return Cake() }
+    return Tea()
+}
+print(gift(for: 1).name, gift(for: 9).name)`)],
 'pham-vi': [
   ex('Khoá thẻ tích điểm', EASY, `
-Hiện giờ ai cũng gán được «points». Bạn sửa để bên ngoài chỉ đọc được, và điểm chỉ tăng qua «earn(_:)» với số dương.`,
-    'Bạn cần «private(set)» và một method «mutating».', `
+Hiện giờ ai cũng gán được «points», và còn tạo được cả một thẻ có sẵn 500 điểm. Bạn sửa để thẻ nào cũng bắt đầu từ 0, bên ngoài chỉ đọc được, và điểm chỉ tăng qua «earn(_:)» với số dương.`,
+    'Bạn cần «private(set)», một method «mutating», và một «init» không nhận tham số nào.', `
 Quy tắc chỉ nằm ở một nơi. Sau này muốn ghi nhật ký tích điểm, bạn cũng chỉ phải sửa đúng nơi đó.`,
     swift({ title: 'Đề bài', bad: "has no member 'earn'" })`
 struct Card {
@@ -1213,6 +1295,7 @@ print(card.points)`,
     swift({ title: 'Lời giải', run: '20' })`
 struct Card {
     private(set) var points = 0
+    init() {}
 
     mutating func earn(_ amount: Int) {
         guard amount > 0 else { return }
@@ -1222,7 +1305,32 @@ struct Card {
 var card = Card()
 card.earn(20)
 card.earn(-5)
-print(card.points)`)]
+print(card.points)`),
+  ex('Đổi cách lưu mà không ai phải sửa theo', MID, `
+Tiệm muốn giỏ hàng lưu theo dạng “món nào, mấy ly” thay cho một mảng tên. Nhưng «names» đang để mở nên bên ngoài dùng thẳng tới nó. Bạn giấu cách lưu đi, chỉ để lại «add(_:)» và «count», rồi đổi bên trong sang «[String: Int]».`,
+    'Để Dictionary là «private», còn «count» là computed property cộng các số lượng lại.', `
+Lần sau có đổi cách lưu nữa thì những dòng gọi «add» và «count» vẫn y nguyên. Phần nào đã giấu thì bạn được đổi thoải mái.`,
+    swift({ title: 'Đề bài', run: '2' })`
+struct Basket {
+    var names: [String] = []
+}
+var basket = Basket()
+basket.names.append("Olong")
+basket.names.append("Olong")
+print(basket.names.count)`,
+    swift({ title: 'Lời giải', run: '2' })`
+struct Basket {
+    private var cups: [String: Int] = [:]
+    var count: Int { cups.values.reduce(0, +) }
+
+    mutating func add(_ name: String) {
+        cups[name, default: 0] += 1
+    }
+}
+var basket = Basket()
+basket.add("Olong")
+basket.add("Olong")
+print(basket.count)`)]
 });
 
 /* VI. Thực chiến */
