@@ -769,6 +769,8 @@ struct ContentView: View {
 }`, `
 ! Bạn đừng bọc cả «TabView» trong một «NavigationStack». Khi đó, mở thêm một màn hình là che mất thanh tab, và mọi tab phải dùng chung một chồng.
 
+Bạn đổi dáng của cả nhóm bằng «.tabViewStyle». Với «.page», các tab thành những trang lướt ngang, hay gặp ở màn giới thiệu app. Với «.sidebarAdaptable», khách dùng iPad mở được thanh tab thành một thanh bên.
+
 «Tab» có từ iOS 18, còn trong code cũ bạn sẽ gặp «.tabItem». Từ iOS 26, thanh tab nổi trên nội dung và có thể thu nhỏ khi cuộn, nếu bạn thêm «.tabBarMinimizeBehavior(.onScrollDown)».`] },
     { t: 'Mở một việc ngắn bằng sheet', s: 'sheet', g: 'm', d: [`
 **Sheet** dành cho một việc ngắn, làm xong thì đóng lại. Bạn mở nó bằng một giá trị optional: có giá trị thì sheet hiện ra, về «nil» thì sheet đóng.
@@ -865,7 +867,9 @@ struct ContentView: View {
         ['Đang viết', 'false', 'Đã có chữ nên vuốt xuống thì sheet chỉ nhún rồi trở về chỗ cũ.'],
         ['Bấm Đóng', 'true', 'App hỏi lại một câu. Bấm ra ngoài thì khách quay về viết tiếp.']]) },
     { t: 'Chọn tab, sheet hay mở thêm màn hình', s: 'Chọn cách mở', g: 'q', d: [`
-Khi người dùng đi **sâu hơn** vào cùng một nội dung, bạn mở thêm màn hình trong stack. Khi đó là một **việc riêng**, làm xong rồi quay lại, bạn dùng sheet.`, apple('documentation/swiftui/modal-presentations', 'Modal presentations', 'documentation/swiftui/tabview', 'TabView')],
+Khi người dùng đi **sâu hơn** vào cùng một nội dung, bạn mở thêm màn hình trong stack. Khi đó là một **việc riêng**, làm xong rồi quay lại, bạn dùng sheet.
+
+Trên iPad còn có «.popover», một khung nhỏ chỉ vào đúng nút vừa bấm. Cùng đoạn code đó chạy trên iPhone thì khung này tự thành sheet.`, apple('documentation/swiftui/modal-presentations', 'Modal presentations', 'documentation/swiftui/tabview', 'TabView')],
       v: ['decide', { title: 'Mở màn hình này bằng gì?', nodes: {
         start: { q: 'Đây có phải một khu chính của app, lúc nào cũng cần tới không?', y: 'tab', n: 'deep' },
         deep: { q: 'Có phải người dùng muốn xem kỹ hơn mục vừa bấm không?', y: 'push', n: 'ask' },
