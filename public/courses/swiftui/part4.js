@@ -617,14 +617,17 @@ struct ContentView: View {
             }
         }
         .chartXScale(domain: 0...110_000)
+        .chartXAxis(.hidden)
         .chartYAxis {
-            AxisMarks(preset: .extended, position: .leading)
+            AxisMarks(preset: .aligned, position: .leading)
         }
         .frame(height: 280)
         .padding()
     }
 }`, `
-Dòng «preset: .extended» đưa tên phim ra ngoài vùng vẽ để không đè lên cột. VoiceOver cũng đọc được từng cột mà bạn không phải làm gì thêm.`] },
+Ba modifier ở cuối chỉ để dễ đọc hơn. «chartXScale» chừa chỗ bên phải cho con số, còn trục giá thì ẩn đi vì cột nào cũng đã ghi giá. Theo mặc định, tên phim nằm trong vùng vẽ và đè lên cột, nên «AxisMarks» đưa chúng ra bên trái.
+
+VoiceOver đọc được từng cột mà bạn không phải làm gì thêm.`] },
     { t: 'Xuất một View thành ảnh', s: 'ImageRenderer', g: 'm', d: [`
 Khách muốn gửi tấm vé cho bạn đi cùng. Bạn đã có sẵn View vẽ tấm vé rất đẹp, nên không cần vẽ lại bằng công cụ khác.
 

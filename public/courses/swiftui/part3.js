@@ -1007,7 +1007,7 @@ struct ContentView: View {
     }
 }`, frames: [
         { l: [16], s: { f: 'name' }, n: 'Màn hình vừa hiện ra, con trỏ đã nằm sẵn ở ô Tên.' },
-        { l: [9, 10], s: { f: 'name', a: 'An' }, n: 'Người dùng gõ tên. Phím Return hiện chữ “Tiếp”.' },
+        { l: [9, 10], s: { f: 'name', a: 'An' }, n: 'Người dùng gõ tên. «.submitLabel(.next)» đổi phím Return thành mũi tên sang phải, báo là còn ô tiếp theo.' },
         { l: [11], s: { f: 'phone', a: 'An' }, n: 'Bấm Return thì «focus» đổi, con trỏ nhảy sang ô sau mà bàn phím không hạ.' },
         { l: [14], s: { f: 'nil', a: 'An', b: '090…' }, n: 'Xong ô cuối, code gán «nil» và bàn phím hạ xuống.' }] }] },
     { t: 'Nhập nhiều dòng và thêm nút hạ bàn phím', s: 'Nhiều dòng', g: 'm', crop: 'full', d: [`
@@ -1119,11 +1119,11 @@ struct ContentView: View {
 Khách mở ô tìm kiếm rồi ngồi nghĩ xem nên gõ gì. Bạn giúp họ bằng hai cách, đều gắn ngay sau «.searchable»:
 
 - «.searchSuggestions» hiện vài gợi ý. Bấm vào gợi ý nào thì chữ trong «.searchCompletion» được điền vào ô.
-- «.searchScopes» thêm một hàng nút bên dưới ô tìm, để thu hẹp phạm vi.`, ui({ crop: 'full' })`
+- «.searchScopes» thêm một hàng nút để thu hẹp phạm vi. Mặc định, hàng này chờ tới lúc khách gõ chữ mới hiện. Với «.onSearchPresentation» thì nó hiện ngay khi ô tìm được mở.`, ui({ crop: 'full' })`
 struct ContentView: View {
     @State private var text = ""
     @State private var onlyShort = false
-    @State private var isSearching = true
+    @State private var isSearching = false
     private var found: [Movie] {
         Movie.all.filter {
             (!onlyShort || $0.minutes < 100)
@@ -1136,7 +1136,8 @@ struct ContentView: View {
             List(found) { MovieRow(movie: $0) }
                 .navigationTitle("Phim")
                 .searchable(text: $text, isPresented: $isSearching)
-                .searchScopes($onlyShort) {
+                .searchScopes($onlyShort,
+                              activation: .onSearchPresentation) {
                     Text("Tất cả").tag(false)
                     Text("Dưới 100 phút").tag(true)
                 }
@@ -1148,10 +1149,18 @@ struct ContentView: View {
                             .searchCompletion("Trạm Cuối")
                     }
                 }
+                .task {
+                    try? await Task.sleep(for: .seconds(1))
+                    isSearching = true
+                }
         }
     }
 }`, `
-«isPresented» cho code mở và đóng ô tìm kiếm, ở đây là mở sẵn. Khi khách bắt đầu gõ, danh sách gợi ý rỗng đi nên kết quả tìm được hiện ra.`] },
+Khi khách bắt đầu gõ, danh sách gợi ý rỗng đi nên kết quả tìm được hiện ra.
+
+«isPresented» cho code tự mở và đóng ô tìm kiếm. Trong app thật, bạn thường gán nó khi khách bấm một nút, còn ở đây ô tìm tự mở để bạn thấy ngay hai phần trên.
+
+! Trên iOS 27, để «isSearching» bằng «true» từ đầu, hoặc gán ngay trong «.onAppear», thì ô tìm vẫn đóng. Vì vậy đoạn code này chờ một giây cho màn hình hiện xong rồi mới mở.`] },
     { t: 'Đặt nút lên thanh công cụ', s: 'toolbar', g: 'm', d: [`
 Với «.toolbar», bạn khai báo vị trí nút theo **ý nghĩa** của nó, chẳng hạn đây là nút Xong, thay vì nói “đặt ở góc phải”. Nút Xong trên iPhone nằm bên phải, nhưng trên máy khác có thể nằm nơi khác, và hệ thống sẽ tự đặt đúng theo thói quen của từng loại máy.
 
