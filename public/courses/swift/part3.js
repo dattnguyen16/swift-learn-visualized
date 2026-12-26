@@ -65,7 +65,7 @@ print(Size(rawValue: "XXL") as Any)`, frames: [
         { l: [5], s: { v: '.medium', raw: '"M"', back: 1 }, o: 'M', n: 'Từ enum ra chuỗi thì lúc nào cũng được.' },
         { l: [6, 7], s: { v: '.medium', raw: '"M"' }, o: 'medium', n: 'Từ chuỗi về enum thì có thể sai, nên bạn nhận về optional.' },
         { l: [9], s: { v: 'nil', raw: '"XXL"' }, o: 'nil', n: 'Không có case nào ứng với “XXL”.' }] }] },
-    { t: 'Tạo dữ liệu dạng cây bằng enum', s: 'indirect', g: 't', d: [`
+    { t: 'Tạo dữ liệu dạng cây bằng enum', s: 'indirect', g: 'm', d: [`
 Dữ liệu dạng cây, chẳng hạn một combo gồm hai combo nhỏ hơn, đòi hỏi một case chứa được giá trị của chính enum đó. Muốn vậy, bạn thêm chữ «indirect» ở đầu.
 
 Swift bắt ghi ra vì nó cần biết trước mỗi giá trị chiếm bao nhiêu bộ nhớ, mà một giá trị chứa chính nó thì không tính được. Khi thấy «indirect», Swift cất phần bên trong ở một vùng nhớ khác và chỉ giữ lại địa chỉ dẫn tới đó.`, swift({ run: '60' })`
@@ -147,7 +147,7 @@ print(a.points)
 print(a === b)`, frames: [
         { l: [3], s: { p: 0 }, n: 'Tạo một object và cho «a» trỏ tới nó.' },
         { l: [4], s: { p: 0, b: 1 }, n: '«b» trỏ tới **cùng** object đó, không có object nào mới.' },
-        { l: [5], s: { p: 50, b: 1 }, n: 'Ta sửa qua «b». Hai biến là «let» nhưng «points» là «var» nên vẫn sửa được.' },
+        { l: [5], s: { p: 50, b: 1 }, n: 'Lần này sửa qua «b». Hai biến là «let» nhưng «points» là «var» nên vẫn sửa được.' },
         { l: [6], s: { p: 50, b: 1 }, o: '50', n: 'Nhìn qua «a» cũng thấy 50 điểm.' },
         { l: [7], s: { p: 50, b: 1 }, o: 'true', n: 'Cùng một object.' }] }] },
     { t: 'Khi nào dùng struct, khi nào dùng class', s: 'Chọn loại nào', g: 't', d: [`
@@ -395,7 +395,7 @@ Với class, nếu muốn lớp con viết lại được thì bạn dùng «cla
 
 ! Nơi nào cũng sửa được một «static var», nên khi nhiều việc chạy song song, hai nơi có thể sửa nó cùng lúc và làm hỏng dữ liệu. Swift 6 báo lỗi ở dòng khai báo, trừ khi biến được giao cho một actor canh giữ (chương 29), như «MainActor» trong dự án app mới. Dùng «static let» thì không phải lo chuyện này.`] },
     { t: 'Tự định nghĩa dấu ngoặc vuông với subscript', s: 'subscript', g: 'm', d: [`
-Kệ ở ví dụ bên cạnh có hai tầng, nhưng bên trong chỉ là một mảng phẳng. Nếu nơi nào cần lấy đồ cũng tự viết «items[row * 3 + column]» thì thế nào cũng có người viết nhầm. Tốt hơn là gói phép tính đó lại một lần.
+Kệ trong ví dụ có hai tầng, nhưng bên trong chỉ là một mảng phẳng. Nếu nơi nào cần lấy đồ cũng tự viết «items[row * 3 + column]» thì thế nào cũng có người viết nhầm. Tốt hơn là gói phép tính đó lại một lần.
 
 «subscript» cho phép kiểu của bạn dùng được dấu «[...]» như Array và Dictionary. Cách viết giống computed property, chỉ khác là có tham số, và bạn muốn nhận mấy tham số, thuộc kiểu gì cũng được.
 

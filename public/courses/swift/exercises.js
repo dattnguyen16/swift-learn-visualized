@@ -670,7 +670,7 @@ print(a.total, b.total, b.count)`)],
   ex('Giảm giá cho thành viên', EASY, `
 Bạn tạo «Member» kế thừa «Customer», viết lại «pay» để giảm 10% nhưng vẫn dùng lại phép tính của lớp cha.`,
     'Gọi «super.pay(...)» để lấy kết quả của lớp cha.', `
-Gọi «super» tốt hơn chép lại phép tính, vì sau này lớp cha đổi phí thì lớp con tự đúng theo.`,
+Gọi «super» tốt hơn chép lại phép tính, vì sau này lớp cha đổi phí hộp thì lớp con tự đúng theo.`,
     swift({ title: 'Đề bài', bad: "cannot find 'Member' in scope" })`
 class Customer {
     func pay(_ price: Int) -> Int { price + 10 }   // phí hộp
@@ -1004,7 +1004,7 @@ let d = Drink(size: .large, ice: .less)
 print(d.size, d.ice)`)],
 'protocol': [
   ex('Nhiều cách giảm giá', MID, `
-Bạn viết protocol «Discount» có một hàm «apply(to:)», rồi viết hai kiểu làm theo nó: giảm theo phần trăm, và giảm một số tiền cố định nhưng không xuống dưới 0.`,
+Bạn viết protocol «Discount» có một hàm «apply(to:)», rồi viết hai kiểu tuân theo nó. Kiểu thứ nhất giảm theo phần trăm, kiểu thứ hai giảm một số tiền cố định nhưng không xuống dưới 0.`,
     'Bạn cần hai struct có cùng một hàm, chỉ khác phần thân.', `
 Sau này có kiểu giảm giá mới, bạn viết thêm một struct, còn vòng lặp thì giữ nguyên.`,
     swift({ title: 'Đề bài', bad: 'cannot find' })`
@@ -1405,7 +1405,7 @@ struct Toppings: OptionSet {
 let usual: Toppings = [.pearl, .cream]
 let soldOut: Toppings = [.cream]
 
-let served = usual      // bỏ topping đã hết ở đây
+let served = usual  // bỏ topping đã hết ở đây
 let missing = false     // khách có bị thiếu gì không?
 print(served == .pearl, missing)`,
     swift({ title: 'Lời giải', run: 'true true' })`
@@ -1531,7 +1531,7 @@ print(bill.calc())`),
 Hai màn hình đều hỏi «#available» giống hệt nhau. Bạn gom việc đó vào một hàm «icon», để sau này bỏ iOS 18 thì chỉ phải sửa một nơi.`,
     'Hàm «icon(_:)» hỏi «#available» rồi gọi «newIcon» hoặc «oldIcon». Hai màn hình chỉ còn gọi «icon».', `
 Màn hình không cần biết có hai kiểu icon nữa. Thêm màn hình thứ ba cũng không phải chép lại câu hỏi.`,
-    swift({ title: 'Đề bài', now: 'Chạy đúng, nhưng câu hỏi «#available» bị chép hai lần' })`
+    swift({ title: 'Đề bài', now: 'Chạy đúng, nhưng câu hỏi về phiên bản bị chép hai lần' })`
 @available(iOS 26, macOS 26, *)
 func newIcon(_ name: String) -> String { "kính \(name)" }
 func oldIcon(_ name: String) -> String { "phẳng \(name)" }
@@ -1794,7 +1794,7 @@ print(top.map { "\($0.key.name) \($0.value)" })`),
   ex('Yêu cầu 3: mua 2 tặng 1', HARD, `
 Phiếu này phải nhìn được **từng dòng**: cứ đủ 3 ly trong cùng một dòng thì khách chỉ trả tiền 2 ly. Protocol «Voucher» chỉ cho biết tổng tiền, nên bạn hãy viết một protocol mới tên «LineVoucher» và hàm tính tiền cho nó.`,
     'Số ly được tặng của một dòng là «count / 3», còn giá một ly là «total / count».', `
-Mua 7 ly thì được tặng 2, nên giảm 70. Khi yêu cầu mới không vừa với protocol cũ, thêm một protocol nhỏ thường gọn hơn là nhồi thêm vào cái đang có.`,
+Mua 7 ly thì được tặng 2, nên giảm 70. Khi yêu cầu mới không vừa với protocol cũ, thêm một protocol nhỏ thường gọn hơn là nhồi thêm vào protocol đang có.`,
     swift({ title: 'Đề bài', bad: 'cannot find' })`
 // viết LineVoucher và BuyTwoGetOne ở đây
 var cart = Cart()

@@ -52,7 +52,7 @@ for drink in menu {
         { l: [9], s: { i: 0, got: 'nil' }, o: 'Trà thường', n: 'Chạy «else».' },
         { l: [5, 6], s: { i: 1, got: 'MilkTea' }, n: 'Object sau đúng là «MilkTea».' },
         { l: [7], s: { i: 1, got: 'MilkTea' }, o: 'Thêm trân châu', n: 'Biến «tea» có kiểu «MilkTea» nên đọc được cả «topping».' }] }] },
-    { t: 'Any chứa được mọi kiểu', s: 'Any', g: 't', d: [`
+    { t: 'Any chứa được mọi kiểu', s: 'Any', g: 'k', d: [`
 «Any» chứa được mọi loại giá trị, còn «AnyObject» chứa object của mọi class. Nhưng một khi đã cất vào «Any» thì Swift không còn biết bên trong là gì để giúp bạn, và mỗi lần dùng bạn phải tự ép về kiểu cũ.
 
 Bạn sẽ gặp nó ở vài thư viện cũ của Apple, chẳng hạn dữ liệu đi kèm một thông báo có kiểu «[AnyHashable: Any]».`, swift({ run: 'Số 3\nChữ Đào\nKhông rõ' })`
@@ -79,7 +79,7 @@ for thing in things {
   id: 'loi', name: 'Xử lý lỗi', sum: 'Ném lỗi, bắt lỗi, viết câu báo lỗi cho người dùng, và khi nào nên dừng hẳn chương trình.',
   steps: [
     { t: 'Ném và bắt lỗi với throw, try, catch', s: 'throws', g: 'k', d: [`
-Khi một hàm không làm được việc của nó thì nên trả về gì? Nếu trả về «-1» hay «false», người gọi rất dễ quên kiểm tra, mà có kiểm tra cũng không biết vì sao thất bại. Swift tách hẳn thành hai đường: làm xong thì «return», không làm được thì «throw».
+Khi một hàm không làm được việc của nó, nơi gọi phải được biết. Nếu hàm trả về «-1» hay «false» thì người gọi rất dễ quên kiểm tra, mà có kiểm tra cũng không biết vì sao thất bại. Swift tách hẳn thành hai đường: làm xong thì «return», không làm được thì «throw».
 
 Lỗi là giá trị của một kiểu có ghi «: Error», thường là enum. Hàm nào có thể thất bại thì phải ghi «throws», và nơi gọi **bắt buộc** viết «try». Vì vậy chỉ cần lướt mắt qua đoạn code, bạn đã biết dòng nào có thể gây lỗi.
 
@@ -154,7 +154,7 @@ Nơi bắt lỗi không cần biết đó là lỗi gì. Lỗi mạng hay lỗi 
         { name: 'chỉ ghi Error', s: { k: ': Error', l: ['The operation', 'couldn’t be', 'completed…'] }, n: '«localizedDescription» chỉ đưa ra được một câu chung chung kèm số thứ tự của case.' },
         { name: 'ghi LocalizedError', s: { k: ': LocalizedError', l: ['Món Đào', 'vừa hết'] }, n: '«localizedDescription» lấy câu bạn viết trong «errorDescription».' },
         { name: 'print(error)', s: { k: 'print(error)', l: ['soldOut("Đào")'] }, n: 'In đúng case và dữ liệu đi kèm. Câu này dành cho bạn, không dành cho khách.' }] }] },
-    { t: 'Ghi rõ loại lỗi hàm có thể ném', s: 'Typed throws', g: 't', d: [`
+    { t: 'Ghi rõ loại lỗi hàm có thể ném', s: 'Typed throws', g: 'm', d: [`
 Khi chỉ ghi «throws», hàm có thể ném bất kỳ loại lỗi nào, nên «catch» phải có một nhánh chung ở cuối. Từ Swift 6, bạn ghi được cả kiểu của lỗi, ví dụ «throws(ShopError)». Khi đó «catch» biết chắc «error» thuộc kiểu nào, và «switch» trên nó xét đủ được mọi trường hợp.`, swift({ run: 'Chưa mở cửa' })`
 enum ShopError: Error { case closed, soldOut }
 
@@ -388,7 +388,7 @@ Những trường hợp trình biên dịch không nhìn ra thì bị bắt lúc
 class Jar {
     var tea = 5
     func add(to amount: inout Int) {
-        amount += tea   // tea đang bị giữ để sửa
+        amount += tea  // tea đang bị giữ để sửa
     }
 }
 let jar = Jar()
@@ -410,8 +410,8 @@ Có một ngoại lệ: hai property khác nhau của một struct nằm trong b
 
 Còn «cups[0]» và «cups[1]» thì không được, dù rõ ràng là hai ô khác nhau. Array là một struct, nên sửa một ô cũng là gọi «mutating» trên **cả mảng**.`, book('memorysafety', 'Memory Safety')],
       v: ['sorter', { title: 'Có chồng lên nhau không?', ask: 'Swift có cho phép không?', yes: 'Cho', no: 'Không', items: [
-        { txt: '«swap(&a, &b)» với «a» và «b» là hai biến khác nhau.', yes: true, why: 'Đây là hai chỗ khác nhau trong bộ nhớ.' },
-        { txt: '«swap(&a, &a)»', yes: false, why: 'Cùng một chỗ bị sửa hai lần cùng lúc.' },
+        { txt: '«swap(&a, &b)» với «a» và «b» là hai biến khác nhau.', yes: true, why: 'Hai biến nằm ở hai vùng nhớ khác nhau.' },
+        { txt: '«swap(&a, &a)»', yes: false, why: 'Một biến bị sửa hai lần cùng lúc.' },
         { code: swift({ solo: 1, run: '3 2' })`
 func fix() {
     var cup = (tea: 2, milk: 3)

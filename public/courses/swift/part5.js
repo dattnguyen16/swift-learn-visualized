@@ -168,7 +168,7 @@ print([l, m].sorted()[0].name)`, `
         { name: 'm == l', s: { a: 'M, 500', op: '==', b: 'L, 700', r: 'false' }, n: 'Chỉ cần một property khác.' },
         { name: 'm < l', s: { a: 'M, 500', op: '<', b: 'L, 700', r: 'true' }, n: 'Swift dùng quy tắc bạn viết, tức là so theo «ml». Có «<» rồi thì tự có luôn «>», «<=», «>=».' }] }] },
     { t: 'Báo tin cho object khác qua delegate', s: 'Delegate', g: 'm', d: [`
-**Delegate** là một object nhận lời báo từ object khác thông qua một protocol. Trong ví dụ bên cạnh, người pha không cần biết ai đang đứng quầy, chỉ cần người đó biết nghe «didFinish». Thư viện của Apple dùng kiểu này rất nhiều.
+**Delegate** là một object nhận lời báo từ object khác thông qua một protocol. Trong ví dụ của bước này, người pha không cần biết ai đang đứng quầy, chỉ cần người đó biết nghe «didFinish». Thư viện của Apple dùng kiểu này rất nhiều.
 
 Property «delegate» thường được khai báo «weak» để hai object không giữ nhau thành vòng. Vì chỉ class mới dùng được «weak», protocol phải ghi thêm «: AnyObject».
 
@@ -255,7 +255,7 @@ print(drink.name, drink.soldAt.formatted(.iso8601))`, `
 
 ! JSON không có kiểu ngày tháng, nên bạn phải nói cho decoder biết server viết ngày theo dạng nào. «.iso8601» là dạng hay gặp nhất. Nếu quên dòng đó thì «decode» ném lỗi, vì mặc định nó chờ một con số chứ không phải một chuỗi.
 
-Khi JSON có cấu trúc khác hẳn thứ tự bạn cần, đừng cố ép vào một struct. Bạn viết một struct giống hệt JSON để đọc, rồi đổi nó sang struct dùng trong app.`],
+Có khi JSON lồng nhau nhiều tầng, khác hẳn struct bạn muốn dùng trong app. Lúc đó đừng cố ép cả hai vào làm một. Bạn viết một struct giống hệt JSON để đọc, rồi đổi nó sang struct của app.`],
       v: ['tabs', { title: 'Khoá nào tìm được property của nó?', tabs: [
         { name: 'không làm gì', s: { k: 'mặc định', r: ['—', '—'] }, n: 'Swift tìm đúng tên «name» và «soldAt» trong JSON. Cả hai đều không có nên «decode» ném lỗi.' },
         { name: 'convertFromSnakeCase', s: { k: 'đổi kiểu viết', r: ['tenMon?', 'soldAt'] }, n: '«sold_at» thành «soldAt» nên khớp. Còn «ten_mon» thành «tenMon», mà struct không có property nào tên như vậy.' },
@@ -351,11 +351,11 @@ extension Stack: Equatable where Element: Equatable {}
 print(Stack(items: ["M", "L"]) == Stack(items: ["M", "L"]))`, `
 «Array» cũng được viết y như vậy, nên «[1, 2] == [1, 2]» chạy được, còn hai mảng closure thì không so với nhau được.`],
       v: ['sorter', { title: 'Có dùng được không?', ask: 'Có gọi được không?', yes: 'Được', no: 'Không', items: [
-        { txt: '«[Drink(price: 35)].total», với extension bên cạnh.', yes: true, why: '«Drink» là «Priced».' },
-        { txt: '«["Olong"].total», với extension bên cạnh.', yes: false, why: '«String» không phải «Priced».' },
-        { txt: '«Set([Drink(price: 35)])», với «Drink» như bên cạnh.', yes: false, why: '«Set» đòi «Element: Hashable», mà «Drink» thì chưa «Hashable».' },
+        { txt: '«[Drink(price: 35)].total», với extension trong bài.', yes: true, why: '«Drink» là «Priced».' },
+        { txt: '«["Olong"].total», với extension trong bài.', yes: false, why: '«String» không phải «Priced».' },
+        { txt: '«Set([Drink(price: 35)])», với «Drink» như trong bài.', yes: false, why: '«Set» đòi «Element: Hashable», mà «Drink» thì chưa «Hashable».' },
         { txt: '«["b", "a"].sorted()»', yes: true, why: '«sorted()» dùng được khi «Element: Comparable», và «String» đáp ứng điều đó.' }] }] },
-    { t: 'Để trống một kiểu trong protocol', s: 'associatedtype', g: 't', d: [`
+    { t: 'Để trống một kiểu trong protocol', s: 'associatedtype', g: 'k', d: [`
 Giả sử bạn viết protocol «Container» cho mọi loại hộp chứa. Nó phải nói được “lấy ra một phần tử”, nhưng phần tử thuộc kiểu gì thì tuỳ từng hộp. Ghi «Any» thì mất kiểu, còn ghi «String» thì chỉ dùng được cho chuỗi.
 
 Với protocol, bạn không viết «<T>» sau tên mà dùng «associatedtype». Đây là một ô trống, và mỗi kiểu khi tuân theo protocol sẽ tự điền vào. Thường thì Swift nhìn code của bạn là đoán được phải điền gì.`, swift({ run: '2 Đào' })`
@@ -384,7 +384,7 @@ Kiểu nào tuân theo protocol «Sequence» thì chạy được trong «for-in
 
 Bên dưới, Swift gọi «makeIterator()» đúng một lần, rồi gọi «next()» của iterator lặp đi lặp lại cho tới khi nhận được «nil». Vì vậy bạn dùng lại iterator có sẵn của mảng là đủ, không cần tự viết.
 
-~ Cô phục vụ cầm khay đi dọc bàn, ai hỏi thì đưa ra một ly. Hết ly thì cô nói “hết rồi”, và cuộc phát nước dừng ở đó.
+~ Nhân viên cầm khay nước đi mời khách, cứ có người hỏi thì đưa ra một ly. Khay hết ly thì nhân viên nói “hết rồi”, và không ai hỏi thêm nữa.
 
 Tuân theo «Sequence» xong, bạn có luôn «map», «filter», «contains», «sorted» và nhiều method khác, vì chúng đều được viết sẵn dựa trên «makeIterator()». Nếu cần thêm «count» và lấy phần tử theo vị trí thì bạn dùng protocol «Collection», đòi nhiều hơn một chút.`],
       v: ['trace', { title: 'Vòng lặp hỏi từng món một', code: swift({ run: 'Olong\nFlan\ntrue' })`
@@ -463,7 +463,7 @@ struct Cake: Sellable { let name = "Bánh" }
 
 var today: any Sellable = Tea()
 print(today.name)
-today = Cake()        // đổi kiểu bên trong được
+today = Cake()  // đổi kiểu bên trong được
 print(today.name)`],
       v: ['tabs', { title: 'Một biến, sáng và chiều khác kiểu', tabs: [
         { name: 'sáng', s: { i: 0, r: 'Tea' }, n: 'Sáng bán trà.' },
@@ -489,14 +489,14 @@ Bạn nên bắt đầu với **some**, và chỉ chuyển sang **any** khi th�
     { t: 'Chọn mức truy cập cho từng phần', s: 'Các mức', g: 'k', d: [`
 Nếu mọi phần trong kiểu của bạn đều mở, nơi nào trong dự án cũng có thể dùng tới. Sau này chỉ muốn đổi một chi tiết nhỏ bên trong, bạn cũng phải dò cả dự án xem có ai đang dựa vào nó không. Những phần đã giấu đi thì bạn đổi lúc nào cũng được.
 
-Swift chia ra nhiều mức, và vài mức có nhắc tới **module**. Một module là cả một app hoặc cả một thư viện, và tên bạn viết sau chữ «import» chính là tên module. Đi từ kín nhất tới mở nhất:
+Swift chia ra nhiều mức, và vài mức có nhắc tới **module**. Một module là cả một app hoặc cả một thư viện, và tên bạn viết sau chữ «import» chính là tên module. Sáu mức dưới đây xếp từ kín nhất tới mở nhất:
 
-- «private»: chỉ dùng được bên trong khai báo đó, và trong extension của nó ở cùng tệp.
-- «fileprivate»: dùng được trong cùng tệp.
-- «internal»: dùng được trong cùng module. Đây là mức **mặc định**.
-- «package»: dùng được trong cùng một Swift package.
-- «public»: module khác cũng dùng được.
-- «open»: như «public», và module khác còn kế thừa, viết lại được.
+- «private» chỉ cho dùng bên trong khai báo đó, và trong extension của nó ở cùng tệp.
+- «fileprivate» cho dùng trong cả tệp.
+- «internal» cho dùng trong cả module. Đây là mức **mặc định**.
+- «package» cho dùng trong cả một Swift package, dù package đó chia thành nhiều module.
+- «public» cho cả module khác dùng.
+- «open» giống «public», và còn cho module khác kế thừa, viết lại.
 
 Khi viết app, bạn chủ yếu dùng «private» và mức mặc định, còn «public» dành cho người viết thư viện. Cách làm nhẹ đầu nhất là cứ viết «private» trước, tới khi trình biên dịch báo có nơi khác cần thì mới mở ra. Mở thêm thì dễ, chứ thu lại mới khó.`],
       v: ['tabs', { title: 'Mỗi mức cho ai dùng?', tabs: [

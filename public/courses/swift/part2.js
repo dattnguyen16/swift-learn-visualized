@@ -54,7 +54,7 @@ func pay(_ amount: Int) -> String {
     print("Đã thu \(amount)")
     return "HD-\(amount)"   // mã hoá đơn
 }
-pay(70)                     // không cần mã hoá đơn
+pay(70)  // không cần mã hoá đơn
 let code = pay(35)
 print(code)`],
       v: ['tabs', { title: 'Kết quả của pay(35) đi đâu?', tabs: [
@@ -167,7 +167,7 @@ let studentPrice: Pricing = { price in price - 5 }
 print(studentPrice(40))`, `
 «typealias» chỉ đặt thêm một tên gọi chứ không tạo ra kiểu mới, nên «Pricing» và «(Int) -> Int» dùng thay cho nhau được. Phần nằm giữa hai ngoặc nhọn ở vế phải là một hàm không có tên, và đó chính là **closure** mà bước sau sẽ nói kỹ.`],
       v: ['tabs', { title: 'Đổi hàm trong biến', tabs: [
-        { name: 'normal', s: { f: 'normal', r: 40 }, n: 'Sau tên hàm không có ngoặc, vì ta đang đưa **chính cái hàm** cho biến chứ chưa gọi nó.' },
+        { name: 'normal', s: { f: 'normal', r: 40 }, n: 'Sau tên hàm không có ngoặc, vì bạn đang đưa **chính hàm đó** cho biến chứ chưa gọi nó.' },
         { name: 'member', s: { f: 'member', r: 32 }, n: 'Vẫn là lời gọi «pricing(40)», nhưng kết quả khác vì bên trong đã là hàm khác.' }] }] },
     { t: 'Các cách viết gọn một closure', s: 'Viết gọn', g: 'c', d: [`
 Có những hàm chỉ dùng đúng một lần, và đặt tên cho chúng thì hơi phí công. **Closure** cho phép bạn viết luôn phần thân ngay tại nơi cần tới, không phải đặt tên. Cả năm cách dưới đây đều làm **cùng một việc** là xếp giá từ cao xuống thấp, cách sau gọn hơn cách trước:`, swift({ run: '[50, 40, 35]' })`
@@ -311,7 +311,7 @@ Closure dùng được những biến nằm quanh chỗ nó được viết ra. 
 
 ~ Người pha chế nghỉ ở quầy cũ và mang theo tờ giấy ghi số của mình. Quầy đã dọn đi, tờ giấy thì vẫn nằm trong túi.
 
-Bình thường, biến cục bộ mất đi ngay khi hàm kết thúc. Ở ví dụ bên cạnh, closure vẫn cần «cups», nên Swift đặt biến này ở heap, vùng nhớ sống lâu hơn hàm, và giữ nó tới khi không còn closure nào dùng.`],
+Bình thường, biến cục bộ mất đi ngay khi hàm kết thúc. Trong ví dụ của bước này, closure vẫn cần «cups», nên Swift đặt biến này ở heap, vùng nhớ sống lâu hơn hàm, và giữ nó tới khi không còn closure nào dùng.`],
       v: ['trace', { title: 'Máy lấy số', code: swift({ run: '1\n2' })`
 func makeTicketMachine() -> () -> Int {
     var cups = 0
@@ -389,7 +389,7 @@ Tham số là closure optional, như «done: (() -> Void)?», thì mặc định
         { txt: 'Hàm thêm closure vào một mảng để gọi khi trà pha xong.', yes: true, why: 'Closure được cất lại nên sống lâu hơn lời gọi hàm.' },
         { txt: 'Hàm trả về một closure mới, bên trong có dùng closure được truyền vào.', yes: true, why: 'Closure mới giữ closure cũ và mang nó ra khỏi hàm.' },
         { txt: 'Hàm gọi closure hai lần ngay trong thân.', yes: false, why: 'Gọi bao nhiêu lần cũng được, miễn là vẫn trong lúc hàm chạy.' }] }] },
-    { t: 'Chỉ tính tham số khi cần với @autoclosure', s: '@autoclosure', g: 't', d: [`
+    { t: 'Chỉ tính tham số khi cần với @autoclosure', s: '@autoclosure', g: 'c', d: [`
 Giả sử bạn viết «a ?? tinhRatLau()». Nếu «a» đã có giá trị mà vế phải vẫn được tính thì thật phí công. Nhưng bắt người dùng gõ «a ?? { tinhRatLau() }» thì lại rườm rà.
 
 «@autoclosure» dung hoà hai chuyện đó. Nơi gọi vẫn viết như đang truyền một giá trị bình thường, còn Swift âm thầm gói biểu thức ấy vào một closure và chỉ tính khi hàm cần tới.
@@ -406,7 +406,7 @@ func check(_ text: @autoclosure () -> String, debug: Bool) {
 check(report(), debug: false)
 check(report(), debug: true)`, frames: [
         { l: [8], s: { debug: 0 }, n: 'Nhìn thì tưởng «report()» được gọi ngay, nhưng thật ra chưa.' },
-        { l: [6], s: { debug: 0 }, o: 'Bỏ qua', n: '«debug» đang là sai nên «text()» không được gọi, và ta không tốn công tính.' },
+        { l: [6], s: { debug: 0 }, o: 'Bỏ qua', n: '«debug» đang là sai nên «text()» không được gọi, và chương trình không tốn công tính.' },
         { l: [9, 6], s: { debug: 1 }, n: 'Lần này cần.' },
         { l: [2, 3, 6], s: { debug: 1, run: 1 }, o: 'Đang tính...\nBáo cáo', n: 'Bây giờ «report()» mới chạy.' }] }] }],
   quiz: [

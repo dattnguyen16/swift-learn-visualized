@@ -36,10 +36,10 @@ Máy tính lưu mỗi con số bằng một dãy số 0 và 1, và mỗi số 0 
 Số bắt đầu bằng «0b» là số viết theo nhị phân, mỗi chữ số đúng là một bit:`, swift({ run: 'true false\ntrue' })`
 let pearl = 0b001, jelly = 0b010, cream = 0b100
 
-var mine = pearl | cream              // 0b101
+var mine = pearl | cream  // 0b101
 print(mine & cream != 0, mine & jelly != 0)
 
-mine ^= pearl                         // bỏ trân châu
+mine ^= pearl  // bỏ trân châu
 print(mine == cream)`, `
 Bạn sẽ gặp chúng nhiều nhất khi đọc mã màu. Màu trà sữa «0xE5B96C» chứa ba con số, mỗi con số dài 8 bit, lần lượt là đỏ, xanh lá và xanh dương. Để lấy phần đỏ, bạn đẩy nó về cuối dãy rồi chỉ giữ lại 8 bit cuối. Số «0xFF» có đúng 8 bit cuối đang bật nên dùng với «&» là vừa khéo:`, swift({ run: '229 185 108' })`
 let milkTea = 0xE5B96C
@@ -54,7 +54,7 @@ print(red, green, blue)`, `
         { name: 'mine & jelly', s: { op: 'a & b', a: '101', b: '010', r: '000' }, n: 'Không bit nào bật ở cả hai số nên kết quả là 0. Ly này không có thạch.' },
         { name: 'mine ^ pearl', s: { op: 'a ^ b', a: '101', b: '001', r: '100' }, n: 'Bit trân châu đang bật nên bị tắt. Làm lại lần nữa thì nó bật trở lại.' },
         { name: 'pearl << 2', s: { op: 'a << 2', a: '001', r: '100' }, n: 'Cả dãy dịch sang trái hai vị trí, và số 0 được thêm vào bên phải.' }] }] },
-    { t: 'Lưu nhiều lựa chọn với OptionSet', s: 'OptionSet', g: 't', d: [`
+    { t: 'Lưu nhiều lựa chọn với OptionSet', s: 'OptionSet', g: 'm', d: [`
 Khách chọn được nhiều topping cùng lúc. Với các phép tính ở bước trước, bạn gói được cả ba lựa chọn vào một con số, nhưng viết «mine & cream != 0» thì khó đọc. Tệ hơn nữa, mã topping và mã size đều là «Int», nên lỡ trộn hai loại với nhau thì Swift cũng không báo gì.
 
 «OptionSet» bọc con số đó vào một kiểu riêng. Bạn khai báo mỗi lựa chọn chiếm bit nào, rồi dùng nó như một «Set»:`, swift({ run: '5\ntrue\nfalse' })`
@@ -163,7 +163,7 @@ print(till.total)`],
       v: ['tabs', { title: 'Trước và sau khi mở macro', tabs: [
         { name: 'Bạn viết', s: { w: '@Observable class Till', a: '' }, n: 'Một dòng.' },
         { name: 'Swift thấy', s: { w: 'class Till', a: 'get, set, báo thay đổi' }, n: 'Mỗi property trở thành một cặp «get» và «set» có báo cho người theo dõi. Trong Xcode, bạn bấm chuột phải vào macro rồi chọn Expand Macro để xem tận mắt.' }] }] },
-    { t: 'Macro được viết thế nào', s: 'Tự viết macro', g: 't', d: [`
+    { t: 'Macro được viết thế nào', s: 'Tự viết macro', g: 'c', d: [`
 Bước này bạn đọc để hiểu, chưa cần làm ngay. Một macro gồm hai nửa nằm ở **hai module**: phần khai báo, và phần thực hiện chạy bên trong trình biên dịch. Lệnh «swift package init --type macro» tạo sẵn cho bạn một package mẫu có đủ cả hai, còn package là gì thì chương 32 sẽ nói.`, swift({ title: 'Khai báo', skip: 'Macro phải nằm trong một package riêng' })`
 @freestanding(expression)
 public macro labeled(_ value: Int) -> (String, Int) =
@@ -472,8 +472,10 @@ week[0] = 120
 week[6] = 300
 print(week.count, week[6])
 
-print(MemoryLayout.size(ofValue: week))  // 7 số, mỗi số 8 byte
-print(MemoryLayout<[Int]>.size)          // chỉ là một địa chỉ`, `
+// 7 số, mỗi số 8 byte
+print(MemoryLayout.size(ofValue: week))
+// biến kiểu [Int] thì chỉ giữ một địa chỉ
+print(MemoryLayout<[Int]>.size)`, `
 Vì số phần tử nằm trong kiểu nên viết thiếu là Swift biết ngay. Dòng «let days: [3 of Int] = [1, 2]» gặp lỗi “expected '3' elements in inline array literal, but got '2'”.
 
 ! «InlineArray» không có «append», và gán nó sang biến khác là chép hết mọi phần tử. Danh sách dài, hoặc có lúc thêm lúc bớt, thì «Array» vẫn là lựa chọn đúng. Kiểu này cũng cần máy chạy iOS 26 hoặc macOS 26 trở lên.`],

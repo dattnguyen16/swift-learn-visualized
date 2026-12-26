@@ -19,7 +19,7 @@ Năm khái niệm sau chiếm phần lớn thời gian của khoá, vì chúng l
     { t: 'Bạn cần biết gì trước', s: 'Cần biết trước', g: 'q', d: [`
 Khoá này viết cho người đã từng lập trình bằng **một ngôn ngữ bất kỳ**. Bạn chỉ cần quen với biến, điều kiện, vòng lặp và hàm, còn Swift hay làm app thì chưa biết gì cũng không sao.
 
-Để biết mình đã sẵn sàng chưa, bạn thử bốn câu bên cạnh. Code viết bằng Swift nhưng ngôn ngữ nào cũng có những ý này. Nếu sai từ hai câu trở lên, bạn nên học một khoá lập trình nhập môn trước rồi quay lại.`],
+Để biết mình đã sẵn sàng chưa, bạn thử trả lời bốn câu đi kèm bước này. Code viết bằng Swift nhưng ngôn ngữ nào cũng có những ý này. Nếu sai từ hai câu trở lên, bạn nên học một khoá lập trình nhập môn trước rồi quay lại.`],
       v: ['sorter', { title: 'Bạn đã sẵn sàng chưa?', ask: 'Chú thích ở dòng cuối đúng hay sai?', yes: 'Đúng', no: 'Sai', items: [
         { code: swift({ solo: 1, run: '3' })`
 var cups = 1
@@ -50,7 +50,7 @@ Swift là ngôn ngữ **biên dịch**. Công cụ «swiftc» đọc cả tệp,
 
 Bạn không cần viết dấu chấm phẩy, cũng không cần hàm «main». Code trong tệp «main.swift» chạy từ dòng đầu tới dòng cuối.
 
-Trong ví dụ bên cạnh, «print» in ra một dòng, còn phần «\\(...)» nằm trong chuỗi sẽ được thay bằng giá trị bên trong ngoặc. «print» cũng nhận nhiều giá trị một lúc, chẳng hạn «print("Còn", 3, "ly")» in ra “Còn 3 ly”.
+Trong ví dụ của bước này, «print» in ra một dòng, còn phần «\\(...)» nằm trong chuỗi sẽ được thay bằng giá trị bên trong ngoặc. «print» cũng nhận nhiều giá trị một lúc, chẳng hạn «print("Còn", 3, "ly")» in ra “Còn 3 ly”.
 
 Phần đứng sau dấu «//» là **chú thích** dành cho người đọc, Swift bỏ qua nó. Chú thích dài nhiều dòng thì đặt giữa «/*» và «*/».`],
       v: ['trace', { title: 'Tính tiền một đơn', code: swift({ run: 'Trà olong: 70000đ' })`
@@ -210,7 +210,7 @@ Nghe hơi đáng sợ, nhưng dừng lại vẫn tốt hơn. Chương trình d�
 
 Muốn biết một kiểu chứa được tới đâu, bạn hỏi thẳng nó bằng «UInt8.min» và «UInt8.max». Khi dữ liệu từ bên ngoài có thể vượt quá giới hạn, hãy tính bằng kiểu lớn hơn, thường «Int» là đủ.
 
-Trong vài trường hợp bạn thật sự muốn số quay vòng về đầu, ví dụ khi viết thuật toán mã hoá. Khi đó bạn dùng những toán tử có dấu «&» như «&+», «&-», «&*».`, book('basicoperators', 'Basic Operators', 'advancedoperators', 'Overflow Operators')],
+Cũng có vài trường hợp bạn thật sự muốn số quay vòng về đầu, ví dụ khi viết thuật toán mã hoá. Khi đó bạn dùng những toán tử có dấu «&» như «&+», «&-», «&*».`, book('basicoperators', 'Basic Operators', 'advancedoperators', 'Overflow Operators')],
       v: ['trace', { title: 'Bộ đếm một byte', code: swift({ crash: 'Program crashed' })`
 var counter: UInt8 = 254
 counter += 1
@@ -436,7 +436,7 @@ print(barista.count)`, frames: [
         { l: [5], s: { b: 'nil' }, n: 'Có ai đó gán lại thành «nil», và trình biên dịch không nhắc gì.' },
         { l: [6], s: { b: 'nil', r: 'crash' }, n: 'Dòng này trông hoàn toàn bình thường, nhưng chạy tới là crash. Vì vậy kiểu này chỉ hợp khi bạn chắc chắn về thứ tự.' }] }] },
     { t: 'Nên lấy giá trị ra bằng cách nào', s: 'Chọn cách lấy', g: 't', d: [`
-Bạn trả lời vài câu hỏi bên cạnh là ra cách phù hợp. Trong code thật, bạn sẽ gặp nhiều nhất là «??», khi có sẵn một giá trị mặc định hợp lý, và «guard let» ở đầu hàm.
+Bạn trả lời vài câu hỏi đi kèm là ra cách phù hợp. Trong code thật, bạn sẽ gặp nhiều nhất là «??», khi có sẵn một giá trị mặc định hợp lý, và «guard let» ở đầu hàm.
 
 Sơ đồ có nhắc trước hai cách bạn chưa học:
 
@@ -527,7 +527,7 @@ Muốn đánh số lại từ 0, bạn đổi nó thành mảng bình thường 
 
 Array cũng có «contains», nhưng nó phải dò **từng phần tử một**. Với một mảng 10.000 món, hỏi 10.000 lần có thể tốn tới 100 triệu phép so sánh. Để làm nhanh được như vậy, Set yêu cầu phần tử phải «Hashable» (chương 23). Số và chuỗi thì có sẵn khả năng này rồi.`, swift({ run: '2\ntrue' })`
 var fans: Set = ["An", "Bình", "An"]
-print(fans.count)          // An chỉ tính một lần
+print(fans.count)  // An chỉ tính một lần
 print(fans.contains("An"))
 fans.insert("Chi")`, `
 Bạn nhớ ghi chữ «Set» khi khai báo, nếu không Swift sẽ hiểu «["An", "Bình"]» là một Array.
@@ -536,7 +536,7 @@ Bạn nhớ ghi chữ «Set» khi khai báo, nếu không Swift sẽ hiểu «["
       v: ['tabs', { title: 'Phép toán giữa hai Set', tabs: [
         { name: 'intersection', s: { r: ['olong', 'matcha'] }, n: '«an.intersection(binh)» lấy những món cả hai cùng thích.' },
         { name: 'union', s: { r: ['đào', 'olong', 'matcha', 'dâu'] }, n: '«an.union(binh)» lấy tất cả, món nào cũng chỉ xuất hiện một lần.' },
-        { name: 'subtracting', s: { r: ['đào'] }, n: '«an.subtracting(binh)»: món chỉ An thích.' },
+        { name: 'subtracting', s: { r: ['đào'] }, n: '«an.subtracting(binh)» lấy những món An thích mà Bình không thích.' },
         { name: 'symmetricDifference', s: { r: ['đào', 'dâu'] }, n: '«an.symmetricDifference(binh)» lấy những món chỉ một trong hai người thích.' }] }] },
     { t: 'Dictionary tra giá trị theo khoá', s: 'Dictionary', g: 'k', d: [`
 **Dictionary** nối mỗi **khoá** với một **giá trị**, giống như bảng giá nối tên món với số tiền. Kiểu của nó viết là «[String: Int]».
@@ -635,7 +635,7 @@ Khi biết trước mình sẽ đi qua những gì, bạn dùng «for». Còn kh
 - «break» thoát hẳn khỏi vòng lặp.
 - «continue» bỏ phần còn lại của lượt này và sang lượt kế tiếp.
 
-! Trong vòng «while» phải có một dòng đưa nó tới gần lúc dừng. Ở mô phỏng bên cạnh, nếu bạn bỏ dòng «stock -= 1» thì vòng lặp sẽ chạy mãi không dứt.
+! Trong vòng «while» phải có một dòng đưa nó tới gần lúc dừng. Trong mô phỏng của bước này, nếu bạn bỏ dòng «stock -= 1» thì vòng lặp sẽ chạy mãi không dứt.
 
 Khi các vòng lặp lồng nhau, bạn đặt **nhãn** cho vòng ngoài để nói rõ mình muốn thoát vòng nào:`, swift({ run: 'Bàn 1 ghế 2' })`
 search: for table in 1...3 {
