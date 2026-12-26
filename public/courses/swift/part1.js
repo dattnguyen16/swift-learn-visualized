@@ -79,7 +79,7 @@ Các đoạn code trong khoá có kèm một nút bấm và hai loại nhãn:
 
 - Nút **Sao chép** lấy đoạn code kèm luôn những kiểu phụ mà nó cần, nên dán vào một tệp «main.swift» trống là chạy được.
 - Nhãn **Cố ý sai** cho biết đoạn đó phải báo lỗi hoặc dừng giữa chừng, và phần lời sẽ giải thích vì sao.
-- Nhãn **Trong app mới** cho biết đoạn đó chạy khác đi thế nào trong dự án app tạo từ Xcode 26 trở lên.`, book('aboutswift', 'About Swift', 'guidedtour', 'A Swift Tour')] }],
+- Nhãn **Trong app mới** cho biết đoạn đó khác đi thế nào khi bạn đặt nó vào dự án app tạo từ Xcode 26 trở lên, và đã đổi dự án đó sang Swift 6.`, book('aboutswift', 'About Swift', 'guidedtour', 'A Swift Tour')] }],
   quiz: []
 },
 {
@@ -354,7 +354,7 @@ let price = /(\d+k/`, `
     { q: '«"Đá".count» bằng mấy?', a: ['2', '4', 'Tuỳ máy'], c: 0, w: '«count» đếm số chữ mà mắt nhìn thấy, không đếm số byte.' },
     { q: 'Cách nào ghép số vào chuỗi?', a: ['"Có " + 3 + " ly"', '"Có \\(3) ly"', '"Có $3 ly"'], c: 1, w: 'Cách đầu tiên bị lỗi vì dấu «+» không cộng được chuỗi với số.' },
     { q: 'Vì sao «name[0]» bị báo lỗi?', a: ['Vì chuỗi đếm từ 1', 'Vì ký tự dài ngắn khác nhau nên không nhảy thẳng tới một vị trí được', 'Vì «name» là «let»'], c: 1, w: 'Nếu bạn chỉ cần ký tự đầu thì dùng «name.first».' },
-    { q: 'Khách gõ “ olong ” vào ô tìm kiếm mà không ra món Olong. Bạn sửa thế nào?', a: ['Bỏ khoảng trắng hai đầu và đưa cả hai bên về chữ thường rồi mới so', 'Đổi «==» thành «contains»', 'Báo khách gõ lại cho đúng'], c: 0, w: 'Khoảng trắng và chữ hoa đều được tính khi so chuỗi. Đổi sang «contains» vẫn không khớp, vì «"Olong"» không chứa chữ «o» thường.' },
+    { q: 'Khách gõ “ olong ” vào ô tìm kiếm mà không ra món Olong. Bạn sửa thế nào?', a: ['Bỏ khoảng trắng hai đầu và đưa cả hai bên về chữ thường rồi mới so', 'Đổi «==» thành «contains»', 'Báo khách gõ lại cho đúng'], c: 0, w: 'Khoảng trắng và chữ hoa đều được tính khi so chuỗi. Đổi sang «contains» vẫn không khớp, vì trong «"Olong"» không có đoạn chữ «" olong "» nào.' },
     { q: 'Dòng nhập là «"Olong,,35"», cột giữa để trống. «split(separator: ",")» cho ra mấy phần?', a: ['3', '2', '1'], c: 1, w: '«split» bỏ các phần rỗng, nên giá 35 bị dồn lên cột thứ hai và chương trình đọc nhầm. Thêm «omittingEmptySubsequences: false» thì đủ ba phần.' }]
 },
 {

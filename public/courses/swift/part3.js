@@ -41,17 +41,17 @@ for order in orders {
 Với cách viết này, đơn đã huỷ không thể có số bàn, đơn giản vì chẳng có nơi nào để ghi số bàn vào.
 
 Optional mà bạn đã học cũng chính là một enum kiểu này, gồm hai case «.some(giá trị)» và «.none».`],
-      v: ['tabs', { title: 'Mỗi case một hình dạng', tabs: [
-        { name: 'brewing', s: { c: '.brewing', v: ['40'], r: 'Đang pha 40%' }, n: 'Chở phần trăm đã pha.' },
-        { name: 'ready', s: { c: '.ready', v: ['bàn 5'], r: 'Bàn 5' }, n: 'Chở số bàn.' },
-        { name: 'cancelled', s: { c: '.cancelled', r: 'Đã huỷ' }, n: 'Không chở gì.' }] }] },
+      v: ['tabs', { title: 'Mỗi case mang theo dữ liệu gì?', tabs: [
+        { name: 'brewing', s: { c: '.brewing', v: ['40'], r: 'Đang pha 40%' }, n: 'Mang theo phần trăm đã pha. «case .brewing(let percent)» lấy con số đó ra để dùng.' },
+        { name: 'ready', s: { c: '.ready', v: ['bàn 5'], r: 'Bàn 5' }, n: 'Mang theo số bàn.' },
+        { name: 'cancelled', s: { c: '.cancelled', r: 'Đã huỷ' }, n: 'Không mang gì theo, vì đơn đã huỷ thì chẳng cần số bàn hay phần trăm.' }] }] },
     { t: 'Đổi qua lại giữa enum và chuỗi, số', s: 'Raw value', g: 'm', d: [`
 Khi lưu xuống tệp hay gửi lên server, bạn chỉ gửi được chữ và số, còn «.medium» thì bên kia không hiểu là gì. Vì vậy cần một cách đổi qua lại giữa enum và chuỗi hoặc số.
 
 Bạn ghi thêm một kiểu sau tên enum, và mỗi case sẽ có một **raw value** cố định thuộc kiểu đó. Nếu là «String» mà bạn không ghi gì thêm, raw value chính là tên của case. Nếu là «Int», Swift tự đếm tăng dần.
 
 ! Raw value và associated value rất dễ bị nhầm với nhau. Raw value gắn chặt với case, lúc nào cũng như nhau. Associated value thì được đưa vào mỗi lần bạn tạo giá trị, nên mỗi lần một khác.`],
-      v: ['trace', { title: 'Đi và về', code: swift({ run: 'M\nmedium\nnil' })`
+      v: ['trace', { title: 'Từ enum ra chuỗi, rồi đổi ngược lại', code: swift({ run: 'M\nmedium\nnil' })`
 enum Size: String {
     case small = "S", medium = "M", large = "L"
 }
@@ -87,7 +87,7 @@ print(total(bill))`, book('enumerations', 'Enumerations')] }],
     { q: 'Vì sao «Size(rawValue: "M")» trả về optional?', a: ['Vì enum là optional', 'Vì chuỗi có thể không ứng với case nào', 'Vì chậm'], c: 1, w: 'Gặp một chuỗi lạ như «"XXL"», kết quả là «nil».' }]
 },
 {
-  id: 'struct-class', name: 'Struct và class', sum: 'Khi nào mỗi người có bản riêng, khi nào nhiều nơi dùng chung một đối tượng.',
+  id: 'struct-class', name: 'Struct và class', sum: 'Khi nào mỗi nơi có một bản riêng, khi nào nhiều nơi dùng chung một object.',
   steps: [
     { t: 'Gom dữ liệu liên quan vào một struct', s: 'Struct', g: 'k', d: [`
 Bạn có thể lưu thực đơn bằng hai mảng song song, một mảng tên và một mảng giá. Nhưng chỉ cần xoá nhầm một bên là mọi món đứng sau đều sai giá. Dữ liệu nào đi cùng nhau thì nên được giữ cùng nhau.
@@ -107,7 +107,7 @@ print(olong.name, olong.price)
 print(peach.name, peach.price)`, `
 Vì «olong» được khai báo bằng «let» nên bạn không sửa được **bất cứ** property nào của nó, kể cả «var price». Với struct, sửa một phần nghĩa là đã sửa **cả giá trị**. Bạn hãy nhớ điểm này, hai bước sau đều dựa vào nó.`] },
     { t: 'Gán struct là tạo một bản sao', s: 'Sao chép', g: 'c', d: [`
-Khi bạn đưa một mảng cho hàm do người khác viết, làm sao biết hàm đó có sửa mảng của bạn hay không? Ở nhiều ngôn ngữ, bạn phải mở code của hàm ra đọc. Trong Swift thì khỏi cần, vì hàm không thể làm vậy được.
+Khi bạn đưa một mảng cho hàm do người khác viết, làm sao biết hàm đó có sửa mảng của bạn hay không? Ở nhiều ngôn ngữ, bạn phải mở code của hàm ra đọc. Trong Swift thì khỏi cần, vì hàm chỉ nhận được một bản riêng, trừ khi chính bạn cho mượn mảng bằng dấu «&» như ở chương 8.
 
 Struct là **kiểu giá trị**. Mỗi lần bạn gán nó cho biến khác hoặc truyền vào hàm, bên nhận có một bản riêng. Enum, số, chuỗi, Array, Set và Dictionary cũng hoạt động như vậy.
 
@@ -136,7 +136,7 @@ Từ đó sinh ra vài điểm khác với struct:
 
 ~ Hai vợ chồng dùng chung một thẻ thành viên. Người này tích điểm thì người kia mở ra cũng thấy điểm tăng.
 
-! Dùng chung vừa tiện vừa nguy hiểm. Khi object bị đổi, bạn không biết **ai** đã đổi nó. Vì vậy chỉ nên dùng class khi bạn thật sự muốn nhiều nơi chia sẻ một đối tượng.`],
+! Dùng chung vừa tiện vừa nguy hiểm. Khi object bị đổi, bạn không biết **ai** đã đổi nó. Vì vậy chỉ nên dùng class khi bạn thật sự muốn nhiều nơi cùng dùng một object.`],
       v: ['trace', { title: 'Một thẻ, hai người', code: swift({ run: '50\ntrue' })`
 class Member { var points = 0 }
 
@@ -151,7 +151,7 @@ print(a === b)`, frames: [
         { l: [6], s: { p: 50, b: 1 }, o: '50', n: 'Nhìn qua «a» cũng thấy 50 điểm.' },
         { l: [7], s: { p: 50, b: 1 }, o: 'true', n: 'Cùng một object.' }] }] },
     { t: 'Khi nào dùng struct, khi nào dùng class', s: 'Chọn loại nào', g: 't', d: [`
-Bạn cứ chọn **struct** trước. Không có ai từ nơi khác lén sửa được dữ liệu của bạn, nên code dễ đoán hơn nhiều. Chỉ khi thật sự cần nhiều nơi dùng chung **một** đối tượng thì bạn mới chuyển sang class.
+Bạn cứ chọn **struct** trước. Không có ai từ nơi khác lén sửa được dữ liệu của bạn, nên code dễ đoán hơn nhiều. Chỉ khi thật sự cần nhiều nơi dùng chung **một** object thì bạn mới chuyển sang class.
 
 Nếu còn phân vân, hãy tưởng tượng có hai giá trị giống hệt nhau, rồi tráo chúng cho nhau xem có ai nhận ra không. Tráo hai tờ giá 35 nghìn thì chẳng ai biết, nên giá là struct. Tráo hai thẻ thành viên cùng có 50 điểm thì khách phản đối ngay, vì mỗi thẻ là của một người, nên thẻ là class.
 
@@ -163,15 +163,15 @@ Thư viện của Apple cũng chia như vậy: mỗi view trong SwiftUI là mộ
   quiz: [
     { q: '«let order = Order()» với «struct Order { var cups = 1 }». «order.cups = 2» thì sao?', a: ['Được', 'Lỗi biên dịch', 'Crash'], c: 1, w: 'Với struct, «let» khoá luôn cả các property bên trong. Nếu «Order» là class thì dòng này chạy được.' },
     { q: 'Truyền một Array vào hàm rồi hàm sửa bản của nó. Mảng gốc?', a: ['Bị sửa theo', 'Không đổi', 'Rỗng'], c: 1, w: 'Array là kiểu giá trị, nên hàm chỉ sửa trên bản của riêng nó.' },
-    { q: '«a === b» hỏi điều gì?', a: ['Nội dung giống nhau không', 'Có cùng là một object không', 'Cùng kiểu không'], c: 1, w: 'Muốn so nội dung thì dùng «==», và kiểu đó phải cam kết «Equatable», sẽ học ở chương 23.' },
+    { q: '«a === b» hỏi điều gì?', a: ['Nội dung giống nhau không', 'Có cùng là một object không', 'Cùng kiểu không'], c: 1, w: 'Muốn so nội dung thì dùng «==», và kiểu đó phải tuân theo «Equatable», sẽ học ở chương 23.' },
     { q: 'Màn hình giỏ hàng và màn hình thanh toán phải luôn thấy cùng một giỏ. Giỏ hàng nên là gì?', a: ['struct, mỗi màn hình giữ một bản', 'class, hai màn hình giữ cùng một object', 'enum'], c: 1, w: 'Nếu là struct, mỗi màn hình có một bản riêng, và thêm món ở màn hình này thì màn hình kia không hề biết.' },
     { q: '«var a = [1, 2]; var b = a; b.append(3)». «a.count» là mấy?', a: ['2', '3', 'Lỗi biên dịch'], c: 0, w: 'Array là struct, nên «b» là một bản riêng. Thêm phần tử vào «b» không ảnh hưởng gì tới «a».' }]
 },
 {
-  id: 'property', name: 'Property', sum: 'Lưu sẵn, tính khi được hỏi, theo dõi thay đổi, và gói một quy tắc lại để dùng nhiều nơi.',
+  id: 'property', name: 'Property', sum: 'Lưu sẵn, tính khi được hỏi, theo dõi thay đổi, gói một quy tắc để dùng nhiều nơi, và chỉ tới một property bằng key path.',
   steps: [
     { t: 'Stored property và lazy', s: 'Lưu sẵn, lazy', g: 'k', d: [`
-**Stored property** là loại property quen thuộc nhất: giá trị của nó nằm thật trong bộ nhớ của struct hay class.
+**Stored property** là loại property quen thuộc nhất, giá trị của nó nằm thật trong bộ nhớ của struct hay class.
 
 Có những giá trị tốn công tạo ra mà chưa chắc đã dùng tới. Khi đó bạn thêm «lazy» để Swift chỉ tạo nó ở **lần dùng đầu tiên**. Property loại này phải khai báo bằng «var».
 
@@ -219,7 +219,7 @@ print(olong.price)`, frames: [
 - «willSet» chạy **trước** khi giá trị đổi, và có sẵn «newValue».
 - «didSet» chạy **sau** khi giá trị đã đổi, và có sẵn «oldValue».
 
-Hai đoạn này chạy cả khi bạn gán lại đúng giá trị cũ, nhưng **không** chạy cho lần gán đầu tiên trong «init».
+Hai đoạn này chạy cả khi bạn gán lại đúng giá trị cũ, nhưng **không** chạy cho những dòng gán viết ngay trong «init» của kiểu đó, vì lúc ấy giá trị đang được tạo ra chứ chưa phải là thay đổi.
 
 Chúng hợp khi thay đổi kéo theo **một việc khác**, như báo cho người dùng, ghi nhật ký hay lưu xuống tệp. Còn nếu bạn chỉ muốn tính một giá trị dựa trên giá trị kia thì computed property gọn hơn, và không có gì để quên cập nhật.`],
       v: ['trace', { title: 'Báo khi sắp hết hàng', code: swift({ run: '5 → 1\nSắp hết!' })`
@@ -241,9 +241,9 @@ shelf.stock = 1`, frames: [
     { t: 'Dùng lại một quy tắc với property wrapper', s: 'Property wrapper', g: 'm', d: [`
 Giả sử có nhiều property cùng theo một quy tắc, chẳng hạn luôn phải nằm trong khoảng 0 tới 100. Thay vì chép quy tắc đó ở từng nơi, bạn viết nó một lần thành **property wrapper** rồi gắn vào property bằng «@Tên».
 
-Property wrapper là một kiểu có ghi «@propertyWrapper» và có property tên «wrappedValue». Trong SwiftUI, «@State» và «@Binding» chính là hai property wrapper.
+Property wrapper là một kiểu có ghi «@propertyWrapper» và có property tên «wrappedValue». Trong SwiftUI, «@Binding», «@Environment» và «@AppStorage» đều là property wrapper. «@State» trước đây cũng vậy, tới Xcode 27 thì nó được viết lại thành macro (chương 28), còn cách dùng vẫn như cũ.
 
-Bên dưới, Swift chỉ viết hộ bạn vài dòng code. Nó tạo thêm một property ẩn tên «_sugar» kiểu «Percent», rồi biến «sugar» thành computed property đọc và ghi qua property ẩn đó.`, book('properties', 'Properties')],
+Bên dưới, Swift chỉ viết hộ bạn vài dòng code. Nó tạo thêm một property ẩn tên «_sugar» kiểu «Percent», rồi biến «sugar» thành computed property đọc và ghi qua property ẩn đó.`],
       v: ['trace', { title: 'Độ ngọt luôn hợp lệ', code: swift({ run: '50\n100' })`
 @propertyWrapper
 struct Percent {
@@ -265,12 +265,80 @@ print(cup.sugar)`, frames: [
         { l: [13, 6], s: { v: 50, sugar: 50 }, n: 'Phép gán đi qua «set» của wrapper.' },
         { l: [14], s: { v: 50, sugar: 50 }, o: '50', n: 'Đọc đi qua «get».' },
         { l: [15, 6], s: { v: 170, sugar: 100 }, n: '170 bị kéo về 100.' },
-        { l: [16], s: { v: 170, sugar: 100 }, o: '100', n: 'Trong struct không có dòng kiểm tra nào cả. Chữ «private» ở dòng 3 dùng để giấu «value» đi, chương 26 sẽ nói kỹ.' }] }] }],
+        { l: [16], s: { v: 170, sugar: 100 }, o: '100', n: 'Trong struct không có dòng kiểm tra nào cả. Chữ «private» ở dòng 3 dùng để giấu «value» đi, chương 26 sẽ nói kỹ.' }] }] },
+    { t: 'Đọc thêm thông tin từ wrapper bằng dấu $', s: 'Dấu $ của wrapper', g: 'k', d: [`
+Khách kéo thanh độ ngọt tới 170 và wrapper lặng lẽ sửa về 100. Màn hình muốn biết con số **vừa bị sửa** để nhắc khách một câu, nhưng đọc «sugar» thì chỉ thấy 100, giống hệt lúc khách tự chọn 100.
+
+Ngoài giá trị chính, wrapper đưa ra được thêm một giá trị nữa tên là «projectedValue». Bên ngoài đọc nó bằng cách đặt dấu «$» trước tên property. Giá trị đó là gì thì do người viết wrapper quyết định, trong ví dụ này là «true» nếu lần gán vừa rồi bị sửa lại.
+
+Người học SwiftUI gặp dấu «$» gần như mỗi ngày. Với «@State var name = ""», «name» là chuỗi, còn «$name» là một **Binding**, tức là đường vừa đọc vừa ghi vào đúng biến đó. Ô nhập chữ cần «$name» vì nó phải ghi những gì khách gõ trở lại biến của bạn.
+
+Ví dụ còn cho thấy cách đặt giá trị ban đầu. Viết «= 50» sau một property có wrapper thì Swift gọi «init(wrappedValue: 50)» của wrapper đó.`, book('properties', 'Properties')],
+      v: ['trace', { title: 'Biết con số vừa bị sửa', code: swift({ run: '50 false\n100 true' })`
+@propertyWrapper
+struct Percent {
+    private var value = 0
+    var projectedValue = false
+
+    init(wrappedValue: Int) {
+        self.wrappedValue = wrappedValue
+    }
+
+    var wrappedValue: Int {
+        get { value }
+        set {
+            value = min(max(newValue, 0), 100)
+            projectedValue = value != newValue
+        }
+    }
+}
+struct Cup { @Percent var sugar = 50 }
+
+var cup = Cup()
+print(cup.sugar, cup.$sugar)
+cup.sugar = 170
+print(cup.sugar, cup.$sugar)`, frames: [
+        { l: [20, 18, 6, 7], s: { v: 50, sugar: 50, d: 'false' }, n: 'Giá trị ban đầu 50 đi vào wrapper qua «init(wrappedValue:)».' },
+        { l: [21], s: { v: 50, sugar: 50, d: 'false' }, o: '50 false', n: '«cup.sugar» là số, còn «cup.$sugar» là câu trả lời “có bị sửa không”.' },
+        { l: [22, 13], s: { v: 170, sugar: 100, d: 'false' }, n: '170 bị kéo về 100.' },
+        { l: [14], s: { v: 170, sugar: 100, d: 'true' }, n: '100 khác với 170, nên wrapper ghi lại là vừa sửa.' },
+        { l: [23], s: { v: 170, sugar: 100, d: 'true' }, o: '100 true', n: 'Màn hình đọc «$sugar» là biết để nhắc khách.' }] }] },
+    { t: 'Chỉ tới một property bằng key path', s: 'Key path', g: 'k', d: [`
+Bạn viết một hàm cộng giá của mọi món, rồi lại viết một hàm cộng số ly còn lại của mọi món. Hai hàm giống hệt nhau, chỉ khác đúng tên property. Bạn cần một cách để **đưa tên property vào hàm** như đưa một tham số.
+
+**Key path** làm được việc đó. «\\Drink.price» không phải là giá của món nào cả, nó chỉ mô tả đường đi tới «price» của một «Drink» bất kỳ. Có trong tay một món cụ thể, bạn đọc theo đường đó bằng «[keyPath:]»:`, swift({ run: '70\n8' })`
+struct Drink {
+    let name: String
+    let price: Int
+    let stock: Int
+}
+let menu = [
+    Drink(name: "Olong", price: 30, stock: 5),
+    Drink(name: "Đào", price: 40, stock: 3)
+]
+
+func sum(_ key: KeyPath<Drink, Int>) -> Int {
+    menu.reduce(0) { $0 + $1[keyPath: key] }
+}
+print(sum(\.price))
+print(sum(\.stock))`, `
+Khi Swift đã biết kiểu, bạn bỏ tên kiểu đi và viết «\\.price» là đủ.
+
+Nơi nào cần một closure chỉ để lấy một property, bạn cũng đưa key path vào được, nên «menu.map(\\.name)» và «menu.map { $0.name }» cho cùng kết quả.
+
+~ Key path giống dòng chữ “ô thứ hai, bên phải” viết cho người đi lấy đồ. Dòng chữ không chứa món đồ nào, nhưng đem tới kệ nào cũng lấy ra được đúng ô đó.
+
+Các thư viện của Apple dùng key path rất nhiều. SwiftUI hỏi «ForEach(menu, id: \\.name)» để biết phân biệt các dòng theo property nào, còn SwiftData xếp dữ liệu bằng «SortDescriptor(\\.price)».`, book('expressions#Key-Path-Expression', 'Key-Path Expression')],
+      v: ['tabs', { title: 'Cùng một mảng, đổi key path', tabs: [
+        { name: '\\.name', s: { k: 'menu.map(\\.name)', r: ['Olong', 'Đào'], h: 'name' }, n: 'Lấy tên của từng món.' },
+        { name: '\\.price', s: { k: 'menu.map(\\.price)', r: ['30', '40'], h: 'price' }, n: 'Cùng một lời gọi, chỉ đổi key path là ra giá.' },
+        { name: '\\.name.count', s: { k: 'menu.map(\\.name.count)', r: ['5', '3'], h: 'name' }, n: 'Đường đi có thể dài nhiều chặng, ở đây là tới «name» rồi tới «count» của tên đó.' }] }] }],
   quiz: [
     { q: 'Tổng tiền luôn bằng giá nhân số lượng. Nên để tổng tiền là gì?', a: ['Stored property', 'Computed property', 'lazy'], c: 1, w: 'Nếu lưu riêng, sẽ có ngày ai đó quên cập nhật. Còn «lazy» thì chỉ tính một lần rồi giữ mãi kết quả cũ.' },
     { q: 'Trong «didSet», giá trị cũ nằm ở đâu?', a: ['newValue', 'oldValue', 'Mất rồi'], c: 1, w: 'Lúc «didSet» chạy, property đã mang giá trị mới rồi.' },
     { q: 'Property wrapper giúp gì?', a: ['Dùng lại một quy tắc cho nhiều property', 'Làm property chạy nhanh hơn', 'Biến struct thành class'], c: 0, w: 'Bạn viết quy tắc ở một nơi, rồi gắn «@» vào mọi property cần tới nó.' },
-    { q: '«lazy var total = price * count». Đọc «total» xong mới đổi «count». Đọc lại thì «total» thế nào?', a: ['Tính lại theo «count» mới', 'Vẫn là số cũ', 'Crash'], c: 1, w: '«lazy» chỉ tính đúng một lần. Nếu muốn lúc nào cũng đúng thì phải dùng computed property.' }]
+    { q: '«lazy var total = price * count». Đọc «total» xong mới đổi «count». Đọc lại thì «total» thế nào?', a: ['Tính lại theo «count» mới', 'Vẫn là số cũ', 'Crash'], c: 1, w: '«lazy» chỉ tính đúng một lần. Nếu muốn lúc nào cũng đúng thì phải dùng computed property.' },
+    { q: 'Trong SwiftUI có «@State var name = ""», và ô nhập chữ viết «TextField("Tên", text: $name)». Vì sao đưa «$name» mà không đưa «name»?', a: ['«$name» chạy nhanh hơn', 'Ô nhập chữ cần ghi được vào biến, còn «name» chỉ là một chuỗi đã đọc ra', 'Dấu «$» đổi chuỗi thành số'], c: 1, w: '«$name» là «projectedValue», ở đây là một Binding. Có nó thì ô nhập chữ vừa đọc vừa ghi được vào đúng biến của bạn.' }]
 },
 {
   id: 'method', name: 'Method và subscript', sum: 'Hàm nằm trong một kiểu, phần thuộc về cả kiểu, và cách tự định nghĩa dấu ngoặc vuông.',
@@ -325,7 +393,7 @@ Bạn sẽ hay dùng «static» cho các hằng số chung và cho những cách
 
 Với class, nếu muốn lớp con viết lại được thì bạn dùng «class func» thay cho «static func».
 
-! Một «static var» thì nơi nào cũng sửa được, và như vậy không an toàn khi nhiều việc chạy song song, nên Swift 6 báo lỗi. Bạn hãy dùng «static let», hoặc xem cách xử lý trong khoá Swift Concurrency.`] },
+! Nơi nào cũng sửa được một «static var», nên khi nhiều việc chạy song song, hai nơi có thể sửa nó cùng lúc và làm hỏng dữ liệu. Swift 6 báo lỗi ở dòng khai báo, trừ khi biến được giao cho một actor canh giữ (chương 29), như «MainActor» trong dự án app mới. Dùng «static let» thì không phải lo chuyện này.`] },
     { t: 'Tự định nghĩa dấu ngoặc vuông với subscript', s: 'subscript', g: 'm', d: [`
 Kệ ở ví dụ bên cạnh có hai tầng, nhưng bên trong chỉ là một mảng phẳng. Nếu nơi nào cần lấy đồ cũng tự viết «items[row * 3 + column]» thì thế nào cũng có người viết nhầm. Tốt hơn là gói phép tính đó lại một lần.
 
@@ -356,7 +424,7 @@ print(shelf[1, 0])`, frames: [
     { q: 'Trong struct, method «rename()» sửa «self.name» nhưng quên «mutating». Khi nào biết lỗi?', a: ['Lúc biên dịch', 'Lúc gọi hàm thì crash', 'Không báo gì, tên không đổi'], c: 0, w: 'Trong method thường, «self» là hằng, nên dòng gán bị chặn ngay lúc biên dịch.' }]
 },
 {
-  id: 'khoi-tao', name: 'Khởi tạo', sum: 'Vì sao phải đủ giá trị mới tạo được, và khi nào việc khởi tạo được phép thất bại.',
+  id: 'khoi-tao', name: 'Khởi tạo', sum: 'Vì sao phải đủ giá trị mới tạo được, khi nào được phép thất bại, và cách chuẩn bị một giá trị ban đầu phức tạp.',
   steps: [
     { t: 'Mọi property phải có giá trị lúc khởi tạo', s: 'init', g: 'k', d: [`
 Một object được tạo ra mà còn thiếu nửa dữ liệu là nguồn lỗi rất quen: một nơi quên gán, và nơi khác đọc phải ô trống. Swift chặn chuyện này từ gốc bằng cách không cho object **tồn tại** khi chưa có đủ dữ liệu.
@@ -371,7 +439,7 @@ struct Drink {
         self.name = name
     }
 }`],
-      v: ['trace', { title: 'Lấp đầy từng ô', at: 1, code: swift({ run: 'Olong 35 M' })`
+      v: ['trace', { title: 'Gán đủ giá trị cho từng property', at: 1, code: swift({ run: 'Olong 35 M' })`
 struct Drink {
     let name: String
     let price: Int
@@ -435,29 +503,58 @@ struct Coupon {
     init?(_ text: String) {
         guard text.hasPrefix("GIAM"),
               let percent = Int(text.dropFirst(4)),
-              1...100 ~= percent else { return nil }
+              (1...100).contains(percent) else { return nil }
         self.percent = percent
     }
 }
-print(Coupon("GIAM20")?.percent ?? 0)
-print(Coupon("GIAM999") as Any)`, `
-Biểu thức «1...100 ~= percent» kiểm tra xem số có nằm trong khoảng không, giống như «(1...100).contains(percent)».`, book('initialization', 'Initialization')],
+if let coupon = Coupon("GIAM20") {
+    print(coupon.percent)
+}
+print(Coupon("GIAM999") as Any)`],
       v: ['tabs', { title: 'Thử vài mã', tabs: [
         { name: 'GIAM20', s: { v: 'GIAM20', r: 'percent = 20' }, n: 'Đúng dạng, có số, và số nằm trong khoảng.' },
         { name: 'GIAMxx', s: { v: 'GIAMxx', r: 'nil' }, n: 'Phần sau không phải số.' },
         { name: 'GIAM999', s: { v: 'GIAM999', r: 'nil' }, n: 'Là số nhưng ngoài khoảng.' },
-        { name: 'SALE20', s: { v: 'SALE20', r: 'nil' }, n: 'Sai phần đầu.' }] }] }],
+        { name: 'SALE20', s: { v: 'SALE20', r: 'nil' }, n: 'Sai phần đầu.' }] }] },
+    { t: 'Chuẩn bị giá trị ban đầu bằng closure', s: 'Closure chạy ngay', g: 'm', d: [`
+Có property mà giá trị ban đầu không viết gọn trong một biểu thức được, chẳng hạn một bảng giá phải tính từng dòng, hay một nhãn phải chỉnh phông chữ, màu và số dòng. Bạn viết cả đoạn chuẩn bị đó vào một closure, rồi thêm «()» ở cuối để nó **chạy ngay** và đưa ra kết quả:`, swift({ run: '35' })`
+struct Shop {
+    let prices: [String: Int] = {
+        var table: [String: Int] = [:]
+        for name in ["Olong", "Đào", "Dâu"] {
+            table[name] = 30 + name.count
+        }
+        return table
+    }()
+}
+print(Shop().prices["Olong", default: 0])`, `
+Đọc code UIKit, bạn sẽ thấy rất nhiều nút bấm và nhãn được tạo theo cách này.
+
+! Quên cặp «()» thì bạn đang gán chính closure đó chứ không phải kết quả của nó, và Swift báo lỗi:`, swift({ title: 'Quên gọi closure', bad: "did you mean to call it with '()'" })`
+struct Shop {
+    let prices: [String: Int] = {
+        var table: [String: Int] = [:]
+        table["Đào"] = 40
+        return table
+    }
+}`, `
+Lúc closure này chạy, object còn chưa tạo xong nên bên trong không dùng được property khác. Nếu cần dùng, bạn đổi sang «lazy var», khi đó closure chờ tới lần đọc đầu tiên mới chạy.`, book('initialization', 'Initialization')],
+      v: ['tabs', { title: 'Tạo object rồi đọc ba lần, đoạn code chạy mấy lần?', tabs: [
+        { name: 'let a = { … }()', s: { k: 'lúc tạo object', c: 1 }, n: 'Chạy một lần khi object được tạo, dù sau đó bạn có đọc hay không.' },
+        { name: 'lazy var a = { … }()', s: { k: 'lần đọc đầu', c: 1 }, n: 'Cũng chỉ một lần, nhưng đợi tới lần đọc đầu tiên. Không ai đọc thì không chạy.' },
+        { name: 'var a: Int { … }', s: { k: 'mỗi lần đọc', c: 3 }, n: 'Đây là computed property, không có dấu «=» và cũng không có «()». Đọc ba lần thì chạy ba lần.' }] }] }],
   quiz: [
     { q: 'Struct có «let name: String» và «var note: String?». «init» bắt buộc gán gì?', a: ['Cả hai', 'Chỉ «name»', 'Không cần gán gì'], c: 1, w: 'Property optional khai báo bằng «var» thì tự có giá trị ban đầu là «nil».' },
     { q: 'Khi nào nên dùng «init?»?', a: ['Khi có nhiều property', 'Khi dữ liệu đầu vào có thể không hợp lệ', 'Khi dùng class'], c: 1, w: 'Vì kết quả là optional nên nơi gọi buộc phải xử lý trường hợp «nil».' },
     { q: 'Muốn thêm «init» mà vẫn giữ memberwise initializer thì viết ở đâu?', a: ['Trong extension', 'Trong struct', 'Không thể'], c: 0, w: 'Nếu viết «init» ngay trong struct thì bản Swift tạo sẵn sẽ biến mất.' },
-    { q: 'Hàm «apply(_ coupon: Coupon)» có cần kiểm tra «percent» nằm trong 1...100 không, nếu «Coupon» chỉ tạo được qua «init?» ở trên?', a: ['Có, kiểm tra lại cho chắc', 'Không, giá trị sai không thể trở thành «Coupon»', 'Chỉ cần khi chạy thử'], c: 1, w: '«init?» đã kiểm tra rồi, và «percent» là «let» nên về sau cũng không ai đổi nó thành giá trị sai được.' }]
+    { q: 'Hàm «apply(_ coupon: Coupon)» có cần kiểm tra «percent» nằm trong 1...100 không, nếu «Coupon» chỉ tạo được qua «init?» ở trên?', a: ['Có, kiểm tra lại cho chắc', 'Không, giá trị sai không thể trở thành «Coupon»', 'Chỉ cần khi chạy thử'], c: 1, w: '«init?» đã kiểm tra rồi, và «percent» là «let» nên về sau cũng không ai đổi nó thành giá trị sai được.' },
+    { q: 'Một property viết «let formatter = { … }()». Trong ngoặc nhọn, bạn đọc một property khác của cùng struct thì sao?', a: ['Đọc được bình thường', 'Lỗi biên dịch, vì lúc đó giá trị chưa tạo xong', 'Đọc ra «nil»'], c: 1, w: 'Đổi thành «lazy var» thì được, vì closure chỉ chạy ở lần đọc đầu tiên, khi mọi property đã có giá trị.' }]
 },
 {
   id: 'ke-thua', name: 'Kế thừa', sum: 'Lớp con dùng lại phần của lớp cha, viết lại phần khác biệt, và khởi tạo đúng thứ tự.',
   steps: [
     { t: 'Tạo lớp con và override', s: 'override', g: 'k', d: [`
-Chỉ **class** mới kế thừa được, và mỗi lớp chỉ có **một** lớp cha. Lớp con có sẵn mọi thứ của cha, có thể thêm phần mới, và viết lại phần cũ bằng «override».`, swift({ run: 'Trà\nTrà sữa, có trân châu', alt: 'Báo lỗi ở «init()». Thêm dòng «init() {}» vào lớp cha là chạy.' })`
+Chỉ **class** mới kế thừa được, và mỗi lớp chỉ có **một** lớp cha. Lớp con có sẵn property và method của cha, có thể thêm phần mới, và viết lại phần cũ bằng «override».`, swift({ run: 'Trà\nTrà sữa, có trân châu', alt: 'Báo lỗi ở «init()». Thêm dòng «init() {}» vào lớp cha là chạy.' })`
 class Drink {
     func describe() -> String { "Trà" }
 }
@@ -470,6 +567,7 @@ print(Drink().describe())
 print(MilkTea().describe())`, `
 - Quên chữ «override» là lỗi biên dịch, và viết «override» khi lớp cha không có hàm đó cũng là lỗi. Nhờ vậy bạn không thể vô tình ghi đè chỉ vì gõ nhầm tên.
 - «super» trỏ tới phần của lớp cha.
+- Property cũng override được, bằng cách viết lại phần «get», «set», hoặc gắn thêm «didSet» vào property của cha.
 - Đặt «final» trước «class» hay «func» thì không ai viết lại được nữa.
 
 Muốn biết có nên kế thừa không, bạn đọc thử câu “B **là một loại** A”. “Trà sữa là một loại trà” nghe hợp lý. “Tiệm là một loại máy in” thì vô lý, vì tiệm **có** máy in, nên máy in phải là một property của tiệm.
@@ -510,7 +608,7 @@ class MilkTea: Drink {
         super.init()
         topping = "Thạch"
     }
-}`, book('inheritance', 'Inheritance', 'initialization#Class-Inheritance-and-Initialization', 'Class Inheritance and Initialization')],
+}`],
       v: ['trace', { title: 'Tạo một MilkTea', at: 3, code: swift({ run: 'Trà sữa Thạch' })`
 class Drink {
     var name: String
@@ -531,10 +629,55 @@ print(tea.name, tea.topping)`, frames: [
         { l: [8], s: { top: 'Thạch', ph: 'pha 1' }, n: 'Lớp con gán phần của mình trước.' },
         { l: [9, 3], s: { top: 'Thạch', name: 'Trà', up: 1, ph: 'pha 1' }, n: 'Sau đó mới gọi lên để lớp cha gán phần của cha.' },
         { l: [10], s: { top: 'Thạch', name: 'Trà sữa', ph: 'pha 2' }, n: 'Đủ cả rồi, bây giờ mới được sửa «name» của cha.' },
-        { l: [15], s: { top: 'Thạch', name: 'Trà sữa' }, o: 'Trà sữa Thạch', n: 'Object sẵn sàng.' }] }] }],
+        { l: [15], s: { top: 'Thạch', name: 'Trà sữa' }, o: 'Trà sữa Thạch', n: 'Object sẵn sàng.' }] }] },
+    { t: 'Khi nào lớp con dùng được init của lớp cha', s: 'Thừa hưởng init', g: 'c', d: [`
+Bạn viết «class Iced: Drink» chỉ thêm đúng một property, và gọi «Iced(name: "Đào")» được ngay dù không viết «init» nào. Sang một lớp con khác của «Drink», lời gọi y hệt lại báo lỗi. Swift xét theo hai trường hợp:
+
+- Lớp con **không tự viết** «init» nào, và property mới nào cũng có giá trị ban đầu. Khi đó nó có sẵn mọi «init» của cha.
+- Lớp con viết lại **đủ** các «init» designated của cha. Khi đó nó có sẵn thêm các «convenience init».
+
+Ngoài hai trường hợp này, lớp con chỉ có những «init» do chính nó viết. «init» của cha không biết gì về property mới của con, nên dùng nó thì sẽ tạo ra một object còn thiếu dữ liệu.
+
+Ngược lại, lớp cha có thể **bắt buộc** mọi lớp con phải có một «init» nào đó, bằng cách ghi «required» ở trước:`, swift({ title: 'Lớp con thiếu init bắt buộc', bad: "'required' initializer 'init(name:)' must be provided by subclass" })`
+class Drink {
+    let name: String
+    required init(name: String) { self.name = name }
+}
+class MilkTea: Drink {
+    let topping: String
+    init(topping: String) {
+        self.topping = topping
+        super.init(name: "Trà sữa")
+    }
+}`, `
+Bạn sẽ gặp đúng lỗi này khi viết «init» riêng cho một lớp con của «UIView», vì lớp đó có «required init?(coder:)». Bấm Fix thì Xcode chèn giúp phần còn thiếu.`, book('inheritance', 'Inheritance', 'initialization#Class-Inheritance-and-Initialization', 'Class Inheritance and Initialization')],
+      v: ['sorter', { title: 'Lời gọi này có chạy không?', ask: 'BaseTea có init(name:) và convenience init(). Dòng cuối biên dịch được không?', yes: 'Được', no: 'Lỗi', items: [
+        { code: swift({ run: 'Đào' })`
+class Iced: BaseTea { var ice = 3 }
+print(Iced(name: "Đào").name)`, yes: true, why: 'Lớp con không tự viết «init», và «ice» đã có giá trị ban đầu, nên nó có sẵn mọi «init» của cha.' },
+        { code: swift({ bad: 'incorrect argument label' })`
+class Hot: BaseTea {
+    var degrees: Int
+    init(degrees: Int) {
+        self.degrees = degrees
+        super.init(name: "Trà nóng")
+    }
+}
+print(Hot(name: "Đào").name)`, yes: false, why: 'Lớp con đã tự viết «init(degrees:)», nên «init(name:)» của cha không còn dùng được để tạo «Hot».' },
+        { code: swift({ bad: 'has no initializers' })`
+class Combo: BaseTea { var cake: String }
+print(Combo().name)`, yes: false, why: '«cake» không có giá trị ban đầu mà cũng không có «init» nào gán cho nó.' },
+        { code: swift({ run: 'Trà ngọt' })`
+class Sweet: BaseTea {
+    override init(name: String) {
+        super.init(name: name + " ngọt")
+    }
+}
+print(Sweet().name)`, yes: true, why: 'Lớp con đã viết lại đủ «init» designated của cha, nên có sẵn luôn «convenience init()». «init()» đó gọi tới bản «init(name:)» mà lớp con vừa viết lại.' }] }] }],
   quiz: [
     { q: 'Struct có kế thừa struct khác được không?', a: ['Được', 'Không', 'Chỉ khi ghi final'], c: 1, w: 'Để các struct có chung một hành vi, bạn dùng protocol, sẽ học từ chương 22.' },
     { q: 'Trong «init» của lớp con, việc nào làm trước?', a: ['Gọi super.init', 'Gán property của lớp con', 'Gọi method của cha'], c: 1, w: 'Lớp con phải gán đủ phần của mình rồi mới được gọi lên lớp cha.' },
     { q: '«let d: Drink = MilkTea()». «d.describe()» chạy bản nào?', a: ['Của Drink', 'Của MilkTea', 'Cả hai'], c: 1, w: 'Swift nhìn vào object thật bên trong, không nhìn kiểu ghi trên biến.' },
-    { q: 'Cần cho «Drink» (struct), «Cake» (struct) và «GiftCard» (class) cùng có hàm «label()». Cách nào được?', a: ['Tạo lớp cha «Item» cho cả ba', 'Một protocol mà cả ba cùng cam kết', 'Không làm được'], c: 1, w: 'Struct không kế thừa được nên không thể có lớp cha chung. Protocol thì struct, enum hay class đều dùng được.' }]
+    { q: 'Cần cho «Drink» (struct), «Cake» (struct) và «GiftCard» (class) cùng có hàm «label()». Cách nào được?', a: ['Tạo lớp cha «Item» cho cả ba', 'Một protocol mà cả ba cùng tuân theo', 'Không làm được'], c: 1, w: 'Struct không kế thừa được nên không thể có lớp cha chung. Protocol thì struct, enum hay class đều dùng được.' },
+    { q: 'Bạn viết «init(price:)» cho một lớp con của «UIView», và Xcode đòi thêm «required init?(coder:)». Vì sao?', a: ['Vì «UIView» ghi «required» ở «init» đó, nên lớp con tự viết «init» thì phải viết lại nó', 'Vì property «price» chưa có giá trị', 'Vì lớp con quên gọi «super.init»'], c: 0, w: 'Nếu lớp con không tự viết «init» nào và mọi property mới đều có giá trị ban đầu, nó có sẵn «init» đó nên Xcode không đòi gì.' }]
 });

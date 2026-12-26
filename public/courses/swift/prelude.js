@@ -31,6 +31,12 @@ func serve(
     if name == "Olong" { done(name) } else { failed() }
 }
 
+class BaseTea {
+    var name: String
+    init(name: String) { self.name = name }
+    convenience init() { self.init(name: "Trà") }
+}
+
 enum CartError: Error {
     case empty
     case badCount(Int)

@@ -415,7 +415,7 @@ Object.assign(EX, {
   ex('Thanh toán', EASY, `
 Bạn tạo enum «Payment» gồm hai cách trả: tiền mặt kèm số tiền khách đưa, hoặc chuyển khoản kèm mã giao dịch. Sau đó viết hàm mô tả để in đúng hai dòng «Đưa 100» và «Mã A7».`,
     'Enum có hai case, mỗi case mang một associated value khác kiểu.', `
-Trả tiền mặt thì không thể có mã giao dịch và ngược lại, vì enum không có chỗ nào để ghi.`,
+Đơn trả tiền mặt không thể có mã giao dịch và ngược lại, vì case đó không có chỗ nào để ghi.`,
     swift({ title: 'Đề bài', bad: "cannot find 'Payment' in scope" })`
 // viết enum và hàm describe ở đây
 print(describe(Payment.cash(100)))
@@ -434,34 +434,34 @@ func describe(_ payment: Payment) -> String {
 print(describe(Payment.cash(100)))
 print(describe(Payment.transfer("A7")))`),
   ex('Trạng thái kế tiếp', MID, `
-Một đơn đi từ chờ sang pha rồi tới xong. Bạn thêm vào enum một property «next» trả về trạng thái kế tiếp, hoặc «nil» nếu đơn đã xong.`,
-    'Enum cũng có computed property, và bên trong bạn viết «switch self».', `
-Vì không có «default» nên sau này bạn thêm một trạng thái, trình biên dịch sẽ nhắc bạn sửa «next».`,
-    swift({ title: 'Đề bài', bad: "has no member 'next'" })`
+Một đơn đi từ chờ sang pha rồi tới xong. Bạn viết hàm «next(after:)» trả về trạng thái kế tiếp, hoặc «nil» nếu đơn đã xong. Vòng «while let» ở cuối sẽ chạy cho tới khi nhận được «nil».`,
+    'Hàm trả về «Status?», và bên trong chỉ cần một «switch» xét đủ ba case.', `
+Vì không có «default» nên sau này bạn thêm một trạng thái, trình biên dịch sẽ nhắc bạn sửa hàm này.`,
+    swift({ title: 'Đề bài', bad: "cannot find 'next' in scope" })`
 enum Status {
     case waiting, brewing, done
 }
+// viết hàm next(after:) ở đây
 var status: Status? = .waiting
 while let now = status {
     print(now)
-    status = now.next
+    status = next(after: now)
 }`,
     swift({ title: 'Lời giải', run: 'waiting\nbrewing\ndone' })`
 enum Status {
     case waiting, brewing, done
-
-    var next: Status? {
-        switch self {
-        case .waiting: .brewing
-        case .brewing: .done
-        case .done: nil
-        }
+}
+func next(after status: Status) -> Status? {
+    switch status {
+    case .waiting: .brewing
+    case .brewing: .done
+    case .done: nil
     }
 }
 var status: Status? = .waiting
 while let now = status {
     print(now)
-    status = now.next
+    status = next(after: now)
 }`)],
 'struct-class': [
   ex('Đoán kết quả', EASY, `
@@ -548,7 +548,32 @@ var item = Item(price: 35)
 item.price = 40
 item.price = 40
 item.price = 45
-print(item.history)`)],
+print(item.history)`),
+  ex('Một hàm cho hai cột số', MID, `
+Hai hàm này giống nhau từng dòng, chỉ khác tên property. Bạn gộp chúng thành **một** hàm «highest(_:)», để hai lời gọi ở cuối biên dịch được và in ra «45 9».`,
+    'Tham số có kiểu «KeyPath<Drink, Int>». Đọc giá trị bằng «drink[keyPath: key]».', `
+Phần giống nhau nằm trong hàm, còn phần khác nhau là key path do nơi gọi đưa vào. Sau này thêm một property số khác, bạn không phải viết thêm hàm nào.`,
+    swift({ title: 'Đề bài', bad: "cannot find 'highest' in scope" })`
+struct Drink { let price: Int; let stock: Int }
+let menu = [
+    Drink(price: 45, stock: 2), Drink(price: 30, stock: 9)
+]
+func highestPrice() -> Int {
+    menu.map { $0.price }.max() ?? 0
+}
+func highestStock() -> Int {
+    menu.map { $0.stock }.max() ?? 0
+}
+print(highest(\.price), highest(\.stock))`,
+    swift({ title: 'Lời giải', run: '45 9' })`
+struct Drink { let price: Int; let stock: Int }
+let menu = [
+    Drink(price: 45, stock: 2), Drink(price: 30, stock: 9)
+]
+func highest(_ key: KeyPath<Drink, Int>) -> Int {
+    menu.map { $0[keyPath: key] }.max() ?? 0
+}
+print(highest(\.price), highest(\.stock))`)],
 'method': [
   ex('Bộ đếm có giới hạn', EASY, `
 Bạn thêm method «pour()» trừ đi 1 ly nếu còn hàng và trả về «true». Nếu hết hàng thì trả về «false».`,
@@ -608,7 +633,7 @@ print(ok?.degrees ?? -1, hot?.degrees ?? -1)   // muốn: 80 -1`,
 struct Heat {
     let degrees: Int
     init?(_ degrees: Int) {
-        guard 0...100 ~= degrees else { return nil }
+        guard (0...100).contains(degrees) else { return nil }
         self.degrees = degrees
     }
 }
