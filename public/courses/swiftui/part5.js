@@ -472,7 +472,7 @@ Việc nào đang nằm sau một cử chỉ, như vuốt để xoá, thì bạn
     { t: 'Kiểm tra nền tối và độ tương phản', s: 'Nền tối', g: 'm', d: [`
 Khi dùng màu theo vai trò, nền tối thường đúng ngay. Nếu có lỗi thì đa số là do chỉ **một nửa** bị ghi cứng, chẳng hạn chữ «.black» nằm trên một nền tự đổi màu.
 
-Bạn cũng đừng chỉ dùng màu để phân biệt. Ghế trống màu xanh, ghế đã bán màu đỏ thì với người mù màu trông như nhau, nên hãy thêm hình hoặc chữ.
+Bạn cũng đừng chỉ dùng màu để phân biệt. Ghế trống màu xanh lá, ghế đã bán màu đỏ thì với nhiều người mù màu trông gần như nhau, nên hãy thêm hình hoặc chữ.
 
 Để tự kiểm tra, bạn chụp màn hình rồi chuyển sang ảnh đen trắng. Nếu vẫn phân biệt được ghế trống với ghế đã bán thì ổn.`],
       v: turns('Ghi cứng màu chữ', 'mid', x => ui`
