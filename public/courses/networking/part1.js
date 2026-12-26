@@ -5,11 +5,13 @@ part('Nền tảng',
     { t: 'Mạng máy tính gồm những phần nào', s: 'Toàn cảnh', g: 'k', d: [`
 Bạn gõ một địa chỉ web, và nửa giây sau trang hiện ra. Trong nửa giây đó có khoảng chục **giao thức**, tức là những quy ước để hai máy hiểu nhau, thay phiên làm việc. Khoá học sẽ đi qua từng giao thức một, từ dưới lên trên:
 
+- **Phần I** lo phần nền, từ bit và byte tới cách mạng chia thành tầng.
 - **Phần II** đưa dữ liệu qua một đoạn dây hoặc một mạng Wi-Fi.
-- **Phần III** nối các mạng lại với nhau và tìm đường đi khắp thế giới, kể cả qua mạng di động.
+- **Phần III** nối các mạng lại với nhau và tìm đường đi khắp thế giới.
 - **Phần IV** đưa dữ liệu tới đúng chương trình, mất thì gửi lại.
 - **Phần V** nói về tên miền, web, mã hoá, rồi tới email và gọi video.
-- **Phần VI** nói về bảo mật và cloud, còn **phần VII** dạy cách tìm lỗi khi mạng hỏng.
+- **Phần VI** nói về bảo mật, cloud và mạng di động.
+- **Phần VII** dạy cách tìm lỗi khi mạng hỏng, rồi cho bạn làm vài dự án.
 
 Học xong, bạn kể lại được từng việc xảy ra khi mở một trang web, tự chia mạng và đặt firewall cho một hệ thống nhỏ, và khi mạng hỏng thì biết phải kiểm tra từ đâu.
 
@@ -43,7 +45,7 @@ multipass shell lab`, `
 Khi đã vào được máy ảo, bạn cài thêm vài công cụ:`, bash({ title: 'Trong máy ảo', real: 'cần cài gói từ Internet', solo: 1 })`
 sudo apt update
 sudo apt install -y tcpdump nftables traceroute \
-  dnsutils wireguard-tools`, `
+  dnsutils wireguard-tools mtr-tiny iperf3`, `
 ! Máy ảo hỏng thì bạn xoá đi tạo lại được. Đừng thử những lệnh có «sudo» trên máy bạn dùng hằng ngày, hay trên máy chủ đang chạy thật.
 
 <p>Tải công cụ: ${links('https://www.wireshark.org/download.html', 'Wireshark', 'https://canonical.com/multipass', 'Multipass', 'https://www.python.org/downloads/', 'Python').join(', ')}. Hai chương 8 và 17 dùng thêm ${links('https://www.netacad.com/cisco-packet-tracer', 'Cisco Packet Tracer')[0]}, cần tạo tài khoản.</p>`] },
@@ -308,7 +310,7 @@ Jitter lớn thường do hàng đợi lúc đầy lúc vơi, hoặc Wi-Fi phả
 
 ~ Tiệm nướng được 500 bánh mỗi giờ nhưng chỉ có một người gói, mà người đó gói được 60. Khách cũng chỉ nhận được 60.
 
-Thông lượng bị giới hạn bởi **chặng chậm nhất** trên đường đi. Nhà bạn có cáp quang 1 Gbps, nhưng Wi-Fi ở góc phòng chỉ đạt 40 Mbps thì bạn được 40 Mbps. Vì vậy khi mạng chậm, việc đầu tiên là tìm xem **chặng nào** đang chậm, chứ không phải nâng gói cước.`],
+Thông lượng bị giới hạn bởi **chặng chậm nhất** trên đường đi. Nhà bạn có cáp quang 1 Gbps, nhưng Wi-Fi ở góc phòng chỉ đạt 40 Mbps thì bạn được 40 Mbps. Vì vậy khi mạng chậm, việc đầu tiên là tìm xem **chặng nào** đang chậm, chứ không phải nâng gói cước. Cách tìm nằm ở chương 38.`],
       v: ['tabs', { title: 'Đoạn nào hẹp nhất?', tabs: [
         { name: 'Wi-Fi yếu', s: { a: 40, b: 1000, c: 300 }, n: 'Wi-Fi là đoạn hẹp nhất nên bạn chỉ nhận được **40 Mbps**, dù cáp quang nhanh gấp 25 lần.' },
         { name: 'Lại gần Wi-Fi', s: { a: 600, b: 1000, c: 300 }, n: 'Khi Wi-Fi lên 600 Mbps thì tới lượt server là đoạn hẹp nhất, còn **300 Mbps**.' },

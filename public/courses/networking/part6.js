@@ -23,7 +23,7 @@ Khi gặp một mối nguy, bạn hãy xem nó đánh vào tính chất nào, v�
 Cách phòng là xếp nhiều lớp:
 
 - **Switch** có Dynamic ARP Inspection và DHCP snooping để bỏ những gói khai man.
-- **Wi-Fi** thì dùng WPA3, hoặc 802.1X nếu là công ty. Mạng cho khách nên bật thêm **client isolation**, để các máy khách không gửi được gói cho nhau.
+- **Wi-Fi** thì dùng WPA3. Công ty nên dùng **802.1X**, tức là mỗi nhân viên đăng nhập bằng tài khoản của mình thay vì chung một mật khẩu. Mạng cho khách nên bật thêm **client isolation**, để các máy khách không gửi được gói cho nhau.
 - **Ứng dụng** thì dùng TLS. Kẻ đứng giữa vẫn nhận được gói, nhưng không đọc và cũng không sửa được.
 
 TLS còn một kẽ hở ở lượt gọi đầu tiên. Nếu trình duyệt gọi «http://» trước rồi mới được dẫn sang «https://», kẻ đứng giữa chỉ việc giữ bạn lại ở bản HTTP. Trang web bịt kẽ hở này bằng header **HSTS**, dặn trình duyệt từ nay chỉ được gọi tên miền này bằng HTTPS.
@@ -63,7 +63,7 @@ Mỗi lớp phòng thủ chỉ nhìn thấy tầng của nó. Firewall tầng 4 
         ['Báo bừa route', '3', 'RPKI (chương 18)'],
         ['SYN flood', '4', 'SYN cookies, giới hạn tốc độ'],
         ['Trả lời DNS giả', '7', 'DNSSEC, DoH. TLS là lớp chặn cuối cùng'],
-        ['SQL injection, XSS', '7', 'Sửa code. WAF chỉ là lớp đỡ thêm'],
+        ['Nhét câu lệnh vào ô nhập (SQL injection), nhét JavaScript vào trang (XSS)', '7', 'Sửa code. WAF (chương 31) chỉ là lớp đỡ thêm'],
         ['Đoán mật khẩu SSH', '7', 'Chỉ dùng khoá, tắt đăng nhập bằng mật khẩu']]), `
 Không lớp nào hoàn hảo nên phải xếp **nhiều lớp**. Với một hệ thống nhỏ, bốn việc đáng làm nhất là cập nhật đều, chặn mặc định, bật xác thực hai lớp, và có bản sao lưu mà bạn đã **thử khôi phục**.`, from(rfcs(4987, 'SYN flood', 2827, 'BCP 38, lọc nguồn giả'), links('https://owasp.org/www-project-top-ten/', 'OWASP Top 10'))],
       v: ['sorter', { title: 'TLS có chặn được không?', ask: 'Chỉ riêng HTTPS có đủ để ngăn chuyện này không?', yes: 'Đủ', no: 'Không đủ', items: [
@@ -144,6 +144,8 @@ table inet filter {
   }
 }`, `
 Dòng «policy drop» là chặn mặc định, còn «ct state established» là phần có trạng thái. ICMP được giữ lại để dò MTU và IPv6 còn chạy được (chương 12, 15).
+
+Bạn sẽ còn gặp hai cái tên nữa. **iptables** là đời trước của nftables, nhiều tài liệu vẫn dùng. **ufw** của Ubuntu là một lệnh ngắn hơn, viết luật hộ bạn, như «sudo ufw allow 443/tcp».
 
 Lab này mở hai cổng trên một “server”, rồi nạp một bản rút gọn của bộ luật và thử từ bên ngoài:`, bash({ title: 'Thử từ bên ngoài', solo: 1, run: 'cổng 80: mở\ncổng 8080: hết giờ\ncổng 81: hết giờ' })`
 sudo ip netns add srv
@@ -257,8 +259,8 @@ Tiệm vừa mở chi nhánh hai. Máy ở hai nơi muốn nói chuyện như ch
 
 ~ Giống như bỏ lá thư nội bộ vào phong bì dán kín rồi gửi bưu điện từ tiệm này sang tiệm kia. Bưu tá chỉ đọc được địa chỉ của hai tiệm.
 
-Lớp bọc chiếm mất vài chục byte nên MTU trong đường hầm nhỏ hơn. WireGuard mặc định dùng **1.420** byte thay vì 1.500.`],
-      v: ['net', { title: 'Từ chi nhánh 1 sang chi nhánh 2', nodes: { a: [-220, 60, 'pc', '10.1.0.5'], r: [-96, -14, 'key', 'VPN 1'], s: [96, -14, 'key', 'VPN 2'], b: [220, 60, 'db', '10.2.0.9'], i: [0, -118, 'cloud', 'Internet'] }, links: ['a-r', 'r-i', 'i-s', 's-b'], frames: [
+Lớp bọc chiếm mất vài chục byte nên MTU trong đường hầm nhỏ hơn. WireGuard, loại VPN bạn sẽ dựng ở bước 3, mặc định dùng **1.420** byte thay vì 1.500.`],
+      v: ['net', { title: 'Từ chi nhánh 1 sang chi nhánh 2', nodes: { a: [-220, 60, 'pc', '10.1.0.5'], r: [-96, -14, 'key', 'VPN 1', '', 1], s: [96, -14, 'key', 'VPN 2'], b: [220, 60, 'db', '10.2.0.9'], i: [0, -118, 'cloud', 'Internet'] }, links: ['a-r', 'r-i', 'i-s', 's-b'], frames: [
         { p: [['a>r', 'gói nội bộ', 'data']], hot: 'a', run: ['a-r'], n: 'Máy ở chi nhánh 1 gửi gói như bình thường, với địa chỉ nội bộ.', kv: [['Nguồn', '10.1.0.5'], ['Đích', '10.2.0.9'], ['Nội dung', 'đọc được']] },
         { p: [['r', 'mã hoá rồi bọc', 'safe']], hot: 'r', n: 'Cổng VPN mã hoá cả gói và bọc thêm một lớp IP mới.', kv: [['Nguồn', '203.0.113.1', 1], ['Đích', '198.51.100.1', 1], ['Nội dung', 'đã mã hoá', 1]] },
         { p: [['i', 'UDP, đã mã hoá', 'safe']], hot: 'i', run: ['r-i', 'i-s'], n: 'Trên Internet, nó chỉ là gói UDP giữa hai địa chỉ công cộng.', kv: [['Nguồn', '203.0.113.1'], ['Đích', '198.51.100.1'], ['Nội dung', 'đã mã hoá']] },
@@ -375,7 +377,7 @@ Nhìn tên mới, người ta dễ tưởng phải học lại từ đầu. Th�
         ['Route table', 'Bảng định tuyến', 'Subnet là public <b>khi</b> có dòng 0.0.0.0/0 tới internet gateway'],
         ['Internet gateway', 'Cửa ra Internet', 'Máy còn cần thêm địa chỉ công cộng'],
         ['NAT gateway', 'NAT ở router nhà', 'Tính tiền theo giờ và theo dữ liệu'],
-        ['VPC endpoint', 'Một route riêng tới dịch vụ của cloud', 'Gọi S3 không phải qua NAT gateway nên đỡ tốn tiền'],
+        ['VPC endpoint', 'Một route riêng tới dịch vụ của cloud', 'Gọi kho tệp S3 không phải qua NAT gateway nên đỡ tốn tiền'],
         ['Security group', 'Firewall có trạng thái', 'Gắn vào từng máy, chỉ có luật cho phép'],
         ['Network ACL', 'Firewall không trạng thái', 'Gắn vào subnet, phải mở cả chiều về']]), `
 Trên AWS không có công tắc nào tên là “public”. Một subnet là public hay private **chỉ do bảng định tuyến** của nó.
@@ -630,7 +632,7 @@ sudo ip netns del web; sudo ip netns del data
 sudo ip link del shop0`, `
 Vì ta gọi thử ngay trên máy chủ nên luật nằm ở «output». Docker thật đặt thêm một luật y như vậy ở «prerouting» cho khách từ ngoài tới.`] },
     { t: 'Cổng mở bằng -p đi vòng qua firewall', s: '-p và firewall', g: 'v', d: [`
-Lỗi này đã làm nhiều người mất dữ liệu. Bạn bật ufw trên server, chỉ mở cổng 22 và 443, rồi chạy cơ sở dữ liệu bằng «docker run -p 5432:5432». Xem «ufw status» thì cổng 5432 vẫn đóng, vậy mà cả Internet vào được cơ sở dữ liệu của bạn.
+Lỗi này đã làm nhiều người mất dữ liệu. Bạn bật ufw (chương 31) trên server, chỉ mở cổng 22 và 443, rồi chạy cơ sở dữ liệu bằng «docker run -p 5432:5432». Xem «ufw status» thì cổng 5432 vẫn đóng, vậy mà cả Internet vào được cơ sở dữ liệu của bạn.
 
 Nguyên nhân là luật của Docker được xét **trước**. Gói vừa vào tới máy đã bị đổi đích thành container, nên từ đó nó chỉ **đi ngang qua** máy chủ. Còn luật bạn viết trong ufw chỉ xét những gói **gửi cho** chính máy chủ.
 
@@ -682,9 +684,9 @@ Có ba cách tránh:
 - Nếu app cũng chạy trong Docker, bạn cho cả hai vào chung một mạng tạo bằng «docker network create» rồi **bỏ hẳn** «-p». Container trong mạng đó gọi được nhau bằng tên.
 - Nếu chỉ chương trình trên cùng máy cần dùng, bạn viết «-p 127.0.0.1:5432:5432».
 - Đặt thêm một lớp firewall **ở ngoài** máy, như security group của cloud (chương 33).`, from(links('https://docs.docker.com/engine/network/packet-filtering-firewalls/', 'Docker: firewall và ufw'))],
-      v: ['net', { title: 'Gói đi tới đâu thì bị xét?', size: [96, 74], walls: [[52, 10, 322, 268, 'Máy chủ', C.stone]], nodes: { i: [-240, -96, 'cloud', 'Internet'], n: [-106, -24, 'router', 'NAT'], f: [28, 50, 'wall', 'input (ufw)'], a: [172, 122, 'server', 'cổng 9090'], c: [164, -96, 'server', 'container'] }, links: ['i-n', 'n-f', 'f-a', 'n-c'], modes: [
-        { name: 'Cổng 9090', frames: [{ p: [['n>f', 'tới :9090', 'bad']], run: ['i-n'], cut: ['f-a'], hot: 'f', tag: { f: ['chặn', 'bad'] }, n: 'Docker không có luật cho cổng 9090, nên gói này là gửi cho máy chủ. Nó gặp luật «input» và bị chặn.' }] },
-        { name: 'Cổng 8080', frames: [{ p: [['n>c', 'tới 172.17.0.2:80', 'eth']], run: ['i-n', 'n-c'], hot: 'c', tag: { f: ['không được hỏi tới', 'idle'] }, n: 'Đích bị đổi thành container ngay từ cửa. Gói rẽ sang nhánh khác và không bao giờ gặp luật «input».' }] }] }] },
+      v: ['net', { title: 'Gói đi tới đâu thì bị xét?', size: [96, 74], walls: [[52, 10, 322, 268, 'Máy chủ', C.stone]], nodes: { i: [-240, -96, 'cloud', 'Internet'], n: [-106, -24, 'router', 'NAT'], f: [28, 50, 'wall', 'input (ufw)'], a: [172, 122, 'server', 'cổng 9090'], c: [164, -96, 'server', 'container', '', 1] }, links: ['i-n', 'n-f', 'f-a', 'n-c'], modes: [
+        { name: 'Cổng 9090', frames: [{ p: [['n>f', '', 'bad']], run: ['i-n'], cut: ['f-a'], hot: 'f', tag: { f: ['chặn :9090', 'bad'] }, n: 'Docker không có luật cho cổng 9090, nên gói này là gửi cho máy chủ. Nó gặp luật «input» và bị chặn.' }] },
+        { name: 'Cổng 8080', frames: [{ p: [['n>c', 'tới 172.17.0.2:80', 'eth', 'trên']], run: ['i-n', 'n-c'], hot: 'c', tag: { f: ['không được hỏi tới', 'idle'] }, n: 'Đích bị đổi thành container ngay từ cửa. Gói rẽ sang nhánh khác và không bao giờ gặp luật «input».' }] }] }] },
     { t: 'Mỗi Pod trong Kubernetes có một IP riêng', s: 'Kubernetes', g: 'k', d: [`
 Kubernetes chạy container trên nhiều máy. Nó đặt ra một luật đơn giản: **mỗi Pod có một IP riêng, và mọi Pod gọi được nhau không qua NAT**, dù nằm ở máy nào. Để làm được điều đó, có bốn khái niệm bạn nên biết:
 

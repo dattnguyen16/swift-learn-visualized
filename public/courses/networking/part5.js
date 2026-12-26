@@ -43,9 +43,9 @@ Một tên miền có nhiều **bản ghi**, mỗi loại dùng cho một việc
         ['TXT', 'Chữ tự do: xác minh tên miền, chống email giả', 'v=spf1 …'],
         ['NS', 'Máy chủ nào giữ tên miền này', 'ns1.example.net'],
         ['SOA', 'Thông tin chung của tên miền, có cả thời gian được nhớ câu “không có tên này”', 'ns1.example.net …'],
-        ['SRV', 'Dịch vụ nằm ở máy nào, cổng nào', '5060 sip.tiembanh.example'],
+        ['SRV', 'Dịch vụ nằm ở máy nào, cổng nào', '10 5 5060 sip.tiembanh.example'],
         ['CAA', 'Ai được cấp chứng chỉ', '0 issue "letsencrypt.org"'],
-        ['HTTPS', 'Cách kết nối: có HTTP/3 không, khoá ECH', '1 . alpn="h3,h2"'],
+        ['HTTPS', 'Cách kết nối: có HTTP/3 không, khoá ECH (chương 27)', '1 . alpn="h3,h2"'],
         ['PTR', 'Ngược lại: từ IP ra tên', 'tiembanh.example']]), `
 ! Tên nào đã có CNAME thì không được có bản ghi khác. Tên gốc như «tiembanh.example» luôn phải có NS và SOA nên không đặt CNAME cho nó được. Nhiều nhà cung cấp có loại riêng để lách, như ALIAS hoặc CNAME flattening.`],
       v: ['sorter', { title: 'Bản ghi A hay CNAME?', ask: 'Trường hợp này dùng bản ghi nào?', yes: 'A', no: 'CNAME', items: [
@@ -75,7 +75,7 @@ Sau đó bạn đối chiếu trạng thái nhận được với bảng dưới
         ['NOERROR, có trả lời', 'Tốt', 'Chuyển sang tầng khác'],
         ['NOERROR, trống', 'Tên có, nhưng không có loại bản ghi này', 'Quên AAAA, hay hỏi nhầm loại?'],
         ['NXDOMAIN', 'Tên này không tồn tại', 'Gõ sai, tên miền hết hạn'],
-        ['SERVFAIL', 'Resolver không lấy được câu trả lời đáng tin', 'DNSSEC hỏng, máy chủ gốc chết'],
+        ['SERVFAIL', 'Resolver không lấy được câu trả lời đáng tin', 'DNSSEC hỏng (bước 6), máy chủ authoritative chết'],
         ['Timed out', 'Không tới được resolver', 'Firewall chặn cổng 53'] ]), `
 DNS thường đi bằng UDP cổng 53. Khi câu trả lời dài quá, máy phải hỏi lại bằng **TCP**, cũng ở cổng 53. Firewall nào chỉ mở UDP sẽ gây ra một lỗi rất khó đoán, đó là hầu hết tên đều chạy, riêng vài tên có nhiều bản ghi thì treo.`],
       v: ['sorter', { title: 'Lỗi do tên hay do đường?', ask: 'Vấn đề có nằm ở chính tên miền không?', yes: 'Ở tên miền', no: 'Ở nơi khác', items: [
@@ -191,7 +191,7 @@ Chỉ cần nhìn chữ số đầu, bạn đã biết **nên sửa ở đâu**:
         ['3xx', 'Hãy tới địa chỉ khác, hoặc dùng bản cũ', '301 và 308 chuyển hẳn, 302 và 307 tạm chuyển, 304 chưa thay đổi'],
         ['4xx', 'Phía gọi sai', '400 sai cú pháp, 401 chưa đăng nhập, 403 không có quyền, 404 không có, 429 gọi quá nhiều'],
         ['5xx', 'Phía server hỏng', '500 lỗi trong code, 502 backend trả lời hỏng, 503 quá tải, 504 backend quá chậm']]), `
-**502** và **504** là do máy đứng trước (load balancer, CDN) trả về, không phải ứng dụng của bạn. Gặp 502 nghĩa là backend đã chết hoặc trả lời không hợp lệ, còn 504 nghĩa là backend không trả lời kịp. Riêng **503** thì có thể do cả hai, vì load balancer cũng báo 503 khi không còn backend nào khoẻ.
+**502** và **504** là do máy đứng trước (load balancer hay CDN, chương 34) trả về, không phải ứng dụng của bạn. Gặp 502 nghĩa là backend đã chết hoặc trả lời không hợp lệ, còn 504 nghĩa là backend không trả lời kịp. Riêng **503** thì có thể do cả hai, vì load balancer cũng báo 503 khi không còn backend nào khoẻ.
 
 Khi chuyển hướng một yêu cầu POST, bạn nên dùng 307 hoặc 308. Với 301 và 302, trình duyệt đổi POST thành GET nên phần thân bị rơi mất.
 
@@ -408,7 +408,7 @@ Bản hiện hành là **RFC 9846** (tháng 7/2026), thay cho RFC 8446. Tên v�
 
 Máy bạn cài sẵn khoảng trăm **root CA**. Root không ký trực tiếp cho trang web mà ký cho **intermediate**, rồi intermediate mới ký cho trang. Trình duyệt lần ngược chuỗi đó cho tới khi gặp một root mà nó biết.
 
-Trước khi cấp, CA bắt bạn chứng minh mình điều khiển tên miền, chẳng hạn bằng cách đặt một tệp hoặc một bản ghi DNS. **Let's Encrypt** cấp chứng chỉ tự động mà không lấy tiền. Chứng chỉ nào được cấp ra cũng phải ghi vào một sổ công khai, gọi là **Certificate Transparency**, nên chủ tên miền phát hiện được khi có ai xin chứng chỉ trùng tên mình.
+Trước khi cấp, CA bắt bạn chứng minh mình điều khiển tên miền, chẳng hạn bằng cách đặt một tệp hoặc một bản ghi DNS. **Let's Encrypt** cấp chứng chỉ tự động mà không lấy tiền. Muốn được trình duyệt tin, chứng chỉ còn phải được ghi vào một sổ công khai gọi là **Certificate Transparency**. Nhờ sổ này mà chủ tên miền phát hiện được khi có ai xin chứng chỉ trùng tên mình.
 
 ! Ổ khoá trên thanh địa chỉ chỉ cho biết bạn đang nói chuyện riêng với đúng tên miền đó. Nó **không** cho biết chủ của tên miền là người tốt, vì trang lừa đảo cũng xin được chứng chỉ.`],
       v: ['tabs', { title: 'Lần theo chữ ký', tabs: [
@@ -453,7 +453,7 @@ print("tin CA:", visit("ca.pem"))
 print("không tin:", visit(None))
 HET
 python3 thu.py`, `
-Tên miền nằm ở **subjectAltName**. Trình duyệt không còn nhìn ô CN nữa, nên quên SAN là lỗi ngay.
+Tên miền nằm ở **subjectAltName** (SAN). Trình duyệt không còn nhìn ô CN nữa, nên quên SAN là lỗi ngay.
 
 ! Khi gặp lỗi chứng chỉ, bạn đừng tắt kiểm tra («verify=False», «curl -k»). Làm vậy là mở cửa cho đúng kẻ mà TLS sinh ra để chặn.`],
       v: ['ladder', { title: 'Hai lần nối thử', cols: [['Client', 'pc'], ['Server', 'server']], modes: [
@@ -482,7 +482,7 @@ Rồi so lỗi gặp phải với bảng này:`, grid('Lỗi|Nguyên nhân|Sửa
         ['name mismatch', 'Tên bạn gõ không có trong SAN', 'Cấp lại với đủ tên, kể cả www'],
         ['unable to get local issuer', 'Thiếu intermediate', 'Cấu hình server gửi cả chuỗi (fullchain)'],
         ['self-signed', 'Không dẫn tới root nào', 'Dùng CA thật, hoặc cài CA nội bộ'],
-        ['not yet valid', 'Đồng hồ máy bạn chạy sai', 'Bật đồng bộ giờ (NTP)']])],
+        ['not yet valid', 'Đồng hồ máy bạn chạy sai', 'Bật đồng bộ giờ (NTP, chương 29)']])],
       v: ['decide', { title: 'Trình duyệt báo lỗi chứng chỉ', nodes: {
         start: { q: 'Có phải chỉ một máy bị, còn các máy khác vẫn vào được không?', y: 'one', n: 'all' },
         one: { q: 'Đồng hồ máy đó có đúng không?', y: 'mitm', n: 'clock' },
@@ -610,7 +610,7 @@ Mỗi lá thư ghi người gửi ở **hai nơi**. Dòng đầu nằm trên pho
 Chủ tên miền chống lại bằng ba bản ghi TXT trong DNS:`, grid('Bản ghi|Nói điều gì|Ví dụ', [
         ['SPF', 'Những máy nào được gửi thư cho tên miền này', 'v=spf1 ip4:203.0.113.25 -all'],
         ['DKIM', 'Khoá công khai để kiểm tra chữ ký mà server gửi đính vào thư', 'v=DKIM1; p=MCow…'],
-        ['DMARC', 'Tên ở dòng From phải khớp với tên đã qua SPF hoặc DKIM. Không khớp thì làm gì với thư', 'v=DMARC1; p=reject']]), `
+        ['DMARC', 'Tên ở dòng From có phải khớp với tên đã qua SPF hoặc DKIM không, và làm gì với thư không khớp', 'v=DMARC1; p=reject']]), `
 App của bạn gửi email xác nhận mà khách toàn thấy trong thư rác thì hãy xem ba bản ghi này trước. Gmail đòi mọi người gửi phải có SPF hoặc DKIM, còn ai gửi từ khoảng 5.000 thư một ngày thì phải có đủ cả ba.
 
 ! DMARC chỉ chặn được người mạo danh **đúng** tên miền của bạn. Kẻ xấu vẫn có thể mua một tên na ná như «tiembanh-vn.example», rồi tạo đủ ba bản ghi cho nó.`],
@@ -658,7 +658,7 @@ Cách này tiện khi một người cần một cổng trong chốc lát. Khi c
 
 ! Chữ «localhost» nằm trong «-L» là nói về **máy ở xa**. «-L 5433:localhost:5432» có nghĩa là database chạy ngay trên server mà bạn SSH vào, chứ không phải trên laptop.`],
       v: ['net', { title: 'Laptop đọc database', size: [104, 80], walls: [[118, 46, 292, 176, 'Mạng nội bộ', C.sage]], nodes: { a: [-226, -104, 'pc', 'Laptop'], w: [-92, -46, 'wall', 'Firewall'], b: [52, 8, 'server', '203.0.113.10'], d: [190, 68, 'db', '10.0.2.5'] }, links: ['a-w', 'w-b', 'b-d'], modes: [
-        { name: 'Gọi thẳng', frames: [{ p: [['a>w', 'cổng 5432', 'bad']], cut: ['w-b'], hot: 'w', tag: { w: ['chặn', 'bad'] }, n: 'Địa chỉ 10.0.2.5 chỉ có nghĩa trong mạng nội bộ, và firewall cũng không mở cổng 5432 ra ngoài.' }] },
+        { name: 'Gọi thẳng', frames: [{ p: [['a>w', '', 'bad']], cut: ['w-b'], hot: 'w', tag: { w: ['chặn cổng 5432', 'bad'] }, n: 'Địa chỉ 10.0.2.5 chỉ có nghĩa trong mạng nội bộ, và firewall cũng không mở cổng 5432 ra ngoài.' }] },
         { name: 'Qua đường hầm', frames: [
           { p: [['w>b', 'SSH, cổng 22', 'safe']], run: ['a-w', 'w-b'], hot: 'b', n: 'Laptop gửi câu truy vấn vào cổng 5433 của chính nó. SSH bọc lại và chở tới server bằng kết nối ở cổng 22.' },
           { p: [['b>d', 'cổng 5432', 'data']], run: ['a-w', 'w-b', 'b-d'], hot: 'd', n: 'Server mở gói ra rồi gọi database hộ bạn. Đối với database thì đây là một máy trong mạng nội bộ đang hỏi.' }] }] }] },
@@ -698,7 +698,7 @@ Gặp loại NAT khó hơn, cứ mỗi đích lại đổi sang một cổng kh�
 **WebRTC** gộp sẵn mọi việc trên. Nó thử hết các đường, chọn đường tốt nhất, rồi mã hoá luôn cả hình lẫn tiếng. Khi gọi nhóm đông người thì mỗi máy gửi lên một server để server chia lại cho cả nhóm, vì gửi riêng cho từng người thì đường lên của điện thoại không kham nổi.
 
 ! App gọi video mà quên dựng TURN thì thử ở văn phòng vẫn chạy tốt, nhưng ngoài thực tế sẽ có một số người không bao giờ gọi được.`],
-      v: ['net', { title: 'Tìm đường cho cuộc gọi', nodes: { a: [-226, 78, 'phone', 'Lan'], n: [-98, 6, 'router', 'NAT của Lan'], s: [0, -124, 'server', 'STUN, TURN', '#fbe3d3', 1], m: [98, 6, 'router', 'NAT của Minh'], b: [226, 78, 'phone', 'Minh'] }, links: ['a-n', 'n-m', 'm-b', 'n-s', 'm-s'], modes: [
+      v: ['net', { title: 'Tìm đường cho cuộc gọi', nodes: { a: [-226, 102, 'phone', 'Lan'], n: [-98, 30, 'router', 'NAT của Lan'], s: [0, -124, 'server', 'STUN, TURN', '#fbe3d3', 1], m: [98, 30, 'router', 'NAT của Minh'], b: [226, 102, 'phone', 'Minh'] }, links: ['a-n', 'n-m', 'm-b', 'n-s', 'm-s'], modes: [
         { name: 'Đục lỗ NAT', frames: [
           { p: [['n>s', 'tôi ở đâu?', 'ask']], run: ['a-n', 'n-s'], hot: 's', n: 'Lan hỏi STUN và biết người ngoài thấy mình ở đâu. Minh cũng làm vậy, rồi hai bên báo cho nhau.', kv: [['Lan', '203.0.113.5:4000', 1], ['Minh', '198.51.100.9:4000', 1]] },
           { p: [['n>m', 'chào Minh', 'data']], run: ['a-n'], hot: 'm', tag: { m: ['chưa quen, bỏ', 'bad'] }, n: 'Gói đầu tiên của Lan bị NAT của Minh bỏ. Nhưng khi đi ra, nó đã tạo một dòng cho Minh trong NAT của Lan.', kv: [['Lan', '203.0.113.5:4000'], ['Minh', '198.51.100.9:4000']] },

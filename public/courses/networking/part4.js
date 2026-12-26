@@ -10,7 +10,7 @@ part('Tầng giao vận',
 Server **nghe** ở một cổng cố định, chẳng hạn web ở 443. Còn client thì được hệ điều hành cấp **một cổng tạm** bất kỳ đang rảnh. Client không cần cổng cố định vì không ai phải tìm tới nó: nó gõ cửa trước và ghi sẵn cổng của mình trong gói, server cứ theo đó mà trả lời.
 
 Những dịch vụ quen thuộc có cổng quy ước: web **80** và **443**, SSH **22**, DNS **53**, PostgreSQL **5432**. Trên Linux, chương trình phải có quyền quản trị mới nghe được ở cổng dưới 1024.`],
-      v: ['net', { title: 'Ba gói tới cùng một máy', walls: [[121, 0, 320, 100, '203.0.113.10', C.lav]], size: [84, 68], nodes: { a: [-218, 6, 'pc', 'Máy bạn'], w: [24, -60, 'server', 'Web'], d: [121, -4, 'db', 'PostgreSQL'], n: [218, 52, 'none', 'Cổng 9999'] }, links: ['a-w', 'a-d', 'a-n'], name: {}, frames: [
+      v: ['net', { title: 'Ba gói tới cùng một máy', walls: [[110, 8, 310, 134, '203.0.113.10', C.lav, 20]], size: [84, 68], nodes: { a: [-218, 6, 'pc', 'Máy bạn'], w: [24, -60, 'server', 'Web'], d: [121, -4, 'db', 'PostgreSQL'], n: [218, 52, 'none', 'Cổng 9999'] }, links: ['a-w', 'a-d', 'a-n'], name: {}, frames: [
         { p: [['a>w', 'tới cổng 443', 'eth']], hot: 'w', run: ['a-w'], tag: { w: ':443', d: [':5432', 'idle'] }, n: 'Hệ điều hành thấy cổng 443 nên giao cho chương trình web.' },
         { p: [['a>d', 'tới cổng 5432', 'ans']], hot: 'd', run: ['a-d'], tag: { w: [':443', 'idle'], d: ':5432' }, n: 'Vẫn địa chỉ IP đó nhưng khác cổng, nên gói được giao cho PostgreSQL.' },
         { p: [['a>n', 'tới cổng 9999', 'bad']], cut: ['a-n'], tag: { w: [':443', 'idle'], d: [':5432', 'idle'], n: ['không ai nghe', 'bad'] }, n: 'Không có chương trình nào nghe ở 9999, nên máy trả lời ngay là **từ chối**.' }] }] },
@@ -89,8 +89,8 @@ sudo ip netns del lab`, `
 Chương trình chạy trong container cũng hay vướng lỗi này. Ở đó «127.0.0.1» là của riêng container, nên server phải nghe ở «0.0.0.0» thì máy chủ mới chuyển gói vào được (chương 35).
 
 ! Đừng vì vậy mà lúc nào cũng dùng «0.0.0.0». Database hay trang quản trị chỉ phục vụ chính máy đó thì cứ để «127.0.0.1». Khi ấy người ngoài không có cách nào gọi tới, kể cả lúc bạn quên bật firewall.`],
-      v: ['net', { title: 'Điện thoại gọi vào cổng 9000', walls: [[61, -11, 290, 240, 'Máy bạn', C.lav, -104]], size: [104, 80], nodes: { p: [-222, 96, 'phone', 'Điện thoại'], e: [-22, 72, 'switch', '192.168.1.10'], l: [-10, -86, 'none', '127.0.0.1'], v: [156, -12, 'server', 'server.py', '', 1] }, links: ['p-e', 'e-v', 'l-v'], modes: [
-        { name: 'Nghe ở 127.0.0.1', frames: [{ p: [['p>e', 'tới cổng 9000', 'bad']], cut: ['e-v'], run: ['l-v'], hot: 'l v', tag: { e: ['không ai nghe', 'bad'] }, n: 'Gói của điện thoại tới đúng máy. Nhưng ở địa chỉ 192.168.1.10 không có ai nghe cổng 9000, nên máy trả lời **từ chối**.' }] },
+      v: ['net', { title: 'Điện thoại gọi vào cổng 9000', walls: [[61, -11, 290, 240, 'Máy bạn', C.lav, -104]], size: [104, 80], nodes: { p: [-222, 102, 'phone', 'Điện thoại'], e: [-22, 72, 'switch', '192.168.1.10'], l: [-10, -86, 'none', '127.0.0.1'], v: [156, -12, 'server', 'server.py', '', 1] }, links: ['p-e', 'e-v', 'l-v'], modes: [
+        { name: 'Nghe ở 127.0.0.1', frames: [{ p: [['p>e', 'tới cổng 9000', 'bad', 'trên']], cut: ['e-v'], run: ['l-v'], hot: 'l v', tag: { e: ['không ai nghe', 'bad'] }, n: 'Gói của điện thoại tới đúng máy. Nhưng ở địa chỉ 192.168.1.10 không có ai nghe cổng 9000, nên máy trả lời **từ chối**.' }] },
         { name: 'Nghe ở 0.0.0.0', frames: [{ p: [['e>v', 'tới cổng 9000', 'eth']], run: ['p-e', 'e-v', 'l-v'], hot: 'e l v', tag: { v: ['nhận được', 'fin'] }, n: 'Server nhận gói tới bất kỳ địa chỉ nào của máy, nên cả điện thoại lẫn chính máy này đều gọi được.' }] }] }] },
     { t: 'TCP gửi dòng byte, không gửi từng tin', s: 'Dòng byte', g: 'v', d: [`
 Đây là lỗi hay gặp nhất khi mới viết socket. Bạn gọi «sendall» hai lần **không** có nghĩa là bên kia «recv» được hai lần. TCP chỉ bảo đảm đủ byte và đúng thứ tự, chứ không nhớ bạn đã gửi mấy lần.`, python({ title: 'Hai đơn dính vào nhau', solo: 1, run: "TCP: b'banh subanh mi'\nUDP: b'banh su'\nUDP: b'banh mi'" })`
@@ -173,7 +173,8 @@ Các **cờ** cho biết gói này dùng để làm gì:
 - **SYN** xin mở kết nối.
 - **ACK** xác nhận đã nhận.
 - **FIN** báo rằng mình đã gửi xong.
-- **RST** cắt kết nối ngay lập tức.`],
+- **RST** cắt kết nối ngay lập tức.
+- **PSH** nhắc bên nhận đưa dữ liệu cho chương trình luôn, đừng gom thêm.`],
       v: ['fields', { title: 'Header TCP', rows: [
         ['Cổng nguồn', 16, '51000', 'Cổng tạm mà hệ điều hành cấp cho client.', 'ask'],
         ['Cổng đích', 16, '443', 'Chương trình nào ở máy kia.', 'ask'],
@@ -190,7 +191,9 @@ Trước khi gửi dữ liệu, hai bên trao đổi **số thứ tự ban đầ
 
 Hai gói thì không đủ, vì **mỗi bên** đều phải chắc rằng bên kia đã nghe được số của mình, mà server chỉ chắc khi nhận được gói thứ ba.
 
-Số ban đầu được chọn sao cho khó đoán, để người ngoài không chen được gói giả vào giữa.`],
+Số ban đầu được chọn sao cho khó đoán, để người ngoài không chen được gói giả vào giữa.
+
+Trong hai gói SYN, mỗi bên còn báo **MSS**, tức là mỗi gói gửi cho mình nên chở tối đa bao nhiêu byte dữ liệu. Trên Ethernet con số này là 1.460, vì 1.500 byte của MTU phải trừ 20 byte header IP và 20 byte header TCP. Router có VPN hay PPPoE thường sửa nó nhỏ lại ngay trong gói SYN (gọi là **MSS clamping**), nên trang lớn không bị treo dù ICMP có bị chặn (chương 12).`],
       v: ['ladder', { title: 'Mở kết nối', cols: [['Khách', 'phone'], ['Tiệm', 'server']], rtt: [[1, 2, '1 RTT']], rows: [
         [1, 1, 'LISTEN', 'plain', 'Server đang nghe.', [['Khách', 'CLOSED'], ['Tiệm', 'LISTEN', 1]]],
         [0, 1, 'SYN, seq=1000', 'ask', 'Khách: “Xin mở kết nối. Tôi bắt đầu đếm từ 1000.”', [['Khách', 'SYN-SENT', 1], ['Tiệm', 'LISTEN']]],
@@ -247,7 +250,7 @@ Khi hai bên không có gì để nói, TCP cũng **không gửi gì cả**. Tro
 Cách chữa là đều đặn gửi một gói nhỏ để giữ chỗ:
 
 - **TCP keepalive** do hệ điều hành gửi. Nó bị tắt sẵn, và nếu chỉ bật lên thì Linux chờ tới **hai giờ** mới gửi gói đầu tiên, nên bạn phải đặt lại thời gian.
-- **Ping của ứng dụng**, như ping của WebSocket hay câu «SELECT 1» trong thư viện database. Cách này chắc hơn, vì có trả lời tức là chương trình ở đầu kia vẫn chạy, chứ không chỉ hệ điều hành còn sống.`, python({ title: 'Đặt lại thời gian keepalive', solo: 1, run: 'im 60 giây là bắt đầu hỏi thăm' })`
+- **Ping của ứng dụng**, như ping của WebSocket (chương 25) hay câu «SELECT 1» trong thư viện database. Cách này chắc hơn, vì có trả lời tức là chương trình ở đầu kia vẫn chạy, chứ không chỉ hệ điều hành còn sống.`, python({ title: 'Đặt lại thời gian keepalive', solo: 1, run: 'im 60 giây là bắt đầu hỏi thăm' })`
 import socket
 
 s = socket.socket()
@@ -541,7 +544,7 @@ Muốn thử với app của mình trên máy ảo, bạn thay «v1» bằng tê
   id: 'quic', name: 'QUIC', sum: 'Giao thức vận chuyển đời mới, chạy trên UDP và là nền của HTTP/3.',
   steps: [
     { t: 'QUIC ra đời để sửa điều gì ở TCP', s: 'Vì sao có QUIC', g: 'v', d: [`
-Web dùng TCP rồi thêm TLS để mã hoá, và vì hai lớp này tách rời nên phải **bắt tay hai lần**. Muốn sửa TCP lại rất khó, vì nó nằm trong hệ điều hành, và vô số thiết bị giữa đường chỉ chấp nhận TCP đúng kiểu cũ.
+Web dùng TCP rồi thêm TLS để mã hoá (chương 27), và vì hai lớp này tách rời nên phải **bắt tay hai lần**. Muốn sửa TCP lại rất khó, vì nó nằm trong hệ điều hành, và vô số thiết bị giữa đường chỉ chấp nhận TCP đúng kiểu cũ.
 
 **QUIC** chọn lối khác. Nó chạy trên **UDP**, tự làm lấy mọi việc mà TCP làm, và gộp luôn mã hoá vào trong. Vì nằm trong ứng dụng nên chỉ cần trình duyệt cập nhật là có bản mới. UDP ở đây chỉ là lớp vỏ, còn QUIC vẫn gửi lại gói mất, vẫn điều khiển tắc nghẽn, dữ liệu vẫn tới đủ và đúng thứ tự.
 
@@ -558,7 +561,7 @@ Người ta không tạo hẳn một giao thức mới ngang hàng với UDP, v�
           [1, 0, 'đồng ý + Server Hello', 'ans', 'Xong cả hai.', [['Đã tốn', '1 RTT']]],
           [0, 1, 'GET /', 'safe', 'Nhanh hơn một lượt đi về.', [['Đã tốn', '1 RTT', 1]]]] },
         { name: 'QUIC, đã từng ghé', rows: [
-          [0, 1, 'Client Hello + GET /', 'safe', 'Dùng lại khoá lần trước, gửi yêu cầu ngay: **0-RTT**. Kẻ xấu có thể phát lại gói này, nên chỉ dùng cho việc lặp lại cũng vô hại, như GET.', [['Đã tốn', '0 RTT', 1]]],
+          [0, 1, 'Client Hello + GET /', 'safe', 'Dùng lại khoá lần trước, gửi yêu cầu ngay: **0-RTT**. Kẻ xấu có thể phát lại gói này, nên chỉ dùng cho việc lặp lại cũng vô hại, như xin xem một trang.', [['Đã tốn', '0 RTT', 1]]],
           [1, 0, 'trả lời', 'ans', 'Trả lời về sau đúng một lượt.', [['Đã tốn', '0 RTT']]]] }] }] },
     { t: 'Mất một gói không làm nghẽn cả trang', s: 'Luồng độc lập', g: 'c', d: [`
 Một trang web tải nhiều tệp cùng lúc. Với HTTP/2, tất cả đi chung **một** dòng byte TCP. Khi mất một gói của tệp A, TCP giữ lại hết, kể cả gói của B và C đã tới đủ. Hiện tượng này gọi là **head-of-line blocking**.
@@ -601,6 +604,6 @@ Khi làm việc với QUIC, bạn sẽ gặp mấy điều sau:
   quiz: [
     { q: 'QUIC tiết kiệm được gì so với TCP cộng TLS 1.3?', a: ['Băng thông', 'Một lượt đi về khi mở kết nối', 'Địa chỉ IP'], c: 1, w: 'QUIC mở kết nối và bắt tay mã hoá trong cùng một lượt.' },
     { q: 'Mất một gói của ảnh A trên HTTP/3. Ảnh B thế nào?', a: ['Cũng phải chờ', 'Vẫn hiện bình thường', 'Phải tải lại'], c: 1, w: 'Mỗi luồng có thứ tự riêng nên không phải chờ nhau.' },
-    { q: 'Vì sao 0-RTT chỉ nên dùng cho GET?', a: ['Vì POST quá dài', 'Vì gói có thể bị kẻ xấu phát lại', 'Vì GET không mã hoá'], c: 1, w: 'Một lệnh đặt hàng mà bị phát lại thì thành hai đơn.' },
+    { q: 'App đặt bánh muốn nhanh nên gửi luôn đơn hàng bằng 0-RTT. Có gì không ổn?', a: ['Đơn hàng dài quá, 0-RTT không chở nổi', 'Kẻ xấu có thể phát lại gói đó, và tiệm nhận thành hai đơn', 'Đơn hàng đi mà không được mã hoá'], c: 1, w: 'Dữ liệu 0-RTT vẫn được mã hoá nên không ai đọc được, nhưng ai chép lại nguyên gói thì gửi lại được. Vì vậy chỉ nên dùng nó để xem trang, còn đặt hàng thì chờ thêm một lượt.' },
     { q: 'Mạng công ty chỉ mở TCP 443. Người dùng vào trang có hỗ trợ HTTP/3 thì sao?', a: ['Không vào được', 'Vào được bằng HTTP/2, không thấy khác gì ngoài chậm hơn chút', 'Trình duyệt báo lỗi chứng chỉ'], c: 1, w: 'HTTP/3 luôn chỉ là phần thêm và có đường lui về TCP, nên bạn bật nó mà không sợ mất khách.' }]
 });

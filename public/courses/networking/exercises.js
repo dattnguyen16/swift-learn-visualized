@@ -2144,7 +2144,44 @@ while bad - good > 1:
         good = mid
     else:
         bad = mid
-print(f"chặng {bad} sau {tries} lần thử")`)],
+print(f"chặng {bad} sau {tries} lần thử")`),
+  ex('Tìm đoạn chậm trong báo cáo mtr', MID, `
+Mỗi dòng là một chặng và độ trễ trung bình tới chặng đó. Tìm **đoạn làm trễ tăng nhiều nhất**. Code dưới đây so từng dòng với dòng trước, và đổ oan cho nhà mạng ở báo cáo đầu tiên.`,
+    'Gói tới các chặng sau đều đi qua chặng này. Vậy độ trễ thật của nó không thể lớn hơn con số nhỏ nhất từ nó trở đi.', `
+Ở báo cáo đầu, nhà mạng ghi 240 ms mà server phía sau chỉ 31 ms, tức là router đó chuyển gói vẫn nhanh, chỉ trả lời «mtr» chậm. Lấy số nhỏ nhất từ chặng đó trở đi là bỏ được con số ảo. Ở báo cáo thứ hai thì mọi chặng phía sau đều chậm theo, nên lần này đúng là lỗi của nhà mạng.`,
+    python({ title: 'Đề bài', run: 'hôm qua: nhà mạng, thêm 238 ms\nhôm nay: nhà mạng, thêm 178 ms' })`
+def slow_part(report):
+    jumps, before = [], 0
+    for name, ms in report:
+        jumps.append((ms - before, name))
+        before = ms
+    return max(jumps)
+
+reports = {
+    "hôm qua": [("router nhà", 2), ("nhà mạng", 240),
+                ("quốc tế", 9), ("server", 31)],
+    "hôm nay": [("router nhà", 2), ("nhà mạng", 180),
+                ("quốc tế", 184), ("server", 205)]}
+for day, report in reports.items():
+    ms, name = slow_part(report)
+    print(f"{day}: {name}, thêm {ms} ms")`,
+    python({ title: 'Lời giải', run: 'hôm qua: server, thêm 22 ms\nhôm nay: nhà mạng, thêm 178 ms' })`
+def slow_part(report):
+    jumps, before = [], 0
+    for i, (name, _) in enumerate(report):
+        real = min(ms for _, ms in report[i:])
+        jumps.append((real - before, name))
+        before = real
+    return max(jumps)
+
+reports = {
+    "hôm qua": [("router nhà", 2), ("nhà mạng", 240),
+                ("quốc tế", 9), ("server", 31)],
+    "hôm nay": [("router nhà", 2), ("nhà mạng", 180),
+                ("quốc tế", 184), ("server", 205)]}
+for day, report in reports.items():
+    ms, name = slow_part(report)
+    print(f"{day}: {name}, thêm {ms} ms")`)],
 'trieu-chung': [
   ex('Tìm MTU bằng cách chia đôi', MID, `
 «fits(size)» cho biết gói «size» byte (tính cả header) có đi lọt không. Tìm MTU của đường truyền, rồi in ra con số phải ghi sau «ping -s».`,

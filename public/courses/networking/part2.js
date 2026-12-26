@@ -23,7 +23,7 @@ Dây đồng còn chở được cả điện cho thiết bị ở đầu kia, g
         c6a: { r: 'Cat6a', d: 'Cáp này giữ được 10 Gbps đủ 100 m. Nếu đoạn dây ngắn thì Cat6 cũng đạt.' },
         c5e: { r: 'Cat5e hoặc Cat6', d: 'Cáp này đủ cho 1 Gbps. Nếu đi dây mới trong tường thì bạn nên chọn Cat6 trở lên, vì công kéo dây đắt hơn dây.' } } }] },
     { t: 'Địa chỉ MAC dùng để làm gì', s: 'Địa chỉ MAC', g: 'k', d: [`
-Mỗi card mạng có một **địa chỉ MAC** dài 48 bit, viết thành sáu cặp hex như «3c:22:fb:12:34:56». Trong một mạng cục bộ, frame được giao theo địa chỉ này.
+Mỗi card mạng có một **địa chỉ MAC** dài 48 bit, viết thành sáu cặp hex như «3c:22:fb:12:34:56». Trong một mạng cục bộ, hay gọi tắt là **LAN**, frame được giao theo địa chỉ này.
 
 - Ba byte đầu thường cho biết **hãng sản xuất**.
 - «ff:ff:ff:ff:ff:ff» là địa chỉ **broadcast**, gửi cho mọi máy trong mạng cục bộ.
@@ -84,7 +84,7 @@ Bạn cắm bốn máy vào một switch mới tinh thì chúng nói chuyện đ
 - **Chuyển tiếp**: nếu MAC **đích** đã có trong bảng thì chỉ gửi ra đúng cổng đó.
 - **Flood**: nếu chưa biết MAC đích, hoặc đó là broadcast, thì gửi ra mọi cổng trừ cổng vừa nhận.
 
-Mục nào lâu không dùng sẽ bị quên, thường là sau **300 giây**. Nhờ vậy bạn rút dây cắm sang cổng khác thì máy vẫn chạy.
+Bạn rút dây cắm sang cổng khác thì máy vẫn chạy, vì ngay frame đầu tiên nó gửi đi đã cho switch biết cổng mới. Còn máy nào im lặng quá lâu, thường là **300 giây**, thì bị xoá khỏi bảng.
 
 Bạn thử gửi từ A tới B, rồi từ B tới A, và xem lần thứ hai khác gì lần đầu.`],
       v: ['learn', { title: 'Cho switch học' }] },
@@ -260,7 +260,7 @@ Sau đó bạn đặt IP cho hai máy VLAN 10 là 192.168.10.11 và .12, gateway
 
 Đây là cú pháp Cisco IOS nên không chạy thử tự động được, khoá học chỉ đối chiếu với tài liệu của Cisco.`, from(links('https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html', 'Cisco: Configure InterVLAN Routing with the Use of an External Router'))] },
     { t: 'Nối hai dây mà không bị vòng lặp', s: 'Vòng lặp, STP', g: 'v', d: [`
-Bạn nối hai switch bằng **hai dây** cho chắc ăn, thế mà cả mạng lại sập. Lý do là switch flood broadcast ra dây thứ hai, switch kia lại flood ngược trở về, và cứ thế mãi. Frame Ethernet **không có bộ đếm** để tự mất đi như gói IP. Hiện tượng này gọi là **broadcast storm**.
+Bạn nối hai switch bằng **hai dây** cho chắc ăn, thế mà cả mạng lại sập. Lý do là switch flood broadcast ra dây thứ hai, switch kia lại flood ngược trở về, và cứ thế mãi. Frame Ethernet **không có bộ đếm** để tự mất đi như gói IP. Hiện tượng này gọi là **broadcast storm**. Ba switch nối thành vòng như trong hình cũng bị y như vậy.
 
 Có hai cách để dùng hai dây mà không bị vòng:
 
@@ -268,7 +268,7 @@ Có hai cách để dùng hai dây mà không bị vòng:
 - **LACP** gộp vài dây thành một đường logic, nên bạn dùng được cả hai dây cùng lúc.
 
 Loại switch quản lý được thường bật sẵn STP. Còn switch rẻ tiền ở nhà hay không có, nên chỉ cần cắm nhầm hai đầu một sợi dây vào cùng một switch là mạng đứng.`, from(links('https://standards.ieee.org/ieee-get-program/', 'IEEE 802.1Q'))],
-      v: ['net', { title: 'Hai dây giữa hai switch', nodes: { a: [-206, 74, 'pc', 'Máy A'], s: [-90, -56, 'switch', 'Switch 1'], t: [90, -56, 'switch', 'Switch 2'], u: [0, 92, 'switch', 'Switch 3'] }, links: ['a-s', 's-t', 's-u', 'u-t'], modes: [
+      v: ['net', { title: 'Ba switch nối thành vòng', nodes: { a: [-206, 74, 'pc', 'Máy A'], s: [-90, -56, 'switch', 'Switch 1'], t: [90, -56, 'switch', 'Switch 2'], u: [0, 92, 'switch', 'Switch 3'] }, links: ['a-s', 's-t', 's-u', 'u-t'], modes: [
         { name: 'Không có STP', frames: [
           { p: [['a>s', '1 broadcast', 'ask']], hot: 'a', run: ['a-s'], n: 'Máy A gửi **một** frame broadcast.' },
           { p: [['s>t', 'bản sao', 'ask'], ['s>u', 'bản sao', 'ask']], hot: 's', run: ['s-t', 's-u'], n: 'Switch 1 flood ra hai đường.' },
@@ -280,7 +280,7 @@ Loại switch quản lý được thường bật sẵn STP. Còn switch rẻ ti
   quiz: [
     { q: 'Hai máy khác VLAN cắm chung switch. Muốn nói chuyện thì cần gì?', a: ['Không cần gì', 'Router hoặc switch tầng 3', 'Đổi địa chỉ MAC'], c: 1, w: 'Khác VLAN tức là khác mạng, nên phải có thiết bị định tuyến.' },
     { q: 'Thẻ 802.1Q xuất hiện ở đâu?', a: ['Trên dây nối máy tính với switch', 'Trên cổng trunk', 'Trong header IP'], c: 1, w: 'Cổng access gỡ thẻ ra trước khi giao frame cho máy.' },
-    { q: 'Vì sao vòng lặp ở tầng 2 nguy hiểm hơn ở tầng 3?', a: ['Vì tầng 2 nhanh hơn', 'Vì frame không có bộ đếm để tự bị bỏ', 'Vì switch không có điện dự phòng'], c: 1, w: 'Gói IP có TTL nên đi vòng mãi cũng về 0 rồi bị bỏ, còn frame thì không.' },
+    { q: 'Vì sao vòng lặp ở tầng 2 nguy hiểm hơn ở tầng 3?', a: ['Vì tầng 2 nhanh hơn', 'Vì frame không có bộ đếm để tự bị bỏ', 'Vì switch không có điện dự phòng'], c: 1, w: 'Gói IP mang theo một bộ đếm tên là TTL (chương 12), đi vòng mãi thì nó về 0 và gói bị bỏ. Frame không có bộ đếm nào như vậy.' },
     { q: 'Bạn muốn dùng cả hai dây cùng lúc giữa hai switch thì làm thế nào?', a: ['Tắt STP', 'Gộp bằng LACP', 'Không thể'], c: 1, w: 'LACP làm hai dây trông như một nên không tạo ra vòng.' },
     { q: 'Máy in mới cắm vào switch, đèn sáng, IP đặt đúng dải của nhân viên, mà không máy nào của nhân viên in được. Bạn kiểm tra gì trước?', a: ['Thay dây mạng', 'Cổng của máy in đang thuộc VLAN nào', 'Cấu hình DNS'], c: 1, w: 'Cắm chung switch không có nghĩa là chung mạng. Khi cổng nằm sai VLAN, ngay cả câu hỏi ARP cũng không tới được máy in.' }]
 },

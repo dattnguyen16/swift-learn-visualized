@@ -36,7 +36,7 @@ Khi chia mạng, câu hỏi hay gặp nhất là có từng này máy thì chọ
         ['/28', '255.255.255.240', '14', '16'],
         ['/29', '255.255.255.248', '6', '8'],
         ['/30', '255.255.255.252', '2', '4']]), `
-Nhìn vào bảng, bạn sẽ thấy bước nhảy cộng với số cuối của mask luôn bằng **256**. Chương sau sẽ dùng mẹo này.
+**Bước nhảy** là khoảng cách giữa hai mạng liền nhau, chẳng hạn các mạng /26 bắt đầu ở 0, 64, 128 và 192. Nhìn vào bảng, bạn sẽ thấy nó cộng với số cuối của mask luôn bằng **256**. Chương sau sẽ dùng mẹo này.
 
 Còn hai prefix nữa là trường hợp riêng. «/31» dành cho đường nối thẳng hai router, nó không cần địa chỉ mạng và broadcast nên dùng được cả hai địa chỉ. «/32» là **đúng một máy**, và bạn sẽ gặp nó trong luật firewall lẫn bảng định tuyến.`, from(rfcs(3021, '/31 cho đường nối thẳng'))] },
     { t: 'Địa chỉ riêng và địa chỉ đặc biệt', s: 'Địa chỉ đặc biệt', g: 't', d: [`
@@ -178,7 +178,7 @@ Khi gặp một dòng «* * *», bạn đừng vội nghĩ là hỏng, thường
         { p: [['t>r', 'hết hạn', 'bad']], hot: 't', run: ['a-r', 'r-t'], n: 'Tới router 2 thì hết TTL, và router 2 tự lộ địa chỉ của mình.', o: '1  192.168.1.1   2 ms\n2  198.51.100.1  9 ms' },
         { p: [['b', 'TTL 3', 'eth']], hot: 'b', run: ['a-r', 'r-t', 't-b'], n: 'Gói thứ ba tới nơi và server trả lời. Vậy là bạn có đủ cả đường đi.', o: '1  192.168.1.1   2 ms\n2  198.51.100.1  9 ms\n3  203.0.113.10  14 ms' }] }] },
     { t: 'Khi gói lớn hơn MTU', s: 'MTU', g: 'v', d: [`
-**MTU** là cỡ gói lớn nhất mà một đoạn đường chở được. Với Ethernet là **1.500** byte. Đường có VPN hoặc cáp quang kiểu **PPPoE** thì nhỏ hơn, vì mất chỗ cho lớp bọc thêm.
+**MTU** là cỡ gói lớn nhất mà một đoạn đường chở được. Với Ethernet là **1.500** byte. Đường có VPN (chương 32) hoặc cáp quang kiểu **PPPoE** thì nhỏ hơn, vì mất chỗ cho lớp bọc thêm.
 
 Khi gói lớn hơn MTU của chặng kế tiếp, router xử lý tuỳ theo cờ DF trên gói:
 
@@ -247,7 +247,7 @@ Mỗi địa chỉ chỉ được **cho thuê** trong một thời hạn, để 
 Vì vậy khi bật lại Wi-Fi, bạn hay chỉ thấy hai gói **Request** và **Ack**. Máy còn nhớ địa chỉ cũ nên xin lại luôn, bỏ qua hai bước đầu. Muốn tự xem, bạn lọc «dhcp» trong Wireshark, tắt Wi-Fi rồi bật lại.
 
 Những máy cần địa chỉ cố định, như máy in, thì bạn đặt **giữ chỗ** trong router để địa chỉ MAC này luôn nhận đúng một IP.`, from(rfcs(2131, 'DHCP'))],
-      v: ['timeline', { title: 'Thuê địa chỉ 24 giờ', unit: 'giờ', keys: { run: 'Đang dùng', other: 'Gia hạn', block: 'Mất địa chỉ', wait: 'Thử lại' }, modes: [
+      v: ['timeline', { title: 'Thuê địa chỉ 24 giờ', unit: 'giờ', tick: 6, keys: { run: 'Đang dùng', other: 'Gia hạn', block: 'Mất địa chỉ', wait: 'Thử lại' }, modes: [
         { name: 'Bình thường', lanes: [{ n: 'Điện thoại', segs: [[0, 12, 'đang dùng', 'run'], [12, 1.2, '', 'other'], [13.2, 12, 'dùng tiếp', 'run'], [25.2, 1.2, '', 'other']] }, { n: 'DHCP server', segs: [[12, 1.2, '', 'other'], [25.2, 1.2, '', 'other']] }], note: 'Cứ hết nửa hạn thì máy gia hạn một lần. Người dùng không thấy gì, địa chỉ cũng không đổi.' },
         { name: 'Server hỏng', lanes: [{ n: 'Điện thoại', segs: [[0, 12, 'đang dùng', 'run'], [12, 12, 'xin mãi không ai trả lời', 'wait'], [24, 6, 'mất IP', 'block']] }, { n: 'DHCP server', segs: [[0, 10, '', 'run']] }], note: 'Máy vẫn dùng được địa chỉ cũ cho tới hết hạn. Vì vậy DHCP hỏng từ sáng mà tới **chiều mọi người mới kêu**.' }] }] },
     { t: 'Khi không xin được địa chỉ', s: 'Không xin được', g: 'v', d: [`
@@ -280,7 +280,7 @@ Khi nhiều máy cùng ra, router phải biết gói trả lời là của ai. V
 ~ Cả công ty dùng chung một địa chỉ nhận thư. Lễ tân ghi vào sổ: thư trả lời số 40001 là của Lan, số 40002 là của Minh.
 
 Bảng này có hạn, nên dòng nào im lặng một lúc thì bị router xoá, và kết nối đứt mà hai đầu không biết. Đó là lý do các app chat hay gửi đều đặn một gói nhỏ để giữ chỗ.`],
-      v: ['net', { title: 'Hai máy cùng mở một trang web', nodes: { a: [-206, -76, 'pc', '192.168.1.10'], b: [-206, 86, 'phone', '192.168.1.11'], r: [-16, 6, 'router', 'Router'], w: [196, -40, 'server', '198.51.100.7'] }, links: ['a-r', 'b-r', 'r-w'], frames: [
+      v: ['net', { title: 'Hai máy cùng mở một trang web', nodes: { a: [-206, -76, 'pc', '192.168.1.10'], b: [-206, 86, 'phone', '192.168.1.11'], r: [-16, 6, 'router', 'Router'], w: [196, -40, 'server', '198.51.100.7', '', 1] }, links: ['a-r', 'b-r', 'r-w'], frames: [
         { p: [['a>r', 'từ .10:51000', 'ip']], hot: 'a', run: ['a-r'], n: 'Máy .10 mở trang web, cổng nguồn là 51000.', kv: [['Bảng NAT', 'trống']] },
         { p: [['r>w', 'từ 203.0.113.5:40001', 'eth']], hot: 'r', run: ['r-w'], tag: { r: '203.0.113.5' }, n: 'Router thay nguồn thành địa chỉ công cộng của mình, cổng 40001, và ghi lại.', kv: [['203.0.113.5:40001', '192.168.1.10:51000', 1]] },
         { p: [['b>r', 'từ .11:51000', 'ip']], hot: 'b', run: ['b-r'], n: 'Máy .11 cũng mở trang đó và tình cờ dùng **cùng cổng 51000**. Không sao cả.', kv: [['203.0.113.5:40001', '192.168.1.10:51000']] },
@@ -292,7 +292,7 @@ Giả sử có gói từ Internet tới cổng 40009 mà trong bảng không có
 
 Muốn chạy server ở nhà, bạn mở **port forwarding**, tức là ghi sẵn một dòng vào bảng, như “cổng 443 luôn giao cho 192.168.1.10”.
 
-Nhiều nhà mạng cũng hết địa chỉ nên đặt thêm **một lớp NAT nữa** ở phía họ, gọi là **CGNAT**. Khi đó bạn có mở cổng ở router nhà cũng vô ích. Để nhận ra, bạn so địa chỉ WAN trong trang quản trị router với địa chỉ mà các trang “IP của tôi” hiện ra, nếu khác nhau thì bạn đang nằm sau CGNAT.
+Nhiều nhà mạng cũng hết địa chỉ nên đặt thêm **một lớp NAT nữa** ở phía họ, gọi là **CGNAT**. Khi đó bạn có mở cổng ở router nhà cũng vô ích. Để nhận ra, bạn so địa chỉ **WAN**, tức là địa chỉ ở phía Internet, trong trang quản trị router với địa chỉ mà các trang “IP của tôi” hiện ra, nếu khác nhau thì bạn đang nằm sau CGNAT.
 
 ! NAT chặn được người lạ chỉ là tác dụng phụ, nó **không phải firewall**. Máy trong nhà muốn gọi đi đâu cũng được, và nhiều router còn cho phần mềm trong nhà tự xin mở cổng qua **UPnP** mà không hỏi bạn. Muốn chặn thật thì phải có luật firewall như ở chương 31.
 
@@ -552,7 +552,7 @@ Thiết bị Cisco còn có **HSRP**, giao thức riêng của hãng làm cùng 
       v: ['net', { title: 'Khi router đang giữ .1 mất điện', size: [100, 78], nodes: { a: [-226, -66, 'pc', 'Máy A'], b: [-226, 84, 'pc', 'Máy B'], s: [-84, 8, 'switch', 'Switch'], r: [70, -86, 'router', 'R1: .2', '', 1], t: [70, 100, 'router', 'R2: .3'], w: [226, 8, 'cloud', 'Internet'] }, links: ['a-s', 'b-s', 's-r', 's-t', 'r-w', 't-w'], frames: [
         { p: [['s>r', 'tới .1', 'ip']], run: ['a-s', 's-r', 'r-w'], hot: 'r', tag: { r: ['giữ .1', 'fin'], t: ['dự phòng', 'idle'] }, n: 'R1 đang giữ địa chỉ .1 nên mọi gói ra Internet đi qua nó. R2 chỉ lắng nghe gói báo của R1.' },
         { p: [['a>s', 'tới .1', 'bad']], dim: 'r', tag: { r: ['mất điện', 'bad'], t: ['chờ gói báo', 'amber'] }, n: 'R1 mất điện. Máy tính không biết gì nên vẫn gửi tới .1, và các gói trong vài giây này bị mất.' },
-        { p: [['t>s', '.1 ở cổng này', 'ask']], run: ['s-t'], dim: 'r', hot: 't', tag: { r: ['mất điện', 'bad'], t: ['giữ .1', 'fin'] }, n: 'Quá ba giây không nghe thấy gì, R2 nhận lấy địa chỉ .1 và báo cho switch.' },
+        { p: [['t>s', '.1 ở cổng này', 'ask', 'dưới']], run: ['s-t'], dim: 'r', hot: 't', tag: { r: ['mất điện', 'bad'], t: ['giữ .1', 'fin'] }, n: 'Quá ba giây không nghe thấy gì, R2 nhận lấy địa chỉ .1 và báo cho switch.' },
         { p: [['s>t', 'tới .1', 'ip']], run: ['a-s', 'b-s', 's-t', 't-w'], dim: 'r', hot: 't', tag: { r: ['mất điện', 'bad'], t: ['giữ .1', 'fin'] }, n: 'Gói đi qua R2. Không máy nào phải đổi cài đặt, người dùng chỉ thấy mạng khựng lại một chút.' }] }] }],
   quiz: [
     { q: 'Gói tới 10.1.2.9 khớp cả ba dòng /8, /16 và /24. Router đi theo dòng nào?', a: ['/8', '/16', '/24'], c: 2, w: 'Prefix dài nhất là chỉ dẫn cụ thể nhất.' },
@@ -700,7 +700,7 @@ Lời báo của BGP kèm theo **AS_PATH**, danh sách các AS phải đi qua đ
 
 BGP chạy trên **TCP cổng 179**. Hai bên giữ kết nối suốt và chỉ báo cho nhau khi có thay đổi.`],
       v: ['net', { title: 'Lời báo lan ra', nodes: { a: [-206, 40, 'shop', 'AS 65001'], b: [-60, -76, 'router', 'AS 65010'], c: [-10, 98, 'router', 'AS 65020'], d: [186, 0, 'router', 'AS 65030'] }, links: ['a-b', 'a-c', 'b-d', 'c-d', 'b-c'], frames: [
-        { p: [['a>b', '203.0.113.0/24', 'ask'], ['a>c', '203.0.113.0/24', 'ask']], hot: 'a', run: ['a-b', 'a-c'], n: 'Tiệm báo cho hai nhà mạng: “tôi là chủ của 203.0.113.0/24”.', kv: [['AS_PATH', '65001', 1]] },
+        { p: [['a>b', '203.0.113.0/24', 'ask'], ['a>c', '', 'ask']], hot: 'a', run: ['a-b', 'a-c'], n: 'Tiệm báo cho hai nhà mạng: “tôi là chủ của 203.0.113.0/24”.', kv: [['AS_PATH', '65001', 1]] },
         { p: [['b>d', 'qua 65010', 'ask'], ['b>c', 'qua 65010', 'ask']], hot: 'b', run: ['b-d', 'b-c'], n: 'AS 65010 báo tiếp và thêm số của mình vào đầu.', kv: [['AS_PATH', '65010 65001', 1]] },
         { p: [['c>b', 'qua 65020 65010', 'bad']], hot: 'b', run: ['b-c'], n: 'Nếu 65020 báo ngược lại, 65010 thấy **số của mình** trong danh sách nên bỏ. Nhờ vậy không có vòng lặp.', kv: [['AS_PATH', '65020 65010 65001'], ['65010', 'bỏ', 1]] },
         { hot: 'd', run: ['a-b', 'b-d'], n: 'AS 65030 biết hai đường dài bằng nhau, một qua 65010 và một qua 65020. Chọn đường nào là tuỳ **chính sách** của nó.', kv: [['Đường 1', '65010 65001'], ['Đường 2', '65020 65001']] }] }] },

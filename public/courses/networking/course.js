@@ -24,7 +24,7 @@ Bài cấu hình Cisco: gõ trong Packet Tracer. Phần này không chạy thử
     'dns': [[1], [2], [3], [4], [6], [7]], 'http': [[1], [2], [3], [4], [6], [7], [8]],
     'firewall': [[1], [2], [3], [5], [6]], 'load-balancer': [[1], [2], [3], [5], [6], [7]], 'container': [[1], [2], [4], [5], [6]],
   }],
-  size: { chapters: 41, steps: 191, sims: 166, ex: 84, learn: 231 },
+  size: { chapters: 41, steps: 192, sims: 167, ex: 85, learn: 232 },
   // hình bìa tự vẽ đủ thiết bị, vì trang chủ không nạp viz.js của khoá
   cover: () => { const R = [0, 4], A = [-196, -74], B = [0, -146], D = [198, -74], E = [-150, 104], F = [152, 104];
     const pc = box(-15, -8, 0, 30, 16, 4, C.steel) + at(0, 0, 4, box(-26, -3, 0, 52, 6, 38, C.dark) + on('L', 0, 3, 0, `<rect x="-22" y="-34" width="44" height="30" rx="2" fill="${lite(C.lav, .35)}"/><path d="M-15-25h22M-15-18h30M-15-11h15" stroke="${OL}" stroke-width="2" stroke-linecap="round" opacity=".55"/>`));

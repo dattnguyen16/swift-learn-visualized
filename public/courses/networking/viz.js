@@ -17,13 +17,13 @@ const DEV = {
   none: () => ''
 };
 const TONE = { ip: C.coral, eth: C.sage, ask: C.amber, ans: C.lav, bad: C.red, data: C.peach, safe: '#7fae8b', plain: C.cream };
-// gói hàng đi trên dây, nhãn nổi phía trên
-const parcel = (s, c = 'data') => box(-10, -10, 0, 20, 20, 13, TONE[c] || c) + `<g transform="translate(0 -38)">${pill(s, { c: c === 'bad' ? 'bad' : undefined, k: .82 })}</g>`;
+// gói hàng đi trên dây, nhãn (nếu có) nổi phía trên, hoặc nằm dưới khi low
+const parcel = (s, c = 'data', low) => box(-10, -10, 0, 20, 20, 13, TONE[c] || c) + (s ? `<g transform="translate(0 ${low ? 25 : -38})">${pill(s, { c: c === 'bad' ? 'bad' : undefined, k: .82 })}</g>` : '');
 LOOK.lane = n => zoom(.62, /server|Server|CDN/.test(n) ? DEV.server() : /router|Router/.test(n) ? DEV.router() : /DNS|Resolver/.test(n) ? DEV.db() : DEV.pc());
 LOOK.goal = () => DEV.server(C.sage);
 
 /* Sơ đồ mạng. nodes: { mã: [X, Y, thiết bị, nhãn, màu bệ, 1 nếu ghi nhãn ở mặt phải] }, links: ['a-b' hoặc ['a-b', 'nhãn', màu]], size: cỡ bệ.
-   frames: { p: [[chỗ, nhãn, màu]…] gói hàng, chỗ là 'a' hoặc 'a>b' (giữa đường); hot: 'a b' bệ sáng; tag: { a: 'chữ' };
+   frames: { p: [[chỗ, nhãn, màu, 'trên' hoặc 'dưới' nếu muốn tự chọn phía đặt nhãn]…] gói hàng, chỗ là 'a' hoặc 'a>b' (giữa đường); hot: 'a b' bệ sáng; tag: { a: 'chữ' };
              run: ['a-b'] dây có tín hiệu; cut: ['a-b'] dây đứt; kv: [[tên, giá trị]…] bảng nhỏ; o: in ra; n: lời }
    modes: [{ name, frames }] nếu có vài tình huống. walls: [[X, Y, w, d, nhãn, màu, dời nhãn dọc cạnh]] nền chung cho vài bệ */
 const NETBOX = '-306 -200 612 400';
@@ -36,8 +36,10 @@ const netDraw = (c, f) => {
   const zones = (c.walls || []).map(([X, Y, zw, zd, s, col, sx = 0]) => `<g transform="translate(${X} ${Y})"><path d="${poly([P(-zw / 2, -zd / 2, -PH), P(zw / 2, -zd / 2, -PH), P(zw / 2, zd / 2, -PH), P(-zw / 2, zd / 2, -PH)], 12)}" fill="${col || C.sage}" fill-opacity=".22" stroke="${col || C.sage}" stroke-width="2" stroke-dasharray="6 5"/>${s ? word('T', sx, zd / 2 - 8, -PH, s, 13.5, { c: 'var(--soft)' }) : ''}</g>`).join('');
   const base = zones + rods + pads(...Object.entries(c.nodes).map(([k, [X, Y, kind, label, col, R]]) => pad(X, Y, w, d, f.name?.[k] || label, (f.dim || '').split(' ').includes(k) ? ghost(DEV[kind](), .3) : DEV[kind](), { hot: hot.includes(k), c: col, R }))) + names +
     Object.entries(f.tag || {}).map(([k, s]) => { const [X, Y] = at_(k), t = [s].flat(); return tag(X, Y - 74, t[0], { c: t[1] || 'act' }); }).join('');
-  const seat = {}, items = (f.p || []).map(([where, s, col], i) => { const [a, b] = where.split('>'), A = at_(a), n = seat[where] = (seat[where] || 0) + 1;
-    const p = b ? [(A[0] + at_(b)[0]) / 2, (A[1] + at_(b)[1]) / 2 + 4] : [A[0] + 4 + (n - 1) * 30, A[1] + 30 - (n - 1) * 12]; return item(i, p, parcel(s, col)); });
+  const seat = {}, items = (f.p || []).map(([where, s, col, side], i) => { const [a, b] = where.split('>'), A = at_(a), n = seat[where] = (seat[where] || 0) + 1;
+    const p = b ? [(A[0] + at_(b)[0]) / 2, (A[1] + at_(b)[1]) / 2 + 4] : [A[0] + 4 + (n - 1) * 30, A[1] + 30 - (n - 1) * 12];
+    // dây dốc lên về bên phải hoặc gần thẳng đứng: phía trên giữa dây là tên của bệ kia, nên treo nhãn xuống dưới
+    const dx = b ? at_(b)[0] - A[0] : 0, dy = b ? at_(b)[1] - A[1] : 0, low = side === undefined ? Math.abs(dy) > 8 && dx * dy < 0 || Math.abs(dy) > 60 && Math.abs(dx) < 60 : side === 'dưới'; return item(i, p, parcel(s, col, low)); });
   return [base, items];
 };
 const kv = rows => rows ? `<div class="kv">${rows.map(([a, b, hot]) => `<span${hot ? ' class="hot"' : ''}><small>${a}</small><b>${inline(String(b))}</b></span>`).join('')}</div>` : '';

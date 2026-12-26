@@ -111,7 +111,7 @@ Mô phỏng dùng chung trong `lib/viz.js`:
 | Tên | Dùng khi | Cấu hình |
 | --- | --- | --- |
 | `trace` | Đi từng dòng code | `title, code, frames: [{ l: [dòng], s: trạng thái, o: in ra, n: lời }]`, cần `SCENES[key] = (s, h) => [nền, vật]` và `SCENES[key].vb` |
-| `timeline` | So sánh theo thời gian | `title, unit, modes: [{ name, note, lanes: [{ n, segs: [[bắt đầu, dài, nhãn, run/wait/block/other]] }] }]` |
+| `timeline` | So sánh theo thời gian | `title, unit, tick: khoảng cách giữa hai số trên trục (nếu muốn tự chọn), modes: [{ name, note, lanes: [{ n, segs: [[bắt đầu, dài, nhãn, run/wait/block/other]] }] }]` |
 | `sorter` | Đoán đúng hay sai | `title, ask, yes, no, items: [{ code hoặc txt, yes, why }]` |
 | `decide` | Chọn cách làm | `title, nodes: { start: { q, y, n }, ...: { r, d } }` |
 

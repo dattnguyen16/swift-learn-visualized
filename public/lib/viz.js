@@ -83,7 +83,7 @@ VIZ.timeline = (el, c) => {
     <div class="bar"><button type="button" class="go">Chạy lại</button><span class="big" aria-live="off"></span></div><p class="note"></p><div class="key">${kinds.map(k => `<span><i class="${k}"></i>${c.keys?.[k] || INFO.keys?.[k] || KEYS[k]}</span>`).join('')}</div>`);
   view.innerHTML = scene('<g></g><g></g>', fit(H, L, Math.max(n, 2) * (D + G) - G, 46));
   const [base, top] = view.firstChild.children, range = $(el, 'input'), go = $(el, '.go');
-  const ticks = Array.from({ length: Math.floor(max) + 1 }, (_, k) => k);
+  const ticks = Array.from({ length: Math.floor(max) + 1 }, (_, k) => k), every_ = c.tick || (max <= 7 ? 1 : max <= 14 ? 2 : max <= 24 ? 4 : 5);
   const paint = () => {
     const m = c.modes[mode], x = t * u, last = m.lanes.length * (D + G) - G;
     top.innerHTML = m.lanes.map((l, i) => l.segs.map(s => block(i, s[0] * u, Math.min(s[0] + s[1], t) * u, t >= s[0] + s[1] ? s[2] : '', s[3], O)).join('')).join('') +
@@ -93,7 +93,7 @@ VIZ.timeline = (el, c) => {
   const halt = () => { stop?.(); stop = null; go.textContent = 'Chạy lại'; };
   const draw = () => {
     const m = c.modes[mode], last = m.lanes.length * (D + G) - G; halt(); t = max; press(el, 'm', mode);
-    base.innerHTML = lanesOf(m.lanes.map(l => l.n), { ...O, marks: ticks.slice(1).filter(k => k < max).map(k => k * u) }) + ticks.filter(k => max <= 7 || k % 2 === 0).map(k => word('T', k * u, last + 20, -8, k, 12, { c: 'var(--soft)' })).join('') + word('T', -14, last + 20, -8, c.unit || 'giây', 12, { a: 'end', c: 'var(--soft)' });
+    base.innerHTML = lanesOf(m.lanes.map(l => l.n), { ...O, marks: ticks.slice(1).filter(k => k < max).map(k => k * u) }) + ticks.filter(k => k % every_ === 0).map(k => word('T', k * u, last + 20, -8, k, 12, { c: 'var(--soft)' })).join('') + word('T', -14, last + 20, -8, c.unit || 'giây', 12, { a: 'end', c: 'var(--soft)' });
     $(el, '.note').innerHTML = inline(m.note); paint();
   };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = +b.dataset.m; draw(); });

@@ -1,6 +1,6 @@
 part('Gỡ lỗi và dự án',
 {
-  id: 'khoanh-vung', name: 'Khoanh vùng sự cố', sum: 'Bảy câu hỏi, từ sợi dây lên tới trang web, để biết mạng hỏng ở đâu.',
+  id: 'khoanh-vung', name: 'Khoanh vùng sự cố', sum: 'Bảy câu hỏi để biết mạng hỏng ở đâu, và cách tìm đoạn đường đang chậm.',
   steps: [
     { t: 'Ba câu cần hỏi trước khi gõ lệnh', s: 'Hỏi trước khi gõ', g: 'm', d: [`
 “Mạng hỏng rồi” chưa phải là thông tin. Chỉ cần hỏi thêm ba câu, bạn thường tiết kiệm được cả buổi:
@@ -61,7 +61,75 @@ print("server của tiệm:", diagnose(*shop))`, `
       v: ['ladder', { title: 'diagnose() đi tới đâu?', cols: [['Hàm', 'pc'], ['DNS', 'db'], ['Server', 'server']], modes: [
         { name: 'Hỏng DNS', rows: [[0, 1, 'khong.invalid?', 'ask', 'Hỏi tên trước.'], [1, 0, 'NXDOMAIN', 'bad', 'Không có tên này. Dừng luôn, chưa hề chạm tới server.']] },
         { name: 'Refused', rows: [[0, 1, 'tên?', 'ask', 'Hỏi tên.'], [1, 0, 'địa chỉ', 'ans', 'Có địa chỉ.'], [0, 2, 'SYN', 'eth', 'Gõ cửa.'], [2, 0, 'RST', 'bad', 'Bị từ chối ngay: máy sống, cổng không ai nghe.']] },
-        { name: 'Hết giờ', rows: [[0, 1, 'tên?', 'ask', 'Hỏi tên.'], [1, 0, 'địa chỉ', 'ans', 'Có địa chỉ.'], [0, -3, 'SYN', 'bad', 'Gõ cửa, im lặng: firewall bỏ gói hoặc không có đường.']] }] }] }],
+        { name: 'Hết giờ', rows: [[0, 1, 'tên?', 'ask', 'Hỏi tên.'], [1, 0, 'địa chỉ', 'ans', 'Có địa chỉ.'], [0, -3, 'SYN', 'bad', 'Gõ cửa, im lặng: firewall bỏ gói hoặc không có đường.']] }] }] },
+    { t: 'Tìm đoạn đường đang làm mạng chậm', s: 'Chậm ở đoạn nào', g: 'm', d: [`
+Bảy câu hỏi ở bước 2 dùng khi mạng hỏng hẳn. Nhiều hôm mạng vẫn chạy, chỉ là chậm, và lúc đó câu nào cũng trả lời “có”. Việc cần làm là tìm xem **đoạn nào** trên đường đang chậm, bằng hai lệnh sau:
+
+- «mtr» là «traceroute» chạy lặp đi lặp lại. Nó cho biết gói đi tới từng chặng thì trễ bao nhiêu và mất bao nhiêu phần trăm.
+- «iperf3» gửi dữ liệu hết sức giữa hai máy của bạn để đo tốc độ thật. Nếu cắm dây được 900 Mbps mà qua Wi-Fi chỉ còn 60 Mbps thì đoạn chậm là Wi-Fi, có gọi nhà mạng cũng vô ích.
+
+Đây là báo cáo của «mtr» sau 100 lượt hỏi, chỉ in phần trăm gói mất và độ trễ trung bình:`, bash({ title: 'Báo cáo mtr', real: 'phụ thuộc đường đi của từng máy', solo: 1 })`
+mtr -rn -c 100 -o LA 203.0.113.10
+#                      Loss%   Avg
+#  1.|-- 192.168.1.1    0.0%   2.1
+#  2.|-- 10.9.0.1      55.0%   6.0
+#  3.|-- 203.0.113.10   0.0%  31.4`, `
+Bạn **nhìn dòng cuối trước**, vì đó mới là server bạn cần tới. Ở đây server không mất gói nào, nên con số 55% ở chặng 2 không phải là lỗi. Router lo chuyển gói trước, còn trả lời «mtr» thì nó chỉ làm cầm chừng.
+
+Đường chỉ thật sự có vấn đề khi trễ hoặc mất gói bắt đầu từ một chặng rồi **kéo dài tới tận dòng cuối**. Đoạn chậm nằm ngay trước chặng đầu tiên bị như vậy.
+
+Lab này dựng một đường ba chặng, trong đó đoạn từ nhà tới nhà mạng chỉ chở được 20 Mbps:`, bash({ title: 'Lab: một đoạn bị nghẽn', solo: 1, run: 'Đường rảnh:\nchặng 1 nhanh\nchặng 2 nhanh\nchặng 3 nhanh\nCó người tải tệp:\nchặng 1 nhanh\nchặng 2 chậm\nchặng 3 chậm\niperf3: khoảng 20 Mbps' })`
+noi() {  # nối hai máy bằng một sợi dây ảo
+  sudo ip link add $2 netns $1 type veth \
+    peer name $5 netns $4
+  sudo ip -n $1 addr add $3 dev $2
+  sudo ip -n $4 addr add $6 dev $5
+  sudo ip -n $1 link set $2 up
+  sudo ip -n $4 link set $5 up
+}
+for n in may nha isp web; do sudo ip netns add $n; done
+noi may m0 192.168.1.10/24 nha n0 192.168.1.1/24
+noi nha n1 10.9.0.2/24 isp i0 10.9.0.1/24
+noi isp i1 203.0.113.1/24 web w0 203.0.113.10/24
+sudo ip -n may route add default via 192.168.1.1
+sudo ip -n nha route add default via 10.9.0.1
+sudo ip -n isp route add 192.168.1.0/24 via 10.9.0.2
+sudo ip -n web route add default via 203.0.113.1
+for r in nha isp; do
+  sudo ip netns exec $r sysctl -qw net.ipv4.ip_forward=1
+done
+# đoạn từ nhà tới nhà mạng chỉ chở được 20 Mbps
+sudo ip netns exec nha tc qdisc add dev n1 root \
+  tbf rate 20mbit burst 32kbit latency 300ms
+
+xem() {
+  sudo ip netns exec may \
+    mtr -rn -c 5 -i 0.3 -G 1 203.0.113.10 |
+  awk '/--/ { print "chặng", $1 + 0,
+              ($6 > 50 ? "chậm" : "nhanh") }'
+}
+echo "Đường rảnh:"; xem
+sudo ip netns exec web iperf3 -s -1 -D
+sudo ip netns exec may \
+  iperf3 -c 203.0.113.10 -t 5 -P 8 > tai.txt &
+sleep 2
+echo "Có người tải tệp:"; xem
+wait
+awk '/SUM.*receiver/ { print "iperf3: khoảng",
+     int($6 / 10 + 0.5) * 10, "Mbps" }' tai.txt
+for n in may nha isp web; do sudo ip netns del $n; done
+rm tai.txt`, `
+Trễ vọt lên từ chặng 2 và giữ tới cuối, đúng với đoạn dây mà lab đã bóp lại.
+
+! Phải đo **đúng lúc đang chậm**. Báo cáo chạy lúc mạng bình thường thì đẹp, nhưng không giúp được gì. Khi gửi cho nhà mạng, bạn kèm một báo cáo lúc chậm và một báo cáo lúc nhanh để họ so.
+
+Các con số này gồm cả **lượt về**, mà đường về có khi khác hẳn đường đi. Vì vậy nếu đầu kia cũng là máy của bạn, hãy chạy «mtr» theo cả hai chiều.
+
+Trên macOS, bạn cài bằng «brew install mtr» và chạy kèm «sudo». Windows thì có sẵn «pathping», làm việc gần giống như vậy.`, from(links('https://github.com/traviscross/mtr', 'mtr', 'https://software.es.net/iperf/', 'iperf3', 'https://blog.apnic.net/2022/03/28/how-to-properly-interpret-a-traceroute-or-mtr', 'APNIC: đọc báo cáo mtr thế nào cho đúng'))],
+      v: ['net', { title: 'Trễ tăng từ chặng nào?', nodes: { a: [-218, -104, 'pc', 'Laptop'], r: [-74, -36, 'router', 'Router nhà'], i: [70, 32, 'router', 'Nhà mạng'], w: [214, 100, 'server', 'Server'] }, links: ['a-r', 'r-i', 'i-w'], modes: [
+        { name: 'Không có lỗi', frames: [{ hot: 'w', run: ['a-r', 'r-i', 'i-w'], tag: { r: ['1: 2 ms', 'fin'], i: ['2: 6 ms, mất 55%', 'amber'], w: ['3: 31 ms', 'fin'] }, n: 'Server ở dòng cuối nhận đủ gói và trễ bình thường, nên đường này không có lỗi. Chặng 2 chỉ trả lời cầm chừng nên mới bị ghi là mất 55%.', kv: [['Đoạn chậm', 'không có']] }] },
+        { name: 'Nhà mạng nghẽn', frames: [{ p: [['r>i', '', 'bad']], hot: 'i w', run: ['a-r', 'r-i', 'i-w'], tag: { r: ['1: 2 ms', 'fin'], i: ['2: 180 ms', 'bad'], w: ['3: 205 ms', 'bad'] }, n: 'Trễ nhảy từ 2 lên 180 ms ở chặng 2 rồi giữ tới cuối. Đoạn chậm là đường **từ router nhà tới nhà mạng**.', kv: [['Đoạn chậm', 'router nhà → nhà mạng', 1]] }] },
+        { name: 'Wi-Fi yếu', frames: [{ p: [['a>r', '', 'bad']], hot: 'r i w', run: ['a-r', 'r-i', 'i-w'], tag: { r: ['1: 95 ms, mất 8%', 'bad'], i: ['2: 99 ms, mất 8%', 'bad'], w: ['3: 125 ms, mất 8%', 'bad'] }, n: 'Ngay chặng đầu đã chậm và mất gói, các chặng sau chỉ gánh theo. Đoạn chậm là **Wi-Fi**, bạn cắm dây rồi đo lại cho chắc.', kv: [['Đoạn chậm', 'laptop → router nhà', 1]] }] }] }] }],
   quiz: [
     { q: 'Mọi máy trong tiệm đều mất mạng. Bạn xem gì trước?', a: ['Trình duyệt của một máy', 'Phần dùng chung: router, DNS, nhà mạng', 'Cáp của một máy'], c: 1, w: 'Khi mọi máy cùng lỗi thì nguyên nhân nằm ở phần dùng chung.' },
     { q: '«dig» ra địa chỉ, «nc» tới cổng 443 bị refused. Tầng nào hỏng?', a: ['Wi-Fi', 'DNS', 'Ứng dụng trên server'], c: 2, w: 'Mạng và DNS đều chạy, chỉ là không có ai nghe ở cổng đó.' },
@@ -96,7 +164,7 @@ Mỗi dòng dưới đây chỉ là một **nghi ngờ** hợp lý, còn cột c
         ['Trang nhỏ được, trang lớn treo', 'MTU', '<code>ping -M do -s 1472</code>'],
         ['Lỗi chứng chỉ', 'Hết hạn, sai tên, thiếu CA giữa, đồng hồ sai', '<code>openssl s_client</code>'],
         ['502, 504', 'Server phía sau hỏng hoặc chậm', 'Nhật ký của ứng dụng'],
-        ['Chậm theo giờ', 'Nghẽn, hoặc Wi-Fi nhiễu', '<code>mtr</code>, <code>iperf3</code>, thử cắm dây'],
+        ['Chậm theo giờ', 'Nghẽn, hoặc Wi-Fi nhiễu', '<code>mtr</code>, <code>iperf3</code>, thử cắm dây (chương 38)'],
         ['Để yên một lúc thì đứt', 'NAT hoặc firewall quên kết nối đang rảnh', 'Bật keepalive (chương 20)'],
         ['Postman gọi được, trình duyệt báo lỗi CORS', 'Server thiếu header cho phép', 'Tab Network, câu hỏi OPTIONS (chương 25)'],
         ['Chạy bằng Wi-Fi, hỏng bằng 4G', 'Mạng chỉ có IPv6, app ghi cứng IPv4', 'Gọi bằng tên miền (chương 36)']]), `
@@ -365,7 +433,7 @@ Tiệm bánh đã lớn thành công ty, trụ sở có **100 máy**, chi nhánh
 - Khách ping máy nhân viên thì **không** được.
 - Rút đường nối chính, vài giây sau vẫn thông.
 - Có một trang sơ đồ và bảng địa chỉ đủ để người khác dựng lại.`],
-      v: ['net', { title: 'Rút đường chính thì sao?', nodes: { a: [-216, 56, 'switch', 'Trụ sở'], r: [-90, -20, 'router', 'R1'], s: [96, -20, 'router', 'R2'], b: [216, 56, 'switch', 'Chi nhánh'], c: [0, -130, 'router', 'R3'], d: [0, 100, 'cloud', 'Internet'] }, links: ['a-r', 's-b', ['r-s', 'chính'], ['r-c', 'dự phòng'], 'c-s', 'r-d', 's-d'], modes: [
+      v: ['net', { title: 'Rút đường chính thì sao?', nodes: { a: [-216, 56, 'switch', 'Trụ sở'], r: [-90, -20, 'router', 'R1'], s: [96, -20, 'router', 'R2', '', 1], b: [216, 56, 'switch', 'Chi nhánh'], c: [0, -130, 'router', 'R3'], d: [0, 100, 'cloud', 'Internet'] }, links: ['a-r', 's-b', ['r-s', 'chính'], ['r-c', 'dự phòng'], 'c-s', 'r-d', 's-d'], modes: [
         { name: 'Bình thường', frames: [{ run: ['a-r', 'r-s', 's-b'], n: 'OSPF chọn đường nối chính.' }] },
         { name: 'Đứt đường chính', frames: [{ run: ['a-r', 'r-c', 'c-s', 's-b'], cut: ['r-s'], n: 'OSPF báo tin, tính lại, rồi chuyển sang đường qua R3 mà không ai phải gõ lệnh.' }] }] }] },
     { t: 'Dự án 4: hệ thống ba lớp trên cloud', s: 'Ba lớp trên cloud', g: 'm', d: [`
@@ -406,6 +474,7 @@ Bạn dựng đúng sơ đồ ở chương 33, **toàn bộ bằng Terraform**, 
         ['Cổng đang mở', '<code>ss -tulpn</code>', '<code>lsof -nP -iTCP -sTCP:LISTEN</code>', '<code>netstat -ano</code>'],
         ['Hỏi DNS', '<code>dig tên</code>', '<code>dig tên</code>', '<code>nslookup tên</code>'],
         ['Đường đi', '<code>traceroute</code>, <code>mtr</code>', '<code>traceroute</code>', '<code>tracert</code>'],
+        ['Đo tốc độ giữa hai máy', '<code>iperf3 -s</code> và <code>iperf3 -c máy</code>', 'như Linux', 'như Linux'],
         ['Thử một cổng', '<code>nc -vz máy cổng</code>', '<code>nc -vz máy cổng</code>', '<code>Test-NetConnection máy -Port cổng</code>'],
         ['Xem chứng chỉ', '<code>openssl s_client -connect máy:443</code>', 'như Linux', 'dùng trình duyệt'],
         ['Bắt gói', '<code>tcpdump</code>', '<code>tcpdump</code>', 'Wireshark']])] },
