@@ -3,7 +3,7 @@ course({
   id: 'swift',        // trùng tên thư mục, cũng là tiền tố khi lưu tiến độ nên đừng đổi
   title: 'Swift',
   group: 'iOS Development',        // nhóm trên trang chủ, viết giống hệt nhau thì vào chung một nhóm
-  sum: 'Từ let và var tới protocol, generics và ARC: viết được Swift và hiểu vì sao nó được thiết kế như vậy.',
+  sum: 'Từ biến, hàm và struct tới protocol, generics, ARC và cách viết test. Học xong, bạn đọc được code Swift của người khác và tự viết được phần lõi của một app.',
   need: 'Biến, điều kiện, vòng lặp và hàm ở một ngôn ngữ bất kỳ',
   lang: 'swift',
   bad: 'Cố ý sai',
@@ -15,9 +15,18 @@ course({
 
 - «swiftc -swift-version 6 bai.swift -o bai && ./bai»
 
+Bài nào có «import Testing» là tệp test. Bạn dán nó vào thư mục «Tests» của một package (<a href="#package-1">cách tạo ở chương 32</a>) rồi gõ «swift test».
+
 Một số đề bài cố ý chưa biên dịch được, vì còn thiếu phần bạn phải viết.`,
-  moved: [{ 'protocol-them': [[1], [2], [3], [5], [6]] }],        // thêm bước 4, nên câu ôn và bài tập lùi một số
-  size: { chapters: 31, steps: 131, sims: 106, ex: 69, learn: 161 },
+  // mỗi lần thêm hay tách bước là một mục: số cũ của bước, câu ôn, bài tập → các số mới
+  moved: [{ 'protocol-them': [[1], [2], [3], [5], [6]] }, {
+    so: [[1], [2], [4], [5], [6]], chuoi: [[1, 2], [3], [4], [7], [8]], optional: [[1], [2], [3], [5], [6], [7]], 'bo-suu-tap': [[1], [4], [5], [6], [7], [8]],
+    ham: [[1], [2], [4], [5, 6], [7], [8]], closure: [[1], [2], [3], [7], [8]], capture: [[1], [2, 3], [4], [5], [6], [7]],
+    property: [[1], [2], [3], [4], [7], [8]], 'khoi-tao': [[1], [2], [3], [5], [6]], 'ke-thua': [[1], [2], [3], [5], [6]],
+    loi: [[1], [2], [4], [7], [8]], arc: [[1], [2], [3, 4], [5], [6], [7]], 'protocol-them': [[1], [2], [3], [4], [7], [8]], generics: [[1], [2], [3], [4], [7], [8]],
+    'toan-tu': [[1], [3], [4], [5], [6]], 'du-an': [[1], [2], [3], [4], [6], [7]]
+  }],
+  size: { chapters: 34, steps: 150, sims: 122, ex: 80, learn: 183 },
   cover: () => { const A = [-200, -66], B = [0, -152], D = [198, -66], E = [-152, 112], F = [152, 112], M = [0, 6];
     const cup = (c, k) => `<g transform="scale(${k})"><path d="M5-44L13-68" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M5-44L13-68" stroke="${C.sage}" stroke-width="4" stroke-linecap="round"/><path d="M-16-44H16L11 1Q0 7-11 1Z" fill="${c}" stroke="${OL}" stroke-width="1.500"/><g fill="${OL}"><circle cx="-6" cy="-3" r="3"/><circle cx="1" cy="-1" r="3"/><circle cx="7" cy="-4" r="3"/></g><ellipse cy="-44" rx="17.500" ry="6" fill="#fff8f2" stroke="${OL}" stroke-width="1.500"/></g>`;
     return scene([[A, 3.1], [B, 2.3], [D, 2.9], [E, 3.4], [F, 2.6]].map(([a, t]) => rod(M, a, { run: t })).join('') + pads(

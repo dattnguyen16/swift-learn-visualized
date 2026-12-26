@@ -61,6 +61,8 @@ node tools/check-ui.mjs <mã> --shot <thư mục nháp>
 
 Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.
 
+Đoạn Swift có dòng `import Testing` được chạy như một tệp test. `run` của nó là các dòng `✔` và `✘` theo thứ tự trong code, đã bỏ thời gian và số dòng, kể cả khi test cố ý hỏng. Đoạn dạng này chỉ chạy thử trên Linux.
+
 SwiftData, SwiftUI và WidgetKit chỉ có trên máy Apple, nên trên Linux những đoạn đó bị bỏ qua. Chạy chúng trên macOS bằng GitHub Actions: tab **Actions → Chạy thử code trên macOS → Run workflow**, hoặc gọi `POST /repos/{owner}/{repo}/actions/workflows/mac.yml/dispatches` với `inputs.args` là tham số của `check-code.mjs` (ví dụ `swiftdata --alt`). Đoạn có `lib: 1` được biên dịch với SDK iPhone. `inputs.files` nhận tệp chưa commit (tar.gz mã hoá base64, dưới 64 KB). Hàng đợi máy macOS có khi mất hơn 10 phút, nên gom việc vào ít lần chạy.
 
 ### Ảnh chụp màn hình thật cho SwiftUI

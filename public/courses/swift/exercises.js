@@ -1390,9 +1390,39 @@ func show(@Lines _ content: () -> [String]) {
 show {
     "Thực đơn"
     for name in ["Olong", "Đào"] { name }
-}`)],
+}`),
+  ex('Bỏ topping đã hết', MID, `
+Khách quen luôn gọi trân châu và kem, nhưng hôm nay tiệm hết kem. Bạn bỏ những topping đã hết khỏi ly của khách, rồi cho biết khách có bị thiếu gì không.`,
+    '«OptionSet» có đủ các phép như «Set», gồm «subtracting», «intersection» và «isDisjoint(with:)».', `
+«subtracting» bỏ đi những lựa chọn có trong danh sách đã hết. «isDisjoint(with:)» cho biết hai bên có hoàn toàn không trùng nhau hay không, nên thêm dấu «!» là biết khách có bị thiếu. Bên dưới, cả hai chỉ là vài phép tính trên bit.`,
+    swift({ title: 'Đề bài', run: 'false false' })`
+struct Toppings: OptionSet {
+    let rawValue: Int
+    static let pearl = Toppings(rawValue: 1 << 0)
+    static let jelly = Toppings(rawValue: 1 << 1)
+    static let cream = Toppings(rawValue: 1 << 2)
+}
+let usual: Toppings = [.pearl, .cream]
+let soldOut: Toppings = [.cream]
+
+let served = usual      // bỏ topping đã hết ở đây
+let missing = false     // khách có bị thiếu gì không?
+print(served == .pearl, missing)`,
+    swift({ title: 'Lời giải', run: 'true true' })`
+struct Toppings: OptionSet {
+    let rawValue: Int
+    static let pearl = Toppings(rawValue: 1 << 0)
+    static let jelly = Toppings(rawValue: 1 << 1)
+    static let cream = Toppings(rawValue: 1 << 2)
+}
+let usual: Toppings = [.pearl, .cream]
+let soldOut: Toppings = [.cream]
+
+let served = usual.subtracting(soldOut)
+let missing = !usual.isDisjoint(with: soldOut)
+print(served == .pearl, missing)`)],
 'macro': [
-  ex('Ai gọi tôi?', EASY, `
+  ex('In ra tên của hàm đang gọi', EASY, `
 Hàm «note» lúc nào cũng in «note(_:)» thay vì tên của hàm đang gọi nó. Bạn sửa để nó in ra «open()».`,
     'Đặt «#function» trong thân hàm thì được tên của chính hàm đó. Vậy phải đặt ở đâu để lấy được tên của nơi gọi?', `
 Khi là giá trị mặc định của tham số, macro được mở ra ở **nơi gọi**.`,
@@ -1457,10 +1487,266 @@ await withTaskGroup(of: Void.self) { group in
     }
 }
 print(await stock.cups)`)],
+'phien-ban': [
+  ex('Nhật ký chỉ có khi chạy thử', EASY, `
+Hàm «log» đang in nhật ký trong mọi bản, kể cả bản đưa cho khách. Bạn sửa để nó chỉ in khi chạy thử.`,
+    'Bọc phần thân hàm trong «#if DEBUG … #endif».', `
+Nơi gọi không phải sửa gì. Hàm «log» vẫn còn, chỉ là rỗng trong bản phát hành. Lệnh «swiftc» không bật «DEBUG» nên ở đây dòng nhật ký biến mất, còn bấm Run trong Xcode thì bạn vẫn thấy nó.`,
+    swift({ title: 'Đề bài', run: 'LOG: bắt đầu tính tiền\n90' })`
+func log(_ text: String) {
+    print("LOG:", text)
+}
+log("bắt đầu tính tiền")
+print(90)`,
+    swift({ title: 'Lời giải', run: '90' })`
+func log(_ text: String) {
+    #if DEBUG
+    print("LOG:", text)
+    #endif
+}
+log("bắt đầu tính tiền")
+print(90)`),
+  ex('Đổi tên mà không ai phải sửa ngay', MID, `
+Bạn vừa đổi tên «calc()» thành «total()», và hai dòng cuối do đồng đội viết không biên dịch được nữa. Không sửa hai dòng đó, bạn làm cho chúng chạy lại, đồng thời để Swift nhắc đồng đội chuyển sang tên mới.`,
+    'Viết lại «calc()» cho nó gọi «total()», rồi gắn «@available(*, deprecated, renamed: …)» lên trên.', `
+Cách tính chỉ nằm ở «total()» nên không sợ hai hàm ra hai kết quả khác nhau. Khi cả nhóm đã chuyển xong, bạn xoá «calc()» đi.`,
+    swift({ title: 'Đề bài', bad: "has no member 'calc'" })`
+struct Bill {
+    let prices: [Int]
+    func total() -> Int { prices.reduce(0, +) }
+}
+let bill = Bill(prices: [35, 55])
+print(bill.calc())`,
+    swift({ title: 'Lời giải', run: '90' })`
+struct Bill {
+    let prices: [Int]
+    func total() -> Int { prices.reduce(0, +) }
+
+    @available(*, deprecated, renamed: "total()")
+    func calc() -> Int { total() }
+}
+let bill = Bill(prices: [35, 55])
+print(bill.calc())`),
+  ex('Gom câu hỏi phiên bản về một nơi', MID, `
+Hai màn hình đều hỏi «#available» giống hệt nhau. Bạn gom việc đó vào một hàm «icon», để sau này bỏ iOS 18 thì chỉ phải sửa một nơi.`,
+    'Hàm «icon(_:)» hỏi «#available» rồi gọi «newIcon» hoặc «oldIcon». Hai màn hình chỉ còn gọi «icon».', `
+Màn hình không cần biết có hai kiểu icon nữa. Thêm màn hình thứ ba cũng không phải chép lại câu hỏi.`,
+    swift({ title: 'Đề bài', now: 'Chạy đúng, nhưng câu hỏi «#available» bị chép hai lần' })`
+@available(iOS 26, macOS 26, *)
+func newIcon(_ name: String) -> String { "kính \(name)" }
+func oldIcon(_ name: String) -> String { "phẳng \(name)" }
+
+func payScreen() {
+    if #available(iOS 26, macOS 26, *) {
+        print(newIcon("ví"))
+    } else {
+        print(oldIcon("ví"))
+    }
+}
+func menuScreen() {
+    if #available(iOS 26, macOS 26, *) {
+        print(newIcon("ly"))
+    } else {
+        print(oldIcon("ly"))
+    }
+}
+payScreen()
+menuScreen()`,
+    swift({ title: 'Lời giải', want: 'In ra giống hệt như trước' })`
+@available(iOS 26, macOS 26, *)
+func newIcon(_ name: String) -> String { "kính \(name)" }
+func oldIcon(_ name: String) -> String { "phẳng \(name)" }
+
+func icon(_ name: String) -> String {
+    if #available(iOS 26, macOS 26, *) {
+        newIcon(name)
+    } else {
+        oldIcon(name)
+    }
+}
+func payScreen() { print(icon("ví")) }
+func menuScreen() { print(icon("ly")) }
+payScreen()
+menuScreen()`)],
+'khong-sao-chep': [
+  ex('Xem phiếu mà không lấy mất', EASY, `
+Hàm «check» chỉ cần xem số phiếu, nhưng nó lại lấy luôn phiếu của khách nên dòng sau không dùng được nữa. Bạn sửa **một từ**.`,
+    'Tham số đang ghi «consuming». Bạn cần mức chỉ cho mượn để xem.', `
+Với «borrowing», phiếu vẫn thuộc về «pay» sau khi gọi «check», nên «use()» mới có phiếu để dùng.`,
+    swift({ title: 'Đề bài', bad: "'ticket' consumed more than once" })`
+struct Ticket: ~Copyable {
+    let number: Int
+    consuming func use() { print("Dùng phiếu", number) }
+}
+func check(_ ticket: consuming Ticket) -> Bool {
+    ticket.number > 0
+}
+func pay() {
+    let ticket = Ticket(number: 7)
+    if check(ticket) { ticket.use() }
+}
+pay()`,
+    swift({ title: 'Lời giải', run: 'Dùng phiếu 7' })`
+struct Ticket: ~Copyable {
+    let number: Int
+    consuming func use() { print("Dùng phiếu", number) }
+}
+func check(_ ticket: borrowing Ticket) -> Bool {
+    ticket.number > 0
+}
+func pay() {
+    let ticket = Ticket(number: 7)
+    if check(ticket) { ticket.use() }
+}
+pay()`),
+  ex('Két lúc nào cũng được khoá', MID, `
+Hàm «sell» mở két, nhưng có lúc thoát ra sớm và bỏ két mở luôn. Bạn viết struct «Drawer» để két tự khoá trong mọi trường hợp, và trong «sell» không còn dòng nào phải nhớ khoá két.`,
+    '«Drawer» là «~Copyable». Mở két trong «init», khoá két trong «deinit».', `
+«drawer» hết đời khi hàm kết thúc, dù là đi hết hàm hay «return» ở giữa. Dùng «defer» cũng được, nhưng khi đó hàm nào mở két cũng phải tự nhớ viết dòng «defer».`,
+    swift({ title: 'Đề bài', run: 'Mở két\nThu 35\nKhoá két\nMở két' })`
+func sell(_ price: Int) {
+    print("Mở két")
+    if price <= 0 { return }
+    print("Thu", price)
+    print("Khoá két")
+}
+sell(35)
+sell(0)`,
+    swift({ title: 'Lời giải', run: 'Mở két\nThu 35\nKhoá két\nMở két\nKhoá két' })`
+struct Drawer: ~Copyable {
+    init() { print("Mở két") }
+    func add(_ amount: Int) { print("Thu", amount) }
+    deinit { print("Khoá két") }
+}
+func sell(_ price: Int) {
+    let drawer = Drawer()
+    if price <= 0 { return }
+    drawer.add(price)
+}
+sell(35)
+sell(0)`),
+  ex('Ngày bán chạy nhất trong tuần', HARD, `
+Bạn viết hàm «bestDay» nhận một «Span<Int>» và trả về vị trí của ngày có doanh thu cao nhất. Cùng một hàm đó phải dùng được cho cả «Array» lẫn «InlineArray».`,
+    'Đi qua «days.indices», giữ lại vị trí của số lớn nhất từng gặp.', `
+Hàm chỉ thấy một dãy số nằm liền nhau, nên không cần biết dữ liệu thuộc loại mảng nào và cũng không phải chép ra. Với dãy trống, hàm trả về 0. Nếu điều đó có thể gây hiểu nhầm, bạn đổi kiểu trả về thành «Int?».`,
+    swift({ title: 'Đề bài', bad: "cannot find 'bestDay' in scope" })`
+// viết bestDay ở đây
+func report() {
+    let week: [7 of Int] = [90, 120, 80, 100, 150, 300, 280]
+    let weekend = [300, 280]
+    print(bestDay(week.span), bestDay(weekend.span))
+}
+report()`,
+    swift({ title: 'Lời giải', run: '5 0' })`
+func bestDay(_ days: Span<Int>) -> Int {
+    var best = 0
+    for i in days.indices where days[i] > days[best] {
+        best = i
+    }
+    return best
+}
+func report() {
+    let week: [7 of Int] = [90, 120, 80, 100, 150, 300, 280]
+    let weekend = [300, 280]
+    print(bestDay(week.span), bestDay(weekend.span))
+}
+report()`)],
+'package': [
+  ex('Đọc kết quả test rồi sửa hàm', EASY, `
+Đơn từ 200 trở lên thì không tính phí giao hàng. Test dưới đây hỏng ở đúng một bộ số. Bạn đọc kết quả rồi sửa **hàm**, không sửa test.`,
+    'Bộ số bị hỏng nằm đúng ngay mốc.', `
+Test cho biết với đơn 200, hàm trả về 20 trong khi phải là 0. Vậy là dấu so sánh đã bỏ sót đúng con số ở mốc.`,
+    swift({ title: 'Đề bài', run: '✘ Test fee(total:want:) recorded an issue with 2 arguments total → 200, want → 0: Expectation failed: deliveryFee(for: total) == want\n↳ deliveryFee(for: total) == want → false\n↳   deliveryFee(for: total) → 20\n↳   want → 0\n✘ Test fee(total:want:) with 3 test cases failed with 1 issue.\n✘ Test run with 1 test in 0 suites failed with 1 issue.' })`
+import Testing
+
+func deliveryFee(for total: Int) -> Int {
+    total > 200 ? 0 : 20
+}
+
+@Test(arguments: [(199, 20), (200, 0), (500, 0)])
+func fee(total: Int, want: Int) {
+    #expect(deliveryFee(for: total) == want)
+}`,
+    swift({ title: 'Lời giải', run: '✔ Test fee(total:want:) with 3 test cases passed.\n✔ Test run with 1 test in 0 suites passed.' })`
+import Testing
+
+func deliveryFee(for total: Int) -> Int {
+    total >= 200 ? 0 : 20
+}
+
+@Test(arguments: [(199, 20), (200, 0), (500, 0)])
+func fee(total: Int, want: Int) {
+    #expect(deliveryFee(for: total) == want)
+}`),
+  ex('Viết test cho trường hợp phải từ chối', MID, `
+Hàm «take» không cho lấy quá số ly còn trong kho, nhưng mới chỉ có test cho lúc đủ hàng. Bạn viết thêm hai test: lấy đúng bằng số còn lại thì vẫn được, và lấy quá thì báo lỗi «notEnough».`,
+    'Trường hợp báo lỗi dùng «#expect(throws: StockError.notEnough) { … }».', `
+Test ở đúng mốc cho bạn biết dấu «<=» viết đúng hay chưa. Test báo lỗi thì giữ cho hàm không lặng lẽ trả về số âm sau một lần sửa nào đó.`,
+    swift({ title: 'Đề bài', run: '✔ Test enough() passed.\n✔ Test run with 1 test in 0 suites passed.' })`
+import Testing
+
+enum StockError: Error { case notEnough }
+
+func take(_ cups: Int, from stock: Int) throws -> Int {
+    guard cups <= stock else { throw StockError.notEnough }
+    return stock - cups
+}
+@Test func enough() throws {
+    #expect(try take(3, from: 5) == 2)
+}
+// viết thêm hai test ở đây`,
+    swift({ title: 'Lời giải', run: '✔ Test enough() passed.\n✔ Test exactly() passed.\n✔ Test tooMany() passed.\n✔ Test run with 3 tests in 0 suites passed.' })`
+import Testing
+
+enum StockError: Error { case notEnough }
+
+func take(_ cups: Int, from stock: Int) throws -> Int {
+    guard cups <= stock else { throw StockError.notEnough }
+    return stock - cups
+}
+@Test func enough() throws {
+    #expect(try take(3, from: 5) == 2)
+}
+@Test func exactly() throws {
+    #expect(try take(5, from: 5) == 0)
+}
+@Test func tooMany() {
+    #expect(throws: StockError.notEnough) {
+        try take(6, from: 5)
+    }
+}`),
+  ex('Test lúc đạt lúc hỏng', HARD, `
+Giờ vàng là từ 14 giờ tới trước 16 giờ. Test dưới đây chỉ đạt khi bạn chạy nó đúng vào khoảng đó. Bạn sửa để test lúc nào cũng cho cùng một kết quả, mà những nơi đang gọi «isGoldenHour()» không phải sửa gì.`,
+    'Cho hàm nhận giờ làm tham số. Muốn nơi gọi cũ vẫn chạy thì tham số đó phải có giá trị mặc định.', `
+App vẫn gọi «isGoldenHour()» như cũ, còn test tự đưa giờ vào nên thử được cả những mốc sát rìa. Gặp ngày tháng, số ngẫu nhiên hay dữ liệu lấy từ mạng, bạn cũng làm theo cách này: đưa chúng vào hàm từ bên ngoài.`,
+    swift({ title: 'Đề bài', now: 'Đạt hay hỏng là tuỳ vào giờ bạn chạy' })`
+import Foundation
+import Testing
+
+func isGoldenHour() -> Bool {
+    let hour = Calendar.current.component(.hour, from: .now)
+    return (14..<16).contains(hour)
+}
+@Test func golden() {
+    #expect(isGoldenHour())
+}`,
+    swift({ title: 'Lời giải', run: '✔ Test golden(hour:want:) with 4 test cases passed.\n✔ Test run with 1 test in 0 suites passed.' })`
+import Foundation
+import Testing
+
+func isGoldenHour(
+    at hour: Int = Calendar.current.component(.hour, from: .now)
+) -> Bool {
+    (14..<16).contains(hour)
+}
+@Test(arguments: [(13, false), (14, true), (15, true), (16, false)])
+func golden(hour: Int, want: Bool) {
+    #expect(isGoldenHour(at: hour) == want)
+}`)],
 'du-an': [
   ex('Yêu cầu 1: giờ vàng', EASY, `
 Chủ tiệm muốn có phiếu “giờ vàng” giảm nửa giá, chỉ dùng cho đơn từ 200 trở xuống. Bạn viết «HalfOff» mà không sửa gì trong «Cart».`,
-    'Một struct mới cam kết «Voucher».', `
+    'Viết một struct mới tuân theo «Voucher».', `
 Đơn 90 được giảm 45, mà bạn không phải mở lại code của giỏ hàng. Đó chính là cái lợi của protocol.`,
     swift({ title: 'Đề bài', bad: "cannot find 'HalfOff' in scope" })`
 // viết HalfOff ở đây
@@ -1506,7 +1792,7 @@ for line in day {
 let top = sold.sorted { $0.value > $1.value }
 print(top.map { "\($0.key.name) \($0.value)" })`),
   ex('Yêu cầu 3: mua 2 tặng 1', HARD, `
-Phiếu này phải nhìn được **từng dòng**: cứ 3 ly trong cùng một dòng thì miễn phí 1 ly. Protocol «Voucher» chỉ cho biết tổng tiền, nên bạn hãy viết một protocol mới tên «LineVoucher» và hàm tính tiền cho nó.`,
+Phiếu này phải nhìn được **từng dòng**: cứ đủ 3 ly trong cùng một dòng thì khách chỉ trả tiền 2 ly. Protocol «Voucher» chỉ cho biết tổng tiền, nên bạn hãy viết một protocol mới tên «LineVoucher» và hàm tính tiền cho nó.`,
     'Số ly được tặng của một dòng là «count / 3», còn giá một ly là «total / count».', `
 Mua 7 ly thì được tặng 2, nên giảm 70. Khi yêu cầu mới không vừa với protocol cũ, thêm một protocol nhỏ thường gọn hơn là nhồi thêm vào cái đang có.`,
     swift({ title: 'Đề bài', bad: 'cannot find' })`
@@ -1529,5 +1815,48 @@ struct BuyTwoGetOne: LineVoucher {
 var cart = Cart()
 try cart.add(MenuItem(name: "Olong", price: 35), count: 7)
 let deal: any LineVoucher = BuyTwoGetOne()
-print(deal.discount(for: cart.lines))`)]
+print(deal.discount(for: cart.lines))`),
+  ex('Yêu cầu 4: phiếu lớn hơn đơn', HARD, `
+Khách đưa phiếu bớt 50 cho đơn 35, và máy báo phải trả **âm 15**. Test dưới đây đã chỉ ra lỗi. Bạn sửa «Cart» để số phải trả không bao giờ nhỏ hơn 0, dù sau này có thêm loại phiếu nào.`,
+    'Số tiền được giảm không thể lớn hơn tổng đơn. Hàm «min» giúp bạn chặn điều đó.', `
+Bạn cũng sửa được trong «AmountOff», nhưng khi đó phiếu nào viết sau này cũng phải tự nhớ. Mọi loại phiếu đều đi qua «Cart», nên chặn ở đây là chắc nhất. Viết test trước rồi mới sửa giúp bạn biết đúng lúc nào thì xong.`,
+    swift({ title: 'Đề bài', run: '✘ Test bigVoucher() recorded an issue: Expectation failed: total == 0\n↳ total == 0 → false\n↳   total → -15\n✘ Test bigVoucher() failed with 1 issue.\n✘ Test run with 1 test in 0 suites failed with 1 issue.' })`
+import Testing
+
+@Test func bigVoucher() throws {
+    var cart = Cart()
+    try cart.add(MenuItem(name: "Olong", price: 35))
+    let total = try cart.pay([AmountOff(amount: 50, from: 0)])
+    #expect(total == 0)
+}`,
+    swift({ title: 'Lời giải', run: '✔ Test bigVoucher() passed.\n✔ Test run with 1 test in 0 suites passed.' })`
+import Testing
+
+struct Cart {
+    private(set) var lines: [OrderLine] = []
+    var subtotal: Int { lines.reduce(0) { $0 + $1.total } }
+
+    init() {}
+
+    mutating func add(
+        _ item: MenuItem, size: CupSize = .medium, count: Int = 1
+    ) throws {
+        guard count > 0 else { throw CartError.badCount(count) }
+        lines.append(OrderLine(item: item, size: size, count: count))
+    }
+    func discount(_ vouchers: [any Voucher]) -> Int {
+        let best = vouchers.map { $0.discount(for: subtotal) }.max()
+        return min(best ?? 0, subtotal)
+    }
+    func pay(_ vouchers: [any Voucher] = []) throws -> Int {
+        guard !lines.isEmpty else { throw CartError.empty }
+        return subtotal - discount(vouchers)
+    }
+}
+@Test func bigVoucher() throws {
+    var cart = Cart()
+    try cart.add(MenuItem(name: "Olong", price: 35))
+    let total = try cart.pay([AmountOff(amount: 50, from: 0)])
+    #expect(total == 0)
+}`)]
 });

@@ -68,6 +68,7 @@ struct AmountOff: Voucher {
 struct Cart {
     private(set) var lines: [OrderLine] = []
     var subtotal: Int { lines.reduce(0) { $0 + $1.total } }
+    init() {}
     mutating func add(
         _ item: MenuItem, size: CupSize = .medium, count: Int = 1
     ) throws {

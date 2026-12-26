@@ -344,7 +344,7 @@ Mỗi kết quả là một tuple. «m.0» là cả đoạn khớp được, cò
 
 Regex trong Swift được kiểm tra ngay lúc biên dịch. Quên một dấu ngoặc là bạn thấy lỗi liền, không phải đợi chạy:`, swift({ bad: 'cannot parse regular expression' })`
 let price = /(\d+k/`, `
-! Dự án ở chế độ Swift 5 chưa hiểu cách viết «/.../», bạn viết «#/.../#» thay thế. Cách viết này cũng chạy được ở Swift 6.`, book('stringsandcharacters', 'Strings and Characters')],
+! Ở chế độ Swift 5, dự án cũ có thể chưa bật cách viết «/.../», và bạn gặp một lỗi khó hiểu như “'/' is not a prefix unary operator”. Khi đó hãy viết «#/.../#», cách này ở chế độ nào cũng chạy.`, book('stringsandcharacters', 'Strings and Characters')],
       v: ['tabs', { title: 'Mẫu nào khớp phần nào?', tabs: [
         { name: '\\d+k', s: { p: '/\\d+k/', m: [2, 5] }, n: 'Một hay nhiều chữ số rồi tới chữ «k», nên chỉ lấy hai mức giá.' },
         { name: 'x\\d+', s: { p: '/x\\d+/', m: [1, 4] }, n: 'Chữ «x» rồi tới số, tức là số lượng của từng món.' },

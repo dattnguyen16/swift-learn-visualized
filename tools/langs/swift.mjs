@@ -3,6 +3,7 @@
 // Chạy swiftc trong chroot thì đặt thêm WORK (thư mục nháp), STRIP (phần đầu đường dẫn cần bỏ) và RUN (lệnh đứng trước chương trình).
 import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 
 const APPROACHABLE = ['DisableOutwardActorInference', 'GlobalActorIsolatedTypesUsability', 'InferIsolatedConformances', 'InferSendableFromCaptures', 'NonisolatedNonsendingByDefault'].flatMap(f => ['-enable-upcoming-feature', f]);
 const swiftc = (process.env.SWIFTC || 'swiftc').split(' '), view = p => process.env.STRIP ? p.replace(process.env.STRIP, '') : p;
@@ -46,6 +47,9 @@ extension DispatchPredicate {
 }
 `]];
 
+// Đoạn có import Testing là tệp test: swiftc không tự tìm và chạy test như lệnh swift test, nên thêm hàm khởi động
+const TESTS = 'import Testing\n@main struct Runner { static func main() async { await Testing.__swiftPMEntryPoint() as Never } }\n';
+
 export const APP_FLAGS = ['-default-isolation', 'MainActor', ...APPROACHABLE];
 // đoạn chỉ sống trong app (lib) thì biên dịch cho iPhone, vì nhiều thứ của SwiftUI không có trên macOS
 let phone;
@@ -54,12 +58,13 @@ const PHONE = async exec => phone ||= await exec(['xcrun', '--sdk', 'iphonesimul
 export default {
   version: [...swiftc, '--version'],
   alt: 'app mới',
-  cannot: code => os.platform() !== 'darwin' && /^import (SwiftData|SwiftUI)$/m.test(code) && 'chỉ chạy trên macOS, xem .github/workflows/mac.yml',
+  cannot: code => os.platform() !== 'darwin' ? /^import (SwiftData|SwiftUI)$/m.test(code) && 'chỉ chạy trên macOS, xem .github/workflows/mac.yml' : /^import Testing$/m.test(code) && 'tệp test chạy thử trên Linux',
   async build(dir, code, { exec, alt, lib }) {
-    const files = [`${dir}/main.swift`];
+    const files = [`${dir}/main.swift`], tests = /^import Testing$/m.test(code);
     fs.writeFileSync(files[0], (/URLSession|URLError/.test(code) ? NET : '') + code + '\n');
+    if (tests) { files.push(`${dir}/Runner.swift`); fs.writeFileSync(files.at(-1), TESTS); }
     if (os.platform() === 'linux') SHIMS.filter(([use]) => use.test(code)).forEach(([, text], k) => { files.push(`${dir}/Shim${k}.swift`); fs.writeFileSync(files.at(-1), text); });
-    const r = await exec([...swiftc, '-swift-version', '6', ...(alt ? APP_FLAGS : []), ...(lib ? [...(os.platform() === 'darwin' ? await PHONE(exec) : []), '-parse-as-library', '-typecheck'] : ['-o', view(`${dir}/run`)]), ...files.map(view)]);
-    return { ...r, warn: (r.log.match(/warning: .*/g) || []).filter(w => !w.includes('already enabled')), run: [...(process.env.RUN ? process.env.RUN.split(' ') : []), view(`${dir}/run`)] };
+    const r = await exec([...swiftc, '-swift-version', '6', ...(alt ? APP_FLAGS : []), ...(lib ? [...(os.platform() === 'darwin' ? await PHONE(exec) : []), '-parse-as-library', '-typecheck'] : [...(tests ? ['-parse-as-library'] : []), '-o', view(`${dir}/run`)]), ...files.map(view)]);
+    return { ...r, warn: (r.log.match(/warning: .*/g) || []).filter(w => !w.includes('already enabled')), run: [...(tests ? ['node', path.join(import.meta.dirname, 'swift-test.mjs'), files[0]] : []), ...(process.env.RUN ? process.env.RUN.split(' ') : []), view(`${dir}/run`)] };
   }
 };
