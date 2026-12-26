@@ -629,7 +629,7 @@ struct ContentView: View {
         }
     }
 }`, `
-! Bạn nhìn kỹ dòng «if bar.text != text». Nếu thiếu nó, hai bên cứ đẩy giá trị qua lại cho nhau, và con trỏ nhảy lung tung trong lúc người dùng đang gõ.
+! «updateUIView» chạy mỗi khi «text» đổi, kể cả khi thay đổi đó do chính ô này vừa báo lên. Vì vậy bạn so sánh trước rồi mới gán, để UIKit chỉ bị đụng tới khi chữ thật sự khác. Gán chữ khác thì con trỏ nhảy về cuối ô, nên bạn cũng đừng tự sửa chữ trong lúc khách đang gõ ở giữa câu.
 
 Ví dụ này chỉ để bạn hiểu cách làm. Trong app thật thì nên dùng «.searchable» có sẵn.`] },
     { t: 'Dùng cả một màn hình của UIKit', s: 'Bọc view controller', g: 'm', d: [`
