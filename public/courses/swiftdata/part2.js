@@ -33,6 +33,8 @@ for comic in try context.fetch(request) {
 }`, `
 Bạn nên luôn thêm một tiêu chí cuối để phân định khi bằng nhau, chẳng hạn tên truyện. Nếu không, hai cuốn cùng giá có thể đổi chỗ cho nhau mỗi lần mở app, trông như app bị lỗi.
 
+«SortDescriptor» không nhận thuộc tính kiểu «Bool». Muốn những cuốn được ghim đứng đầu, bạn lưu một con số, như 1 cho cuốn được ghim và 0 cho cuốn thường, rồi sắp theo số đó.
+
 Với chữ, thứ tự mặc định giống cách ứng dụng Tệp xếp tên tệp. Nó không phân biệt hoa thường, «Áo» đứng cạnh «An», và «Tập 9» đứng trước «Tập 10» vì phần số được so như số. Khi cần một thứ tự không phụ thuộc vào ngôn ngữ của máy, bạn dùng «.lexical», nhưng khi đó những chữ có dấu bị đẩy xuống cuối:`, swift({ run: '["An", "Áo", "Tập 9", "Tập 10"]\n["An", "Tập 10", "Tập 9", "Áo"]' })`
 let context = try openShop(Comic.self)
 for title in ["Tập 10", "Áo", "Tập 9", "An"] {

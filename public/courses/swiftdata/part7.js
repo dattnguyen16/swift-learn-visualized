@@ -38,7 +38,7 @@ let context = try openShop(Comic.self)
 context.insert(Comic(title: "Conan", price: 5, stock: 0))
 context.insert(Comic(title: "Shin", price: 3, stock: 2))
 print(try context.fetch(Comic.available).map(\.title))`, `
-! Suốt lúc test, bạn phải giữ «container» hoặc «context» trong một biến. Nếu chúng biến mất mà bạn vẫn dùng model thì app có thể dừng.`] },
+! Context bạn tự tạo, như trong «init» ở trên, giữ container lại giúp bạn. Còn «container.mainContext» thì không. Nếu test dùng context chính, bạn phải cất cả «container» vào một thuộc tính, không thì vừa thêm dữ liệu là test dừng ngang.`] },
     { t: 'Thử chuyển đổi với dữ liệu của bản cũ', s: 'Thử với kho cũ', g: 'm', d: [`
 Test ở bước 1 lúc nào cũng bắt đầu bằng một kho mới tinh, nên không bao giờ phát hiện được lỗi chuyển đổi dữ liệu. Muốn phát hiện, test phải mở **đúng tệp kho của bản cũ**, giống như app sẽ làm trên máy người dùng.
 

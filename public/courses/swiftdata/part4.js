@@ -198,7 +198,9 @@ let ofBinh = FetchDescriptor<Rental>(
     predicate: #Predicate { $0.customer?.name == "Bình" },
     sortBy: [SortDescriptor(\.title)])
 print(try context.fetch(ofBinh).map(\.title))`, `
-Điều kiện chạy trong kho, nên SwiftData không phải đọc phiếu nào lên để trả lời ba câu hỏi này.`] },
+Điều kiện chạy trong kho, nên SwiftData không phải đọc phiếu nào lên để trả lời ba câu hỏi này.
+
+Hai khách có thể cùng tên Bình, nên lọc theo tên sẽ lẫn phiếu của cả hai. Muốn lấy phiếu của **đúng một** khách, bạn so mã của khách. Trước hết cất mã vào một hằng, «let id = binh.persistentModelID», rồi viết điều kiện là «$0.customer?.persistentModelID == id». So thẳng hai object bằng «$0.customer == binh» thì không biên dịch được.`] },
     { t: 'Đọc sẵn quan hệ để danh sách không giật', s: 'Đọc sẵn (prefetch)', g: 'c', d: [`
 Khi bạn đọc một khách lên, SwiftData cũng hỏi luôn khách đó có **những phiếu nào**, nhưng **chưa** lấy nội dung của phiếu. Vì vậy «an.rentals.count» không tốn thêm gì. Tới lúc bạn đọc «an.rentals[0].title», nó mới quay lại kho để lấy tờ phiếu đó. Nhờ vậy, màn hình nào chỉ cần tên khách thì không phải tải cả đống phiếu theo.
 
@@ -428,7 +430,7 @@ let torn = Condition.torn.rawValue
 print(try context.fetch(FetchDescriptor<Comic>(
     predicate: #Predicate { $0.conditionRaw == torn }
 )).map(\.title))`, `
-! App đã phát hành thì đừng đổi tên case, vì dữ liệu cũ vẫn ghi chữ cũ và sẽ không khớp với case nào. Muốn đổi tên trong code, bạn giữ lại chữ cũ bằng cách viết «case damaged = "torn"».`],
+! App đã phát hành thì đừng đổi tên case, vì dữ liệu cũ vẫn ghi chữ cũ và sẽ không khớp với case nào. Lọc thì không ra, còn đọc tới thuộc tính đó là **app dừng**. Muốn đổi tên trong code, bạn giữ lại chữ cũ bằng cách viết «case damaged = "torn"».`],
       v: ['tabs', { title: 'Lưu tình trạng “rách bìa”', tabs: [
         { name: 'Bằng chữ tự do', s: { r: ['rách', 'rach', 'Rách'], hit: [1, 0, 0] }, n: 'Ba nơi ghi ba kiểu. Lọc «== "rách"» chỉ ra một cuốn.' },
         { name: 'Bằng enum', s: { r: ['torn', 'torn', 'torn'], hit: [1, 1, 1] }, n: 'Chỉ có một cách ghi, nên lọc là ra đủ.' },
@@ -459,6 +461,8 @@ print(try context.fetch(FetchDescriptor<Comic>(
     predicate: #Predicate { $0.spot.shelf == 2 }
 )).map(\.title))`, `
 Bạn cần «nonisolated» khi làm trong **dự án app mới** của Xcode, nơi mọi kiểu mặc định thuộc main actor. SwiftData phải mã hoá struct này ở bất cứ đâu, nên thiếu từ đó là báo lỗi. Trong dự án dòng lệnh thì có hay không đều được.
+
+Vì mỗi phần của struct là một cột, thêm một phần mới vào struct cũng là đổi cấu trúc kho. Phần mới nên là optional, nếu không thì kho cũ có thể không mở được (chương 20).
 
 Còn khi nào thì nên tạo hẳn một model? Bạn xem dữ liệu đó có **đứng một mình** được không, và có nơi nào khác cùng dùng nó không:
 
@@ -530,7 +534,7 @@ Bạn đã dùng «.externalStorage» và «.codable». «@Attribute» còn vài
       table('Lựa chọn|Dùng khi', [
         ['«.unique»', 'Không cho hai object có cùng giá trị ở thuộc tính này (chương 15)'],
         ['«originalName:»', 'Đổi tên thuộc tính mà không mất dữ liệu cũ (chương 20)'],
-        ['«hashModifier:»', 'Báo rằng thuộc tính đã khác bản trước dù khai báo vẫn y như cũ, như khi giá đổi từ nghìn đồng sang đồng'],
+        ['«hashModifier:»', 'Theo tài liệu là để báo thuộc tính đã khác bản trước dù khai báo y như cũ. Khi chạy thử trên macOS 27, bước chuyển đổi vẫn không chạy, nên thêm hẳn một thuộc tính mới thì chắc hơn'],
         ['«.preserveValueOnDeletion»', 'Vẫn muốn biết giá trị này sau khi object đã bị xoá (chương 22)'],
         ['«.allowsCloudEncryption»', 'Mã hoá giá trị khi đưa lên iCloud (chương 25)'],
         ['«.spotlight»', 'Để người dùng tìm thấy nội dung này từ ô tìm kiếm của iPhone'],
@@ -555,7 +559,7 @@ Mỗi cuốn truyện có một mã ISBN riêng. Khi bạn đánh dấu mã đó
 
 Thêm một cuốn **trùng mã** cũng không phải là lỗi. Lúc «save()», cuốn mới **ghi đè** giá trị lên cuốn cũ. Cách làm này gọi là **upsert** (ghép từ update và insert): có rồi thì cập nhật, chưa có thì thêm.
 
-! Ghi đè ở đây là ghi đè **mọi** thuộc tính. Nếu cuốn mới có «note» trống thì ghi chú người dùng đã viết ở cuốn cũ cũng mất. Khi cần giữ lại phần nào đó, bạn tìm cuốn cũ trước rồi sửa từng thuộc tính.`],
+! Ghi đè ở đây là ghi đè **mọi** thuộc tính. Nếu cuốn mới có «note» trống thì ghi chú người dùng đã viết ở cuốn cũ cũng mất. Khi cần giữ lại phần nào đó, bạn tìm cuốn cũ trước rồi sửa từng thuộc tính. Riêng các phiếu đang gắn với cuốn cũ thì vẫn còn nguyên.`],
       v: ['trace', { title: 'Nhập lại cùng một mã', code: swift({ run: 'trước save: 2\nsau save: 1\ngiá: 7' })`
 @Model
 final class Comic {

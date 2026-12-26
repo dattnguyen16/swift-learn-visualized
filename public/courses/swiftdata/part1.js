@@ -475,7 +475,7 @@ Khi cần xoá hàng nghìn dòng, bạn dùng «delete(model:where:)» như ở
     { t: 'Khi nào SwiftData tự lưu', s: 'Tự lưu (autosave)', g: 'c', d: [`
 Context chính, tức là context mà các màn hình lấy bằng «@Environment(\\.modelContext)», có bật sẵn **autosave**. SwiftData tự lưu nó khi giao diện có sự kiện như app chuyển xuống nền, và một lúc sau khi dữ liệu đổi. Khi chạy thử thì “một lúc” ấy là gần 15 giây.
 
-Context bạn tự tạo bằng «ModelContext(container)» thì khó đoán hơn. Tài liệu của Apple ghi rằng autosave của nó tắt sẵn, nhưng trên macOS 27, context nào được tạo trên **main thread**, luồng lo vẽ giao diện, vẫn bật sẵn và cũng tự ghi xuống sau chừng ấy thời gian:`, swift({ run: 'chính: true, tự tạo: true' })`
+Context bạn tự tạo bằng «ModelContext(container)» thì khó đoán hơn. Tài liệu của Apple ghi rằng autosave của nó tắt sẵn, nhưng khi chạy thử trên iOS 27 và macOS 27, context nào được tạo trên **main thread**, luồng lo vẽ giao diện, vẫn bật sẵn và cũng tự ghi xuống sau chừng ấy thời gian:`, swift({ run: 'chính: true, tự tạo: true' })`
 let container = try openShop(Comic.self).container
 let mine = ModelContext(container)
 print("chính: \(container.mainContext.autosaveEnabled),",

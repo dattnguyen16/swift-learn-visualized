@@ -463,7 +463,9 @@ let context = ModelContext(try ModelContainer(
     for: New.Comic.self, configurations: place))
 let comic = try context.fetch(FetchDescriptor<New.Comic>())[0]
 print("\(comic.title), kệ \(comic.shelf)")`, `
-Giá trị mặc định phải ghi **ngay tại thuộc tính**. Gán trong «init» thì không tính, vì lúc chuyển đổi, SwiftData thêm cột rồi điền thẳng vào từng dòng chứ không gọi «init» của ai cả.`] },
+Giá trị mặc định phải ghi **ngay tại thuộc tính**. Gán trong «init» thì không tính, vì lúc chuyển đổi, SwiftData thêm cột rồi điền thẳng vào từng dòng chứ không gọi «init» của ai cả.
+
+! Mở kho mới bằng code cũ thì dữ liệu mất mà không có cảnh báo nào. Chẳng hạn bạn chuyển về một nhánh git cũ rồi chạy app, SwiftData sẽ bỏ luôn cột mà model cũ không có. Quay lại nhánh mới thì cột có lại, nhưng những gì đã ghi trong đó không còn.`] },
     { t: 'Đổi tên thuộc tính', s: 'Đổi tên', g: 'm', d: [`
 Bạn chỉ đổi «title» thành «name», nhưng với SwiftData thì đó là **bỏ một cột và thêm một cột**, nên dữ liệu cũ mất hết:`, swift({ title: 'Quên khai báo tên cũ', run: 'tên: []' })`
 enum Old {
