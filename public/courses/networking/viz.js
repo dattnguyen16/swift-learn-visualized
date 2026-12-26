@@ -12,6 +12,7 @@ const DEV = {
   ap: () => box(-20, -14, 0, 40, 28, 9, C.cream) + `<path d="M-13-10v-24M13-10v-24" stroke="${OL}" stroke-width="3" stroke-linecap="round"/><path d="M-7-38a9 9 0 0 1 14 0M-12-44a17 17 0 0 1 24 0" fill="none" stroke="${C.coral}" stroke-width="3" stroke-linecap="round"/>`,
   wall: () => box(-30, -9, 0, 60, 18, 40, C.coral) + on('L', 0, 9, 0, `<path d="M-30-30h60M-30-20h60M-30-10h60M-10-40v10M10-40v10M-20-30v10M0-30v10M20-30v10M-10-20v10M10-20v10M-20-10v10M0-10v10M20-10v10" stroke="#7a3a22" stroke-width="1.500"/>`),
   lb: () => box(-22, -22, 0, 44, 44, 20, C.amber) + on('T', 0, 0, 20, `<path d="M-15 0h10M-5 0L10-11M-5 0h16M-5 0l15 11M5-12l6 0-2 6M7-4l5 4-5 4M9 6l2 6-6 0" stroke="${OL}" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  cell: () => box(-12, -12, 0, 24, 24, 7, C.stone) + `<path d="M-9-8L0-58L9-8M-7-20h14M-5-33h10M-7-20L5-33M7-20L-5-33" stroke="${OL}" stroke-width="2.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-11-65a10 10 0 0 0 0 15M-18-70a18 18 0 0 0 0 25M11-65a10 10 0 0 1 0 15M18-70a18 18 0 0 1 0 25" stroke="${C.coral}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cy="-58" r="3.600" fill="${C.coral}" stroke="${OL}" stroke-width="1.400"/>`,
   key: () => lock(0), shop: () => box(-24, -18, 0, 48, 36, 28, C.cream) + box(-28, -22, 28, 56, 44, 7, C.coral) + on('L', 0, 18, 0, `<rect x="-17" y="-19" width="13" height="19" fill="#7a4632"/><rect x="2" y="-20" width="17" height="11" rx="1.500" fill="${lite(C.lav, .4)}" stroke="${OL}"/>`),
   none: () => ''
 };
@@ -21,19 +22,19 @@ const parcel = (s, c = 'data') => box(-10, -10, 0, 20, 20, 13, TONE[c] || c) + `
 LOOK.lane = n => zoom(.62, /server|Server|CDN/.test(n) ? DEV.server() : /router|Router/.test(n) ? DEV.router() : /DNS|Resolver/.test(n) ? DEV.db() : DEV.pc());
 LOOK.goal = () => DEV.server(C.sage);
 
-/* Sơ đồ mạng. nodes: { mã: [X, Y, thiết bị, nhãn, màu bệ] }, links: ['a-b' hoặc ['a-b', 'nhãn', màu]], size: cỡ bệ.
+/* Sơ đồ mạng. nodes: { mã: [X, Y, thiết bị, nhãn, màu bệ, 1 nếu ghi nhãn ở mặt phải] }, links: ['a-b' hoặc ['a-b', 'nhãn', màu]], size: cỡ bệ.
    frames: { p: [[chỗ, nhãn, màu]…] gói hàng, chỗ là 'a' hoặc 'a>b' (giữa đường); hot: 'a b' bệ sáng; tag: { a: 'chữ' };
              run: ['a-b'] dây có tín hiệu; cut: ['a-b'] dây đứt; kv: [[tên, giá trị]…] bảng nhỏ; o: in ra; n: lời }
-   modes: [{ name, frames }] nếu có vài tình huống. walls: [[X, Y, w, d, nhãn, màu]] nền chung cho vài bệ */
+   modes: [{ name, frames }] nếu có vài tình huống. walls: [[X, Y, w, d, nhãn, màu, dời nhãn dọc cạnh]] nền chung cho vài bệ */
 const NETBOX = '-306 -200 612 400';
 const netDraw = (c, f) => {
   const [w, d] = c.size || [112, 88], at_ = k => c.nodes[k].slice(0, 2), hot = (f.hot || '').split(' '), run = f.run || [], cut = f.cut || [];
   const rods = c.links.map(l => { const [ab, label, col] = [l].flat(), [a, b] = ab.split('-'), A = at_(a), B = at_(b), off = cut.includes(ab), on_ = run.includes(ab);
     const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
     return (off ? ghost(rod(A, B, { c: C.stone }), .35) : rod(A, B, { c: col || (on_ ? C.coral : C.stone), run: on_ ? 1.6 : 0 })) + (off ? `<g transform="translate(${mid})">${mark(false, 0)}</g>` : ''); }).join('');
-  const names = c.links.map(l => { const [ab, label] = [l].flat(); if (!label) return ''; const [a, b] = ab.split('-').map(at_); return `<g transform="translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2})">${pill(label, { k: .86, c: 'amber' })}</g>`; }).join('');
-  const zones = (c.walls || []).map(([X, Y, zw, zd, s, col]) => `<g transform="translate(${X} ${Y})"><path d="${poly([P(-zw / 2, -zd / 2, -PH), P(zw / 2, -zd / 2, -PH), P(zw / 2, zd / 2, -PH), P(-zw / 2, zd / 2, -PH)], 12)}" fill="${col || C.sage}" fill-opacity=".22" stroke="${col || C.sage}" stroke-width="2" stroke-dasharray="6 5"/>${s ? word('T', 0, zd / 2 - 8, -PH, s, 13.5, { c: 'var(--soft)' }) : ''}</g>`).join('');
-  const base = zones + rods + pads(...Object.entries(c.nodes).map(([k, [X, Y, kind, label, col]]) => pad(X, Y, w, d, f.name?.[k] || label, (f.dim || '').split(' ').includes(k) ? ghost(DEV[kind](), .3) : DEV[kind](), { hot: hot.includes(k), c: col }))) + names +
+  const names = c.links.map(l => { const [ab, label] = [l].flat(); if (!label) return ''; const [a, b] = ab.split('-').map(at_); return `<g transform="translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 - (cut.includes(ab) ? 24 : 0)})">${pill(label, { k: .86, c: 'amber' })}</g>`; }).join('');
+  const zones = (c.walls || []).map(([X, Y, zw, zd, s, col, sx = 0]) => `<g transform="translate(${X} ${Y})"><path d="${poly([P(-zw / 2, -zd / 2, -PH), P(zw / 2, -zd / 2, -PH), P(zw / 2, zd / 2, -PH), P(-zw / 2, zd / 2, -PH)], 12)}" fill="${col || C.sage}" fill-opacity=".22" stroke="${col || C.sage}" stroke-width="2" stroke-dasharray="6 5"/>${s ? word('T', sx, zd / 2 - 8, -PH, s, 13.5, { c: 'var(--soft)' }) : ''}</g>`).join('');
+  const base = zones + rods + pads(...Object.entries(c.nodes).map(([k, [X, Y, kind, label, col, R]]) => pad(X, Y, w, d, f.name?.[k] || label, (f.dim || '').split(' ').includes(k) ? ghost(DEV[kind](), .3) : DEV[kind](), { hot: hot.includes(k), c: col, R }))) + names +
     Object.entries(f.tag || {}).map(([k, s]) => { const [X, Y] = at_(k), t = [s].flat(); return tag(X, Y - 74, t[0], { c: t[1] || 'act' }); }).join('');
   const seat = {}, items = (f.p || []).map(([where, s, col], i) => { const [a, b] = where.split('>'), A = at_(a), n = seat[where] = (seat[where] || 0) + 1;
     const p = b ? [(A[0] + at_(b)[0]) / 2, (A[1] + at_(b)[1]) / 2 + 4] : [A[0] + 4 + (n - 1) * 30, A[1] + 30 - (n - 1) * 12]; return item(i, p, parcel(s, col)); });

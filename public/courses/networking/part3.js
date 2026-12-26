@@ -8,16 +8,27 @@ part('IP và định tuyến',
 - **Phần mạng** ở bên trái, giống nhau với mọi máy trong cùng một mạng.
 - **Phần máy** ở bên phải, mỗi máy một số khác nhau.
 
-Con số sau dấu gạch chéo gọi là **prefix**, cho biết phải cắt ở đâu. «192.168.10.77/26» nghĩa là 26 bit đầu là phần mạng, 6 bit còn lại là phần máy. Bạn kéo thanh prefix bên cạnh để xem ranh giới dịch chuyển.
+Con số sau dấu gạch chéo gọi là **prefix**, cho biết phải cắt ở đâu. «192.168.10.77/26» nghĩa là 26 bit đầu là phần mạng, 6 bit còn lại là phần máy. Bạn kéo thanh prefix trong hình để xem ranh giới dịch chuyển.
 
 ~ Giống như tên phố và số nhà. Người giao hàng tìm phố trước, tới phố rồi mới tìm số nhà, và router cũng chỉ quan tâm tới “phố”.`],
       v: ['subnet', { title: 'Cắt 32 bit ở đâu?', ip: '192.168.10.77', p: 26 }] },
-    { t: 'Subnet mask cho biết máy nào cùng mạng', s: 'Subnet mask', g: 't', d: [`
-Khi nhìn «192.168.10.77/26», điều bạn thật sự muốn biết là máy .130 có **cùng mạng** với mình không. Cùng mạng thì gửi thẳng, khác mạng thì phải nhờ router. Mask cho bạn câu trả lời.
+    { t: 'Máy tự biết đích có cùng mạng hay không', s: 'So bằng subnet mask', g: 'c', d: [`
+Trước khi gửi, máy phải biết đích có **cùng mạng** với mình không. Cùng mạng thì nó gửi thẳng, khác mạng thì nó nhờ router. Máy không hỏi ai cả mà tự tính ra bằng **subnet mask**.
 
-**Subnet mask** cho biết cùng một điều với prefix nhưng viết theo kiểu cũ: phần mạng toàn bit 1, phần máy toàn bit 0. Chẳng hạn «/26» viết thành «255.255.255.192».
+Mask cũng là một dãy 32 bit, trong đó phần mạng toàn bit 1 còn phần máy toàn bit 0. «/26» có 26 bit 1, nên viết ra là «255.255.255.192». Nó cho biết cùng một điều với prefix, chỉ là viết theo kiểu cũ.
 
-Mỗi mạng mất hai địa chỉ, vì địa chỉ **đầu** là tên của mạng còn địa chỉ **cuối** là broadcast. Vậy số máy dùng được là 2 mũ (32 − prefix), rồi trừ 2.`, grid('Prefix|Mask|Số máy|Bước nhảy', [
+Máy đem địa chỉ **AND** với mask, tức là bit nào gặp 1 thì giữ lại, gặp 0 thì bị xoá thành 0. Phần còn lại chính là địa chỉ mạng. Nó tính cho địa chỉ của mình, tính tiếp cho địa chỉ đích, rồi so hai kết quả.`, python({ title: 'Phép tính mà máy đang làm', solo: 1, run: '64 64 128' })`
+mask = 192   # số cuối của 255.255.255.192
+
+print(77 & mask, 100 & mask, 130 & mask)`, `
+Máy .77 thấy .100 cũng ra 64 nên gửi thẳng. Còn .130 ra 128, tức là nằm ở mạng khác, nên gói phải đi qua router dù hai máy có cắm chung một switch.
+
+! Máy chỉ dùng mask **của chính nó**, vì nó không biết mask của bên kia. Khi một máy bị đặt sai mask thì chỉ mình nó tính sai, nên triệu chứng khá lạ: nó gọi được máy này mà không gọi được máy kia.`],
+      v: ['tabs', { title: 'Máy .77 so với máy đích', tabs: [
+        { name: 'Gửi tới .100', s: { b: 100 }, n: 'Hai địa chỉ giống nhau ở những bit mà mask giữ lại, đều ra **64**. Vậy là cùng mạng, máy gửi thẳng.' },
+        { name: 'Gửi tới .130', s: { b: 130 }, n: 'Hai bit đầu khác nhau, nên một bên ra 64 còn bên kia ra **128**. Vậy là khác mạng, máy đưa gói cho router.' }] }] },
+    { t: 'Mỗi prefix chứa được bao nhiêu máy', s: 'Prefix và số máy', g: 't', d: [`
+Khi chia mạng, câu hỏi hay gặp nhất là có từng này máy thì chọn prefix nào. Mỗi mạng mất hai địa chỉ, vì địa chỉ **đầu** là tên của mạng còn địa chỉ **cuối** là broadcast. Vậy số máy dùng được là 2 mũ (32 − prefix), rồi trừ 2.`, grid('Prefix|Mask|Số máy|Bước nhảy', [
         ['/24', '255.255.255.0', '254', '256'],
         ['/25', '255.255.255.128', '126', '128'],
         ['/26', '255.255.255.192', '62', '64'],
@@ -27,7 +38,7 @@ Mỗi mạng mất hai địa chỉ, vì địa chỉ **đầu** là tên của 
         ['/30', '255.255.255.252', '2', '4']]), `
 Nhìn vào bảng, bạn sẽ thấy bước nhảy cộng với số cuối của mask luôn bằng **256**. Chương sau sẽ dùng mẹo này.
 
-Riêng «/31» dành cho đường nối thẳng hai router. Nó không cần địa chỉ mạng và broadcast nên dùng được cả hai địa chỉ.`] },
+Còn hai prefix nữa là trường hợp riêng. «/31» dành cho đường nối thẳng hai router, nó không cần địa chỉ mạng và broadcast nên dùng được cả hai địa chỉ. «/32» là **đúng một máy**, và bạn sẽ gặp nó trong luật firewall lẫn bảng định tuyến.`, from(rfcs(3021, '/31 cho đường nối thẳng'))] },
     { t: 'Địa chỉ riêng và địa chỉ đặc biệt', s: 'Địa chỉ đặc biệt', g: 't', d: [`
 Có khoảng 4,3 tỉ địa chỉ IPv4, không đủ cho mọi thiết bị. Vì vậy vài dải được dành làm **địa chỉ riêng**, nhà nào cũng dùng lại được nhưng không đi được trên Internet. Máy bạn gần như chắc chắn đang dùng một địa chỉ riêng.`, grid('Dải|Ý nghĩa', [
         ['10.0.0.0/8', 'Riêng, hay gặp ở công ty và cloud'],
@@ -37,6 +48,8 @@ Có khoảng 4,3 tỉ địa chỉ IPv4, không đủ cho mọi thiết bị. V�
         ['169.254.0.0/16', 'Máy tự đặt khi không xin được địa chỉ (chương 13)'],
         ['100.64.0.0/10', 'Nhà mạng dùng khi thiếu địa chỉ công cộng (chương 14)'],
         ['224.0.0.0/4', 'Multicast, gửi cho một nhóm máy'],
+        ['255.255.255.255', 'Broadcast, gửi cho mọi máy trong đoạn mạng đang đứng'],
+        ['0.0.0.0', 'Máy chưa có địa chỉ, hoặc “mọi địa chỉ của máy này” khi server nghe (chương 19)'],
         ['192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24', 'Dành cho ví dụ trong tài liệu, khoá này dùng chúng']]), from(rfcs(791, 'IPv4', 1918, 'địa chỉ riêng', 5737, 'địa chỉ cho ví dụ'), links('https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml', 'IANA: danh sách dải đặc biệt'))],
       v: ['sorter', { title: 'Đi được trên Internet không?', ask: 'Địa chỉ này là riêng hay công cộng?', yes: 'Riêng', no: 'Công cộng', items: [
         { txt: '«192.168.1.10»', yes: true, why: 'Đây là dải hay gặp nhất trong nhà.' },
@@ -64,7 +77,7 @@ Lấy ví dụ «192.168.10.77/26», bạn đi qua bốn bước:
 - **Broadcast**: nằm ngay trước mốc kế tiếp, tức là **.127**.
 - **Dải máy**: nằm ở giữa, từ **.65** tới **.126**.
 
-Đoạn code bên cạnh cũng làm đúng bốn bước này.`],
+Đoạn code trong mô phỏng làm đúng bốn bước này, bạn bấm để xem từng con số hiện ra.`],
       v: ['trace', { title: 'Tính bằng code', code: python({ solo: 1, run: 'bước nhảy 64\nmạng .64, broadcast .127\nmáy .65 tới .126' })`
 host, prefix = 77, 26
 
@@ -148,12 +161,14 @@ Nghe thì tệ, nhưng đó là chủ ý. Router không phải nhớ gì về t�
         ['TTL', 8, '64', 'Giảm 1 ở mỗi router. Về 0 thì gói bị bỏ.', 'ask'],
         ['Protocol', 8, '6', 'Bên trong là gì: **1** là ICMP, **6** là TCP, **17** là UDP.', 'ask'],
         ['Mã kiểm header', 16, '0xb1e6', 'Chỉ kiểm phần header. Router phải tính lại vì TTL vừa đổi.', 'plain'],
-        ['Địa chỉ nguồn', 32, '192.168.1.10', 'Máy gửi. Không ai kiểm tra nó là thật, nên có thể bị giả mạo (chương 29).', 'data'],
+        ['Địa chỉ nguồn', 32, '192.168.1.10', 'Máy gửi. Không ai kiểm tra nó là thật, nên có thể bị giả mạo (chương 30).', 'data'],
         ['Địa chỉ đích', 32, '203.0.113.10', 'Máy nhận. Router chỉ cần ô này để chọn đường.', 'ip']] }] },
     { t: 'Dò đường đi của gói bằng traceroute', s: 'TTL, traceroute', g: 'c', d: [`
 **TTL** giúp gói không đi vòng mãi. Mỗi router trừ đi 1, tới khi về 0 thì router bỏ gói và gửi lại cho nguồn một thông báo **ICMP Time Exceeded**, trong đó có địa chỉ của chính router đó.
 
 «traceroute» lợi dụng đúng điều này. Nó gửi gói với TTL là 1, rồi 2, rồi 3, nên lần lượt từng router trên đường phải tự lộ địa chỉ của mình.
+
+Gói tới được đích thì TTL vẫn còn, nên đích trả lời theo cách khác. Trên Linux và macOS, «traceroute» gửi gói UDP vào một cổng không ai nghe, và đích báo lại là không có ai ở cổng đó. «tracert» của Windows thì gửi ping nên đích trả lời ping. Dù cách nào, thấy đích lên tiếng là lệnh dừng.
 
 Khi gặp một dòng «* * *», bạn đừng vội nghĩ là hỏng, thường chỉ là router đó không muốn trả lời. Nếu các dòng sau vẫn hiện thì đường vẫn thông.`],
       v: ['net', { title: 'traceroute hỏi đường', nodes: { a: [-208, 70, 'pc', 'Bạn'], r: [-76, -34, 'router', 'Router 1'], t: [66, 44, 'router', 'Router 2'], b: [208, -60, 'server', 'Server'] }, links: ['a-r', 'r-t', 't-b'], frames: [
@@ -168,7 +183,7 @@ Khi gặp một dòng «* * *», bạn đừng vội nghĩ là hỏng, thường
 Khi gói lớn hơn MTU của chặng kế tiếp, router xử lý tuỳ theo cờ DF trên gói:
 
 - **Không có cờ DF**: router chia gói thành nhiều mảnh, rồi máy đích ghép lại. Cách này chậm và dễ hỏng.
-- **Có cờ DF**: router bỏ gói và báo **ICMP “cần chia nhỏ”** kèm MTU của nó, để máy gửi tự giảm cỡ gói. Việc này gọi là **dò MTU**.
+- **Có cờ DF**: router bỏ gói và báo **ICMP “cần chia nhỏ”** kèm MTU của nó, để máy gửi tự giảm cỡ gói. Việc này gọi là **dò MTU**. Với IPv6 thì router không bao giờ chia gói, nên lúc nào cũng theo cách này.
 
 ! Nhiều nơi chặn sạch ICMP cho “an toàn”. Khi đó thông báo kia không về được, còn máy gửi cứ gửi gói to rồi mất. Triệu chứng rất lạ: **ping được, trang nhỏ mở được, còn trang lớn thì treo**.`],
       v: ['net', { title: 'Đường có một chặng hẹp', nodes: { a: [-208, 66, 'pc', 'Bạn'], r: [-70, -30, 'router', 'Router'], v: [72, 40, 'lb', 'VPN 1420'], b: [208, -56, 'server', 'Server'] }, links: [['a-r', '1500'], ['r-v', '1420'], ['v-b', '1500']], modes: [
@@ -236,9 +251,11 @@ Những máy cần địa chỉ cố định, như máy in, thì bạn đặt **
         { name: 'Bình thường', lanes: [{ n: 'Điện thoại', segs: [[0, 12, 'đang dùng', 'run'], [12, 1.2, '', 'other'], [13.2, 12, 'dùng tiếp', 'run'], [25.2, 1.2, '', 'other']] }, { n: 'DHCP server', segs: [[12, 1.2, '', 'other'], [25.2, 1.2, '', 'other']] }], note: 'Cứ hết nửa hạn thì máy gia hạn một lần. Người dùng không thấy gì, địa chỉ cũng không đổi.' },
         { name: 'Server hỏng', lanes: [{ n: 'Điện thoại', segs: [[0, 12, 'đang dùng', 'run'], [12, 12, 'xin mãi không ai trả lời', 'wait'], [24, 6, 'mất IP', 'block']] }, { n: 'DHCP server', segs: [[0, 10, '', 'run']] }], note: 'Máy vẫn dùng được địa chỉ cũ cho tới hết hạn. Vì vậy DHCP hỏng từ sáng mà tới **chiều mọi người mới kêu**.' }] }] },
     { t: 'Khi không xin được địa chỉ', s: 'Không xin được', g: 'v', d: [`
-Nếu không có ai trả lời, máy tự đặt cho mình một địa chỉ trong dải **169.254.0.0/16**. Khi thấy địa chỉ này, bạn biết ngay là **máy đã nối dây hoặc Wi-Fi, nhưng không có DHCP server nào trả lời**.
+Nếu không có ai trả lời, Windows và macOS tự đặt cho mình một địa chỉ trong dải **169.254.0.0/16**, còn Linux thường để trống luôn. Khi thấy địa chỉ này, bạn biết ngay là **máy đã nối dây hoặc Wi-Fi, nhưng không có DHCP server nào trả lời**.
 
 Lúc đó bạn kiểm tra lần lượt: DHCP server còn chạy không, cổng switch có nằm sai VLAN không, và dải địa chỉ có bị cấp hết không.
+
+Công ty có nhiều VLAN thường chỉ dựng một DHCP server cho tất cả. Gói Discover là broadcast nên không qua được router, vì vậy trên router phải bật **DHCP relay** để nó chuyển hộ. Quên bật ở VLAN mới là cả VLAN đó không xin được địa chỉ.
 
 ! Chỉ cần ai đó cắm nhầm một chiếc router Wi-Fi mua ngoài tiệm vào mạng công ty là có ngay **hai** DHCP server. Máy nào nhận địa chỉ từ cái sai thì có gateway sai và mất mạng. Switch của công ty có tính năng **DHCP snooping** để chặn chuyện này.`],
       v: ['sorter', { title: 'Nhìn IP đoán chuyện', ask: 'Máy đã xin được địa chỉ từ DHCP chưa?', yes: 'Đã được', no: 'Chưa được', items: [
@@ -277,7 +294,9 @@ Muốn chạy server ở nhà, bạn mở **port forwarding**, tức là ghi s�
 
 Nhiều nhà mạng cũng hết địa chỉ nên đặt thêm **một lớp NAT nữa** ở phía họ, gọi là **CGNAT**. Khi đó bạn có mở cổng ở router nhà cũng vô ích. Để nhận ra, bạn so địa chỉ WAN trong trang quản trị router với địa chỉ mà các trang “IP của tôi” hiện ra, nếu khác nhau thì bạn đang nằm sau CGNAT.
 
-! NAT chặn được người lạ chỉ là tác dụng phụ. Nó **không phải firewall**, vì không lọc gì ở chiều ra và cũng không biết nội dung bên trong gói.`],
+! NAT chặn được người lạ chỉ là tác dụng phụ, nó **không phải firewall**. Máy trong nhà muốn gọi đi đâu cũng được, và nhiều router còn cho phần mềm trong nhà tự xin mở cổng qua **UPnP** mà không hỏi bạn. Muốn chặn thật thì phải có luật firewall như ở chương 31.
+
+Hai người đều nằm sau NAT vẫn gọi video thẳng cho nhau được, và chương 29 kể lại cách họ tìm ra nhau.`],
       v: ['net', { title: 'Người ngoài gõ cửa', nodes: { a: [-204, 50, 'server', '192.168.1.10'], r: [-10, -20, 'router', '203.0.113.5'], w: [198, 30, 'pc', 'Người ngoài'] }, links: ['a-r', 'r-w'], modes: [
         { name: 'Chưa mở cổng', frames: [{ p: [['r', 'tới cổng 443', 'bad']], hot: 'r', run: ['r-w'], n: 'Trong bảng không có dòng nào cho cổng 443 nên router bỏ gói.', kv: [['Bảng NAT', 'không có cổng 443']] }] },
         { name: 'Có port forwarding', frames: [{ p: [['a', 'tới .10:443', 'eth']], hot: 'a', run: ['r-w', 'a-r'], n: 'Dòng ghi sẵn cho router biết phải giao vào đâu.', kv: [['203.0.113.5:443', '192.168.1.10:443', 1]] }] },
@@ -358,7 +377,7 @@ Một card có **nhiều địa chỉ cùng lúc** là chuyện bình thường,
         { txt: '«fd12:3456:789a::1»', yes: false, why: 'Đây là unique local, giống như địa chỉ riêng.' },
         { txt: '«::1»', yes: false, why: 'Chính máy đang dùng.' }] }] },
     { t: 'Máy tự đặt địa chỉ với SLAAC', s: 'SLAAC', g: 'c', d: [`
-Với IPv6, router chỉ thông báo **phần mạng** (/64), còn 64 bit còn lại thì máy **tự nghĩ ra**. Cách này gọi là **SLAAC** và không cần DHCP server ghi sổ. Máy đời mới chọn 64 bit này một cách **ngẫu nhiên** và đổi định kỳ, để các trang web không nhận ra bạn qua địa chỉ.
+Với IPv6, router chỉ thông báo **phần mạng** (/64), còn 64 bit còn lại thì máy **tự nghĩ ra**. Cách này gọi là **SLAAC** và không cần DHCP server ghi sổ. Máy đời mới chọn 64 bit này một cách **ngẫu nhiên** và đổi định kỳ, để các trang web không nhận ra bạn qua địa chỉ. Thông báo của router có thể kèm luôn địa chỉ DNS server, còn mạng công ty muốn ghi sổ từng máy thì vẫn dùng **DHCPv6**.
 
 IPv6 cũng không còn **ARP** mà thay bằng **NDP**. NDP chạy trên ICMPv6 và gửi multicast thay vì broadcast. Vì vậy nếu chặn sạch ICMPv6 thì bạn mất mạng hẳn.`],
       v: ['ladder', { title: 'Máy mới vào mạng IPv6', cols: [['Laptop', 'pc'], ['Router', 'router']], rows: [
@@ -366,11 +385,11 @@ IPv6 cũng không còn **ARP** mà thay bằng **NDP**. NDP chạy trên ICMPv6 
         [0, 1, 'Router Solicitation', 'ask', 'Hỏi: có router nào ở đây không?', [['Link-local', 'fe80::8c1f:2eff:fe07:9a31']]],
         [1, 0, 'mạng 2001:db8:5:1::/64', 'ans', 'Router Advertisement: đây là phần mạng, và tôi là gateway.', [['Phần mạng', '2001:db8:5:1::/64', 1]]],
         [0, 0, 'tự thêm 64 bit', 'safe', 'Máy ghép phần mạng với 64 bit ngẫu nhiên thành địa chỉ công cộng.', [['Địa chỉ', '2001:db8:5:1:71c3:9e02:44d8:b6a5', 1]]],
-        [0, 1, 'có ai trùng không?', 'ask', 'Hỏi thử một câu trước khi dùng. Im lặng nghĩa là không ai trùng.', [['Địa chỉ', '2001:db8:5:1:71c3:9e02:44d8:b6a5', 1]]]] }] },
+        [0, 1, 'có ai trùng không?', 'ask', 'Máy hỏi thử một câu trước khi dùng, gọi là **DAD**. Im lặng nghĩa là không ai trùng.', [['Địa chỉ', '2001:db8:5:1:71c3:9e02:44d8:b6a5', 1]]]] }] },
     { t: 'Dùng IPv6 song song với IPv4', s: 'Chạy song song', g: 'k', d: [`
 Hai phiên bản này **không nói chuyện thẳng** với nhau được. Cách làm phổ biến là **dual stack**: máy có cả hai địa chỉ, trang web có cả hai bản ghi DNS, và trình duyệt chọn bên nào kết nối nhanh hơn.
 
-Ngày 28/3/2026, lần đầu tiên **một nửa** lượng truy cập vào Google đi bằng IPv6 (50,10%). Đó là mức đỉnh của một ngày, tính trung bình thì vẫn thấp hơn một chút. Vì vậy bây giờ bạn phải biết cả hai.
+Ngày 28/3/2026, lần đầu tiên **một nửa** lượng truy cập vào Google đi bằng IPv6 (50,10%). Đó là mức đỉnh của một ngày, tính trung bình thì vẫn thấp hơn một chút. Vì vậy bây giờ bạn phải biết cả hai. Nhiều mạng di động còn chỉ cấp cho điện thoại địa chỉ IPv6, chương 36 nói app của bạn cần làm gì khi đó.
 
 Khi viết code, bạn nhớ ba điều: đừng lưu IP vào một ô chỉ dài 15 ký tự, địa chỉ IPv6 trong URL phải đặt trong ngoặc vuông như «http://[::1]:8000/», và firewall phải có luật cho **cả hai** phiên bản.`, python({ title: 'Một server nghe cả hai', solo: 1, real: 'cần máy có IPv6', run: 'IPv6: ::1\nIPv4: ::ffff:127.0.0.1' })`
 import socket
@@ -402,10 +421,32 @@ Nếu nhiều dòng cùng khớp, dòng có **prefix dài nhất** thắng, vì 
 
 Dòng «0.0.0.0/0» khớp với mọi địa chỉ nhưng dài 0 bit nên luôn xếp cuối. Nó gọi là **default route**, lối đi dành cho những gói mà router không biết phải đi đâu.`],
       v: ['lpm', { title: 'Gói này đi lối nào?', rows: [['10.1.2.0/24', '10.0.0.3', 'Bếp chính'], ['10.1.0.0/16', '10.0.0.2', 'Chi nhánh 1'], ['10.0.0.0/8', '10.0.0.1', 'Cả công ty'], ['0.0.0.0/0', '203.0.113.1', 'Internet']], tests: ['10.1.2.9', '10.1.9.9', '10.7.0.1', '8.8.8.8'] }] },
-    { t: 'Viết luật chọn đường bằng Python', s: 'Viết bằng Python', g: 'm', d: [`
-Luật này viết ra chỉ cần hai dòng: lọc những mạng chứa địa chỉ đích, rồi lấy mạng có prefix lớn nhất.
+    { t: 'Xem bảng định tuyến trên máy bạn', s: 'Xem trên máy bạn', g: 'm', d: [`
+Không riêng gì router, máy tính và điện thoại nào cũng có một bảng như vậy, chỉ là ngắn hơn nhiều. Đây là một laptop vừa cắm dây vừa bật Wi-Fi:`, bash({ title: 'Trên Linux', real: 'phụ thuộc mạng của từng máy' })`
+ip route
+# default via 192.168.1.1 dev eth0 metric 100
+# default via 192.168.1.1 dev wlan0 metric 600
+# 192.168.1.0/24 dev eth0 scope link metric 100
 
-Router thật có hơn một triệu dòng và phải chọn hàng trăm triệu lần mỗi giây nên cần phần cứng riêng, nhưng kết quả thì y hệt.`],
+ip route get 203.0.113.10
+# 203.0.113.10 via 192.168.1.1 dev eth0 src 192.168.1.10`, `
+Bạn đọc từng dòng theo mấy từ khoá sau:
+
+- «default» là cách viết khác của «0.0.0.0/0», còn «via» là router sẽ nhận gói.
+- «dev» là card mạng dùng để gửi. Dòng có «scope link» là mạng nối trực tiếp, nên máy gửi thẳng tới đích mà không cần «via».
+- «metric» chỉ được xét khi hai dòng trùng prefix, số nhỏ thì thắng. Nhờ vậy laptop này đang đi bằng dây.
+
+Lệnh «ip route get» hỏi thẳng hệ điều hành xem gói tới một địa chỉ sẽ đi lối nào, nên bạn khỏi phải tự dò. Trên macOS, hai lệnh tương đương là «netstat -rn» và «route get 203.0.113.10». Trên Windows thì là «route print» và «Find-NetRoute».
+
+! Khi ping báo «Network is unreachable», lỗi nằm ngay ở bảng này. Không có dòng nào khớp với đích, nên gói còn chưa rời khỏi máy.`],
+      v: ['tabs', { title: 'Gói đi lối nào?', tabs: [
+        { name: 'Cắm dây, bật Wi-Fi', s: { k: 0 }, o: '203.0.113.10 via 192.168.1.1 dev eth0 src 192.168.1.10', n: 'Hai dòng «default» trùng prefix nên so metric. Dây có số nhỏ hơn nên thắng.' },
+        { name: 'Rút dây', s: { k: 1 }, o: '203.0.113.10 via 192.168.1.1 dev wlan0 src 192.168.1.23', n: 'Các dòng của eth0 biến mất cùng sợi dây, và gói tự chuyển sang Wi-Fi. Địa chỉ nguồn cũng đổi theo, nên những kết nối đang mở sẽ hỏng.' },
+        { name: 'Bật VPN công ty', s: { k: 2 }, o: '10.1.2.9 dev wg0 src 10.8.0.2\n203.0.113.10 via 192.168.1.1 dev wlan0 src 192.168.1.23', n: 'VPN thêm một dòng «10.0.0.0/8 dev wg0». Gói tới máy trong công ty đi vào VPN, còn trang web khác vẫn ra Internet như cũ.' }] }] },
+    { t: 'Viết luật chọn đường bằng Python', s: 'Viết bằng Python', g: 'm', d: [`
+Luật này viết ra chỉ cần hai dòng. Dòng đầu lọc những mạng chứa địa chỉ đích, dòng sau lấy mạng có prefix lớn nhất.
+
+Router lõi của Internet giữ hơn một triệu dòng và phải chọn hàng trăm triệu lần mỗi giây nên cần phần cứng riêng. Router ở nhà thì chỉ có vài dòng, nhưng luật chọn vẫn y hệt.`],
       v: ['trace', { title: 'Tìm đường', code: python({ solo: 1, run: '10.1.2.9 → 10.0.0.3\n8.8.8.8 → 203.0.113.1' })`
 import ipaddress as ipa
 
@@ -440,12 +481,34 @@ Khi hai nguồn cùng chỉ đường tới **đúng một prefix**, router ch�
         ['OSPF', '110', 'Trong nội bộ'],
         ['RIP', '120', 'Giao thức cũ'],
         ['iBGP', '200', 'BGP trong cùng tổ chức']]), `
-! Con số này chỉ được xét khi **cùng prefix**. Nếu prefix khác nhau thì luật khớp dài nhất quyết định trước, bất kể dòng đó từ nguồn nào.`],
+! Con số này chỉ được xét khi **cùng prefix**. Nếu prefix khác nhau thì luật khớp dài nhất quyết định trước, bất kể dòng đó từ nguồn nào.
+
+Còn khi cùng prefix và cùng một nguồn, router so tiếp **metric**, tức là chi phí mà giao thức đó tính ra. Nếu metric cũng bằng nhau, nó dùng luôn cả hai đường và chia các kết nối ra hai bên. Cách chia này gọi là **ECMP**, phòng máy lớn nhờ nó mà có nhiều đường cùng chạy một lúc.`],
       v: ['sorter', { title: 'Dòng nào thắng?', ask: 'Gói tới 10.1.5.5 đi theo dòng A hay dòng B?', yes: 'Dòng A', no: 'Dòng B', items: [
         { txt: 'A: «10.1.0.0/16» từ RIP. B: «10.0.0.0/8» từ OSPF.', yes: true, why: 'Hai prefix khác nhau, /16 dài hơn nên thắng, dù RIP kém tin cậy hơn.' },
         { txt: 'A: «10.1.0.0/16» từ RIP. B: «10.1.0.0/16» từ OSPF.', yes: false, why: 'Hai dòng cùng prefix nên so độ tin cậy, và OSPF 110 nhỏ hơn RIP 120.' },
         { txt: 'A: «10.1.0.0/16» static. B: «10.1.0.0/16» từ OSPF.', yes: true, why: 'Cùng prefix: static là 1.' },
         { txt: 'A: «0.0.0.0/0» static. B: «10.1.0.0/16» từ RIP.', yes: false, why: 'Default route có prefix ngắn nhất nên luôn thua khi có dòng khác khớp.' }] }] },
+    { t: 'Gộp nhiều mạng thành một dòng', s: 'Gộp mạng', g: 'm', d: [`
+Chi nhánh có bốn mạng, từ «10.1.0.0/24» tới «10.1.3.0/24», và gói tới mạng nào cũng phải qua cùng một router. Router ở trụ sở không cần ghi bốn dòng. Nó chỉ cần một dòng «10.1.0.0/22», vì bốn mạng kia nằm gọn trong đó. Việc này gọi là **gộp mạng** (route summarization).
+
+Cứ bớt đi 1 ở prefix thì mạng to gấp đôi. Vì vậy muốn gộp được thành **một** dòng, các mạng phải liền nhau, số lượng là 2, 4, 8…, và mạng đầu phải nằm đúng mốc của prefix mới. Bốn mạng từ .1 tới .4 cũng liền nhau nhưng lệch mốc, nên gộp khéo nhất vẫn còn ba dòng.`, python({ title: 'Để Python gộp giúp', solo: 1, run: "['10.1.0.0/22']\n['10.1.1.0/24', '10.1.2.0/23', '10.1.4.0/24']" })`
+import ipaddress as ipa
+
+def merge(first, last):
+    nets = [ipa.ip_network(f"10.1.{i}.0/24")
+            for i in range(first, last + 1)]
+    return [str(n) for n in ipa.collapse_addresses(nets)]
+
+print(merge(0, 3))
+print(merge(1, 4))`, `
+Nhà mạng cũng làm vậy. Họ báo ra Internet một prefix lớn thay cho hàng nghìn mạng nhỏ của khách, nhờ đó bảng định tuyến của cả thế giới không phình ra quá mức. Đổi lại, bạn phải chia địa chỉ có trật tự ngay từ đầu, mỗi chi nhánh giữ một khoảng liền nhau.
+
+! Đừng gộp cả những mạng mà chi nhánh chưa có. Gói tới mạng đó vẫn chạy về chi nhánh, router ở đấy không biết đưa cho ai nên đẩy ngược về trụ sở, và gói cứ chạy qua chạy lại tới khi hết TTL.`, from(rfcs(4632, 'CIDR và việc gộp mạng'))],
+      v: ['tabs', { title: 'Gộp được mấy dòng?', tabs: [
+        { name: 'Từ .0 tới .3', s: { a: 0, b: 3, m: [[0, 4, '10.1.0.0/22']] }, n: 'Bốn mạng liền nhau, bắt đầu đúng ở mốc 0, nên gộp thành **một** dòng.' },
+        { name: 'Từ .4 tới .7', s: { a: 4, b: 7, m: [[4, 4, '10.1.4.0/22']] }, n: 'Mốc kế tiếp của /22 là 4, nên bốn mạng này cũng gộp được thành **một** dòng.' },
+        { name: 'Từ .1 tới .4', s: { a: 1, b: 4, m: [[1, 1, '/24'], [2, 2, '/23'], [4, 1, '/24']] }, n: 'Vẫn là bốn mạng liền nhau nhưng bắt đầu ở 1, lệch mốc của /22, nên còn **ba** dòng.' }] }] },
     { t: 'Lab: tự ghi static route', s: 'Lab: static route', g: 'm', d: [`
 Lab này có hai router nối nhau, mỗi bên có một máy. Ban đầu mỗi router chỉ biết mạng nối trực tiếp với mình. Phải thêm một dòng static ở **mỗi bên** thì hai máy mới nói chuyện được.`, bash({ title: 'Lab static route', solo: 1, run: 'trước: không tới\nsau: tới được\n10.0.12.0/30 dev x0 proto kernel scope link src 10.0.12.1\n10.10.1.0/24 dev r1 proto kernel scope link src 10.10.1.1\n10.10.2.0/24 via 10.0.12.2 dev x0' })`
 for n in a r1 r2 b; do sudo ip netns add $n; done
@@ -475,12 +538,28 @@ sudo ip -n r2 route add 10.10.1.0/24 via 10.0.12.1
 check sau
 sudo ip -n r1 route | sed 's/ *$//'
 for n in a r1 r2 b; do sudo ip netns del $n; done`, `
-Lỗi hay gặp nhất là chỉ thêm đường **đi** mà quên đường **về**. Khi đó gói vẫn tới nơi, nhưng câu trả lời không quay lại được, nên nhìn từ bên gửi thì y như không tới.`] }],
+Lỗi hay gặp nhất là chỉ thêm đường **đi** mà quên đường **về**. Khi đó gói vẫn tới nơi, nhưng câu trả lời không quay lại được, nên nhìn từ bên gửi thì y như không tới.`] },
+    { t: 'Hai router giữ chung một địa chỉ gateway', s: 'Gateway dự phòng', g: 'c', d: [`
+Máy nào trong văn phòng cũng chỉ biết một gateway, chẳng hạn «192.168.1.1». Router đó hỏng là cả văn phòng mất mạng, dù trong tủ còn một router thứ hai đang chạy tốt. Bạn cũng không thể đi sửa gateway trên từng máy.
+
+**VRRP** giải quyết bằng một địa chỉ IP **ảo**. Hai router có địa chỉ thật là .2 và .3, còn .1 là địa chỉ chung mà lúc nào cũng có đúng một router đứng ra giữ. Router đang giữ gửi đi một gói báo mỗi giây, và nếu router kia không nghe thấy gì trong khoảng ba giây thì nó tự nhận lấy địa chỉ .1.
+
+Địa chỉ ảo đi kèm một **MAC ảo**, nên bảng ARP của máy tính vẫn đúng. Router mới chỉ cần gửi một frame để switch biết MAC đó giờ nằm ở cổng khác.
+
+~ Tiệm chỉ có một số điện thoại đặt bánh, ai trực thì người đó nghe. Người này nghỉ thì người kia nhấc máy, còn khách vẫn gọi đúng số cũ.
+
+Thiết bị Cisco còn có **HSRP**, giao thức riêng của hãng làm cùng việc này. Bạn sẽ gặp lại cách giữ chung một địa chỉ ở load balancer (chương 34).`, from(rfcs(9568, 'VRRP phiên bản 3'))],
+      v: ['net', { title: 'Khi router đang giữ .1 mất điện', size: [100, 78], nodes: { a: [-226, -66, 'pc', 'Máy A'], b: [-226, 84, 'pc', 'Máy B'], s: [-84, 8, 'switch', 'Switch'], r: [70, -86, 'router', 'R1: .2', '', 1], t: [70, 100, 'router', 'R2: .3'], w: [226, 8, 'cloud', 'Internet'] }, links: ['a-s', 'b-s', 's-r', 's-t', 'r-w', 't-w'], frames: [
+        { p: [['s>r', 'tới .1', 'ip']], run: ['a-s', 's-r', 'r-w'], hot: 'r', tag: { r: ['giữ .1', 'fin'], t: ['dự phòng', 'idle'] }, n: 'R1 đang giữ địa chỉ .1 nên mọi gói ra Internet đi qua nó. R2 chỉ lắng nghe gói báo của R1.' },
+        { p: [['a>s', 'tới .1', 'bad']], dim: 'r', tag: { r: ['mất điện', 'bad'], t: ['chờ gói báo', 'amber'] }, n: 'R1 mất điện. Máy tính không biết gì nên vẫn gửi tới .1, và các gói trong vài giây này bị mất.' },
+        { p: [['t>s', '.1 ở cổng này', 'ask']], run: ['s-t'], dim: 'r', hot: 't', tag: { r: ['mất điện', 'bad'], t: ['giữ .1', 'fin'] }, n: 'Quá ba giây không nghe thấy gì, R2 nhận lấy địa chỉ .1 và báo cho switch.' },
+        { p: [['s>t', 'tới .1', 'ip']], run: ['a-s', 'b-s', 's-t', 't-w'], dim: 'r', hot: 't', tag: { r: ['mất điện', 'bad'], t: ['giữ .1', 'fin'] }, n: 'Gói đi qua R2. Không máy nào phải đổi cài đặt, người dùng chỉ thấy mạng khựng lại một chút.' }] }] }],
   quiz: [
     { q: 'Gói tới 10.1.2.9 khớp cả ba dòng /8, /16 và /24. Router đi theo dòng nào?', a: ['/8', '/16', '/24'], c: 2, w: 'Prefix dài nhất là chỉ dẫn cụ thể nhất.' },
     { q: 'Gói không khớp dòng nào, kể cả default route. Router làm gì?', a: ['Gửi ra mọi cổng', 'Bỏ gói và báo ICMP unreachable', 'Giữ lại chờ'], c: 1, w: 'Router không gửi ra mọi cổng như switch.' },
     { q: 'Một chiều đã có đường đi mà ping vẫn hỏng. Bạn đã quên gì?', a: ['Đường về ở router bên kia', 'Đổi MAC', 'Tăng TTL'], c: 0, w: 'Câu trả lời cũng là một gói tin nên cũng cần có đường để về.' },
-    { q: 'Bảng có «10.1.0.0/16» đi chi nhánh và «0.0.0.0/0» đi Internet. Đường tới chi nhánh đứt, dòng /16 biến mất. Gói tới 10.1.2.9 đi đâu?', a: ['Chờ ở router tới khi có đường', 'Ra Internet theo default route, rồi bị bỏ ở đó', 'Quay lại máy gửi'], c: 1, w: 'Luật vẫn là khớp dài nhất, mà giờ chỉ còn default route khớp. Địa chỉ riêng ra tới nhà mạng thì không ai nhận.' }]
+    { q: 'Bảng có «10.1.0.0/16» đi chi nhánh và «0.0.0.0/0» đi Internet. Đường tới chi nhánh đứt, dòng /16 biến mất. Gói tới 10.1.2.9 đi đâu?', a: ['Chờ ở router tới khi có đường', 'Ra Internet theo default route, rồi bị bỏ ở đó', 'Quay lại máy gửi'], c: 1, w: 'Luật vẫn là khớp dài nhất, mà giờ chỉ còn default route khớp. Địa chỉ riêng ra tới nhà mạng thì không ai nhận.' },
+    { q: 'Văn phòng có hai router. DHCP trao gateway là 192.168.1.2, tức địa chỉ thật của router thứ nhất. Router này hỏng thì cả văn phòng mất mạng dù router kia vẫn chạy. Nên sửa thế nào?', a: ['Khi có sự cố thì đổi gateway trên từng máy', 'Cho hai router giữ chung một địa chỉ ảo rồi trao địa chỉ đó làm gateway', 'Thêm một dòng default route trên switch'], c: 1, w: 'Máy tính chỉ biết đúng một gateway. Khi địa chỉ đó được hai router thay nhau giữ, một router hỏng thì không máy nào phải đổi gì.' }]
 },
 {
   id: 'ospf', name: 'OSPF', sum: 'Mọi router trong công ty giữ cùng một bản đồ và tự tìm đường ngắn nhất.',
@@ -494,7 +573,35 @@ Với mạng ba router, bạn gõ static route bằng tay được. Với ba mư
         ['Path vector', 'Trao đổi cả danh sách nơi đã đi qua', 'BGP']]), `
 ~ Hỏi đường ở từng ngã tư là distance vector, còn mỗi người cầm sẵn một tấm bản đồ là link state.
 
-Trong một công ty, **OSPF** được dùng nhiều nhất vì nó là chuẩn mở, thiết bị của hãng nào cũng có.`] },
+Trong một công ty, **OSPF** được dùng nhiều nhất vì nó là chuẩn mở, thiết bị của hãng nào cũng có. Trước khi vào OSPF, bạn nên xem cách hỏi hàng xóm hỏng ở đâu, để hiểu vì sao người ta chịu tốn công vẽ cả bản đồ.`] },
+    { t: 'RIP tìm đường bằng cách hỏi hàng xóm', s: 'Distance vector', g: 'c', d: [`
+Với distance vector, không router nào biết sơ đồ của cả mạng. Mỗi router chỉ giữ một bảng ghi tới từng đích thì xa bao nhiêu và phải đi qua hàng xóm nào, rồi đều đặn gửi bảng đó cho các hàng xóm.
+
+Khi hàng xóm báo “tôi cách D 3”, router cộng thêm chi phí tới hàng xóm đó. Nếu tổng nhỏ hơn con số đang có thì nó đổi sang đi lối này. Chỉ sau vài vòng, router nào cũng có đường ngắn nhất dù không ai nhìn thấy toàn bộ mạng.`, python({ title: 'Khoảng cách tới D qua từng vòng', solo: 1, run: "1 {'A': 99, 'B': 99, 'C': 1, 'D': 0}\n2 {'A': 8, 'B': 3, 'C': 1, 'D': 0}\n3 {'A': 4, 'B': 3, 'C': 1, 'D': 0}" })`
+near = {"A": {"B": 1, "C": 7},
+        "B": {"A": 1, "C": 2},
+        "C": {"A": 7, "B": 2, "D": 1}}
+far = {"A": 99, "B": 99, "C": 99, "D": 0}
+
+for turn in range(1, 4):
+    heard = far.copy()     # hàng xóm báo số của vòng trước
+    for me, links in near.items():
+        far[me] = min(99, *(c + heard[n]
+                            for n, c in links.items()))
+    print(turn, far)`, `
+Cách này gọn nhưng **tin xấu lan rất chậm**. Khi dây C–D đứt, B vẫn báo “tôi cách D 3” theo số cũ và C tin luôn, trong khi đường của B lại đi qua chính C. Rồi các router cứ nghe nhau mà cộng thêm mãi, chuyện này gọi là **đếm tới vô cực**.
+
+**RIP**, giao thức lâu đời nhất theo cách này, đành coi 16 là vô cực để dừng lại. Vì vậy mạng chạy RIP không dài quá 15 chặng được, và mỗi lần đứt dây có khi mất vài phút mới yên. OSPF tránh được chuyện đó vì router nào cũng thấy cả bản đồ.`, from(rfcs(2453, 'RIP phiên bản 2'))],
+      v: ['net', { title: 'Mỗi router cách D bao xa?', nodes: { a: [-206, 50, 'router', 'A'], b: [-60, -100, 'router', 'B'], c: [60, 84, 'router', 'C'], d: [212, -30, 'server', 'D'] }, links: [['a-b', '1'], ['b-c', '2'], ['a-c', '7'], ['c-d', '1']], modes: [
+        { name: 'Mới bật lên', frames: [
+          { hot: 'c', tag: { a: ['chưa biết', 'idle'], b: ['chưa biết', 'idle'], c: ['1', 'fin'] }, n: 'Vòng đầu, chỉ C nối thẳng với D nên nó biết mình cách D 1.' },
+          { p: [['c>b', 'cách D 1', 'ask'], ['c>a', 'cách D 1', 'ask']], run: ['b-c', 'a-c'], hot: 'a b', tag: { a: ['7 + 1 = 8', 'amber'], b: ['2 + 1 = 3', 'fin'], c: ['1', 'fin'] }, n: 'C báo cho hai hàng xóm. B cộng thêm 2, còn A cộng thêm 7.' },
+          { p: [['b>a', 'cách D 3', 'ask']], run: ['a-b'], hot: 'a', tag: { a: ['1 + 3 = 4', 'fin'], b: ['3', 'fin'], c: ['1', 'fin'] }, n: 'B báo cho A. Đi qua B chỉ tốn 4 nên A bỏ con số 8. Nó tìm ra đường ngắn nhất mà không hề biết sơ đồ.' }] },
+        { name: 'Dây C–D đứt', frames: [
+          { cut: ['c-d'], tag: { a: ['4', 'amber'], b: ['3', 'amber'], c: ['mất đường', 'bad'] }, n: 'C mất đường tới D, còn A và B chưa hay biết gì.' },
+          { cut: ['c-d'], p: [['b>c', 'cách D 3', 'ask']], run: ['b-c'], hot: 'c', tag: { a: ['4', 'amber'], b: ['3', 'amber'], c: ['2 + 3 = 5', 'bad'] }, n: 'B báo lại số cũ. C tưởng đi qua B là tới nên ghi 5, mà không biết đường của B đi qua chính mình.' },
+          { cut: ['c-d'], run: ['a-b', 'b-c', 'a-c'], tag: { a: ['6', 'bad'], b: ['5', 'bad'], c: ['7', 'bad'] }, n: 'Vài vòng sau, A và B cũng cộng lên theo nhau, rồi C lại cộng tiếp theo họ. Gói tới D cứ chạy vòng giữa ba router.' },
+          { cut: ['c-d'], tag: { a: ['16', 'idle'], b: ['16', 'idle'], c: ['16', 'idle'] }, n: 'Con số tăng tới **16** thì RIP coi là không tới được, và cả ba mới chịu bỏ. Với OSPF, C báo dây đứt là mọi router biết ngay.' }] }] }] },
     { t: 'Router dựng bản đồ mạng thế nào', s: 'Dựng bản đồ', g: 'c', d: [`
 OSPF làm ba việc nối tiếp nhau:
 
@@ -504,7 +611,7 @@ OSPF làm ba việc nối tiếp nhau:
 
 Mọi router phải có **cùng** một bản đồ thì mạng mới chạy đúng. Nếu R1 tính ra “đi qua R2” trong khi R2 lại tính ra “đi qua R1”, gói sẽ chạy qua chạy lại cho tới khi hết TTL. Còn khi cùng bản đồ và cùng thuật toán thì các câu trả lời luôn khớp nhau.
 
-Khi hai router không nhận nhau làm hàng xóm, thường là do lệch một trong bốn thông số: **area**, **subnet mask**, **thời gian Hello**, hoặc **MTU**.`],
+! Khi hai router không nhận nhau làm hàng xóm, thường là do chúng lệch **area**, lệch **subnet mask** hoặc lệch **thời gian Hello**. Còn nếu lệch **MTU** thì chúng vẫn chào nhau được, nhưng kẹt lúc trao đổi bản đồ và «show ip ospf neighbor» cứ hiện «EXSTART» mãi.`],
       v: ['net', { title: 'Ba router mới bật lên', nodes: { a: [-180, 60, 'router', 'R1'], b: [0, -92, 'router', 'R2'], c: [180, 60, 'router', 'R3'] }, links: ['a-b', 'b-c', 'a-c'], frames: [
         { p: [['a>b', 'Hello', 'ask'], ['b>c', 'Hello', 'ask'], ['c>a', 'Hello', 'ask']], run: ['a-b', 'b-c', 'a-c'], n: 'Router nào cũng chào ra mọi cổng. Khi nghe thấy tên mình trong lời chào của bên kia thì hai bên thành hàng xóm.', kv: [['R1 biết', 'có R2 và R3 ở cạnh']] },
         { p: [['a>b', 'LSA của R1', 'data'], ['a>c', 'LSA của R1', 'data']], hot: 'a', run: ['a-b', 'a-c'], n: 'R1 báo “tôi nối R2 với chi phí 10, nối R3 với chi phí 30”, và các router chuyển tiếp nguyên văn.', kv: [['R1 biết', 'phần của mình']] },
@@ -513,7 +620,9 @@ Khi hai router không nhận nhau làm hàng xóm, thường là do lệch một
     { t: 'Chọn đường có chi phí thấp nhất', s: 'Đường ngắn nhất', g: 'c', d: [`
 Mỗi đường nối có một **chi phí** (cost), đường càng nhanh thì chi phí càng thấp. Dijkstra bắt đầu từ chính router đang tính. Mỗi lượt, nó chốt router **gần nhất chưa chốt**, rồi xem đi qua router đó có gần hơn tới các router khác không.
 
-Bạn thử cắt một đường ở bên cạnh. Hai router ở hai đầu phát hiện ra, gửi LSA mới, và cả mạng tính lại trong vài giây hoặc nhanh hơn.
+Bạn thử cắt một đường trong hình. Hai router ở hai đầu phát hiện ra, gửi LSA mới, và cả mạng tính lại trong vài giây hoặc nhanh hơn.
+
+Khi nhiều router cắm chung một switch, để chúng gửi LSA cho từng nhau thì rất tốn. Vì vậy chúng bầu ra một router làm đầu mối, gọi là **DR**, rồi các router khác chỉ trao đổi với nó.
 
 ! Cisco mặc định tính chi phí theo mốc 100 Mbps, nên đường 100 Mbps, 1 Gbps và 10 Gbps **đều có chi phí 1**. Với mạng ngày nay, bạn phải chỉnh lại mốc bằng «auto-cost reference-bandwidth».`],
       v: ['paths', { title: 'Từ R1 tới R6', from: 'R1', to: 'R6', nodes: { R1: [-216, 0], R2: [-86, -104], R3: [-86, 104], R4: [86, -104], R5: [86, 104], R6: [216, 0] }, links: [['R1', 'R2', 10], ['R1', 'R3', 5], ['R2', 'R4', 10], ['R3', 'R5', 20], ['R2', 'R3', 3], ['R4', 'R5', 2], ['R4', 'R6', 10], ['R5', 'R6', 5]] }] },
@@ -564,8 +673,9 @@ Mạng lớn thì được chia thành nhiều **area** cho bản đồ nhỏ l�
   quiz: [
     { q: 'Trong OSPF, mỗi router biết những gì?', a: ['Chỉ hàng xóm', 'Bản đồ của cả area', 'Cả Internet'], c: 1, w: 'Các router trong cùng một area có chung một bản đồ.' },
     { q: 'Đường thẳng có chi phí 30, đường vòng qua R2 là 10 + 10. OSPF chọn gì?', a: ['Đường thẳng vì ít chặng', 'Đường vòng vì tổng nhỏ hơn', 'Chia đôi'], c: 1, w: 'OSPF so tổng chi phí chứ không so số chặng.' },
-    { q: 'Hai router cắm chung dây mà không thành hàng xóm. Bạn kiểm tra gì?', a: ['Area, mask, thời gian Hello, MTU', 'Tên router', 'Số VLAN của máy in'], c: 0, w: 'Chỉ cần lệch một trong bốn thông số này là đủ hỏng.' },
-    { q: 'Một dây vừa đứt. Trong khoảng một giây, vài gói chạy vòng giữa hai router rồi mất. Vì sao?', a: ['TTL đặt sai', 'Tin mới chưa tới mọi router, nên có lúc hai bản đồ khác nhau', 'Dijkstra tính sai'], c: 1, w: 'Khoảng thời gian cho tới khi mọi router lại có cùng bản đồ gọi là **thời gian hội tụ**. Trong lúc đó, nhờ TTL mà các gói bị kẹt không đi vòng mãi.' }]
+    { q: 'Hai router cắm chung dây mà không thành hàng xóm. Bạn kiểm tra gì?', a: ['Area, subnet mask và thời gian Hello', 'Tên của hai router', 'Tốc độ của các đường nối khác'], c: 0, w: 'Chỉ cần lệch một trong ba thông số này là hai bên không nhận nhau. Lệch MTU thì nhận nhau rồi mới kẹt ở bước trao đổi bản đồ.' },
+    { q: 'Một dây vừa đứt. Trong khoảng một giây, vài gói chạy vòng giữa hai router rồi mất. Vì sao?', a: ['TTL đặt sai', 'Tin mới chưa tới mọi router, nên có lúc hai bản đồ khác nhau', 'Dijkstra tính sai'], c: 1, w: 'Khoảng thời gian cho tới khi mọi router lại có cùng bản đồ gọi là **thời gian hội tụ**. Trong lúc đó, nhờ TTL mà các gói bị kẹt không đi vòng mãi.' },
+    { q: 'Mạng cũ chạy RIP. Dây tới kho bị đứt, mà mấy phút sau gói tới kho vẫn chạy vòng giữa các router. Chuyện gì đang xảy ra?', a: ['Các router tin số cũ của nhau, trong khi đường của hàng xóm lại đi qua chính mình', 'RIP đang chờ người quản trị gõ lệnh xoá đường', 'Bảng định tuyến đã đầy'], c: 0, w: 'Các con số cứ tăng dần tới 16 thì RIP mới chịu bỏ đường đó. OSPF và BGP tránh được vì một bên có cả bản đồ, một bên có danh sách nơi đã đi qua.' }]
 },
 {
   id: 'bgp', name: 'BGP', sum: 'Cách hàng chục nghìn mạng độc lập báo cho nhau biết ai ở đâu.',

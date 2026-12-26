@@ -3,19 +3,21 @@ part('Nền tảng',
   id: 'bat-dau', name: 'Trước khi bắt đầu', sum: 'Toàn cảnh khoá học, bạn cần biết gì trước, và gói tin đầu tiên bạn tự bắt.',
   steps: [
     { t: 'Mạng máy tính gồm những phần nào', s: 'Toàn cảnh', g: 'k', d: [`
-Bạn gõ một địa chỉ web, và nửa giây sau trang hiện ra. Trong nửa giây đó có khoảng chục giao thức thay nhau làm việc. Khoá học sẽ đi qua từng giao thức một, từ dưới lên trên:
+Bạn gõ một địa chỉ web, và nửa giây sau trang hiện ra. Trong nửa giây đó có khoảng chục **giao thức**, tức là những quy ước để hai máy hiểu nhau, thay phiên làm việc. Khoá học sẽ đi qua từng giao thức một, từ dưới lên trên:
 
 - **Phần II** đưa dữ liệu qua một đoạn dây hoặc một mạng Wi-Fi.
-- **Phần III** nối các mạng lại với nhau và tìm đường đi khắp thế giới.
+- **Phần III** nối các mạng lại với nhau và tìm đường đi khắp thế giới, kể cả qua mạng di động.
 - **Phần IV** đưa dữ liệu tới đúng chương trình, mất thì gửi lại.
-- **Phần V** nói về tên miền, web và mã hoá.
-- **Phần VI và VII** nói về bảo mật, cloud, và cách tìm lỗi khi mạng hỏng.
+- **Phần V** nói về tên miền, web, mã hoá, rồi tới email và gọi video.
+- **Phần VI** nói về bảo mật và cloud, còn **phần VII** dạy cách tìm lỗi khi mạng hỏng.
+
+Học xong, bạn kể lại được từng việc xảy ra khi mở một trang web, tự chia mạng và đặt firewall cho một hệ thống nhỏ, và khi mạng hỏng thì biết phải kiểm tra từ đâu.
 
 ~ Ví dụ xuyên suốt khoá là tiệm bánh Mây, một tiệm có trang web nhận đơn. Ta sẽ theo một đơn hàng đi từ điện thoại của khách tới tiệm, rồi theo tiệm lớn lên thành hai chi nhánh.`] },
     { t: 'Bạn cần biết gì trước', s: 'Cần biết trước', g: 'q', d: [`
 Bạn chỉ cần dùng được máy tính, từng gõ vài lệnh trong terminal, và đọc hiểu một đoạn code ngắn có biến, vòng lặp, hàm. Biết ngôn ngữ nào cũng được, còn code trong khoá thì viết bằng **Python**.
 
-Về mạng thì chưa cần biết gì. Bạn thử bốn câu bên cạnh, câu nào chưa chắc cũng không sao, vì chương 1 sẽ ôn lại phần nhị phân.`],
+Về mạng thì chưa cần biết gì. Bạn thử bốn câu trong hình, câu nào chưa chắc cũng không sao, vì chương 1 sẽ ôn lại phần nhị phân.`],
       v: ['sorter', { title: 'Bạn đã sẵn sàng chưa?', ask: 'Câu này đúng hay sai?', yes: 'Đúng', no: 'Sai', items: [
         { code: python({ solo: 1, run: '3' })`
 total = 0
@@ -60,7 +62,7 @@ Bạn làm thử ngay trên máy mình:
 - Mở Wireshark và chọn card mạng đang dùng (Wi-Fi trên Mac thường là «en0»).
 - Gõ «icmp» vào ô lọc phía trên rồi nhấn Enter.
 - Mở terminal, chạy lệnh dưới đây rồi quay lại Wireshark xem.`, bash({ title: 'Terminal', skip: 'cần Internet cho ping đi qua', solo: 1 })`ping -c 4 1.1.1.1`, `
-Mỗi lần ping sinh ra hai gói, **request** đi và **reply** về. Khi bấm vào một gói, bạn thấy nó có nhiều lớp: Ethernet, IP, ICMP. Các bước bên cạnh cho biết mỗi lớp dùng để làm gì, và chương 3 sẽ nói kỹ hơn.
+Mỗi lần ping sinh ra hai gói, **request** đi và **reply** về. Khi bấm vào một gói, bạn thấy nó có nhiều lớp: Ethernet, IP, ICMP. Hình cho biết mỗi lớp trả lời câu hỏi nào, và chương 3 sẽ nói kỹ hơn.
 
 ! Bạn chỉ nên bắt gói tin và quét mạng trên máy của mình, hoặc ở nơi bạn được phép.`],
       v: ['fields', { title: 'Mở một gói ping', wide: 100, h: 74, rows: [
@@ -73,7 +75,7 @@ Mỗi lần ping sinh ra hai gói, **request** đi và **reply** về. Khi bấm
   id: 'bit-byte', name: 'Bit, byte và hex', sum: 'Đổi số qua lại giữa thập phân, nhị phân và hex, và phân biệt Mbps với MB/s.',
   steps: [
     { t: 'Tính giá trị của một byte từ tám bit', s: 'Đọc một byte', g: 'c', d: [`
-Địa chỉ IP, địa chỉ MAC, kích thước gói đều là những dãy bit được viết lại cho người dễ đọc. Khi đọc được dạng gốc, bạn sẽ thấy việc chia subnet ở chương 11 chỉ còn là phép trừ.
+Địa chỉ IP, địa chỉ MAC, kích thước gói đều là những dãy bit được viết lại cho người dễ đọc. Khi đọc được dạng gốc, bạn sẽ thấy việc cắt một mạng thành nhiều mạng nhỏ (chia subnet, chương 11) chỉ còn là phép trừ.
 
 Máy tính lưu mọi thứ bằng **bit**, mỗi bit là 0 hoặc 1, và tám bit gộp lại thành một **byte**. Mỗi vị trí trong byte có một giá trị cố định, vị trí sau bằng nửa vị trí trước:
 
@@ -120,10 +122,12 @@ Bạn sẽ gặp hex ở **địa chỉ MAC** (chương 5) và **IPv6** (chươn
     { t: 'Mbps không phải MB/s', s: 'Mbps và MB/s', g: 'v', d: [`
 Nhà mạng quảng cáo 100 Mbps, nhưng khi tải tệp bạn chỉ thấy khoảng 12 MB/s. Không ai gian lận cả, chỉ là hai con số này dùng hai đơn vị khác nhau:
 
-- **b** thường là **bit**, dùng cho tốc độ đường truyền.
-- **B** hoa là **byte**, dùng cho dung lượng tệp. 1 B = 8 b.
+- Chữ **b** nhỏ là **bit**. Mbps là một triệu bit mỗi giây, dùng để nói tốc độ đường truyền.
+- Chữ **B** lớn là **byte**, bằng 8 bit. MB/s là một triệu byte mỗi giây, hay thấy khi tải tệp.
 
-Vì vậy 100 Mbps chia cho 8 được **12,5 MB/s**, và đó là mức tối đa. Tốc độ mạng tính theo hệ 1000, nên 1 Gbps là đúng 1.000.000.000 bit mỗi giây.`, python({ title: 'Tải một tệp mất bao lâu', run: '40.0 giây', solo: 1 })`
+Vì vậy 100 Mbps chia cho 8 được **12,5 MB/s**, và đó là mức tối đa.
+
+Tốc độ mạng tính theo hệ 1000, nên 1 Gbps là đúng 1.000.000.000 bit mỗi giây. Riêng Windows lại tính dung lượng tệp theo hệ 1024, nên con số hai bên có khi lệch nhau vài phần trăm.`, python({ title: 'Tải một tệp mất bao lâu', run: '40.0 giây', solo: 1 })`
 def seconds(gigabytes, mbps):
     bits = gigabytes * 1000**3 * 8
     return bits / (mbps * 1000**2)
@@ -217,7 +221,9 @@ Các thiết bị trên đường không mở hết gói hàng. Mỗi loại ch�
 - **Router** gỡ lớp Ethernet, đọc lớp IP, rồi bọc **một lớp Ethernet mới** cho chặng sau.
 - **Máy đích** gỡ hết các lớp để lấy dữ liệu.
 
-Vì vậy **địa chỉ MAC đổi ở mỗi chặng, còn địa chỉ IP giữ nguyên suốt đường đi**. Ngoại lệ duy nhất là NAT, sẽ học ở chương 14.`],
+Vì vậy **địa chỉ MAC đổi ở mỗi chặng, còn địa chỉ IP giữ nguyên suốt đường đi**. Bạn thấy ngay điều này khi bắt gói ở nhà: dù đang mở trang web nào trên thế giới, MAC đích lúc nào cũng là của router nhà bạn.
+
+! Địa chỉ IP cũng có lúc bị đổi giữa đường. Hay gặp nhất là NAT (chương 14), khi router ở nhà thay địa chỉ nguồn của mọi gói đi ra.`],
       v: ['net', { title: 'Theo một gói từ khách tới tiệm', nodes: { a: [-206, 60, 'pc', 'Khách'], s: [-92, -70, 'switch', 'Switch'], r: [52, 24, 'router', 'Router'], b: [206, -46, 'server', 'Web server'] }, links: ['a-s', 's-r', 'r-b'], frames: [
         { p: [['a', 'frame']], hot: 'a', n: 'Máy khách bọc đủ bốn lớp. MAC đích là của **router**, vì server không nằm trong mạng này.', kv: [['MAC đích', 'router', 1], ['IP đích', 'web server'], ['Cổng đích', '443']] },
         { p: [['s', 'frame']], hot: 's', run: ['a-s'], n: 'Switch chỉ đọc lớp Ethernet để biết MAC này nằm ở cổng nào, và không đổi gì trong gói.', kv: [['MAC đích', 'router', 1], ['IP đích', 'web server'], ['Cổng đích', '443']] },
@@ -225,10 +231,10 @@ Vì vậy **địa chỉ MAC đổi ở mỗi chặng, còn địa chỉ IP gi�
         { p: [['r>b', 'frame']], hot: 'r', run: ['r-b'], n: 'Router bọc một lớp Ethernet **mới**, trong đó MAC đích giờ là của server. IP đích vẫn như cũ.', kv: [['MAC đích', 'web server', 1], ['IP đích', 'web server'], ['Cổng đích', '443']] },
         { p: [['b', 'đơn hàng', 'eth']], hot: 'b', n: 'Server gỡ hết các lớp rồi dùng số cổng để đưa đơn hàng cho đúng chương trình.', kv: [['Còn lại', 'dữ liệu HTTP', 1]] }] }] },
     { t: 'So sánh với mô hình OSI bảy tầng', s: 'OSI bảy tầng', g: 't', d: [`
-**OSI** là một mô hình cũ hơn, chia thành bảy tầng. Internet không chạy theo nó, nhưng người trong nghề vẫn dùng **số tầng** của nó khi nói chuyện, như “lỗi tầng 2” hay “load balancer tầng 7”.`, grid('Tầng OSI|Ứng với|Ví dụ', [
+**OSI** là mô hình do tổ chức tiêu chuẩn ISO đưa ra, chia thành bảy tầng. Internet không chạy theo nó, nhưng người trong nghề vẫn dùng **số tầng** của nó khi nói chuyện, như “lỗi tầng 2” hay “load balancer tầng 7”.`, grid('Tầng OSI|Ứng với|Ví dụ', [
         ['7 Application', 'Ứng dụng', 'HTTP, DNS, SSH'],
         ['6 Presentation', 'Ứng dụng', 'JSON, UTF-8'],
-        ['5 Session', 'Ứng dụng', 'Phiên làm việc'],
+        ['5 Session', 'Ứng dụng', 'Mở, giữ và đóng một phiên'],
         ['4 Transport', 'Giao vận', 'TCP, UDP'],
         ['3 Network', 'Mạng', 'IP, ICMP'],
         ['2 Data Link', 'Liên kết', 'Ethernet, Wi-Fi'],
@@ -244,7 +250,7 @@ Từ đây trở đi, khoá học nói “tầng 2, 3, 4, 7” theo cách gọi 
   quiz: [
     { q: 'Header được thêm vào theo thứ tự nào khi gửi?', a: ['IP, TCP, Ethernet', 'TCP, IP, Ethernet', 'Ethernet, IP, TCP'], c: 1, w: 'Dữ liệu đi từ tầng ứng dụng xuống, qua giao vận trước, rồi tới mạng, cuối cùng là liên kết.' },
     { q: 'Gói đi qua ba router. Cái gì đổi ở mỗi chặng?', a: ['Địa chỉ IP đích', 'Số cổng', 'Địa chỉ MAC nguồn và đích'], c: 2, w: 'Mỗi router bọc lại một lớp Ethernet mới cho chặng của nó.' },
-    { q: '“Load balancer tầng 7” nghĩa là nó hiểu gì?', a: ['Địa chỉ MAC', 'Nội dung ứng dụng, như đường dẫn URL', 'Loại dây cáp'], c: 1, w: 'Tầng 7 trong OSI là tầng ứng dụng. Chương 33 sẽ nói kỹ hơn.' },
+    { q: '“Load balancer tầng 7” nghĩa là nó hiểu gì?', a: ['Địa chỉ MAC', 'Nội dung ứng dụng, như đường dẫn URL', 'Loại dây cáp'], c: 1, w: 'Tầng 7 trong OSI là tầng ứng dụng. Chương 34 sẽ nói kỹ hơn.' },
     { q: 'Switch thường đọc tới lớp nào?', a: ['Ethernet', 'IP', 'TCP'], c: 0, w: 'Switch chỉ cần biết MAC đích nằm ở cổng nào.' },
     { q: 'Tiệm đổi từ Wi-Fi sang cắm dây. Trang web nhận đơn phải sửa phần nào?', a: ['Phần HTTP', 'Phần TCP', 'Không gì cả'], c: 2, w: 'Chỉ tầng liên kết thay đổi. Các tầng trên không biết bên dưới là sóng hay dây, và đó chính là lý do người ta chia tầng.' }]
 },
@@ -256,15 +262,15 @@ Từ đây trở đi, khoá học nói “tầng 2, 3, 4, 7” theo cách gọi 
 
 - **Xử lý** là lúc router đọc header và chọn đường, thường rất nhỏ.
 - **Hàng đợi** là lúc chờ các gói tới trước. Loại này thay đổi nhiều nhất và tăng vọt khi đường gần đầy.
-- **Truyền dẫn** là thời gian đẩy hết các bit của gói lên dây, bằng kích thước gói chia cho tốc độ đường truyền.
-- **Lan truyền** là thời gian tín hiệu chạy hết chiều dài dây, khoảng **200.000 km mỗi giây** trong cáp quang.
+- **Truyền dẫn** là thời gian đẩy hết các bit của gói lên dây, bằng kích thước gói chia cho tốc độ đường truyền. Gói 1.500 byte lên đường 1 Gbps mất 0,012 ms.
+- **Lan truyền** là thời gian tín hiệu chạy hết chiều dài dây, khoảng **200.000 km mỗi giây** trong cáp quang. Từ Hà Nội vào TP.HCM mất 6 ms.
 
 ~ Truyền dẫn giống như thời gian xếp thùng bánh lên xe, còn lan truyền là thời gian xe chạy. Xe to hơn thì xếp nhanh hơn, nhưng đường không ngắn lại.
 
-Bạn hãy kéo các thanh bên cạnh để xem cột nào cao nhất trong từng trường hợp.`],
+Bạn kéo các thanh trong hình để xem khi nào thì cột nào cao nhất.`],
       v: ['delay', { title: 'Một gói, một chặng' }] },
     { t: 'Tăng gói cước không làm ping giảm', s: 'Ping và băng thông', g: 'v', d: [`
-**Ping** đo **RTT** (round-trip time), tức là thời gian một gói nhỏ đi tới nơi rồi quay về. Gói ping chỉ vài chục byte, nên gần như toàn bộ thời gian là lan truyền.
+**Ping** đo **RTT** (round-trip time), tức là thời gian một gói nhỏ đi tới nơi rồi quay về. Gói ping chỉ vài chục byte nên đẩy lên dây gần như không mất thời gian. Với server ở xa, hầu hết con số bạn thấy là lan truyền, còn với server gần thì Wi-Fi và hàng đợi mới là phần lớn.
 
 Từ Việt Nam tới bờ tây nước Mỹ khoảng 13.000 km theo đường chim bay, và cáp thật còn dài hơn. Chỉ riêng lan truyền đã mất hơn 130 ms cho cả đi lẫn về, và bạn có mua gói cước gấp mười thì con số này cũng không đổi.`, python({ title: 'Mức thấp nhất vật lý cho phép', solo: 1, run: 'Hà Nội – TP.HCM: 12 ms\nViệt Nam – Singapore: 22 ms\nViệt Nam – California: 130 ms' })`
 FIBER = 200_000   # km mỗi giây
@@ -278,20 +284,38 @@ for name, km in [
     print(f"{name}: {rtt:.0f} ms")`, `
 ! “Mạng nhanh” có hai nghĩa khác hẳn nhau. Chơi game và gọi video cần **trễ thấp**, còn tải phim cần **băng thông lớn**. Bạn nên biết rõ mình đang thiếu cái nào rồi hãy tốn tiền.
 
-Muốn trễ thấp hơn thì chỉ có cách **đưa dữ liệu lại gần**, và đó là việc của CDN ở chương 33.`] },
+Muốn trễ thấp hơn thì chỉ có cách **đưa dữ liệu lại gần**, và đó là việc của CDN ở chương 34.`] },
+    { t: 'Đọc kết quả ping: jitter và mất gói', s: 'Jitter và mất gói', g: 'm', d: [`
+Con số trung bình của ping dễ làm bạn yên tâm nhầm. Một đường có trung bình 46 ms vẫn có thể làm cuộc gọi rè và đứng hình, trong khi đường 181 ms lại chạy rất đều. Vì vậy bạn cần đọc cả hai dòng tổng kết mà ping in ra ở cuối:`, bash({ title: 'Dòng tổng kết của ping', skip: 'cần Internet cho ping đi qua', solo: 1 })`
+ping -c 10 203.0.113.10
+# 10 packets transmitted, 8 received, 20% packet loss
+# rtt min/avg/max/mdev = 8.0/46.1/130.0/42.0 ms`, `
+- **packet loss** là phần trăm gói đi mà không có trả lời. Với gọi thoại và gọi video, mức thường được khuyên là dưới 1%.
+- **avg** là RTT trung bình, còn **min** cho biết đường này nhanh nhất có thể tới đâu.
+- **mdev** (macOS ghi là stddev) cho biết các lần đo dao động nhiều hay ít. Độ dao động này gọi là **jitter**.
+
+~ Xe buýt nào cũng tới trễ đúng 10 phút thì bạn vẫn tính được giờ. Xe lúc sớm 2 phút, lúc trễ 40 phút mới làm lỡ việc, dù trung bình có khi còn đẹp hơn.
+
+Jitter lớn thường do hàng đợi lúc đầy lúc vơi, hoặc Wi-Fi phải phát lại nhiều lần. App gọi video chống lại bằng cách giữ sẵn một đoạn ngắn rồi mới phát, nên jitter càng lớn thì tiếng càng trễ.
+
+! Gói ping bị mất không phải lúc nào cũng là mạng hỏng. Nhiều router và server cố ý trả lời ping rất ít, nên bạn chỉ tin khi chính máy đích bị mất gói và ứng dụng cũng thấy chậm.`],
+      v: ['tabs', { title: 'Mười lần ping, ba kiểu đường', tabs: [
+        { name: 'Cắm dây, server gần', s: { v: [5, 5, 6, 5, 5, 6, 5, 5, 5, 6] }, o: '0% packet loss\nmin/avg/max/mdev = 5/5.3/6/0.5 ms', n: 'Thấp và đều. Việc gì cũng chạy tốt.' },
+        { name: 'Server ở Mỹ', s: { v: [181, 180, 182, 181, 180, 181, 183, 181, 180, 181] }, o: '0% packet loss\nmin/avg/max/mdev = 180/181.0/183/0.9 ms', n: 'Cao nhưng **rất đều** và không mất gói. Tải tệp vẫn nhanh, chỉ có gọi thoại là hai người hay nói chồng lên nhau.' },
+        { name: 'Wi-Fi yếu', s: { v: [8, 45, 12, 0, 130, 9, 60, 0, 15, 90] }, o: '20% packet loss\nmin/avg/max/mdev = 8/46.1/130/42.0 ms', n: 'Trung bình thấp hơn server ở Mỹ nhiều, nhưng lúc 8 ms lúc 130 ms và **mất hai gói**. Cuộc gọi qua đường này là tệ nhất.' }] }] },
     { t: 'Băng thông khác thông lượng thế nào', s: 'Thông lượng', g: 'k', d: [`
 **Băng thông** là sức chứa tối đa của một đoạn đường, còn **thông lượng** là tốc độ bạn thật sự nhận được.
 
 ~ Tiệm nướng được 500 bánh mỗi giờ nhưng chỉ có một người gói, mà người đó gói được 60. Khách cũng chỉ nhận được 60.
 
 Thông lượng bị giới hạn bởi **chặng chậm nhất** trên đường đi. Nhà bạn có cáp quang 1 Gbps, nhưng Wi-Fi ở góc phòng chỉ đạt 40 Mbps thì bạn được 40 Mbps. Vì vậy khi mạng chậm, việc đầu tiên là tìm xem **chặng nào** đang chậm, chứ không phải nâng gói cước.`],
-      v: ['tabs', { title: 'Tìm chỗ hẹp nhất', tabs: [
+      v: ['tabs', { title: 'Đoạn nào hẹp nhất?', tabs: [
         { name: 'Wi-Fi yếu', s: { a: 40, b: 1000, c: 300 }, n: 'Wi-Fi là đoạn hẹp nhất nên bạn chỉ nhận được **40 Mbps**, dù cáp quang nhanh gấp 25 lần.' },
         { name: 'Lại gần Wi-Fi', s: { a: 600, b: 1000, c: 300 }, n: 'Khi Wi-Fi lên 600 Mbps thì tới lượt server là đoạn hẹp nhất, còn **300 Mbps**.' },
         { name: 'Nâng gói cước', s: { a: 40, b: 2000, c: 300 }, n: 'Bạn nâng cáp lên 2 Gbps mà không sửa Wi-Fi thì vẫn được **40 Mbps**, tốn tiền vô ích.' }] }] }],
   quiz: [
     { q: 'Ping tới server ở Mỹ là 180 ms. Nâng gói cước từ 100 Mbps lên 1 Gbps thì sao?', a: ['Còn khoảng 18 ms', 'Gần như không đổi', 'Còn một nửa'], c: 1, w: 'Gần hết thời gian đó là tín hiệu chạy đường dài, không phụ thuộc vào băng thông.' },
-    { q: 'Loại trễ nào tăng vọt khi đường truyền gần đầy?', a: ['Lan truyền', 'Xử lý', 'Hàng đợi'], c: 2, w: 'Gói phải chờ các gói tới trước. Khi hàng đợi tràn thì gói bị bỏ.' },
+    { q: 'Hai đường cùng có ping trung bình 40 ms. Đường A dao động 1 ms, đường B dao động 35 ms. Gọi video nên chọn đường nào?', a: ['A', 'B', 'Như nhau, vì trung bình bằng nhau'], c: 0, w: 'Đường B lúc nhanh lúc chậm vì hàng đợi trên đó lúc vơi lúc đầy. App phải giữ sẵn nhiều tiếng hơn để bù, nên cuộc gọi vừa trễ vừa dễ rè.' },
     { q: 'Gói 1.500 byte lên đường 100 Mbps mất bao lâu để đẩy hết lên dây?', a: ['0,12 ms', '1,2 ms', '15 ms'], c: 0, w: '1.500 × 8 = 12.000 bit, chia cho 100.000.000 bit mỗi giây.' },
     { q: 'Máy tính cắm cổng 1 Gbps, Wi-Fi đạt 200 Mbps, server chỉ gửi được 500 Mbps. Bạn tải nhanh nhất được bao nhiêu?', a: ['1 Gbps', '500 Mbps', '200 Mbps'], c: 2, w: 'Chặng chậm nhất trên đường quyết định tốc độ.' },
     { q: 'Màn hình gọi 20 API nối tiếp nhau tới server ở Mỹ, với ping 180 ms. Cách nào giảm thời gian chờ nhiều nhất?', a: ['Nén dữ liệu trả về', 'Gộp thành một lần gọi', 'Dùng gói cước nhanh hơn'], c: 1, w: 'Mỗi lần gọi nối tiếp mất ít nhất một lượt đi về, nên 20 × 180 ms là 3,6 giây chỉ để chờ. Gộp lại thì chỉ còn một lượt.' }]

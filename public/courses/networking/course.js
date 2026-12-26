@@ -15,7 +15,16 @@ Bài viết bằng Python: bấm Sao chép, lưu thành «bai.py» rồi gõ «p
 <p>Bài viết bằng lệnh có «sudo»: làm trong máy Linux để tập (<a href="#bat-dau-3">cách tạo ở chương 0</a>), đừng làm trên máy đang dùng hằng ngày.</p>
 
 Bài cấu hình Cisco: gõ trong Packet Tracer. Phần này không chạy thử tự động được, chỉ đối chiếu với tài liệu.`,
-  size: { chapters: 39, steps: 161, sims: 136, ex: 71, learn: 199 },
+  // các chương đã chèn thêm bước: bước cũ thứ n nay là bước nào (mục cuối là phần câu ôn), để tiến độ không bị lệch
+  moved: [{
+    'do-tre': [[1], [2], [4], [5]], 'wifi': [[1], [2], [3], [6]],
+    'dia-chi-ip': [[1], [2, 3], [4], [5]], 'bang-dinh-tuyen': [[1], [3], [4], [6], [8]], 'ospf': [[1], [3], [4], [5], [6], [7]],
+    'cong-socket': [[1], [2], [3], [4], [6], [8]], 'ket-noi-tcp': [[1], [2], [3], [4], [6], [7]],
+    'tin-cay': [[1], [2], [3], [4], [6]], 'tac-nghen': [[1], [2], [3, 4], [5], [6]],
+    'dns': [[1], [2], [3], [4], [6], [7]], 'http': [[1], [2], [3], [4], [6], [7], [8]],
+    'firewall': [[1], [2], [3], [5], [6]], 'load-balancer': [[1], [2], [3], [5], [6], [7]], 'container': [[1], [2], [4], [5], [6]],
+  }],
+  size: { chapters: 41, steps: 191, sims: 166, ex: 84, learn: 231 },
   // hình bìa tự vẽ đủ thiết bị, vì trang chủ không nạp viz.js của khoá
   cover: () => { const R = [0, 4], A = [-196, -74], B = [0, -146], D = [198, -74], E = [-150, 104], F = [152, 104];
     const pc = box(-15, -8, 0, 30, 16, 4, C.steel) + at(0, 0, 4, box(-26, -3, 0, 52, 6, 38, C.dark) + on('L', 0, 3, 0, `<rect x="-22" y="-34" width="44" height="30" rx="2" fill="${lite(C.lav, .35)}"/><path d="M-15-25h22M-15-18h30M-15-11h15" stroke="${OL}" stroke-width="2" stroke-linecap="round" opacity=".55"/>`));

@@ -9,7 +9,11 @@ Tầng dưới cùng biến bit thành tín hiệu: điện trong dây đồng, 
         ['Cat6a', '10 Gbps', '100 m', 'Phòng máy'],
         ['Quang đa mode', '10 tới 100 Gbps', 'Vài trăm mét', 'Trong một toà nhà'],
         ['Quang đơn mode', '10 tới 400 Gbps và hơn', 'Hàng chục km', 'Giữa các toà nhà, nhà mạng']]), `
-Với dây đồng, quá 100 m thì tín hiệu yếu dần và lỗi nhiều hơn. Muốn đi xa hơn, bạn phải đặt thêm switch ở giữa hoặc chuyển sang cáp quang.`],
+Với dây đồng, quá 100 m thì tín hiệu yếu dần và lỗi nhiều hơn. Muốn đi xa hơn, bạn phải đặt thêm switch ở giữa hoặc chuyển sang cáp quang.
+
+Khi bạn cắm dây, hai đầu tự thoả thuận tốc độ cao nhất mà cả hai cùng chạy được. Nếu cổng nào cũng 1 Gbps mà máy chỉ báo 100 Mbps thì thường là dây hỏng, vì 1 Gbps cần đủ bốn đôi lõi còn 100 Mbps chỉ cần hai đôi.
+
+Dây đồng còn chở được cả điện cho thiết bị ở đầu kia, gọi là **PoE**. Nhờ vậy camera hay bộ phát Wi-Fi gắn trên trần chỉ cần kéo tới đúng một sợi dây mạng.`],
       v: ['decide', { title: 'Chọn dây cho tiệm', nodes: {
         start: { q: 'Đoạn dây có dài hơn 100 m không?', y: 'far', n: 'near' },
         far: { q: 'Đoạn dây có dài hơn khoảng nửa cây số, hoặc sang một toà nhà khác ở xa không?', y: 'sm', n: 'mm' },
@@ -35,9 +39,9 @@ Có thể bạn thắc mắc đã có IP rồi sao còn cần MAC. IP cho biết
     { t: 'Một frame gồm những phần nào', s: 'Một frame', g: 'c', d: [`
 Một frame Ethernet có năm phần, bạn bấm vào từng ô để xem.
 
-Phần dữ liệu tối đa là **1.500 byte**, con số này gọi là **MTU**. Nó quyết định gói IP được phép lớn cỡ nào (chương 12).
+Phần dữ liệu tối đa là **1.500 byte**, con số này gọi là **MTU**. Nó quyết định gói IP được phép lớn cỡ nào (chương 12). Trong phòng máy, người ta có khi nâng lên khoảng 9.000 byte để chép tệp lớn cho nhanh, gọi là **jumbo frame**, nhưng khi đó mọi thiết bị trên đường phải cùng đặt như nhau.
 
-**FCS** chỉ giúp phát hiện lỗi. Frame hỏng bị **bỏ luôn**, không ai báo lại mà cũng không ai gửi lại, phần gửi lại là việc của TCP. Ethernet làm vậy vì dây rất ít khi lỗi, để tầng trên lo thì switch đơn giản và nhanh hơn. Còn Wi-Fi lỗi nhiều hơn hẳn nên phải tự gửi lại (chương 9).`, from(links('https://standards.ieee.org/ieee-get-program/', 'IEEE 802.3, tải miễn phí qua chương trình IEEE GET'))],
+**FCS** là một con số tính ra từ mọi byte trong frame, chỉ cần một bit bị đổi là kết quả khác hẳn. Nó giúp phát hiện lỗi chứ không sửa được lỗi. Frame hỏng bị **bỏ luôn**, không ai báo lại mà cũng không ai gửi lại, phần gửi lại là việc của TCP. Ethernet làm vậy vì dây rất ít khi lỗi, để tầng trên lo thì switch đơn giản và nhanh hơn. Còn Wi-Fi lỗi nhiều hơn hẳn nên phải tự gửi lại (chương 9).`, from(links('https://standards.ieee.org/ieee-get-program/', 'IEEE 802.3, tải miễn phí qua chương trình IEEE GET'))],
       v: ['fields', { title: 'Frame Ethernet', wide: 96, h: 70, rows: [
         ['MAC đích', 48, '3c:22:fb:12:34:56', 'Ai trong mạng cục bộ nhận frame này. Đứng **đầu tiên** để switch quyết định thật sớm.', 'ask'],
         ['MAC nguồn', 48, 'a4:83:e7:9b:01:22', 'Ai gửi. Switch dùng ô này để **học** máy nào nằm ở cổng nào.', 'eth'],
@@ -167,7 +171,7 @@ for ip in ["192.168.1.20", "203.0.113.10"]:
         { l: [7, 8], s: { ip: '.1.20', to: 'B', who: '192.168.1.20' }, o: '192.168.1.20 : hỏi MAC của 192.168.1.20', n: 'Đích ở cùng mạng nên máy hỏi thẳng MAC của máy đó.' },
         { l: [7, 9], s: { ip: '203.0.113.10', to: 'R', who: '192.168.1.1' }, o: '203.0.113.10 : hỏi MAC của 192.168.1.1', n: 'Đích ở khác mạng nên máy hỏi MAC của gateway.' }] }] },
     { t: 'Lab: xem ARP làm việc', s: 'Lab: xem ARP', g: 'm', d: [`
-Lab này dựng hai “máy” ngay trong một máy Linux. Lệnh «ip netns» tạo ra một **network namespace**, tức là một bộ mạng riêng có card, IP và bảng ARP của nó. Chương 34 sẽ giải thích kỹ, còn bây giờ bạn cứ coi mỗi namespace là một máy.
+Lab này dựng hai “máy” ngay trong một máy Linux. Lệnh «ip netns» tạo ra một **network namespace**, tức là một bộ mạng riêng có card, IP và bảng ARP của nó. Chương 35 sẽ giải thích kỹ, còn bây giờ bạn cứ coi mỗi namespace là một máy.
 
 Bạn dán đoạn này vào máy ảo để tập:`, bash({ title: 'Lab ARP', solo: 1, run: '1. Bảng ARP lúc đầu:\n2. Sau khi ping:\n10.20.0.2 02:00:00:00:00:02' })`
 sudo ip netns add may-b
@@ -189,7 +193,7 @@ ip neigh show 10.20.0.2 | awk '{print $1, $5}'
 sudo ip netns del may-b`, `
 Trên máy thật, bạn xem bảng ARP bằng «arp -a» (macOS, Windows) hoặc «ip neigh» (Linux). Ở dòng có IP của router nhà bạn, địa chỉ MAC bên cạnh chính là nơi mọi gói ra Internet phải đi qua.
 
-! ARP tin bất kỳ ai trả lời mà không kiểm tra gì, nên kẻ xấu trong cùng mạng có thể nhận bừa mình là router. Chương 29 sẽ nói về kiểu tấn công này.`, from(rfcs(826, 'ARP'))] }],
+! ARP tin bất kỳ ai trả lời mà không kiểm tra gì, nên kẻ xấu trong cùng mạng có thể nhận bừa mình là router. Chương 30 sẽ nói về kiểu tấn công này.`, from(rfcs(826, 'ARP'))] }],
   quiz: [
     { q: 'Máy A gửi gói tới server ở mạng khác. MAC đích của frame là của ai?', a: ['Server', 'Default gateway', 'Switch'], c: 1, w: 'IP đích vẫn là của server, còn MAC đích là của router đứng ở cửa ra.' },
     { q: 'Vì sao câu hỏi ARP phải gửi broadcast?', a: ['Để cho nhanh', 'Vì chưa biết MAC của máy cần hỏi', 'Vì switch yêu cầu'], c: 1, w: 'Chưa biết phải gửi riêng cho ai nên đành hỏi cả mạng.' },
@@ -204,7 +208,9 @@ Tiệm muốn cho khách dùng Wi-Fi mà không để họ nhìn thấy máy tí
 
 ~ Vẫn là một gian nhà, nhưng bạn xây vách ngăn khu bếp với khu khách, và muốn qua lại thì phải đi cửa có người trông.
 
-Máy ở VLAN 10 không gửi trực tiếp được gì cho máy ở VLAN 20, kể cả broadcast, dù cả hai cắm chung một switch. Muốn sang nhau thì phải đi qua **router**, và đó là nơi bạn đặt luật cho phép hay chặn.`],
+Máy ở VLAN 10 không gửi trực tiếp được gì cho máy ở VLAN 20, kể cả broadcast, dù cả hai cắm chung một switch. Muốn sang nhau thì phải đi qua **router**, và đó là nơi bạn đặt luật cho phép hay chặn.
+
+Wi-Fi cũng chia được theo cách này. Một bộ phát có thể phát ra hai tên mạng, tên cho nhân viên gắn với VLAN 10, còn tên cho khách gắn với VLAN 20. Tính năng “mạng khách” trong router ở nhà cũng dựa trên ý đó.`],
       v: ['net', { title: 'Tách máy của tiệm và máy của khách', size: [104, 80], nodes: { a: [-204, -64, 'pc', 'Máy tính tiền', '#d5e4cf'], b: [-104, 92, 'pc', 'Máy in', '#d5e4cf'], s: [0, -40, 'switch', 'Switch'], c: [104, 92, 'phone', 'Khách 1', '#f6e2bd'], d: [204, -64, 'phone', 'Khách 2', '#f6e2bd'] }, links: ['a-s', 'b-s', 's-c', 's-d'], modes: [
         { name: 'Chưa có VLAN', frames: [{ p: [['b', 'broadcast', 'ask'], ['c', 'broadcast', 'ask'], ['d', 'broadcast', 'ask']], hot: 'a', run: ['a-s', 'b-s', 's-c', 's-d'], n: 'Máy tính tiền gửi broadcast, **khách cũng nhận được**. Khách cũng gửi được tới máy tính tiền.' }] },
         { name: 'Chia VLAN 10 và 20', frames: [{ p: [['b', 'broadcast', 'eth']], hot: 'a b', run: ['a-s', 'b-s'], tag: { s: 'VLAN 10 | 20' }, n: 'Broadcast chỉ đi trong VLAN 10, nên với khách thì máy tính tiền coi như không tồn tại.' }] }] }] },
@@ -212,11 +218,13 @@ Máy ở VLAN 10 không gửi trực tiếp được gì cho máy ở VLAN 20, k
 Khi dùng VLAN, cổng của switch chia thành hai loại:
 
 - **Cổng access** thuộc đúng một VLAN, để cắm máy tính, máy in. Máy cắm vào không hề biết là có VLAN.
-- **Cổng trunk** chở nhiều VLAN trên một dây, để nối switch với switch hoặc với router. Mỗi frame được gắn thêm **thẻ 802.1Q** dài 4 byte, trong đó ghi số VLAN.
+- **Cổng trunk** chở nhiều VLAN trên một dây, để nối switch với switch, với router, hoặc với bộ phát Wi-Fi có nhiều tên mạng. Mỗi frame được gắn thêm **thẻ 802.1Q** dài 4 byte, trong đó ghi số VLAN.
 
 Thẻ này cần thiết vì cả hai VLAN đi chung một sợi dây. Nếu frame không ghi gì thì switch bên kia không biết nó thuộc mạng nào.
 
-Số VLAN dài 12 bit, và bạn dùng được từ **1 tới 4094**.`],
+Số VLAN dài 12 bit, và bạn dùng được từ **1 tới 4094**.
+
+! Trên mỗi trunk có một VLAN được đi mà không cần thẻ, gọi là **native VLAN**, mặc định là VLAN 1. Nếu hai đầu dây khai báo native VLAN khác nhau thì frame của mạng này rơi nhầm sang mạng kia.`],
       v: ['net', { title: 'Thẻ chỉ có trên trunk', size: [106, 82], nodes: { a: [-210, 56, 'pc', 'VLAN 10', '#d5e4cf'], s: [-76, -50, 'switch', 'Switch 1'], t: [76, 50, 'switch', 'Switch 2'], b: [210, -56, 'pc', 'VLAN 10', '#d5e4cf'] }, links: ['a-s', ['s-t', 'trunk'], 't-b'], frames: [
         { p: [['a>s', 'frame', 'eth']], hot: 'a', run: ['a-s'], n: 'Máy gửi frame bình thường, không có thẻ.', kv: [['Thẻ VLAN', 'không có']] },
         { p: [['s>t', 'frame + 10', 'ask']], hot: 's', run: ['s-t'], n: 'Frame vào từ cổng access của VLAN 10 nên switch gắn thẻ **10** trước khi đưa lên trunk.', kv: [['Thẻ VLAN', '10', 1]] },
@@ -301,7 +309,9 @@ Wi-Fi dùng ba băng tần, mỗi băng có điểm mạnh riêng:
 - **5 GHz** nhanh hơn và nhiều kênh hơn, nhưng tầm ngắn hơn.
 - **6 GHz** rộng và ít nhiễu nhất, nhưng tầm ngắn nhất. Chỉ máy đời mới dùng được, và không phải nước nào cũng mở băng này.
 
-Mỗi băng lại chia thành các **kênh**. Ở 2,4 GHz, các kênh **chồng lên nhau**, chỉ có bộ **1, 6, 11** là tách rời. Hai tiệm cạnh nhau cùng dùng kênh 6 thì phải chia nhau tốc độ. Nhưng một tiệm dùng kênh 3, một tiệm dùng kênh 5 thì còn tệ hơn, vì hai bên không nghe rõ nhau để nhường mà vẫn làm nhiễu nhau.`],
+Mỗi băng lại chia thành các **kênh**. Ở 2,4 GHz, các kênh **chồng lên nhau**, chỉ có bộ **1, 6, 11** là tách rời. Hai tiệm cạnh nhau cùng dùng kênh 6 thì phải chia nhau tốc độ. Nhưng một tiệm dùng kênh 3, một tiệm dùng kênh 5 thì còn tệ hơn, vì hai bên không nghe rõ nhau để nhường mà vẫn làm nhiễu nhau.
+
+Kênh còn có **độ rộng**. Mặc định là 20 MHz, và bộ phát có thể gộp nhiều kênh lại thành 40, 80 hay 160 MHz để chạy nhanh hơn. Kênh càng rộng thì càng dễ đụng hàng xóm, nên ở 2,4 GHz bạn cứ để 20 MHz, còn các kênh rộng thì dành cho 5 và 6 GHz.`],
       v: ['tabs', { title: 'Ba tiệm cạnh nhau ở 2,4 GHz', tabs: [
         { name: 'Kênh 1, 6, 11', s: { ch: [1, 6, 11] }, n: 'Ba kênh tách rời nhau nên không ai làm phiền ai.' },
         { name: 'Cùng kênh 6', s: { ch: [6, 6, 6] }, n: 'Ba tiệm dùng trùng kênh nên nghe thấy nhau và **nhường nhau**, mỗi tiệm được khoảng một phần ba.' },
@@ -317,15 +327,47 @@ Về bảo mật, bạn nên chọn **WPA3**, máy cũ không dùng được th�
 ! Tốc độ ghi trên hộp là tổng lý thuyết của mọi băng cộng lại. Một chiếc điện thoại đứng cách một bức tường thường chỉ đạt được một phần nhỏ của con số đó.`, from(links('https://www.wi-fi.org/discover-wi-fi', 'Wi-Fi Alliance'))],
       v: ['decide', { title: 'Wi-Fi ở tiệm chậm', nodes: {
         start: { q: 'Cắm dây vào router thì có còn chậm không?', y: 'isp', n: 'near' },
-        isp: { r: 'Không phải tại Wi-Fi', d: 'Vậy lỗi ở đường truyền hoặc nhà mạng, bạn xem tiếp ở chương 36.' },
+        isp: { r: 'Không phải tại Wi-Fi', d: 'Vậy lỗi ở đường truyền hoặc nhà mạng, bạn xem tiếp ở chương 38.' },
         near: { q: 'Đứng ngay cạnh router thì có nhanh không?', y: 'far', n: 'busy' },
-        far: { r: 'Sóng yếu ở xa', d: 'Đặt router ở giữa nhà, hoặc thêm bộ phát thứ hai **nối bằng dây**.' },
+        far: { r: 'Sóng yếu ở xa', d: 'Đặt router ở giữa nhà, hoặc thêm bộ phát thứ hai như ở bước 5.' },
         busy: { q: 'Máy có đang bắt sóng 2,4 GHz không?', y: 'band', n: 'crowd' },
         band: { r: 'Chuyển sang 5 GHz', d: 'Dùng 6 GHz cũng được nếu máy và router đều hỗ trợ. Nếu buộc phải ở 2,4 GHz thì bạn chọn kênh vắng nhất trong 1, 6 và 11.' },
-        crowd: { r: 'Quá đông máy', d: 'Mọi máy đang chia nhau một kênh. Bạn cắm dây cho những máy đứng yên như tivi, máy tính tiền, và thêm bộ phát ở kênh khác.' } } }] }],
+        crowd: { r: 'Quá đông máy', d: 'Mọi máy đang chia nhau một kênh. Bạn cắm dây cho những máy đứng yên như tivi, máy tính tiền, và thêm bộ phát ở kênh khác.' } } }] },
+    { t: 'Chiếc hộp Wi-Fi ở nhà gồm những thiết bị gì', s: 'Hộp Wi-Fi ở nhà', g: 'k', d: [`
+Nhà mạng tới lắp Internet rồi để lại đúng một chiếc hộp, nên nhiều người gọi luôn nó là “cục Wi-Fi” hay “cục modem”. Thật ra bên trong là bốn thiết bị gộp làm một:
+
+- **Modem quang**, nhà mạng gọi là ONT, đổi ánh sáng trong cáp thành tín hiệu Ethernet.
+- **Router** nối mạng nhà bạn với Internet, và cấp địa chỉ IP cho từng máy trong nhà.
+- **Switch** là mấy cổng cắm dây ở mặt sau.
+- **Access point**, tức bộ phát Wi-Fi, cho máy không dây vào chung mạng với các máy cắm dây.
+
+Biết vậy thì bạn chỉ cần bổ sung đúng phần đang thiếu. Hết cổng cắm thì mua thêm một switch, sóng yếu thì thêm một bộ phát, không phải thay cả chiếc hộp.
+
+! Lỗi rất hay gặp là mua một router Wi-Fi nữa, cắm vào sau hộp của nhà mạng rồi dùng luôn. Router mới dựng một mạng riêng của nó, nên điện thoại vào Wi-Fi mới sẽ không thấy máy in nằm ở mạng cũ. Nếu chỉ cần nó phát sóng, bạn vào phần cài đặt và chuyển nó sang **chế độ access point**.`],
+      v: ['net', { title: 'Bên trong chiếc hộp', size: [90, 70], walls: [[0, -30, 262, 262, '', C.amber]], nodes: { w: [-226, -134, 'cloud', 'Internet'], m: [-114, -30, 'lb', 'Modem'], r: [0, -96, 'router', 'Router'], s: [114, -30, 'switch', 'Switch'], a: [0, 40, 'ap', 'Bộ phát'], p: [-156, 126, 'phone', 'Điện thoại'], l: [200, 112, 'pc', 'Laptop'] }, links: ['w-m', 'm-r', 'r-s', 'r-a', 'a-p', 's-l'], frames: [
+        { hot: 'm', run: ['w-m'], n: '**Modem** đổi tín hiệu của đường dây ngoài phố thành Ethernet mà các thiết bị trong nhà hiểu được.' },
+        { hot: 'r', run: ['m-r'], n: '**Router** đứng giữa mạng nhà bạn và Internet, mọi gói ra vào đều qua nó.' },
+        { hot: 's', run: ['s-l'], n: '**Switch** nối các máy cắm dây. Laptop gửi tệp cho máy in cắm cùng hộp thì chỉ đi tới đây.' },
+        { hot: 'a', run: ['a-p'], n: '**Bộ phát Wi-Fi** đưa điện thoại vào cùng mạng đó, giống như có thêm một sợi dây vô hình.' },
+        { p: [['w>m', 'mở trang web', 'ip']], hot: 'p a r m w', run: ['a-p', 'r-a', 'm-r', 'w-m'], n: 'Điện thoại mở một trang web thì gói đi qua bộ phát, router rồi modem. Bạn chỉ nhìn thấy một chiếc hộp, nhưng gói đã qua ba thiết bị.' }] }] },
+    { t: 'Phủ sóng cả nhà bằng nhiều bộ phát', s: 'Nhiều bộ phát', g: 'm', d: [`
+Tiệm có hai tầng mà bộ phát đặt ở tầng một, nên lên tầng hai thì sóng chỉ còn một vạch. Tăng công suất cũng không ăn thua, vì điện thoại phát yếu nên bộ phát vẫn không nghe rõ nó. Cách đúng là đặt thêm một bộ phát ở tầng hai, dùng **cùng tên và cùng mật khẩu**.
+
+Tên Wi-Fi bạn nhìn thấy gọi là **SSID**. Mỗi bộ phát còn có một địa chỉ MAC riêng, gọi là **BSSID**, để điện thoại phân biệt được hai bộ phát trùng tên. Khi bạn đi lên tầng, điện thoại tự chuyển sang bộ phát nghe rõ hơn, và việc chuyển này gọi là **roaming**.
+
+Cả hai bộ phát nằm trong cùng một mạng nên điện thoại giữ nguyên địa chỉ IP, và cuộc gọi đang chạy vẫn tiếp tục. Chuyển từ Wi-Fi sang 5G thì khác hẳn, vì lúc đó địa chỉ IP thay đổi (chương 36).
+
+! Chính điện thoại quyết định lúc nào thì chuyển, bộ phát chỉ gợi ý được thôi. Nhiều máy cứ bám bộ phát cũ cho tới khi sóng rất yếu, nên bạn đừng đặt hai bộ phát quá gần nhau hay để công suất quá lớn.
+
+Bộ phát thứ hai nên nối về router bằng **dây**. Loại **mesh** nối với nhau bằng sóng thì lắp dễ hơn, đổi lại mỗi gói phải bay trên không hai lần nên chậm hơn.`],
+      v: ['tabs', { title: 'Đứng ở tầng hai', tabs: [
+        { name: 'Một bộ phát', s: { k: 0 }, n: 'Sóng phải xuyên qua sàn nên điện thoại chỉ còn **20 Mbps** và hay bị ngắt.' },
+        { name: 'Thêm bộ phát, có dây', s: { k: 1 }, n: 'Điện thoại nối với bộ phát ngay trên đầu, phần còn lại đi bằng dây nên được **400 Mbps**.' },
+        { name: 'Mesh', s: { k: 2 }, n: 'Gói bay từ điện thoại lên bộ phát tầng hai, rồi lại bay xuống bộ phát tầng một. Dùng chung một băng cho cả hai chặng thì tốc độ còn khoảng **một nửa**.' }] }] }],
   quiz: [
     { q: 'Vì sao Wi-Fi chậm khi đông người dù sóng vẫn mạnh?', a: ['Router bị nóng', 'Mọi máy chung một kênh, mỗi lúc chỉ một máy phát', 'Mật khẩu bị lộ'], c: 1, w: 'Sóng mạnh không có nghĩa là kênh đang rảnh.' },
     { q: 'Ở 2,4 GHz nên chọn kênh nào?', a: ['Bất kỳ', '1, 6 hoặc 11', '3, 5 hoặc 8'], c: 1, w: 'Chỉ có bộ ba này là không chồng lên nhau.' },
     { q: 'Băng nào xuyên tường tốt nhất?', a: ['2,4 GHz', '5 GHz', '6 GHz'], c: 0, w: 'Tần số càng thấp thì sóng càng đi xa, nhưng băng hẹp hơn và chậm hơn.' },
-    { q: 'Quán đông, Wi-Fi chậm. Chủ quán đặt thêm một bộ phát cùng kênh ngay cạnh bộ cũ. Kết quả?', a: ['Nhanh gấp đôi', 'Gần như không khá hơn, vì vẫn chung một kênh', 'Mỗi khách được hai kết nối'], c: 1, w: 'Cái thiếu là thời gian phát trên kênh chứ không phải số bộ phát. Phải đặt bộ mới ở kênh khác thì mới có thêm chỗ.' }]
+    { q: 'Quán đông, Wi-Fi chậm. Chủ quán đặt thêm một bộ phát cùng kênh ngay cạnh bộ cũ. Kết quả?', a: ['Nhanh gấp đôi', 'Gần như không khá hơn, vì vẫn chung một kênh', 'Mỗi khách được hai kết nối'], c: 1, w: 'Cái thiếu là thời gian phát trên kênh chứ không phải số bộ phát. Phải đặt bộ mới ở kênh khác thì mới có thêm chỗ.' },
+    { q: 'Bạn mua thêm một router Wi-Fi, cắm vào sau hộp của nhà mạng. Điện thoại vào Wi-Fi mới thì lướt web được nhưng không in được nữa. Vì sao?', a: ['Router mới dựng một mạng riêng, còn máy in nằm ở mạng cũ', 'Hai Wi-Fi trùng kênh', 'Máy in không hỗ trợ Wi-Fi mới'], c: 0, w: 'Chuyển router mới sang chế độ access point thì nó chỉ phát sóng cho mạng cũ, và điện thoại lại thấy máy in.' }]
 });

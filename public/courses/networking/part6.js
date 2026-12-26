@@ -12,7 +12,7 @@ Mọi việc bảo mật đều nhằm giữ một trong ba tính chất sau:
 Khi gặp một mối nguy, bạn hãy xem nó đánh vào tính chất nào, vì điều đó thường gợi luôn ra cách phòng.
 
 ! Chương này chỉ dạy để **phòng thủ**. Mọi thử nghiệm phải làm trên mạng của chính bạn, hoặc ở nơi đã cho phép bằng văn bản.`],
-      v: ['sorter', { title: 'Đánh vào thứ nào?', ask: 'Chuyện này có làm mất tính bí mật không?', yes: 'Bí mật', no: 'Thứ khác', items: [
+      v: ['sorter', { title: 'Đánh vào mục tiêu nào?', ask: 'Chuyện này có làm mất tính bí mật không?', yes: 'Bí mật', no: 'Mục tiêu khác', items: [
         { txt: 'Có người ngồi cùng quán cà phê đọc được trang HTTP bạn đang mở.', yes: true, why: 'Dữ liệu bị đọc trộm, và cách phòng là mã hoá.' },
         { txt: 'Trang đặt bánh bị hàng triệu yêu cầu rác làm cho sập.', yes: false, why: 'Mất **sẵn sàng**.' },
         { txt: 'Số tài khoản trong hoá đơn bị đổi dọc đường.', yes: false, why: 'Đây là mất **toàn vẹn**, và cách phòng là mã hoá có xác thực cùng với chữ ký.' },
@@ -23,10 +23,12 @@ Khi gặp một mối nguy, bạn hãy xem nó đánh vào tính chất nào, v�
 Cách phòng là xếp nhiều lớp:
 
 - **Switch** có Dynamic ARP Inspection và DHCP snooping để bỏ những gói khai man.
-- **Wi-Fi** thì dùng WPA3, hoặc 802.1X nếu là công ty.
+- **Wi-Fi** thì dùng WPA3, hoặc 802.1X nếu là công ty. Mạng cho khách nên bật thêm **client isolation**, để các máy khách không gửi được gói cho nhau.
 - **Ứng dụng** thì dùng TLS. Kẻ đứng giữa vẫn nhận được gói, nhưng không đọc và cũng không sửa được.
 
-Vì vậy bạn đừng bao giờ bấm “vẫn tiếp tục” khi trình duyệt cảnh báo chứng chỉ ở một mạng lạ.`],
+TLS còn một kẽ hở ở lượt gọi đầu tiên. Nếu trình duyệt gọi «http://» trước rồi mới được dẫn sang «https://», kẻ đứng giữa chỉ việc giữ bạn lại ở bản HTTP. Trang web bịt kẽ hở này bằng header **HSTS**, dặn trình duyệt từ nay chỉ được gọi tên miền này bằng HTTPS.
+
+! Đừng bao giờ bấm “vẫn tiếp tục” khi trình duyệt cảnh báo chứng chỉ ở một mạng lạ.`],
       v: ['net', { title: 'Khách mở trang web từ Wi-Fi của tiệm', nodes: { a: [-200, -30, 'phone', 'Khách'], x: [-20, 100, 'pc', 'Kẻ xấu', '#f1c0b0'], r: [20, -70, 'router', 'Router'], w: [206, 0, 'server', 'Web server'] }, links: ['a-r', 'r-w', 'a-x', 'x-r'], modes: [
         { name: 'Bình thường', frames: [{ p: [['a>r', 'mật khẩu', 'data']], run: ['a-r', 'r-w'], hot: 'r', n: 'Khách gửi thẳng cho router.', kv: [['Khách nghĩ gateway là', 'router']] }] },
         { name: 'Giả ARP, HTTP', frames: [{ p: [['a>x', 'mật khẩu', 'bad']], run: ['a-x', 'x-r', 'r-w'], hot: 'x', n: 'Kẻ xấu nói “gateway là tôi”, đọc hết rồi chuyển tiếp, nên khách không thấy gì lạ.', kv: [['Khách nghĩ gateway là', 'máy kẻ xấu', 1]] }] },
@@ -55,11 +57,12 @@ Còn khi lưu lượng đã lớn hơn đường truyền của bạn thì tự 
     { t: 'Tấn công ở tầng nào, chặn ở tầng đó', s: 'Bảng tra', g: 't', d: [`
 Mỗi lớp phòng thủ chỉ nhìn thấy tầng của nó. Firewall tầng 4 không biết trong gói có SQL injection, còn code của bạn thì không biết đường truyền đang bị làm đầy. Vì vậy trước khi chọn cách chặn, bạn phải biết chuyện xảy ra ở **tầng nào**.`, grid('Tấn công|Tầng|Cách chặn', [
         ['Giả ARP, giả DHCP', '2', 'Dynamic ARP Inspection, DHCP snooping, TLS'],
+        ['Gửi hàng nghìn MAC giả để làm đầy bảng của switch', '2', 'Port security, giới hạn số MAC ở mỗi cổng'],
         ['Wi-Fi trùng tên', '2', 'WPA3 hoặc 802.1X, để ý cảnh báo chứng chỉ'],
         ['Giả địa chỉ nguồn', '3', 'Nhà mạng lọc nguồn sai ở biên (BCP 38)'],
         ['Báo bừa route', '3', 'RPKI (chương 18)'],
         ['SYN flood', '4', 'SYN cookies, giới hạn tốc độ'],
-        ['Trả lời DNS giả', '7', 'DNSSEC, DoH, và TLS ở cuối cùng'],
+        ['Trả lời DNS giả', '7', 'DNSSEC, DoH. TLS là lớp chặn cuối cùng'],
         ['SQL injection, XSS', '7', 'Sửa code. WAF chỉ là lớp đỡ thêm'],
         ['Đoán mật khẩu SSH', '7', 'Chỉ dùng khoá, tắt đăng nhập bằng mật khẩu']]), `
 Không lớp nào hoàn hảo nên phải xếp **nhiều lớp**. Với một hệ thống nhỏ, bốn việc đáng làm nhất là cập nhật đều, chặn mặc định, bật xác thực hai lớp, và có bản sao lưu mà bạn đã **thử khôi phục**.`, from(rfcs(4987, 'SYN flood', 2827, 'BCP 38, lọc nguồn giả'), links('https://owasp.org/www-project-top-ten/', 'OWASP Top 10'))],
@@ -115,7 +118,7 @@ Server của bạn gọi ra ngoài để tải bản cập nhật, và câu tr�
 
 ~ Giống như người bảo vệ nhớ mặt. Ai vừa từ trong ra thì được vào lại, còn người lạ thì phải có tên trong danh sách.
 
-Ngoài ra còn có **WAF**, loại hiểu được cả nội dung HTTP nên chặn được những yêu cầu trông như SQL injection.`],
+Có hai loại thiết bị nữa hay đứng cùng firewall. **WAF** đọc được cả nội dung HTTP nên chặn được những yêu cầu trông như SQL injection. **IDS** và **IPS** thì so lưu lượng với dấu vết của những kiểu tấn công đã biết, IDS chỉ báo động còn IPS chặn luôn.`],
       v: ['ladder', { title: 'Server tải bản cập nhật', cols: [['Server', 'server'], ['Firewall', 'wall'], ['Internet', 'cloud']], modes: [
         { name: 'Có trạng thái', rows: [
           [0, 1, 'SYN ra :443', 'ask', 'Chiều ra được cho phép.', [['Đang nhớ', 'chưa có gì']]],
@@ -170,9 +173,58 @@ for port in 80 8080 81; do
 done
 sudo kill $a $b
 sudo ip netns del srv`, `
-Cổng 8080 **có** chương trình đang nghe mà vẫn “hết giờ”, giống hệt cổng 81 chẳng có gì. «drop» im lặng nên người ngoài không phân biệt được. Nếu bạn dùng «reject» thay cho «drop» thì họ nhận “từ chối” ngay.
+Cổng 8080 **có** chương trình đang nghe mà vẫn “hết giờ”, giống hệt cổng 81 chẳng có gì. «drop» im lặng nên người ngoài không phân biệt được. Nếu bạn dùng «reject» thay cho «drop» thì họ nhận “từ chối” ngay.`] },
+    { t: 'Sửa firewall từ xa mà không tự khoá mình', s: 'Sửa từ xa', g: 'm', d: [`
+Server nằm ở trung tâm dữ liệu và bạn chỉ vào được bằng SSH. Nếu nạp một bộ luật mới mà quên mở cổng 22, chính bạn cũng bị chặn ở ngoài và không còn đường nào vào để sửa lại.
 
-! Khi sửa firewall của một máy ở xa, bạn luôn hẹn giờ tự gỡ luật sau vài phút. Chỉ cần gõ sai một dòng là bạn tự khoá mình ở ngoài.`] },
+Cách làm an toàn là **hẹn giờ quay về luật cũ trước**, rồi mới nạp luật mới:`, bash({ title: 'Trên server', skip: 'cần một máy có systemd' })`
+# cất bộ luật đang chạy
+(echo "flush ruleset"; sudo nft list ruleset) > old.nft
+
+# 5 phút nữa tự nạp lại, kể cả khi bạn bị văng ra
+sudo systemd-run --on-active=5min --unit=undo \
+  nft -f "$PWD/old.nft"
+
+sudo nft -f rules.nft`, `
+Nạp xong, bạn mở **một cửa sổ SSH mới** để thử. Vào được thì huỷ hẹn giờ bằng «sudo systemctl stop undo.timer», còn không vào được thì chỉ cần đợi năm phút.
+
+! Cửa sổ SSH đang mở sẵn mà vẫn gõ được lệnh thì chưa chứng tỏ điều gì. Kết nối đó có từ trước nên được dòng «established» cho qua, còn kết nối mới thì chưa chắc.
+
+Lab dưới đây làm đúng như vậy, chỉ rút thời gian chờ còn ba giây. Một web server nghe ở cổng 22 để đóng vai SSH:`, bash({ title: 'Tự quay về luật cũ', solo: 1, run: 'vừa nạp luật mới: bị khoá ngoài\nbốn giây sau: vào được' })`
+sudo ip netns add srv
+sudo ip link add g0 type veth peer name g1 netns srv
+sudo ip addr add 10.41.0.1/24 dev g0
+sudo ip link set g0 up
+sudo ip -n srv addr add 10.41.0.2/24 dev g1
+sudo ip -n srv link set g1 up
+sudo ip netns exec srv python3 -m http.server 22 -b 0.0.0.0 \
+  > /dev/null 2>&1 & ssh=$!
+sleep 1
+
+rules() { sudo ip netns exec srv nft "$@"; }
+try() {
+  timeout 1 nc -z 10.41.0.2 22 \
+    && echo "$1: vào được" || echo "$1: bị khoá ngoài"
+}
+
+old=$(mktemp)
+(echo "flush ruleset"; rules list ruleset) > $old
+(sleep 3; rules -f $old) &      # hẹn giờ trước
+rules -f - << 'EOF'
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    tcp dport { 80, 443 } accept
+  }
+}
+EOF
+try "vừa nạp luật mới"
+sleep 3
+try "bốn giây sau"
+sudo kill $ssh; sudo ip netns del srv`],
+      v: ['timeline', { title: 'Nạp luật mới ở phút thứ 2, quên mở cổng 22', unit: 'phút', keys: { run: 'Vào được', block: 'Bị khoá ngoài' }, modes: [
+        { name: 'Không hẹn giờ', note: 'Bộ luật sai cứ nằm đó. Bạn phải nhờ người tới tận nơi, hoặc vào bằng màn hình điều khiển của nhà cung cấp nếu họ có.', lanes: [{ n: 'Bộ luật', segs: [[0, 2, 'luật cũ', 'run'], [2, 8, 'luật mới, thiếu cổng 22', 'block']] }, { n: 'Bạn', segs: [[0, 2, 'vào được', 'run'], [2, 8, 'bị khoá ngoài', 'block']] }] },
+        { name: 'Hẹn giờ trước', note: 'Đúng năm phút sau, server tự nạp lại luật cũ. Bạn vào lại, sửa dòng thiếu rồi làm lần nữa.', lanes: [{ n: 'Bộ luật', segs: [[0, 2, 'luật cũ', 'run'], [2, 5, 'luật mới, thiếu 22', 'block'], [7, 3, 'luật cũ', 'run']] }, { n: 'Bạn', segs: [[0, 2, 'vào được', 'run'], [2, 5, 'bị khoá ngoài', 'block'], [7, 3, 'vào được', 'run']] }] }] }] },
     { t: 'Tách server công khai vào vùng riêng', s: 'Vùng DMZ', g: 'k', d: [`
 Server web phải mở cho cả thế giới nên dễ bị chiếm nhất. Nếu bạn đặt nó chung mạng với cơ sở dữ liệu thì mất một là mất cả hai.
 
@@ -189,10 +241,10 @@ Cách chia kinh điển có ba vùng: **Internet**, **DMZ** (nơi đặt các se
         { p: [['w>d', 'cổng 5432', 'eth']], run: ['w-d'], hot: 'd', n: 'Web gọi cơ sở dữ liệu đúng cổng 5432 thì được.' },
         { p: [['w>d', 'cổng 22', 'bad']], cut: ['w-d'], tag: { w: ['đã bị chiếm', 'bad'] }, n: 'Giả sử web bị chiếm, kẻ xấu vẫn **không** vào được máy dữ liệu bằng đường khác, nên bạn có thời gian để phát hiện.' }] }] }],
   quiz: [
-    { q: 'Luật nào nên nằm cuối danh sách?', a: ['Cho tất cả', 'Chặn tất cả', 'Cho SSH'], c: 1, w: 'Đó chính là chặn mặc định.' },
+    { q: 'Bạn nạp luật mới cho server qua SSH, và cửa sổ đang mở vẫn gõ được lệnh. Đóng cửa sổ này được chưa?', a: ['Được, vì SSH vẫn chạy', 'Chưa, phải mở thử một kết nối SSH mới đã', 'Chưa, phải khởi động lại máy trước'], c: 1, w: 'Kết nối cũ được dòng «established» cho qua dù bạn có quên mở cổng 22. Đóng cửa sổ rồi mới phát hiện ra thì đã muộn.' },
     { q: 'Firewall có trạng thái giúp gì?', a: ['Tự cho gói trả lời đi vào', 'Mã hoá dữ liệu', 'Tăng tốc mạng'], c: 0, w: 'Firewall nhớ những kết nối do bên trong mở ra.' },
     { q: 'Nhìn từ bên ngoài, một cổng bị drop trông thế nào?', a: ['Refused ngay', 'Chờ mãi tới hết giờ', 'Trả về 403'], c: 1, w: 'Không có lời đáp nào quay về cả.' },
-    { q: 'Vì sao đặt web server trong DMZ?', a: ['Cho nhanh', 'Để khi nó bị chiếm, phần nội bộ vẫn an toàn', 'Vì HTTPS bắt buộc'], c: 1, w: 'Nhờ vậy thiệt hại được khoanh lại ở một chỗ.' },
+    { q: 'Vì sao đặt web server trong DMZ?', a: ['Cho nhanh', 'Để khi nó bị chiếm, phần nội bộ vẫn an toàn', 'Vì HTTPS bắt buộc'], c: 1, w: 'Kẻ xấu chiếm được web server cũng chưa vào được máy nào khác.' },
     { q: 'Bạn thêm luật “cho cổng 8080” vào cuối danh sách, nạp lại, mà bên ngoài vẫn chờ tới hết giờ. Vì sao?', a: ['Luật cần một lúc mới có hiệu lực', 'Nó nằm sau dòng “chặn tất cả” nên không bao giờ được xét tới', 'Cổng 8080 bị cấm'], c: 1, w: 'Dòng khớp đầu tiên quyết định, nên luật cho phép phải đứng **trước** dòng chặn tất cả.' }]
 },
 {
@@ -205,17 +257,20 @@ Tiệm vừa mở chi nhánh hai. Máy ở hai nơi muốn nói chuyện như ch
 
 ~ Giống như bỏ lá thư nội bộ vào phong bì dán kín rồi gửi bưu điện từ tiệm này sang tiệm kia. Bưu tá chỉ đọc được địa chỉ của hai tiệm.
 
-Lớp bọc tốn chỗ nên MTU trong đường hầm nhỏ hơn. WireGuard mặc định dùng **1.420** byte thay vì 1.500.`],
+Lớp bọc chiếm mất vài chục byte nên MTU trong đường hầm nhỏ hơn. WireGuard mặc định dùng **1.420** byte thay vì 1.500.`],
       v: ['net', { title: 'Từ chi nhánh 1 sang chi nhánh 2', nodes: { a: [-220, 60, 'pc', '10.1.0.5'], r: [-96, -14, 'key', 'VPN 1'], s: [96, -14, 'key', 'VPN 2'], b: [220, 60, 'db', '10.2.0.9'], i: [0, -118, 'cloud', 'Internet'] }, links: ['a-r', 'r-i', 'i-s', 's-b'], frames: [
         { p: [['a>r', 'gói nội bộ', 'data']], hot: 'a', run: ['a-r'], n: 'Máy ở chi nhánh 1 gửi gói như bình thường, với địa chỉ nội bộ.', kv: [['Nguồn', '10.1.0.5'], ['Đích', '10.2.0.9'], ['Nội dung', 'đọc được']] },
         { p: [['r', 'mã hoá rồi bọc', 'safe']], hot: 'r', n: 'Cổng VPN mã hoá cả gói và bọc thêm một lớp IP mới.', kv: [['Nguồn', '203.0.113.1', 1], ['Đích', '198.51.100.1', 1], ['Nội dung', 'đã mã hoá', 1]] },
         { p: [['i', 'UDP, đã mã hoá', 'safe']], hot: 'i', run: ['r-i', 'i-s'], n: 'Trên Internet, nó chỉ là gói UDP giữa hai địa chỉ công cộng.', kv: [['Nguồn', '203.0.113.1'], ['Đích', '198.51.100.1'], ['Nội dung', 'đã mã hoá']] },
         { p: [['s>b', 'gói nội bộ', 'data']], hot: 's b', run: ['s-b'], n: 'Đầu kia mở lớp bọc, kiểm tra, rồi thả gói gốc vào mạng của mình.', kv: [['Nguồn', '10.1.0.5'], ['Đích', '10.2.0.9'], ['Nội dung', 'đọc được']] }] }] },
     { t: 'Chọn loại VPN', s: 'Các loại VPN', g: 't', d: [`
-Loại VPN nào cũng làm đúng việc ở bước trước là mã hoá rồi bọc. Chúng khác nhau ở chỗ cấu hình dài hay ngắn, và có **đi lọt** qua những mạng khó tính không.`, grid('Loại|Đặc điểm|Hợp với', [
+Loại VPN nào cũng làm đúng việc ở bước trước là mã hoá rồi bọc. Bạn chọn dựa vào việc cấu hình có phức tạp không, và gói có **đi lọt** qua những mạng khó tính không.`, grid('Loại|Đặc điểm|Hợp với', [
         ['IPsec', 'Chuẩn lâu đời, thiết bị nào cũng có, cấu hình dài', 'Nối hai văn phòng'],
         ['WireGuard', 'Ngắn gọn, nhanh, chạy trên UDP', 'Máy cá nhân, server'],
-        ['OpenVPN và VPN trên TLS', 'Đi được qua cổng 443', 'Mạng chặn nhiều cổng']]), `
+        ['OpenVPN và VPN trên TLS', 'Đi được qua cổng 443', 'Mạng chặn nhiều cổng'],
+        ['Mesh VPN, như Tailscale', 'Dùng WireGuard, tự trao khoá và tự đục lỗ NAT (chương 29)', 'Máy ở khắp nơi, không ai mở được cổng']]), `
+Công ty có nhiều chi nhánh còn hay thuê đường riêng của nhà mạng (**MPLS**), hoặc dùng **SD-WAN** để thiết bị tự chọn đường tốt nhất trong vài đường Internet.
+
 Khi đang nối VPN, có hai cách dẫn đường:
 
 - **Full tunnel** cho mọi lưu lượng đi qua VPN. Công ty kiểm soát được hết, nhưng bạn xem video cũng phải vòng qua công ty.
@@ -316,9 +371,11 @@ Mỗi lớp nên có mặt ở ít nhất hai **Availability Zone** (các khu nh
     { t: 'Tên gọi trong cloud ứng với kiến thức nào', s: 'Đối chiếu tên gọi', g: 't', d: [`
 Nhìn tên mới, người ta dễ tưởng phải học lại từ đầu. Thật ra mỗi tên ứng với một khái niệm cũ, chỉ khác là làm bằng phần mềm và đổi được trong vài giây. Bảng dưới dùng tên gọi của AWS, còn Google Cloud và Azure đều có phần tương đương.`, grid('Trong cloud|Bạn đã biết là|Nhớ điều này', [
         ['VPC', 'Mạng riêng của công ty', 'Chọn dải IP không trùng với nơi sẽ nối tới sau này'],
+        ['Subnet', 'Subnet', 'AWS giữ lại 5 địa chỉ, nên một /24 chỉ còn 251 thay vì 254'],
         ['Route table', 'Bảng định tuyến', 'Subnet là public <b>khi</b> có dòng 0.0.0.0/0 tới internet gateway'],
         ['Internet gateway', 'Cửa ra Internet', 'Máy còn cần thêm địa chỉ công cộng'],
         ['NAT gateway', 'NAT ở router nhà', 'Tính tiền theo giờ và theo dữ liệu'],
+        ['VPC endpoint', 'Một route riêng tới dịch vụ của cloud', 'Gọi S3 không phải qua NAT gateway nên đỡ tốn tiền'],
         ['Security group', 'Firewall có trạng thái', 'Gắn vào từng máy, chỉ có luật cho phép'],
         ['Network ACL', 'Firewall không trạng thái', 'Gắn vào subnet, phải mở cả chiều về']]), `
 Trên AWS không có công tắc nào tên là “public”. Một subnet là public hay private **chỉ do bảng định tuyến** của nó.
@@ -369,8 +426,8 @@ for name, other in others.items():
         { name: 'Thêm peering A–C', s: { k: 1 }, n: 'Được, nhưng nếu có 10 VPC thì cần tới 45 đường nối.' },
         { name: 'Transit gateway', s: { k: 2 }, n: 'Được, và mỗi VPC chỉ cần một đường nối tới giữa.' }] }] }],
   quiz: [
-    { q: 'Điều gì làm một subnet thành public?', a: ['Tên của nó', 'Dòng 0.0.0.0/0 trỏ tới internet gateway', 'Security group'], c: 1, w: 'Chỉ bảng định tuyến quyết định điều này.' },
-    { q: 'Security group và network ACL khác nhau chỗ nào?', a: ['Security group nhớ kết nối, ACL thì không', 'Không khác', 'ACL gắn vào từng máy'], c: 0, w: 'Với ACL, bạn phải tự mở cho chiều trả lời.' },
+    { q: 'Bạn tạo một subnet /28 trên AWS cho 14 máy, tính đúng như ở chương 11. Tới máy thứ 12 thì AWS báo hết địa chỉ. Vì sao?', a: ['Máy đã xoá vẫn còn giữ địa chỉ', 'AWS giữ lại 5 địa chỉ trong mỗi subnet nên /28 chỉ còn 11', 'Security group chỉ cho tối đa 11 máy'], c: 1, w: 'Bốn địa chỉ đầu và địa chỉ cuối là của AWS. Trên cloud, bạn nên chia subnet rộng hơn mức vừa đủ.' },
+    { q: 'Security group và network ACL khác nhau thế nào?', a: ['Security group nhớ kết nối, ACL thì không', 'Không khác', 'ACL gắn vào từng máy'], c: 0, w: 'Với ACL, bạn phải tự mở cho chiều trả lời.' },
     { q: 'VPC A peer với B, B peer với C. Vậy A có tới được C không?', a: ['Được', 'Không', 'Chỉ chiều đi'], c: 1, w: 'Peering không bắc cầu qua mạng thứ ba.' },
     { q: 'Máy ở private subnet cần tải bản vá. Dùng gì?', a: ['Gán IP công cộng', 'NAT gateway', 'Mở security group cho mọi nơi'], c: 1, w: 'Nhờ nó, máy ra được Internet mà bên ngoài không vào được.' },
     { q: 'Máy nằm trong subnet có đường ra internet gateway, security group đã mở 443, chương trình đang nghe. Từ Internet vẫn không tới được. Còn thiếu gì?', a: ['Một NAT gateway', 'Địa chỉ công cộng cho máy đó', 'Thêm một route table'], c: 1, w: 'Internet gateway chỉ là cửa. Máy chỉ có địa chỉ riêng thì bên ngoài không có địa chỉ nào để gọi tới.' }]
@@ -387,6 +444,8 @@ LB cũng **hỏi thăm** từng server vài giây một lần, gọi là **healt
 
 LB có vài cách chia: **lần lượt** (round robin), **ít việc nhất** (least connections), hoặc theo **băm** địa chỉ để một khách luôn gặp cùng một server.
 
+Bản thân LB cũng có thể hỏng, nên người ta thường chạy hai LB giữ chung một địa chỉ bằng VRRP (chương 16). Trên cloud thì nhà cung cấp đã lo sẵn việc này.
+
 ! Server phải **không giữ trạng thái** riêng. Nếu giỏ hàng nằm trong bộ nhớ của server A thì khách sang B là mất, nên bạn để nó ở cơ sở dữ liệu hoặc Redis.`],
       v: ['net', { title: 'Một server chết giữa chừng', nodes: { u: [-216, 0, 'phone', 'Khách'], l: [-66, 0, 'lb', 'Load balancer'], a: [84, -116, 'server', 'App A'], b: [214, 0, 'server', 'App B'], c: [84, 116, 'server', 'App C'] }, links: ['u-l', 'l-a', 'l-b', 'l-c'], frames: [
         { p: [['l>a', 'khách 1', 'eth']], run: ['u-l', 'l-a'], hot: 'a', tag: { a: ['khoẻ', 'fin'], b: ['khoẻ', 'fin'], c: ['khoẻ', 'fin'] }, n: 'LB chia lần lượt nên khách 1 vào A.' },
@@ -394,7 +453,7 @@ LB có vài cách chia: **lần lượt** (round robin), **ít việc nhất** (
         { p: [['l>b', 'còn đó không?', 'ask']], hot: 'l', tag: { a: ['khoẻ', 'fin'], b: ['không trả lời', 'bad'], c: ['khoẻ', 'fin'] }, n: 'B sập. Health check hỏi vài lần mà không thấy trả lời.' },
         { p: [['l>c', 'khách 3', 'eth']], run: ['u-l', 'l-c'], cut: ['l-b'], dim: 'b', hot: 'c', tag: { a: ['khoẻ', 'fin'], b: ['đã rút ra', 'bad'], c: ['khoẻ', 'fin'] }, n: 'LB bỏ B khỏi danh sách. Khách 3 vào C mà không hay biết gì.' }] }] },
     { t: 'Load balancer tầng 4 và tầng 7', s: 'Tầng 4, tầng 7', g: 'k', d: [`
-Hai loại LB khác nhau ở chỗ **mở gói ra tới đâu**. Loại mở ít thì nhanh và chở được mọi giao thức. Loại mở nhiều thì chia khéo hơn, nhưng phải hiểu HTTP và phải giải mã TLS.`, grid('|Tầng 4|Tầng 7', [
+Hai loại LB khác nhau ở việc **mở gói ra tới đâu**. Loại mở ít thì nhanh và chở được mọi giao thức. Loại mở nhiều thì chia khéo hơn, nhưng phải hiểu HTTP và phải giải mã TLS.`, grid('|Tầng 4|Tầng 7', [
         ['Nhìn thấy', 'IP và cổng', 'Đường dẫn, header, cookie'],
         ['Làm được', 'Chuyển kết nối rất nhanh, giao thức nào cũng được', 'Chia theo URL, kết thúc TLS, thử lại, gắn WAF'],
         ['Ví dụ', 'AWS NLB, IPVS', 'AWS ALB, nginx, Envoy, Caddy']]), `
@@ -432,6 +491,51 @@ def ask():
 
 print(*[ask() for _ in range(4)])`, `
 LB thật không để khách phải là người phát hiện ra server chết, vì health check chạy riêng ở phía sau.`] },
+    { t: 'Thay bản mới mà không làm rớt khách', s: 'Thay bản mới', g: 'm', d: [`
+Tiệm ra bản app mới nên phải khởi động lại từng server. Nếu cứ thế mà tắt, những khách đang đặt bánh dở sẽ gặp lỗi 502, dù vẫn còn server khác đang chạy tốt.
+
+Muốn không ai bị rớt thì bạn thay từng server một, theo đúng thứ tự này:
+
+- Báo cho LB ngừng đưa khách **mới** vào server sắp tắt.
+- Chờ những yêu cầu đang làm dở xong hết. Khoảng chờ này gọi là **connection draining**.
+- Tắt server, cài bản mới rồi bật lại.
+- Đợi health check báo khoẻ thì cho nhận khách, rồi mới sang server kế tiếp.
+
+~ Giống như thay ca ở quầy. Nhân viên đặt tấm biển “mời sang quầy khác”, phục vụ nốt người đang đứng, rồi mới nghỉ.
+
+App cũng phải góp phần. Docker và Kubernetes báo sắp tắt bằng tín hiệu **SIGTERM**, đợi 10 giây (Docker) hoặc 30 giây (Kubernetes) rồi mới tắt hẳn. App nào không nghe tín hiệu này thì bỏ dở mọi việc. Server dưới đây nghe SIGTERM và làm nốt cho khách cuối cùng:`, python({ title: 'Làm xong việc dở rồi mới tắt', run: 'nhận lệnh tắt, còn 1 khách\nhết khách, tắt được rồi\nkhách nhận: bánh của bạn' })`
+import os, signal, time
+
+busy = 0                 # số khách đang phục vụ
+
+def handle(conn):
+    global busy
+    busy += 1
+    time.sleep(0.3)      # đang làm dở
+    conn.sendall("bánh của bạn".encode())
+    conn.close()
+    busy -= 1
+
+def stop(*_):
+    print("nhận lệnh tắt, còn", busy, "khách")
+    while busy:
+        time.sleep(0.01)
+    print("hết khách, tắt được rồi")
+
+signal.signal(signal.SIGTERM, stop)
+s = socket.create_connection(open_shop(handle))
+time.sleep(0.1)
+os.kill(os.getpid(), signal.SIGTERM)  # như docker stop
+print("khách nhận:", s.recv(99).decode())`],
+      v: ['net', { title: 'Cài bản mới cho App A', nodes: { u: [-216, 0, 'phone', 'Khách'], l: [-60, 0, 'lb', 'Load balancer'], a: [130, -84, 'server', 'App A'], b: [130, 88, 'server', 'App B'] }, links: ['u-l', 'l-a', 'l-b'], modes: [
+        { name: 'Tắt ngay', frames: [
+          { p: [['l>a', 'đơn của Lan', 'eth']], run: ['u-l', 'l-a'], hot: 'a', n: 'App A đang xử lý dở đơn của Lan.' },
+          { p: [['u', '502', 'bad']], cut: ['l-a'], dim: 'a', hot: 'u', n: 'Bạn tắt A để cài bản mới. Đơn đang làm dở mất theo, và LB chỉ còn cách trả lỗi **502** cho Lan.' }] },
+        { name: 'Rút ra rồi mới tắt', frames: [
+          { p: [['l>b', 'đơn của Minh', 'eth']], run: ['u-l', 'l-b', 'l-a'], hot: 'b', tag: { a: ['không nhận thêm', 'amber'] }, n: 'LB đưa khách mới sang B. Đơn của Lan thì vẫn ở A.' },
+          { p: [['l>a', 'đơn của Lan xong', 'ans']], run: ['u-l', 'l-a'], hot: 'a', tag: { a: ['không nhận thêm', 'amber'] }, n: 'A làm nốt đơn của Lan và trả lời.' },
+          { dim: 'a', cut: ['l-a'], run: ['u-l', 'l-b'], tag: { a: ['đang cài bản mới', 'amber'] }, n: 'Không còn ai ở A, nên tắt lúc này chẳng ảnh hưởng tới khách nào.' },
+          { run: ['u-l', 'l-a', 'l-b'], hot: 'a', tag: { a: ['bản mới, khoẻ', 'fin'] }, n: 'Health check thấy A khoẻ thì LB mới đưa khách vào lại. Sau đó tới lượt B.' }] }] }] },
     { t: 'Đặt nội dung gần người dùng với CDN', s: 'CDN', g: 'c', d: [`
 Ánh sáng không chạy nhanh hơn được (chương 4), nên muốn giảm độ trễ thì chỉ có cách **đứng gần hơn**. **CDN** có server ở hàng trăm thành phố, nơi nào cũng giữ bản sao nội dung của bạn.
 
@@ -458,8 +562,8 @@ Kỹ thuật này gọi là **anycast**. DNS root, CDN và các dịch vụ ch�
         { name: 'Mọi nơi khoẻ', frames: [{ run: ['a-m', 'm-h', 'b-m', 'm-p'], hot: 'h p', n: 'Mỗi người tới nơi gần mình. Hai người dùng cùng một địa chỉ mà gặp hai máy khác nhau.' }] },
         { name: 'Hà Nội hỏng', frames: [{ run: ['a-m', 'm-s', 'b-m', 'm-p'], cut: ['m-h'], dim: 'h', hot: 's p', n: 'Hà Nội ngừng báo prefix, BGP dẫn khách sang Singapore, và không ai phải đổi gì.' }] }] }] }],
   quiz: [
-    { q: 'Health check để làm gì?', a: ['Đo tốc độ mạng', 'Tự rút server hỏng khỏi danh sách', 'Kiểm tra virus'], c: 1, w: 'Nhờ vậy khách không bị đưa vào một server đã chết.' },
-    { q: 'Muốn chia theo đường dẫn /api và /anh cần LB loại nào?', a: ['Tầng 4', 'Tầng 7'], c: 1, w: 'Muốn thấy đường dẫn thì phải đọc được HTTP.' },
+    { q: 'Mỗi lần cập nhật app là có vài khách gặp lỗi 502, dù lúc nào cũng còn ít nhất hai server chạy. Vì sao?', a: ['Load balancer bị quá tải', 'Server bị tắt khi còn đang làm dở yêu cầu của họ', 'Trình duyệt của khách còn giữ bản cũ'], c: 1, w: 'Phải rút server khỏi danh sách trước, chờ nó làm xong rồi mới tắt. App cũng phải nghe SIGTERM thay vì thoát ngay.' },
+    { q: 'Ba app server đều khoẻ mà cả trang vẫn sập, vì máy chạy load balancer bị hỏng. Lần sau tránh bằng cách nào?', a: ['Thêm app server thứ tư', 'Chạy hai load balancer giữ chung một địa chỉ', 'Cho health check hỏi dày hơn'], c: 1, w: 'Máy chính hỏng thì máy kia nhận lấy địa chỉ sau vài giây (VRRP, chương 16). Bộ phận nào chỉ có một bản thì đều có thể kéo sập cả hệ thống.' },
     { q: 'Vì sao CDN làm trang nhanh hơn?', a: ['Vì có RTT ngắn hơn tới khách', 'Vì nén ảnh', 'Vì bỏ TLS'], c: 0, w: 'Bản sao ở gần nên mỗi lượt đi về đều ngắn lại.' },
     { q: 'Anycast hoạt động nhờ giao thức nào?', a: ['DHCP', 'BGP', 'ARP'], c: 1, w: 'Nhiều nơi cùng báo một prefix qua BGP.' },
     { q: 'Server chặn IP nào gọi quá 100 lượt mỗi phút. Sau khi đặt load balancer tầng 7 ở trước thì mọi khách đều bị chặn. Vì sao?', a: ['Load balancer gửi trùng yêu cầu', 'Server thấy mọi khách chung một IP, là IP của load balancer', 'Health check gọi quá nhiều'], c: 1, w: 'Địa chỉ thật nằm trong «X-Forwarded-For». Bạn đọc phần do load balancer của mình thêm vào, đừng tin phần khách tự gửi.' }]
@@ -525,11 +629,67 @@ sudo kill $web; sudo nft delete table ip shopnat
 sudo ip netns del web; sudo ip netns del data
 sudo ip link del shop0`, `
 Vì ta gọi thử ngay trên máy chủ nên luật nằm ở «output». Docker thật đặt thêm một luật y như vậy ở «prerouting» cho khách từ ngoài tới.`] },
+    { t: 'Cổng mở bằng -p đi vòng qua firewall', s: '-p và firewall', g: 'v', d: [`
+Lỗi này đã làm nhiều người mất dữ liệu. Bạn bật ufw trên server, chỉ mở cổng 22 và 443, rồi chạy cơ sở dữ liệu bằng «docker run -p 5432:5432». Xem «ufw status» thì cổng 5432 vẫn đóng, vậy mà cả Internet vào được cơ sở dữ liệu của bạn.
+
+Nguyên nhân là luật của Docker được xét **trước**. Gói vừa vào tới máy đã bị đổi đích thành container, nên từ đó nó chỉ **đi ngang qua** máy chủ. Còn luật bạn viết trong ufw chỉ xét những gói **gửi cho** chính máy chủ.
+
+Lab này dựng đúng tình huống đó. Luật «input» chỉ mở cổng 22, còn cổng 8080 được chuyển vào container giống như «-p 8080:80»:`, bash({ title: 'Cùng một firewall, hai kết quả', solo: 1, run: 'chương trình thường, 9090: bị chặn\ncontainer mở bằng -p, 8080: vào được' })`
+for n in out host web; do sudo ip netns add $n; done
+sudo ip link add e0 netns out type veth peer name e0 netns host
+sudo ip link add c0 netns host type veth peer name e0 netns web
+sudo ip -n out addr add 10.1.0.2/24 dev e0
+sudo ip -n host addr add 10.1.0.1/24 dev e0
+sudo ip -n host addr add 172.17.0.1/24 dev c0
+sudo ip -n web addr add 172.17.0.2/24 dev e0
+for x in "out e0" "host e0" "host c0" "web e0"; do
+  set -- $x; sudo ip -n $1 link set dev $2 up
+done
+sudo ip -n web route add default via 172.17.0.1
+sudo ip netns exec host sysctl -qw net.ipv4.ip_forward=1
+
+sudo ip netns exec host nft -f - << 'EOF'
+table inet fw {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    tcp dport 22 accept
+  }
+}
+table ip docker {
+  chain pre {
+    type nat hook prerouting priority -100;
+    tcp dport 8080 dnat to 172.17.0.2:80
+  }
+}
+EOF
+sudo ip netns exec host python3 -m http.server 9090 \
+  -b 0.0.0.0 > /dev/null 2>&1 & a=$!
+sudo ip netns exec web python3 -m http.server 80 \
+  -b 0.0.0.0 > /dev/null 2>&1 & b=$!
+sleep 1
+
+try() {
+  sudo ip netns exec out timeout 2 nc -z 10.1.0.1 $2 \
+    && echo "$1, $2: vào được" || echo "$1, $2: bị chặn"
+}
+try "chương trình thường" 9090
+try "container mở bằng -p" 8080
+sudo kill $a $b
+for n in out host web; do sudo ip netns del $n; done`, `
+Có ba cách tránh:
+
+- Nếu app cũng chạy trong Docker, bạn cho cả hai vào chung một mạng tạo bằng «docker network create» rồi **bỏ hẳn** «-p». Container trong mạng đó gọi được nhau bằng tên.
+- Nếu chỉ chương trình trên cùng máy cần dùng, bạn viết «-p 127.0.0.1:5432:5432».
+- Đặt thêm một lớp firewall **ở ngoài** máy, như security group của cloud (chương 33).`, from(links('https://docs.docker.com/engine/network/packet-filtering-firewalls/', 'Docker: firewall và ufw'))],
+      v: ['net', { title: 'Gói đi tới đâu thì bị xét?', size: [96, 74], walls: [[52, 10, 322, 268, 'Máy chủ', C.stone]], nodes: { i: [-240, -96, 'cloud', 'Internet'], n: [-106, -24, 'router', 'NAT'], f: [28, 50, 'wall', 'input (ufw)'], a: [172, 122, 'server', 'cổng 9090'], c: [164, -96, 'server', 'container'] }, links: ['i-n', 'n-f', 'f-a', 'n-c'], modes: [
+        { name: 'Cổng 9090', frames: [{ p: [['n>f', 'tới :9090', 'bad']], run: ['i-n'], cut: ['f-a'], hot: 'f', tag: { f: ['chặn', 'bad'] }, n: 'Docker không có luật cho cổng 9090, nên gói này là gửi cho máy chủ. Nó gặp luật «input» và bị chặn.' }] },
+        { name: 'Cổng 8080', frames: [{ p: [['n>c', 'tới 172.17.0.2:80', 'eth']], run: ['i-n', 'n-c'], hot: 'c', tag: { f: ['không được hỏi tới', 'idle'] }, n: 'Đích bị đổi thành container ngay từ cửa. Gói rẽ sang nhánh khác và không bao giờ gặp luật «input».' }] }] }] },
     { t: 'Mỗi Pod trong Kubernetes có một IP riêng', s: 'Kubernetes', g: 'k', d: [`
 Kubernetes chạy container trên nhiều máy. Nó đặt ra một luật đơn giản: **mỗi Pod có một IP riêng, và mọi Pod gọi được nhau không qua NAT**, dù nằm ở máy nào. Để làm được điều đó, có bốn khái niệm bạn nên biết:
 
 - **CNI** là plugin biến luật trên thành sự thật, như Cilium hay Calico.
-- **Service** là một địa chỉ **ổn định** đứng trước cả nhóm Pod, kèm một tên trong DNS nội bộ. Bạn cần nó vì Pod sinh ra rồi mất đi, IP đổi liên tục.
+- **Service** là một địa chỉ **ổn định** đứng trước cả nhóm Pod, kèm một tên trong DNS nội bộ. Bạn cần nó vì Pod sinh ra rồi mất đi, IP đổi liên tục. Kiểu mặc định là **ClusterIP**, chỉ gọi được từ trong cụm. Muốn bên ngoài vào thì có **NodePort** (mở một cổng trên mọi máy) và **LoadBalancer** (nhờ cloud dựng thêm một load balancer).
 - **Gateway API** (và Ingress đời trước) đưa HTTP từ ngoài vào đúng Service.
 - **NetworkPolicy** là firewall giữa các Pod.
 
@@ -558,11 +718,140 @@ Lớp bọc tốn khoảng **50 byte**, nên MTU bên trong phải là 1.450. Qu
         ['IP', 36, '10.4.1.7 → 10.4.2.3', 'Lớp trong: IP của hai Pod.', 'ip', '20 byte', 'IP của Pod'],
         ['Dữ liệu', 36, 'HTTP', 'Thứ ứng dụng thật sự gửi.', 'data', 'tối đa 1.430 byte']] }] }],
   quiz: [
-    { q: 'Nhờ đâu container có card mạng và bảng định tuyến riêng?', a: ['Máy ảo', 'Network namespace', 'VLAN'], c: 1, w: 'Đây chính là «ip netns» mà bạn dùng trong các lab.' },
+    { q: 'Server đã bật ufw, chỉ mở cổng 22 và 443. Bạn chạy «docker run -p 6379:6379 redis», vài hôm sau dữ liệu trong Redis bị người lạ xoá sạch. Họ vào bằng đường nào?', a: ['Đoán được mật khẩu SSH', 'Vào thẳng cổng 6379, vì gói tới container không đi qua luật của ufw', 'Qua cổng 443 của trang web'], c: 1, w: 'Chỉ app trên cùng máy cần Redis thì viết «-p 127.0.0.1:6379:6379», hoặc bỏ «-p» và cho cả hai vào chung một mạng Docker.' },
     { q: '«docker run -p 8080:80» thực chất là gì?', a: ['Mở thêm một card mạng', 'Một luật NAT đổi địa chỉ đích', 'Một VPN'], c: 1, w: 'Ai tới cổng 8080 thì được chuyển vào cổng 80 của container.' },
     { q: 'Vì sao cần Service trong Kubernetes?', a: ['Vì IP của Pod hay đổi', 'Vì Pod không có IP', 'Để mã hoá'], c: 0, w: 'Service cho bạn một địa chỉ và một tên không thay đổi.' },
     { q: 'Mặc định trong Kubernetes, Pod nào gọi được Pod nào?', a: ['Chỉ cùng máy', 'Mọi Pod gọi được nhau', 'Không ai gọi được ai'], c: 1, w: 'Muốn chặn thì bạn phải viết NetworkPolicy.' },
-    { q: 'App trong container gọi «localhost:5432», còn PostgreSQL chạy ở container bên cạnh. Kết quả là «Connection refused». Vì sao?', a: ['PostgreSQL chưa mở cổng ra ngoài máy chủ', '«localhost» là chính container của app, ở đó không có PostgreSQL', 'Hai container không bao giờ gọi được nhau'], c: 1, w: 'Mỗi container có loopback riêng. Bạn phải gọi bằng tên hoặc IP của container kia, đi qua bridge.' }]
+    { q: 'App trong container gọi «localhost:5432», còn PostgreSQL chạy ở một container khác. Kết quả là «Connection refused». Vì sao?', a: ['PostgreSQL chưa mở cổng ra ngoài máy chủ', '«localhost» là chính container của app, ở đó không có PostgreSQL', 'Hai container không bao giờ gọi được nhau'], c: 1, w: 'Mỗi container có loopback riêng. Bạn phải gọi bằng tên hoặc IP của container kia, đi qua bridge.' }]
+},
+{
+  id: 'mang-di-dong', name: 'Mạng di động 4G và 5G', sum: 'Đường đi qua trạm phát, và app lúc sóng yếu.',
+  steps: [
+    { t: 'Đường đi từ điện thoại qua trạm phát', s: 'Qua trạm phát', g: 'c', d: [`
+Ra khỏi tiệm, điện thoại mất Wi-Fi và chuyển sang mạng di động. App không thấy gì khác, vì bên trên vẫn là IP, TCP và DNS như cũ. Khác biệt nằm ở đoạn đầu của đường đi, gồm ba phần:
+
+- **Trạm phát** quyết định máy nào được gửi, vào lúc nào, trên tần số nào. Nhờ có người xếp lượt, hàng trăm máy dùng chung một trạm mà không phải tranh nhau như ở Wi-Fi (chương 9).
+- **SIM** giữ một khoá bí mật mà nhà mạng cũng có. Nhờ khoá này, nhà mạng biết chắc bạn là ai. Từ 3G trở đi, điện thoại cũng kiểm tra lại được trạm phát có đúng là của nhà mạng không.
+- **Lõi mạng** cấp địa chỉ IP cho điện thoại, và là cửa ra Internet.
+
+Trạm phát không xem gói của bạn định đi đâu. Nó bọc cả gói vào một đường hầm tên là **GTP** rồi gửi về lõi mạng, giống cách VPN bọc gói ở chương 32, chỉ khác là bản thân GTP không mã hoá.
+
+~ Giống như bưu phẩm của cả vùng đều gom về một kho rồi mới đi tiếp. Người nhận chỉ thấy địa chỉ của kho, không biết kiện hàng được gửi từ quận nào.
+
+Vì cửa ra nằm ở lõi mạng nên những trang đoán vị trí theo IP hay đoán sai khi bạn dùng 4G. Bạn đang ở Cần Thơ mà trang web tưởng là Thành phố Hồ Chí Minh là chuyện bình thường.`, from(links('https://www.3gpp.org/technologies/5g-system-overview', '3GPP: tổng quan hệ thống 5G'))],
+      v: ['net', { title: 'Bật 4G rồi mở trang của tiệm', nodes: { p: [-216, -76, 'phone', 'Điện thoại'], c: [-72, -20, 'cell', 'Trạm phát'], k: [74, 40, 'router', 'Lõi mạng'], w: [216, 98, 'server', 'Web server'] }, links: ['p-c', 'c-k', 'k-w'], frames: [
+        { p: [['p>c', 'xác nhận', 'ask']], run: ['p-c', 'c-k'], hot: 'k', n: 'Điện thoại và nhà mạng kiểm tra lẫn nhau bằng khoá bí mật nằm trong SIM.', kv: [['IP của điện thoại', 'chưa có']] },
+        { p: [['c>k', 'IP 100.64.7.20', 'ans']], run: ['p-c', 'c-k'], hot: 'p', n: 'Lõi mạng cấp cho điện thoại một địa chỉ. Đây là địa chỉ dùng sau CGNAT, bạn đã gặp ở chương 14.', kv: [['IP của điện thoại', '100.64.7.20', 1]] },
+        { p: [['c>k', 'bọc trong GTP', 'data']], run: ['p-c', 'c-k'], hot: 'c', n: 'Trạm phát bọc gói của bạn lại rồi đưa về lõi mạng, dù lõi mạng có khi nằm ở thành phố khác.', kv: [['IP của điện thoại', '100.64.7.20']] },
+        { p: [['k>w', 'gói đã đổi nguồn', 'eth']], run: ['k-w'], hot: 'w', n: 'Lõi mạng mở lớp bọc, đổi địa chỉ nguồn rồi mới thả gói ra Internet. Web server chỉ thấy địa chỉ của nhà mạng.', kv: [['IP của điện thoại', '100.64.7.20'], ['Web server thấy', '203.0.113.9:40210', 1]] }] }] },
+    { t: 'Đổi trạm phát thì giữ IP, rời Wi-Fi thì đổi IP', s: 'Đổi trạm, rời Wi-Fi', g: 'c', d: [`
+Ngồi xe buýt đi qua cả chục trạm phát mà nhạc vẫn phát đều, trong khi chỉ cần bước ra khỏi cửa nhà là bản tải về bị hỏng. Hai lần đổi sóng đó khác nhau ở **địa chỉ IP**:
+
+- Khi đi **từ trạm này sang trạm khác** (gọi là handover), lõi mạng chỉ nối lại đường hầm sang trạm mới. Địa chỉ của điện thoại nằm ở lõi mạng nên không đổi, và mọi kết nối TCP vẫn sống.
+- Khi đi **từ Wi-Fi sang 4G**, điện thoại dùng một card mạng khác, với địa chỉ khác. Kết nối TCP gắn liền với địa chỉ cũ (chương 19) nên phải mở lại từ đầu.
+
+App phải chuẩn bị cho trường hợp thứ hai:
+
+- Khi tải tệp lớn, app nhớ mình đã nhận tới byte nào rồi xin tiếp bằng header «Range: bytes=5000-». Server trả về mã **206** kèm phần còn thiếu.
+- Nếu server có HTTP/3 thì nên dùng, vì QUIC giữ được kết nối khi IP thay đổi (chương 23).
+- Đừng dựa vào địa chỉ IP để nhận ra khách. Một người có thể đổi vài địa chỉ trong một buổi chiều, còn cả nghìn người lại có thể chung một địa chỉ vì CGNAT.`],
+      v: ['net', { title: 'Đang tải tệp thì đổi sóng', size: [96, 74], nodes: { p: [-226, 12, 'phone', 'Điện thoại'], a: [-84, -108, 'cell', 'Trạm 1'], b: [-34, 10, 'cell', 'Trạm 2'], h: [-84, 126, 'ap', 'Wi-Fi nhà'], k: [96, -66, 'router', 'Lõi mạng'], w: [226, 34, 'server', 'Server'] }, links: ['p-a', 'p-b', 'p-h', 'a-k', 'b-k', 'k-w', 'h-w'], modes: [
+        { name: 'Đổi trạm', frames: [
+          { run: ['p-a', 'a-k', 'k-w'], hot: 'a', dim: 'h', n: 'Điện thoại đang tải tệp qua trạm 1.', kv: [['IP của điện thoại', '100.64.7.20'], ['Kết nối TCP', 'đang tải']] },
+          { run: ['p-b', 'b-k', 'k-w'], hot: 'b', dim: 'h', n: 'Xe chạy sang vùng của trạm 2. Lõi mạng chuyển đường hầm sang trạm mới, địa chỉ vẫn như cũ nên tệp tải tiếp.', kv: [['IP của điện thoại', '100.64.7.20'], ['Kết nối TCP', 'vẫn sống', 1]] }] },
+        { name: 'Rời Wi-Fi', frames: [
+          { run: ['p-h', 'h-w'], hot: 'h', n: 'Điện thoại đang tải tệp qua Wi-Fi ở nhà.', kv: [['IP của điện thoại', '192.168.1.20'], ['Kết nối TCP', 'đang tải']] },
+          { run: ['p-a', 'a-k', 'k-w'], cut: ['p-h'], hot: 'a', n: 'Ra khỏi nhà là sang card mạng khác, địa chỉ khác. Server không nhận ra kết nối cũ nên app phải kết nối lại.', kv: [['IP của điện thoại', '100.64.7.20', 1], ['Kết nối TCP', 'đã hỏng', 1]] }] }] }] },
+    { t: 'Vào trang IPv4 từ mạng chỉ có IPv6', s: 'Mạng chỉ có IPv6', g: 'c', d: [`
+Nhà mạng có hàng chục triệu thuê bao mà IPv4 thì đã hết, nên nhiều nơi chỉ cấp cho điện thoại **một địa chỉ IPv6** (chương 15). Để máy vẫn vào được những trang chỉ có IPv4, họ đặt thêm hai bộ chuyển đổi:
+
+- **DNS64** lo phần tên. Gặp một tên chỉ có địa chỉ IPv4, nó **ghép** địa chỉ đó vào cuối một dải IPv6 đặc biệt rồi trả về.
+- **NAT64** lo phần gói. Gói nào gửi tới dải đặc biệt đó thì nó tách địa chỉ IPv4 ra, rồi gửi tiếp bằng IPv4.
+
+Ghép chỉ là một phép cộng, vì dải «64:ff9b::» để trống bốn byte cuối cho địa chỉ IPv4:`, python({ title: 'DNS64 ghép địa chỉ thế nào', solo: 1, run: '64:ff9b::cb00:710a' })`
+from ipaddress import ip_address
+
+prefix = int(ip_address("64:ff9b::"))
+old = int(ip_address("203.0.113.10"))
+print(ip_address(prefix + old))`, `
+Bốn byte cuối «cb00:710a» chính là 203.0.113.10 viết bằng hex.
+
+App gọi bằng **tên miền** thì không cần biết gì về chuyện này. Còn app ghi cứng «203.0.113.10» thì không hỏi DNS, nên không ai ghép địa chỉ giúp, và gói không có đường đi. Nhiều điện thoại có thêm một bộ chuyển đổi ngay trong máy (**464XLAT**) để đỡ cho những app như vậy, nhưng bạn đừng trông vào nó.
+
+! Apple đòi mọi app trên App Store phải chạy được ở mạng chỉ có IPv6. Nếu app dùng URLSession và gọi bằng tên miền thì bạn đã đạt.`, from(rfcs(6146, 'NAT64', 6147, 'DNS64', 6877, '464XLAT'), links('https://developer.apple.com/support/ipv6', 'Apple: hỗ trợ mạng chỉ có IPv6'))],
+      v: ['ladder', { title: 'Server chỉ có IPv4', cols: [['App', 'phone'], ['DNS64', 'db'], ['NAT64', 'router'], ['Server', 'server']], modes: [
+        { name: 'Gọi bằng tên', rows: [
+          [0, 1, 'địa chỉ IPv6?', 'ask', 'Máy chỉ có IPv6 nên hỏi địa chỉ IPv6 của «tiembanh.example».'],
+          [1, 0, '64:ff9b::cb00:710a', 'ans', 'Tên này chỉ có 203.0.113.10, nên DNS64 ghép ra một địa chỉ IPv6 cho máy dùng.'],
+          [0, 2, 'gói IPv6', 'eth', 'App gửi đi như với mọi địa chỉ IPv6 khác.'],
+          [2, 3, 'gói IPv4', 'ip', 'NAT64 tách ra 203.0.113.10 rồi gửi tiếp bằng IPv4.'],
+          [3, 2, 'trả lời', 'ip', 'Server chỉ thấy một khách dùng IPv4 bình thường.'],
+          [2, 0, 'trả lời', 'eth', 'NAT64 đổi ngược lại thành IPv6 cho điện thoại.']] },
+        { name: 'Ghi cứng IPv4', rows: [
+          [0, 0, 'gọi 203.0.113.10', 'amber', 'App ghi sẵn địa chỉ trong code nên bỏ qua bước hỏi tên.'],
+          [0, 0, 'không có đường đi', 'bad', 'Máy không có địa chỉ IPv4 nào, nên lệnh gọi hỏng ngay với lỗi **Network is unreachable**.']] }] }] },
+    { t: 'Gom các lượt gửi để đỡ hao pin', s: 'Đỡ hao pin', g: 'c', d: [`
+Bộ thu phát sóng là một trong những bộ phận ngốn pin nhất của điện thoại, nên hễ hết việc là nó đi ngủ. Tuy nhiên nó không ngủ ngay mà **thức chờ thêm khoảng mười giây**, phòng khi còn dữ liệu tới. Khoảng chờ này dài bao lâu là do nhà mạng đặt.
+
+Cách ngủ đó kéo theo hai chuyện:
+
+- Gửi một gói bé tí cũng tốn trọn một lần thức chờ. App gửi vị trí 15 giây một lần thì bộ thu phát phải thức tới hai phần ba thời gian.
+- Yêu cầu đầu tiên sau lúc nghỉ chậm hơn những yêu cầu sau, vì phải đánh thức bộ thu phát trước.
+
+Đoạn code này tính xem trong mười phút, bộ thu phát phải thức bao lâu:`, python({ title: 'Mười phút, hai cách gửi', solo: 1, run: 'cứ 15 giây một lần: thức 400 giây\ngom lại, 5 phút một lần: thức 20 giây' })`
+TAIL = 10        # gửi xong còn thức chờ 10 giây
+
+def awake(times):
+    total = until = 0
+    for t in times:
+        total += t + TAIL - max(until, t)
+        until = t + TAIL
+    return total
+
+often = awake(range(0, 600, 15))
+rarely = awake(range(0, 600, 300))
+print(f"cứ 15 giây một lần: thức {often} giây")
+print(f"gom lại, 5 phút một lần: thức {rarely} giây")`, `
+Những việc không gấp như gửi số liệu hay đồng bộ ảnh thì bạn nên gom lại. Hệ điều hành cũng làm hộ được. Trên iPhone, bạn đặt «isDiscretionary» cho URLSession chạy nền, còn trên Android thì có WorkManager.`, from(links('https://developer.android.com/training/connectivity/network-access-optimization', 'Android: giảm hao pin khi dùng mạng'))],
+      v: ['timeline', { title: 'Bộ thu phát trong nửa phút', unit: 'giây', keys: { run: 'Đang gửi', block: 'Thức chờ', other: 'Ngủ' }, modes: [
+        { name: 'Cứ 15 giây', note: 'Mỗi lần chỉ gửi trong một giây mà phải thức tới mười một giây.', lanes: [{ n: 'Bộ thu phát', segs: [[0, 1, '', 'run'], [1, 10, 'thức chờ', 'block'], [11, 4, 'ngủ', 'other'], [15, 1, '', 'run'], [16, 10, 'thức chờ', 'block'], [26, 4, 'ngủ', 'other']] }] },
+        { name: 'Gom vào một lần', note: 'Gửi chung hai lần làm một, bộ thu phát ngủ thêm được mười một giây. Gom càng nhiều thì càng đỡ tốn pin.', lanes: [{ n: 'Bộ thu phát', segs: [[0, 1, '', 'run'], [1, 10, 'thức chờ', 'block'], [11, 19, 'ngủ', 'other']] }] }] }] },
+    { t: 'Giữ app dùng được khi sóng yếu', s: 'Khi sóng yếu', g: 'm', d: [`
+Trong thang máy hay dưới hầm gửi xe, yêu cầu của app sẽ hỏng. Chuyện này xảy ra hằng ngày, nên app phải được viết để chịu được nó:
+
+- **Đặt thời hạn vừa phải.** URLSession mặc định chờ 60 giây, quá lâu với một người đang đứng đợi.
+- **Thử lại thưa dần**, chẳng hạn sau 1, 2, 4 rồi 8 giây, và cộng thêm một khoảng **ngẫu nhiên**.
+- **Chỉ tự gửi lại khi gửi hai lần cũng không sao.** «GET» thì được. Còn đặt bánh thì mỗi đơn phải kèm một mã riêng, để server nhận ra đơn nào đã có rồi (chương 25).
+- **Đừng hỏi “có mạng không” rồi mới gửi.** Sóng có thể mất ngay sau câu hỏi đó. Bạn cứ gửi rồi xử lý khi hỏng, hoặc bật «waitsForConnectivity» để URLSession tự đợi tới khi có mạng.
+
+Khoảng ngẫu nhiên quan trọng hơn người ta tưởng. Khi server sập, cả nghìn máy cùng hỏng một lúc, rồi lại cùng thử lại một lúc:`, python({ title: 'Lúc đông nhất có bao nhiêu máy cùng gọi', solo: 1, run: 'không ngẫu nhiên: 1000 máy\ncó ngẫu nhiên: 154 máy' })`
+from collections import Counter
+from random import Random
+
+def busiest(jitter):
+    dice, calls = Random(1), Counter()
+    for phone in range(1000):
+        t = 0
+        for wait in [1, 2, 4, 8, 16]:
+            t += dice.uniform(0, wait) if jitter else wait
+            calls[int(t * 10)] += 1    # từng 0,1 giây
+    return max(calls.values())
+
+print("không ngẫu nhiên:", busiest(False), "máy")
+print("có ngẫu nhiên:", busiest(True), "máy")`, `
+Muốn thử app trong cảnh này, bạn dùng **Network Link Conditioner** của Apple, hoặc phần giới hạn tốc độ trong tab Network của trình duyệt.`],
+      v: ['timeline', { title: 'Ba máy cùng hỏng ở giây 0', unit: 'giây', keys: { run: 'Gọi server', wait: 'Đang đợi' }, modes: [
+        { name: 'Cùng một nhịp', note: 'Lần nào ba máy cũng gọi cùng lúc. Server vừa dậy đã phải đỡ tất cả nên lại sập.', lanes: ['Máy của Lan', 'Máy của Minh', 'Máy của An'].map(n => ({ n, segs: [[0, 1, '', 'wait'], [1, .4, '', 'run'], [1.4, 2, '', 'wait'], [3.4, .4, '', 'run'], [3.8, 4, '', 'wait'], [7.8, .4, '', 'run']] })) },
+        { name: 'Cộng ngẫu nhiên', note: 'Mỗi máy đợi một khoảng khác nhau nên server chỉ phải trả lời từng máy một.', lanes: [
+          { n: 'Máy của Lan', segs: [[0, .4, '', 'wait'], [.4, .4, '', 'run'], [.8, 1.7, '', 'wait'], [2.5, .4, '', 'run'], [2.9, 2.4, '', 'wait'], [5.3, .4, '', 'run']] },
+          { n: 'Máy của Minh', segs: [[0, .9, '', 'wait'], [.9, .4, '', 'run'], [1.3, .7, '', 'wait'], [2, .4, '', 'run'], [2.4, 3.6, '', 'wait'], [6, .4, '', 'run']] },
+          { n: 'Máy của An', segs: [[0, 1.4, '', 'wait'], [1.4, .4, '', 'run'], [1.8, 1.3, '', 'wait'], [3.1, .4, '', 'run'], [3.5, 3.3, '', 'wait'], [6.8, .4, '', 'run']] }] }] }] }],
+  quiz: [
+    { q: 'Bạn ngồi xe buýt nghe nhạc trực tuyến bằng 4G, đi qua năm trạm phát mà nhạc không ngắt. Vì sao?', a: ['Trạm nào cũng cấp IP mới rất nhanh', 'Địa chỉ IP nằm ở lõi mạng nên đổi trạm không làm đổi IP', 'App đã tải sẵn cả album'], c: 1, w: 'Lõi mạng chỉ nối đường hầm sang trạm mới. Server và kết nối TCP không hề biết bạn đã đổi trạm.' },
+    { q: 'App ghi cứng địa chỉ «203.0.113.10». Ở văn phòng thì chạy tốt, còn người duyệt của App Store báo không kết nối được. Bạn sửa thế nào?', a: ['Xin thêm quyền dùng mạng', 'Gọi server bằng tên miền', 'Nhắc người dùng bật Wi-Fi'], c: 1, w: 'Ở mạng chỉ có IPv6, phải có một lượt hỏi DNS thì DNS64 mới ghép được địa chỉ. Tốt hơn nữa là cho server có luôn IPv6.' },
+    { q: 'Khách đang tải video 200 MB bằng Wi-Fi thì ra khỏi nhà. App báo lỗi rồi tải lại từ đầu bằng 4G. Nên sửa gì trước?', a: ['Chỉ cho tải khi có Wi-Fi', 'Cho app tải tiếp từ byte dang dở', 'Tăng thời hạn lên mười phút'], c: 1, w: 'Đổi sang 4G là đổi IP nên kết nối cũ không cứu được, đợi bao lâu cũng vậy. URLSession có sẵn cách tải tiếp bằng resume data.' },
+    { q: 'App giao bánh gửi vị trí 10 giây một lần, mỗi lần chỉ 200 byte, mà bộ thu phát sóng vẫn ngốn pin nhiều nhất. Vì sao?', a: ['Gói 200 byte là quá lớn', 'Bộ thu phát không lúc nào được ngủ', 'Server trả lời chậm'], c: 1, w: 'Lần gửi nào cũng kéo theo khoảng mười giây thức chờ. Gom vài vị trí vào một lần gửi thì không mất dữ liệu mà đỡ tốn hơn nhiều.' },
+    { q: 'Server sập một phút rồi chạy lại. Vừa lên được vài giây lại sập vì quá tải, cứ thế lặp mãi. App đang thiếu điều gì?', a: ['Thử lại thưa dần, cộng thêm ngẫu nhiên', 'Thời hạn dài hơn', 'Mở nhiều kết nối hơn'], c: 0, w: 'Mọi máy cùng thử lại một nhịp thì server vừa dậy đã phải đỡ tất cả. Thưa ra và lệch nhau thì nó mới kịp hồi lại.' }]
 },
 {
   id: 'giam-sat', name: 'Tự động hoá và giám sát', sum: 'Mạng viết bằng code, và biết hỏng trước khi khách gọi điện.',
@@ -575,7 +864,7 @@ Thiết bị mạng nào cũng làm hai việc:
 
 Theo kiểu cũ, mỗi thiết bị tự làm cả hai, và bạn phải đăng nhập từng thiết bị để cấu hình. **SDN** gom phần quyết định về một nơi, là một phần mềm có API. Khi bạn bấm nút “tạo VPC” trên cloud, bạn đang gọi chính API đó.
 
-~ Ở hãng xe đời cũ, tài xế nào tự chọn đường nấy. Hãng đời mới có tổng đài điều phối, tài xế chỉ lái, muốn đổi tuyến thì báo một chỗ là đủ.`],
+~ Ở hãng xe đời cũ, tài xế nào tự chọn đường nấy. Hãng đời mới có tổng đài điều phối, tài xế chỉ việc lái, và muốn đổi tuyến thì chỉ cần báo cho tổng đài.`],
       v: ['net', { title: 'Đổi luật cho ba switch', nodes: { c: [0, -120, 'pc', 'Bộ điều khiển', '#fbe3d3'], a: [-190, 56, 'switch', 'Switch 1'], b: [0, 96, 'switch', 'Switch 2'], d: [190, 56, 'switch', 'Switch 3'] }, links: ['c-a', 'c-b', 'c-d', 'a-b', 'b-d'], modes: [
         { name: 'Kiểu cũ', frames: [{ cut: ['c-a', 'c-b', 'c-d'], dim: 'c', tag: { a: ['gõ tay', 'amber'], b: ['gõ tay', 'amber'], d: ['quên!', 'bad'] }, n: 'Bạn đăng nhập từng máy và gõ cùng một cấu hình ba lần. Quên một máy là mạng chạy lệch.' }] },
         { name: 'SDN', frames: [{ run: ['c-a', 'c-b', 'c-d'], hot: 'c', p: [['c>a', 'luật mới', 'ask'], ['c>b', 'luật mới', 'ask'], ['c>d', 'luật mới', 'ask']], n: 'Bạn khai báo một lần ở bộ điều khiển, còn các switch chỉ việc chuyển gói.' }] }] }] },
@@ -601,8 +890,8 @@ Trước khi «apply», bạn luôn đọc kỹ «terraform plan», nhất là n
         ['Tỉ lệ lỗi', 'Bao nhiêu phần trăm yêu cầu hỏng'],
         ['Mất gói, TCP gửi lại', 'Đường truyền có vấn đề'],
         ['Mức dùng đường truyền', 'Sắp nghẽn chưa. Nên lo từ khoảng 70%'],
-        ['Ngày hết hạn chứng chỉ', 'Sự cố ngớ ngẩn nhất và dễ tránh nhất']]), `
-**Đừng nhìn số trung bình**, vì nó che mất những người đang chờ lâu nhất. Bạn nên nhìn **p95**, mức mà 95% yêu cầu nhanh hơn. Trong ví dụ này, trung bình trông tạm ổn mà cứ mười người lại có một người chờ hai giây:`, python({ title: 'Trung bình nói dối', solo: 1, run: 'trung bình 245 ms\np50 50 ms\np95 2000 ms' })`
+        ['Ngày hết hạn chứng chỉ', 'Quên gia hạn là cả trang không mở được, mà lỗi này rất dễ tránh']]), `
+**Đừng nhìn số trung bình**, vì nó che mất những người đang chờ lâu nhất. Bạn nên nhìn **p95**, mức mà 95% yêu cầu nhanh hơn. Trong ví dụ này, trung bình trông tạm ổn mà cứ mười người lại có một người chờ hai giây:`, python({ title: 'Trung bình che mất người chờ lâu', solo: 1, run: 'trung bình 245 ms\np50 50 ms\np95 2000 ms' })`
 from statistics import mean, quantiles
 
 ms = [50] * 90 + [2000] * 10

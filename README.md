@@ -17,7 +17,7 @@ Học tại: https://swift-learn-visualized.dattnguyen16.workers.dev
 
 | Khoá | Nội dung | Cần biết trước |
 | --- | --- | --- |
-| [Mạng máy tính](public/courses/networking) | Từ sợi cáp tới HTTPS, VPC và gỡ lỗi mạng, có lab Linux và Python, 39 chương | Một chút lập trình, chưa cần biết gì về mạng |
+| [Mạng máy tính](public/courses/networking) | Từ sợi cáp tới HTTPS, VPC và gỡ lỗi mạng, có lab Linux và Python, 41 chương | Một chút lập trình, chưa cần biết gì về mạng |
 
 ## Thêm khoá mới
 

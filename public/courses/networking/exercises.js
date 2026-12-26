@@ -373,7 +373,42 @@ nearby = [1, 1, 3, 8, 11, 11, 12]
 def crowd(channel):
     return sum(abs(channel - x) < 5 for x in nearby)
 
-print("chọn kênh", min([1, 6, 11], key=crowd))`)]
+print("chọn kênh", min([1, 6, 11], key=crowd))`),
+  ex('Chia kênh cho bốn bộ phát', MID, `
+Tiệm lắp bốn bộ phát 2,4 GHz, và «hear» ghi mỗi bộ nghe thấy những bộ nào. Hiện cả bốn đều dùng kênh 1. Viết lại «plan» để hai bộ nghe thấy nhau không bao giờ trùng kênh, chỉ dùng kênh 1, 6 và 11.`,
+    'Đi qua từng bộ phát, bỏ những kênh mà hàng xóm của nó đã lấy, rồi chọn kênh nhỏ nhất còn lại.', `
+Hai bộ ở xa nhau thì dùng lại một kênh cũng không sao, vì chúng không nghe thấy nhau. Nếu có bốn bộ mà bộ nào cũng nghe thấy ba bộ kia thì ba kênh không đủ. Khi đó bạn phải giảm công suất phát hoặc chuyển bớt sang 5 GHz.`,
+    python({ title: 'Đề bài', run: 'trùng kênh: 4 cặp' })`
+hear = {"quầy": ["bếp", "tầng 2"],
+        "bếp": ["quầy", "tầng 2"],
+        "tầng 2": ["quầy", "bếp", "sân"],
+        "sân": ["tầng 2"]}
+
+def plan():
+    return {ap: 1 for ap in hear}   # sửa ở đây
+
+got = plan()
+bad = [(a, b) for a in hear for b in hear[a]
+       if a < b and got[a] == got[b]]
+print("trùng kênh:", len(bad), "cặp")`,
+    python({ title: 'Lời giải', run: "{'quầy': 1, 'bếp': 6, 'tầng 2': 11, 'sân': 1}\ntrùng kênh: 0 cặp" })`
+hear = {"quầy": ["bếp", "tầng 2"],
+        "bếp": ["quầy", "tầng 2"],
+        "tầng 2": ["quầy", "bếp", "sân"],
+        "sân": ["tầng 2"]}
+
+def plan():
+    got = {}
+    for ap in hear:
+        used = {got.get(near) for near in hear[ap]}
+        got[ap] = min({1, 6, 11} - used)
+    return got
+
+got = plan()
+bad = [(a, b) for a in hear for b in hear[a]
+       if a < b and got[a] == got[b]]
+print(got)
+print("trùng kênh:", len(bad), "cặp")`)]
 });
 
 /* III. IP và định tuyến */
@@ -545,7 +580,38 @@ def request(mac):
     return leases[mac]
 
 for mac in ["aa", "bb", "aa"]:
-    print(mac, "→", request(mac))`)],
+    print(mac, "→", request(mac))`),
+  ex('Quán hết địa chỉ giữa giờ trưa', MID, `
+Quán chỉ có 20 địa chỉ, cứ 5 phút lại có một khách mới. «refused» đếm số khách không xin được địa chỉ trong bốn giờ, nhưng nó quên thu lại những địa chỉ đã hết hạn thuê. Sửa để thấy thời hạn thuê ảnh hưởng thế nào.`,
+    'Đầu mỗi vòng lặp, chỉ giữ lại những giờ hết hạn lớn hơn «now».', `
+Khách về mà điện thoại không báo gì, nên server chỉ lấy lại được địa chỉ khi hết hạn. Thuê 24 giờ thì hợp với văn phòng, còn quán đông khách vãng lai thì nên đặt một, hai giờ.`,
+    python({ title: 'Đề bài', run: 'thuê 24 giờ: 28 khách không có mạng\nthuê 1 giờ: 28 khách không có mạng' })`
+def refused(lease):
+    ends, lost = [], 0            # giờ hết hạn của mỗi địa chỉ
+    for now in range(0, 240, 5):  # phút thứ 0, 5, 10…
+        if len(ends) < 20:
+            ends.append(now + lease)
+        else:
+            lost += 1
+    return lost
+
+for hours in [24, 1]:
+    n = refused(hours * 60)
+    print(f"thuê {hours} giờ: {n} khách không có mạng")`,
+    python({ title: 'Lời giải', run: 'thuê 24 giờ: 28 khách không có mạng\nthuê 1 giờ: 0 khách không có mạng' })`
+def refused(lease):
+    ends, lost = [], 0            # giờ hết hạn của mỗi địa chỉ
+    for now in range(0, 240, 5):  # phút thứ 0, 5, 10…
+        ends = [end for end in ends if end > now]
+        if len(ends) < 20:
+            ends.append(now + lease)
+        else:
+            lost += 1
+    return lost
+
+for hours in [24, 1]:
+    n = refused(hours * 60)
+    print(f"thuê {hours} giờ: {n} khách không có mạng")`)],
 'nat': [
   ex('Bảng NAT bằng Python', HARD, `
 «out» đã ghi bảng cho gói đi ra. Bạn viết «back» cho gói trả lời: trả về máy bên trong, hoặc «None» nếu không có ai trong nhà hỏi.`,
@@ -581,7 +647,29 @@ def back(public_port):
     return reverse.get(public_port)
 
 print(out("192.168.1.10", 51000), out("192.168.1.11", 51000))
-print(back(40002), back(40009))`)],
+print(back(40002), back(40009))`),
+  ex('Mở một cổng cho bên ngoài', EASY, `
+Bạn chạy web server ở nhà và đã ghi luật port forwarding vào «forward», nhưng router chưa dùng tới nó. Sửa «come_in» để gói tới cổng 443 vào được server, còn cổng lạ vẫn bị bỏ.`,
+    'Tra «table» trước. Không thấy thì tra «forward», vẫn không thấy thì bỏ gói.', `
+«table» do router tự ghi khi máy trong nhà gọi ra, còn «forward» do bạn ghi và nằm đó mãi. Vì vậy bạn chỉ nên mở đúng cổng cần dùng, và xoá đi khi không dùng nữa.`,
+    python({ title: 'Đề bài', run: "40001 → ('192.168.1.20', 51000)\n443 → bỏ gói\n22 → bỏ gói" })`
+table = {40001: ("192.168.1.20", 51000)}   # Lan mở web
+forward = {443: ("192.168.1.10", 443)}     # bạn tự ghi
+
+def come_in(port):
+    return table.get(port, "bỏ gói")
+
+for port in [40001, 443, 22]:
+    print(port, "→", come_in(port))`,
+    python({ title: 'Lời giải', run: "40001 → ('192.168.1.20', 51000)\n443 → ('192.168.1.10', 443)\n22 → bỏ gói" })`
+table = {40001: ("192.168.1.20", 51000)}   # Lan mở web
+forward = {443: ("192.168.1.10", 443)}     # bạn tự ghi
+
+def come_in(port):
+    return table.get(port) or forward.get(port, "bỏ gói")
+
+for port in [40001, 443, 22]:
+    print(port, "→", come_in(port))`)],
 'ipv6': [
   ex('Tách cổng khỏi địa chỉ', MID, `
 Hàm này tách «địa-chỉ:cổng» bằng cách cắt ở dấu hai chấm, nên gặp IPv6 là hỏng ngay. Sửa để đúng với cả hai loại.`,
@@ -602,7 +690,27 @@ def split(text):
     return u.hostname, u.port
 
 print(split("10.0.0.1:80"))
-print(split("[2001:db8::1]:443"))`)],
+print(split("[2001:db8::1]:443"))`),
+  ex('Viết địa chỉ ra đủ tám nhóm', MID, `
+Hai cách viết khác nhau có thể là cùng một địa chỉ, nên so bằng chuỗi hay bị sai. Viết «full» để đưa địa chỉ về dạng đầy đủ, gồm tám nhóm, mỗi nhóm bốn chữ số hex. Lần này bạn đừng dùng «ipaddress».`,
+    'Cắt ở «::» một lần bằng «partition». Đếm xem hai bên có bao nhiêu nhóm, phần còn thiếu cho đủ tám là các nhóm 0.', `
+«::» chỉ được xuất hiện một lần, vì có hai lần thì không biết mỗi bên thiếu bao nhiêu nhóm. Trong code thật, bạn so hai đối tượng «ip_address» thay vì so hai chuỗi.`,
+    python({ title: 'Đề bài', run: '2001:db8::1\nfe80::a:b' })`
+def full(text):
+    return text   # viết ở đây
+
+print(full("2001:db8::1"))
+print(full("fe80::a:b"))`,
+    python({ title: 'Lời giải', run: '2001:0db8:0000:0000:0000:0000:0000:0001\nfe80:0000:0000:0000:0000:0000:000a:000b' })`
+def full(text):
+    head, _, tail = text.partition("::")
+    left = head.split(":") if head else []
+    right = tail.split(":") if tail else []
+    gap = ["0"] * (8 - len(left) - len(right))
+    return ":".join(g.zfill(4) for g in left + gap + right)
+
+print(full("2001:db8::1"))
+print(full("fe80::a:b"))`)],
 'bang-dinh-tuyen': [
   ex('Bỏ quên độ dài prefix', EASY, `
 Hàm này trả về dòng khớp **đầu tiên** nên gói đi sai hướng. Sửa lại theo luật khớp dài nhất.`,
@@ -644,7 +752,32 @@ print(*nets)`,
 import ipaddress as ipa
 nets = [ipa.ip_network(f"10.1.{n}.0/24")
         for n in (8, 9, 10, 11)]
-print(*ipa.collapse_addresses(nets))`)],
+print(*ipa.collapse_addresses(nets))`),
+  ex('Tự chuyển sang đường 4G khi đứt cáp', EASY, `
+Tiệm có hai đường ra Internet là cáp quang và 4G. Cả hai cùng là default route, đường nào có metric nhỏ hơn thì được ưu tiên. Sửa «gateway» để chọn đúng đường trong những đường **còn sống**.`,
+    'Lọc những đường có «up» là «True», rồi lấy «min» theo «metric».', `
+Máy Linux dùng NetworkManager đặt metric 100 cho mạng dây và 600 cho Wi-Fi, nên hễ cắm dây là máy tự chuyển sang dây. Có một trường hợp cách này không cứu được là dây vẫn cắm mà nhà mạng hỏng ở phía xa. Router thấy cổng vẫn sáng nên không đổi đường, trừ khi bạn cho nó ping thử ra ngoài đều đặn.`,
+    python({ title: 'Đề bài', run: 'bình thường: cáp quang\nđứt cáp: cáp quang' })`
+routes = [{"name": "4G", "metric": 600, "up": True},
+          {"name": "cáp quang", "metric": 100, "up": True}]
+
+def gateway():
+    return routes[1]["name"]   # sửa ở đây
+
+print("bình thường:", gateway())
+routes[1]["up"] = False
+print("đứt cáp:", gateway())`,
+    python({ title: 'Lời giải', run: 'bình thường: cáp quang\nđứt cáp: 4G' })`
+routes = [{"name": "4G", "metric": 600, "up": True},
+          {"name": "cáp quang", "metric": 100, "up": True}]
+
+def gateway():
+    alive = [r for r in routes if r["up"]]
+    return min(alive, key=lambda r: r["metric"])["name"]
+
+print("bình thường:", gateway())
+routes[1]["up"] = False
+print("đứt cáp:", gateway())`)],
 'ospf': [
   ex('In cả đường đi', HARD, `
 Dijkstra trong bài chỉ cho khoảng cách. Sửa để in cả **danh sách router** phải đi qua.`,
@@ -687,7 +820,44 @@ def path(start, end):
         for near, c in links[node].items():
             heapq.heappush(queue, (cost + c, near, way + [near]))
 
-print(*path("R1", "R3"))`)],
+print(*path("R1", "R3"))`),
+  ex('Tìm sợi dây không có đường thay thế', MID, `
+OSPF chỉ tự đổi đường được khi **có** đường khác để đổi. Viết «weak» trả về những dây mà chỉ cần đứt một dây đó là có router bị cô lập. Hàm «connected» đã có sẵn.`,
+    'Bỏ thử từng dây ra khỏi danh sách rồi hỏi «connected».', `
+R1, R2, R3 nối thành vòng nên đứt dây nào trong đó cũng còn đường vòng lại. R4 và R5 thì mỗi máy chỉ có một đường về. Bạn nên chạy phép thử này trên sơ đồ mạng thật trước khi quyết định kéo thêm dây nào.`,
+    python({ title: 'Đề bài', run: 'dây nguy hiểm: []' })`
+links = [("R1", "R2"), ("R2", "R3"), ("R3", "R1"),
+         ("R3", "R4"), ("R4", "R5")]
+
+def connected(links):
+    seen = {"R1"}
+    for _ in links:                  # lan dần từ R1
+        for a, b in links:
+            if a in seen or b in seen:
+                seen |= {a, b}
+    return len(seen) == 5
+
+def weak():
+    return []   # viết ở đây
+
+print("dây nguy hiểm:", weak())`,
+    python({ title: 'Lời giải', run: "dây nguy hiểm: [('R3', 'R4'), ('R4', 'R5')]" })`
+links = [("R1", "R2"), ("R2", "R3"), ("R3", "R1"),
+         ("R3", "R4"), ("R4", "R5")]
+
+def connected(links):
+    seen = {"R1"}
+    for _ in links:                  # lan dần từ R1
+        for a, b in links:
+            if a in seen or b in seen:
+                seen |= {a, b}
+    return len(seen) == 5
+
+def weak():
+    return [cut for cut in links
+            if not connected([x for x in links if x != cut])]
+
+print("dây nguy hiểm:", weak())`)],
 'bgp': [
   ex('Chọn đường kiểu BGP', MID, `
 Chọn đường theo hai luật: ưu tiên **loại hàng xóm** (khách hàng, ngang hàng, nhà cung cấp), nếu bằng nhau thì chọn **AS_PATH ngắn hơn**. Đoạn code hiện chỉ nhìn độ dài.`,
@@ -750,7 +920,7 @@ Object.assign(EX, {
   ex('Đọc cho hết', MID, `
 «recv(1024)» chỉ trả về những gì **đang có sẵn**, nên thực đơn dài bị cụt. Sửa client để đọc tới khi tiệm đóng kết nối.`,
     '«recv» trả về «b""» khi bên kia đã đóng.', `
-Đây là cách đúng để đọc mọi dữ liệu từ TCP: đọc lặp lại, gom vào một chỗ, và phải biết lúc nào thì hết.`,
+Đây là cách đúng để đọc mọi dữ liệu từ TCP: đọc lặp lại, gom vào một biến, và phải biết lúc nào thì hết.`,
     python({ title: 'Đề bài', run: 'nhận 1024 byte' })`
 def handle(conn):
     with conn:
@@ -821,7 +991,58 @@ binh.sendall(b"Binh")
 try:
     print(binh.recv(99).decode())
 except TimeoutError:
-    print("Bình phải chờ")`)],
+    print("Bình phải chờ")`),
+  ex('Hỏi lại khi UDP mất gói', MID, `
+Server này giả vờ làm rơi câu hỏi đầu tiên, nên client chờ mãi rồi báo lỗi. Sửa «ask» để hỏi tối đa ba lần, và trả về “không ai trả lời” nếu cả ba lần đều im lặng.`,
+    'Cho phần gửi và nhận vào vòng lặp «for _ in range(3)», gặp «TimeoutError» thì «continue».', `
+Với TCP thì hệ điều hành tự gửi lại, còn với UDP thì app phải tự lo. Máy bạn hỏi DNS cũng làm đúng như vậy. Hãy để ý là server có thể nhận được một câu hỏi hai lần, nên chỉ hỏi lại kiểu này với những việc làm hai lần cũng không sao.`,
+    python({ title: 'Đề bài', solo: 1, bad: 'TimeoutError' })`
+import socket, threading
+
+server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server.bind(("127.0.0.1", 0))
+
+def loop():
+    for n in range(9):
+        question, who = server.recvfrom(999)
+        if n > 0:                    # câu đầu tiên bị rơi
+            server.sendto("còn bánh".encode(), who)
+
+threading.Thread(target=loop, daemon=True).start()
+
+def ask():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.settimeout(0.3)
+        s.sendto(b"con banh khong?", server.getsockname())
+        return s.recv(999).decode()
+
+print(ask())`,
+    python({ title: 'Lời giải', solo: 1, run: 'còn bánh' })`
+import socket, threading
+
+server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server.bind(("127.0.0.1", 0))
+
+def loop():
+    for n in range(9):
+        question, who = server.recvfrom(999)
+        if n > 0:                    # câu đầu tiên bị rơi
+            server.sendto("còn bánh".encode(), who)
+
+threading.Thread(target=loop, daemon=True).start()
+
+def ask():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.settimeout(0.3)
+        for _ in range(3):
+            s.sendto(b"con banh khong?", server.getsockname())
+            try:
+                return s.recv(999).decode()
+            except TimeoutError:
+                continue
+    return "không ai trả lời"
+
+print(ask())`)],
 'ket-noi-tcp': [
   ex('Cổng nào đang mở?', MID, `
 Viết «is_open» thử nối tới một cổng và trả về «True» nếu có chương trình nghe. Bạn chỉ dùng nó với máy của **chính mình**.`,
@@ -1318,7 +1539,98 @@ c = HTTPConnection(*server.server_address)
 for _ in range(3):
     c.request("GET", "/")
     c.getresponse().read()
-print(opened, "kết nối")`)]
+print(opened, "kết nối")`)],
+'giao-thuc-khac': [
+  ex('Máy này có được gửi thư không?', EASY, `
+Bản ghi SPF của tiệm liệt kê những máy được gửi thư thay cho tiệm. Hiện «allowed» cho qua hết. Sửa để nó chỉ nhận những địa chỉ có trong bản ghi.`,
+    'Cắt bản ghi theo dấu cách, giữ lại các phần bắt đầu bằng «ip4:», rồi dùng «ip_network». Địa chỉ không có prefix được coi là /32.', `
+Server nhận thư làm đúng phép thử này với địa chỉ của máy đang nối vào nó. Vì vậy khi tiệm chuyển sang dịch vụ gửi email khác, bạn phải thêm địa chỉ của họ vào SPF **trước** khi gửi, không thì thư thật cũng bị nghi là giả.`,
+    python({ title: 'Đề bài', run: '203.0.113.25 True\n198.51.100.77 True\n192.0.2.66 True' })`
+from ipaddress import ip_address, ip_network
+
+spf = ("v=spf1 ip4:203.0.113.25 "
+       "ip4:198.51.100.0/24 -all")
+
+def allowed(ip):
+    return True   # viết ở đây
+
+for ip in ["203.0.113.25", "198.51.100.77", "192.0.2.66"]:
+    print(ip, allowed(ip))`,
+    python({ title: 'Lời giải', run: '203.0.113.25 True\n198.51.100.77 True\n192.0.2.66 False' })`
+from ipaddress import ip_address, ip_network
+
+spf = ("v=spf1 ip4:203.0.113.25 "
+       "ip4:198.51.100.0/24 -all")
+
+def allowed(ip):
+    nets = [part[4:] for part in spf.split()
+            if part.startswith("ip4:")]
+    return any(ip_address(ip) in ip_network(n) for n in nets)
+
+for ip in ["203.0.113.25", "198.51.100.77", "192.0.2.66"]:
+    print(ip, allowed(ip))`),
+  ex('Chọn lần hỏi giờ đáng tin nhất', MID, `
+Đồng hồ máy bạn chậm đúng 5 giây. Ba lần hỏi giờ lại cho ra ba kết quả khác nhau, vì có lúc gói bị kẹt trên đường. Hiện code lấy trung bình cả ba nên vẫn sai 17 ms. Sửa «slow» để chỉ dùng lần hỏi có **thời gian đi về ngắn nhất**.`,
+    'Thời gian đi về là «(t4 - t1) - (t3 - t2)». Lấy «min» của «asks» theo số đó rồi mới tính độ lệch.', `
+Gói đi về càng nhanh thì lượt đi và lượt về càng khó lệch nhau nhiều, nên kết quả càng đáng tin. NTP cũng nhớ tám lần hỏi gần nhất rồi chọn lần có độ trễ nhỏ nhất.`,
+    python({ title: 'Đề bài', run: 'chậm 4.983 giây' })`
+asks = [(10.000, 15.120, 15.121, 10.141),
+        (20.000, 25.010, 25.011, 20.021),
+        (30.000, 35.010, 35.011, 30.221)]
+
+def offset(t1, t2, t3, t4):
+    return ((t2 - t1) + (t3 - t4)) / 2
+
+def slow():      # sửa ở đây
+    return sum(offset(*a) for a in asks) / len(asks)
+
+print(f"chậm {slow():.3f} giây")`,
+    python({ title: 'Lời giải', run: 'chậm 5.000 giây' })`
+asks = [(10.000, 15.120, 15.121, 10.141),
+        (20.000, 25.010, 25.011, 20.021),
+        (30.000, 35.010, 35.011, 30.221)]
+
+def offset(t1, t2, t3, t4):
+    return ((t2 - t1) + (t3 - t4)) / 2
+
+def rtt(ask):
+    t1, t2, t3, t4 = ask
+    return (t4 - t1) - (t3 - t2)
+
+def slow():
+    return offset(*min(asks, key=rtt))
+
+print(f"chậm {slow():.3f} giây")`),
+  ex('Tự viết luật DMARC', HARD, `
+Cả bốn thư đều ghi From là «tiembanh.example». Mỗi thư kèm tên miền đã qua SPF và tên miền đã qua DKIM, không qua thì là «None». Hiện «accept» nhận mọi thư qua được một trong hai, nên thư mạo danh cũng lọt. Thêm phần **so tên**: tên đã qua phải là chính tên miền trong From, hoặc là tên miền con của nó.`,
+    'So phần đuôi thì nhớ kèm dấu chấm, vì «gia-tiembanh.example» cũng kết thúc bằng «tiembanh.example».', `
+Kẻ xấu vẫn qua được SPF của tên miền **hắn**, nhưng nhờ bước so tên mà kết quả đó không dùng được cho tiệm. DMARC chấp nhận tên miền con theo mặc định. Muốn phải giống y hệt thì chủ tên miền ghi thêm «aspf=s» và «adkim=s» vào bản ghi.`,
+    python({ title: 'Đề bài', run: 'thư thật True\nchuyển tiếp True\nmạo danh True\ntên na ná True' })`
+# (tên đã qua SPF, tên đã qua DKIM)
+mails = {"thư thật": ("thu.tiembanh.example", None),
+         "chuyển tiếp": (None, "tiembanh.example"),
+         "mạo danh": ("ke-xau.example", None),
+         "tên na ná": ("gia-tiembanh.example", None)}
+
+def accept(sender, spf, dkim):
+    return bool(spf or dkim)   # sửa ở đây
+
+for name, (spf, dkim) in mails.items():
+    print(name, accept("tiembanh.example", spf, dkim))`,
+    python({ title: 'Lời giải', run: 'thư thật True\nchuyển tiếp True\nmạo danh False\ntên na ná False' })`
+# (tên đã qua SPF, tên đã qua DKIM)
+mails = {"thư thật": ("thu.tiembanh.example", None),
+         "chuyển tiếp": (None, "tiembanh.example"),
+         "mạo danh": ("ke-xau.example", None),
+         "tên na ná": ("gia-tiembanh.example", None)}
+
+def accept(sender, spf, dkim):
+    return any(name == sender
+               or name.endswith("." + sender)
+               for name in (spf, dkim) if name)
+
+for name, (spf, dkim) in mails.items():
+    print(name, accept("tiembanh.example", spf, dkim))`)]
 });
 
 /* VI. Bảo mật và mạng hiện đại */
@@ -1535,7 +1847,7 @@ for layer in ["public", "app", "data"]:
   ex('Ít việc nhất', MID, `
 Chia lần lượt không tốt khi có những yêu cầu rất lâu. Viết «pick» chọn server đang có **ít kết nối nhất** và bỏ qua server chết.`,
     'Lọc ra server còn sống, rồi lấy «min» theo số kết nối.', `
-Server chết thường có 0 kết nối, nên nếu quên lọc thì LB dồn hết khách vào đúng server chết. Lỗi này có thật ngoài đời.`,
+Server chết thường có 0 kết nối, nên nếu quên lọc thì LB dồn hết khách vào đúng server chết. Nhiều hệ thống thật đã sập vì đúng lỗi này.`,
     python({ title: 'Đề bài', run: 'C' })`
 busy = {"A": 12, "B": 3, "C": 0}
 alive = {"A": True, "B": True, "C": False}
@@ -1554,9 +1866,9 @@ def pick():
 
 print(pick())`),
   ex('Thêm một server mà ít xáo trộn', HARD, `
-Khi chọn server bằng «hash % số server», chỉ cần thêm server thứ tư là gần như mọi khách đổi chỗ. Viết «ring» theo kiểu **consistent hashing**, tức là chọn server có «hash(khách + server)» lớn nhất.`,
+Khi chọn server bằng «hash % số server», chỉ cần thêm server thứ tư là phần lớn khách bị chuyển sang server khác. Viết «ring» theo kiểu **consistent hashing**, tức là chọn server có «hash(khách + server)» lớn nhất.`,
     'Dùng «max(servers, key=lambda s: h(client + s))».', `
-Kiểu này có tên là rendezvous hashing. Thêm một server vào ba server thì chỉ khoảng một phần tư số khách phải đổi chỗ, đúng bằng phần của server mới.`,
+Kiểu này có tên là rendezvous hashing. Thêm một server vào ba server thì chỉ khoảng một phần tư số khách phải chuyển, đúng bằng phần của server mới.`,
     python({ title: 'Đề bài', run: 'modulo đổi 756, ring đổi 756' })`
 from hashlib import md5
 def h(text):
@@ -1628,6 +1940,128 @@ def allowed(src, dst):
 
 print(allowed("app", "db"), allowed("web", "db"),
       allowed("web", "app"))`)],
+'mang-di-dong': [
+  ex('App đang gọi server IPv4 nào?', EASY, `
+Nhật ký của app có những địa chỉ bắt đầu bằng «64:ff9b::», và bạn muốn biết thật ra app đang gọi server IPv4 nào. Viết «hidden» trả về địa chỉ IPv4 nằm bên trong, hoặc «None» nếu địa chỉ không thuộc dải này.`,
+    'Địa chỉ IPv4 nằm ở 32 bit cuối, lấy ra bằng «int(address) & 0xFFFFFFFF».', `
+Đây là việc ngược lại với DNS64, và cũng là việc đầu tiên NAT64 phải làm khi nhận gói. Có nhà mạng dùng một dải riêng thay cho «64:ff9b::», nên không thấy dải này thì chưa chắc đã là không có NAT64.`,
+    python({ title: 'Đề bài', run: 'None\nNone' })`
+from ipaddress import IPv4Address, ip_address, ip_network
+
+NAT64 = ip_network("64:ff9b::/96")
+
+def hidden(text):
+    return None   # viết ở đây
+
+print(hidden("64:ff9b::cb00:710a"))
+print(hidden("2001:db8::1"))`,
+    python({ title: 'Lời giải', run: '203.0.113.10\nNone' })`
+from ipaddress import IPv4Address, ip_address, ip_network
+
+NAT64 = ip_network("64:ff9b::/96")
+
+def hidden(text):
+    address = ip_address(text)
+    if address in NAT64:
+        return IPv4Address(int(address) & 0xFFFFFFFF)
+
+print(hidden("64:ff9b::cb00:710a"))
+print(hidden("2001:db8::1"))`),
+  ex('Gom việc lại cho đỡ tốn pin', MID, `
+Bốn việc dưới đây không gấp, mỗi việc gửi lúc nào cũng được miễn là trong khoảng phút đã ghi. Hiện việc nào cũng gửi ngay khi có thể, nên bộ thu phát phải thức bốn lần. Viết lại «plan» để trả về **ít thời điểm nhất** mà vẫn kịp mọi việc.`,
+    'Xếp các việc theo hạn chót. Gặp một việc chưa gửi chung được với lần trước thì đặt thêm một lần gửi vào đúng hạn chót của nó.', `
+Đợi tới sát hạn chót thì gom được nhiều việc nhất. Hệ điều hành cũng làm vậy với những việc mà app đã khai là không gấp, và nó còn gom chung được với việc của các app khác.`,
+    python({ title: 'Đề bài', run: 'gửi ở phút [0, 3, 4, 20]' })`
+# tên việc, sớm nhất, muộn nhất
+jobs = [("vị trí", 0, 5), ("số liệu", 3, 30),
+        ("ảnh", 4, 60), ("nhật ký", 20, 60)]
+
+def plan():
+    return [start for _, start, _ in jobs]   # sửa ở đây
+
+print("gửi ở phút", plan())`,
+    python({ title: 'Lời giải', run: 'gửi ở phút [5, 60]' })`
+# tên việc, sớm nhất, muộn nhất
+jobs = [("vị trí", 0, 5), ("số liệu", 3, 30),
+        ("ảnh", 4, 60), ("nhật ký", 20, 60)]
+
+def plan():
+    times = []
+    for _, start, end in sorted(jobs, key=lambda j: j[2]):
+        if not times or start > times[-1]:
+            times.append(end)
+    return times
+
+print("gửi ở phút", plan())`),
+  ex('Tải tiếp phần còn thiếu', HARD, `
+Server này giả làm mạng yếu, mỗi lần chỉ gửi được 4.000 byte rồi ngắt, và lần thứ hai thì không gửi được byte nào. Hiện «download» chỉ xin một lần nên tệp bị cụt. Sửa để nó xin tiếp từ byte dang dở cho tới khi đủ, và bỏ cuộc nếu **ba lần liền** không nhận thêm được gì.`,
+    'Giữ những byte đã có trong «data», lần sau gọi «fetch(len(data))». Đếm riêng số lần liền nhau mà không nhận được gì.', `
+Nhờ vậy mỗi lần rớt mạng chỉ mất phần chưa kịp nhận. Server trong bài bỏ bớt header cho ngắn, còn server thật trả về mã 206 kèm header. App thật nên gửi thêm «If-Range» với ETag của lần đầu, để lỡ tệp trên server đã đổi thì nó gửi lại cả tệp mới, không ghép nửa cũ với nửa mới.`,
+    python({ title: 'Đề bài', run: 'có 4000/10240 byte, đúng tệp: False' })`
+FILE = bytes(range(256)) * 40
+calls = 0
+
+def handle(conn):
+    global calls
+    calls += 1
+    with conn:
+        ask = conn.recv(999).decode()
+        start = int(ask.split("bytes=")[1].split("-")[0])
+        if calls != 2:           # lần thứ hai mất sóng hẳn
+            conn.sendall(FILE[start:start + 4000])
+
+shop = open_shop(handle)
+
+def fetch(start):
+    with socket.create_connection(shop) as s:
+        s.sendall(b"GET /phim HTTP/1.1\r\n"
+                  b"Range: bytes=%d-\r\n\r\n" % start)
+        data = b""
+        while chunk := s.recv(4096):
+            data += chunk
+    return data
+
+def download(size):
+    return fetch(0)   # sửa ở đây
+
+got = download(len(FILE))
+print(f"có {len(got)}/{len(FILE)} byte,",
+      "đúng tệp:", got == FILE)`,
+    python({ title: 'Lời giải', run: 'có 10240/10240 byte, đúng tệp: True' })`
+FILE = bytes(range(256)) * 40
+calls = 0
+
+def handle(conn):
+    global calls
+    calls += 1
+    with conn:
+        ask = conn.recv(999).decode()
+        start = int(ask.split("bytes=")[1].split("-")[0])
+        if calls != 2:           # lần thứ hai mất sóng hẳn
+            conn.sendall(FILE[start:start + 4000])
+
+shop = open_shop(handle)
+
+def fetch(start):
+    with socket.create_connection(shop) as s:
+        s.sendall(b"GET /phim HTTP/1.1\r\n"
+                  b"Range: bytes=%d-\r\n\r\n" % start)
+        data = b""
+        while chunk := s.recv(4096):
+            data += chunk
+    return data
+
+def download(size):
+    data, empty = b"", 0
+    while len(data) < size and empty < 3:
+        more = fetch(len(data))
+        empty = 0 if more else empty + 1
+        data += more
+    return data
+
+got = download(len(FILE))
+print(f"có {len(got)}/{len(FILE)} byte,",
+      "đúng tệp:", got == FILE)`)],
 'giam-sat': [
   ex('Tự viết terraform plan', MID, `
 Có hai trạng thái là **muốn có** và **đang có**. In ra phần cần thêm và phần cần gỡ.`,
