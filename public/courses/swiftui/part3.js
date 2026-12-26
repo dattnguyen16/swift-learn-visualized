@@ -39,7 +39,7 @@ struct ContentView: View {
         .listStyle(${x})
     }
 }`, [
-        ['insetGrouped', '.insetGrouped', 'Mặc định trên iPhone: từng nhóm là một thẻ.'],
+        ['insetGrouped', '.insetGrouped', 'Đây là kiểu mặc định trên iPhone, mỗi nhóm nằm trong một thẻ.'],
         ['plain', '.plain', 'Dòng kéo dài hai mép, tiêu đề mục dính lại khi cuộn.'],
         ['sidebar', '.sidebar', 'Dành cho cột bên trái trên iPad. Trên iPhone trông gần như mặc định.']]) },
     { t: 'Vuốt để xoá, kéo xuống để tải lại', s: 'Vuốt, kéo để tải lại', g: 'm', d: [`
@@ -211,7 +211,7 @@ Với vài chục dòng, bạn sẽ không thấy khác biệt gì. Với vài t
 
 ~ Rạp không in sẵn vé cho cả năm, mà sắp bán tới suất nào thì in suất đó.
 
-! Trong stack lazy, một dòng đã cuộn đi xa có thể bị bỏ cùng với «@State» của nó. Vì vậy những gì quan trọng thì bạn nên lưu trong dữ liệu.`],
+! Trong stack lazy, một dòng đã cuộn đi xa có thể bị bỏ cùng với «@State» của nó. Vì vậy những gì quan trọng thì bạn nên lưu trong dữ liệu. «List» trên iOS 27 thì vẫn giữ, nhưng bạn cũng đừng dựa vào điều đó.`],
       v: ['tabs', { title: '100 dòng, màn hình thấy 4', tabs: [
         { name: 'VStack', s: { n: 100, z: 0 }, n: 'Phải dựng đủ 100 dòng rồi mới hiện được dòng đầu tiên.' },
         { name: 'LazyVStack', s: { n: 5, z: 0 }, n: 'Chỉ dựng những dòng đang thấy và một ít ở phía trước.' },
@@ -671,7 +671,7 @@ Trong code của người khác, bạn cũng sẽ gặp «NavigationPath», mộ
         { name: 'Gốc', s: { p: [] }, n: '«path = []»' },
         { name: 'Xem phim', s: { p: ['phim'] }, n: '«path = [.movie]»' },
         { name: 'Chọn ghế', s: { p: ['phim', 'ghế'] }, n: '«path = [.movie, .seats]»' },
-        { name: 'Xong', s: { p: ['phim', 'ghế', 'xong'] }, n: '«path = [.movie, .seats, .done]». Bấm “Về đầu” chỉ đơn giản là gán một mảng rỗng.' }] }] },
+        { name: 'Xong', s: { p: ['phim', 'ghế', 'xong'] }, n: '«path = [.movie, .seats, .done]». Bấm “Về đầu” chỉ là gán một mảng rỗng.' }] }] },
     { t: 'Hiện danh sách và chi tiết cạnh nhau', s: 'SplitView', g: 'm', d: [`
 **NavigationSplitView** đặt danh sách và phần chi tiết cạnh nhau khi màn hình đủ rộng. Trên iPhone, nó tự gập lại thành một chồng.
 

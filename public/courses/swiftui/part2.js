@@ -726,7 +726,7 @@ struct ContentView: View {
 }`, `
 <p>(<code>TabView</code> sẽ học kỹ ở <a href="#tab-sheet-1">chương 17</a>.)</p>
 
-Bạn chỉ nên cất những giá trị nhỏ cho biết người dùng **đang ở đâu**, như tab đang mở hay chữ đang gõ dở. Hệ thống không hứa sẽ lưu vào lúc nào, nên dữ liệu quan trọng thì đừng để ở đây.`],
+Bạn chỉ nên cất những giá trị nhỏ cho biết người dùng **đang ở đâu**, như tab đang mở hay chữ đang gõ dở. Bạn không biết chắc hệ thống sẽ lưu vào lúc nào, nên dữ liệu quan trọng thì đừng để ở đây.`],
       v: ['tabs', { title: 'Giá trị nào còn sau mỗi việc?', tabs: [
         { name: 'Sang app khác', s: { a: 1, b: 1, c: 1 }, n: 'App vẫn nằm trong bộ nhớ nên cả ba đều còn.' },
         { name: 'iOS tắt app', s: { a: 0, b: 1, c: 1 }, n: 'App bị tắt lúc ở nền. «@State» mất, còn hai loại kia được đọc lại khi app mở lên.' },

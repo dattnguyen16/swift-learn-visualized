@@ -91,7 +91,7 @@ Với SwiftUI, bạn viết “nếu dữ liệu thế này thì màn hình trô
 
 Cách này nhẹ đầu hơn hẳn. Trước đây bạn phải lo từng **bước chuyển**, như từ còn vé sang hết vé, rồi từ hết vé sang mở bán lại. Bây giờ bạn chỉ tả từng **trạng thái**, còn đi từ trạng thái này sang trạng thái kia là việc của SwiftUI.`],
       v: ['tabs', { title: 'Phim hết vé', tabs: [
-        { name: 'Còn vé', s: { d: 'còn 3', b: 'Nút Mua', u: 'Nút Mua' }, n: '«body» cho biết: khi còn vé thì hiện nút Mua.' },
+        { name: 'Còn vé', s: { d: 'còn 3', b: 'Nút Mua', u: 'Nút Mua' }, n: '«body» viết rằng còn vé thì hiện nút Mua.' },
         { name: 'Vé cuối vừa bán', s: { d: 'còn 0', b: 'Hết vé', u: 'Nút Mua' }, n: 'Dữ liệu vừa đổi. SwiftUI đọc lại «body» và nhận bản mô tả mới là “Hết vé”.' },
         { name: 'Màn hình cập nhật', s: { d: 'còn 0', b: 'Hết vé', u: 'Hết vé' }, n: 'So với bản cũ thì chỉ phần này khác, nên SwiftUI chỉ vẽ lại phần này.' }] }] },
     { t: 'Tách màn hình thành các View nhỏ', s: 'Tách nhỏ', g: 'm', d: [`
@@ -172,7 +172,7 @@ struct ContentView: View {
 ${x}
     }
 }`, [
-        ['padding, background', '            .padding(30)\n            .background(.yellow)', '«.padding» trước, «.background» sau: nền trải cả phần đệm.'],
+        ['padding, background', '            .padding(30)\n            .background(.yellow)', '«.padding» đứng trước «.background» nên nền trải ra cả phần đệm.'],
         ['background, padding', '            .background(.yellow)\n            .padding(30)', 'Nền chỉ ôm chữ. Phần đệm vẫn có nhưng nằm ngoài nền nên trong suốt.'],
         ['hai lớp nền', '            .padding(20)\n            .background(.yellow)\n            .padding(20)\n            .background(.orange)', 'Lặp lại thì được nhiều lớp: đệm, nền vàng, đệm, nền cam.']]) },
     { t: 'Đặt modifier một lần cho cả nhóm', s: 'Truyền xuống', g: 'c', d: [`
@@ -219,7 +219,7 @@ struct ContentView: View {
 SwiftUI có ba cách xếp cơ bản:
 
 - **VStack** xếp từ trên xuống.
-- **HStack** xếp từ trái sang.
+- **HStack** xếp từ trái sang phải.
 - **ZStack** xếp chồng lên nhau, View viết sau nằm trên.
 
 Lồng ba kiểu này vào nhau là bạn dựng được hầu hết màn hình. Tham số «spacing» đặt khoảng cách giữa các View con.
@@ -405,7 +405,7 @@ struct ContentView: View {
             Text("Đặt vé").font(.title)
         }
         .frame(maxWidth: .infinity)
-        .background { Rectangle().fill(.indigo.opacity(0.3)).ignoresSafeArea() }`, 'Đúng ý: nền phủ hết, chữ vẫn nằm chỗ đọc được.'],
+        .background { Rectangle().fill(.indigo.opacity(0.3)).ignoresSafeArea() }`, 'Nền phủ hết màn hình mà chữ vẫn nằm ở chỗ đọc được, đúng như ý bạn.'],
         ['Cả nội dung tràn', `VStack {
             Text("Rạp phim").font(.largeTitle)
             Spacer()
