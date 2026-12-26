@@ -530,7 +530,7 @@ Bạn đã dùng «.externalStorage» và «.codable». «@Attribute» còn vài
       table('Lựa chọn|Dùng khi', [
         ['«.unique»', 'Không cho hai object có cùng giá trị ở thuộc tính này (chương 15)'],
         ['«originalName:»', 'Đổi tên thuộc tính mà không mất dữ liệu cũ (chương 20)'],
-        ['«hashModifier:»', 'Báo rằng thuộc tính đã khác bản trước, dù khai báo vẫn y như cũ (chương 21)'],
+        ['«hashModifier:»', 'Báo rằng thuộc tính đã khác bản trước dù khai báo vẫn y như cũ, như khi giá đổi từ nghìn đồng sang đồng'],
         ['«.preserveValueOnDeletion»', 'Vẫn muốn biết giá trị này sau khi object đã bị xoá (chương 22)'],
         ['«.allowsCloudEncryption»', 'Mã hoá giá trị khi đưa lên iCloud (chương 25)'],
         ['«.spotlight»', 'Để người dùng tìm thấy nội dung này từ ô tìm kiếm của iPhone'],
