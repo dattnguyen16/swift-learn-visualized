@@ -1,6 +1,6 @@
 // Mô phỏng riêng của khoá SwiftData.
 
-/* Mặt quầy và kho: thêm, sửa, xoá ở context, chỉ tới đĩa khi save. ops: những nút được hiện */
+/* Context và kho: thêm, sửa, xoá ở context, chỉ tới đĩa khi save. ops: những nút được hiện */
 VIZ.desk = (el, c) => {
   const NAMES = ['Doraemon', 'Conan', 'Tý Quậy', 'Shin'], OPS = {
     add: ['insert', 'context.insert(comic)'], edit: ['Sửa giá', 'comic.price += 1'], del: ['delete', 'context.delete(comic)'],
@@ -19,12 +19,12 @@ VIZ.desk = (el, c) => {
     el.querySelectorAll('[data-o]').forEach(b => b.disabled = !!off[b.dataset.o]);
   };
   const act = {
-    add: () => { const i = [0, 1, 2, 3].find(k => !desk.some(b => b.i === k)); desk.push({ i, t: NAMES[i], p: 3 + i }); return `«${NAMES[i]}» mới nằm trên mặt quầy. Đĩa chưa biết gì.`; },
-    edit: () => { const b = desk[next++ % desk.length]; b.p++; return `Chỉ gán giá mới, context tự ghi nhận là «${b.t}» đã đổi.`; },
-    del: () => { const b = desk.pop(); return `«${b.t}» biến mất khỏi mặt quầy. ${disk.some(x => x.i === b.i) ? 'Trên đĩa vẫn còn cho tới khi «save()».' : 'Nó chưa từng tới đĩa.'}`; },
+    add: () => { const i = [0, 1, 2, 3].find(k => !desk.some(b => b.i === k)); desk.push({ i, t: NAMES[i], p: 3 + i }); return `«${NAMES[i]}» mới chỉ nằm trong context, trên đĩa chưa có gì.`; },
+    edit: () => { const b = desk[next++ % desk.length]; b.p++; return `Bạn chỉ gán giá mới, còn context tự ghi nhận là «${b.t}» đã đổi.`; },
+    del: () => { const b = desk.pop(); return `«${b.t}» biến mất khỏi context${disk.some(x => x.i === b.i) ? ', nhưng trên đĩa vẫn còn cho tới khi bạn «save()».' : '. Cuốn này chưa từng được ghi xuống đĩa.'}`; },
     save: () => { disk = copy(desk).sort((x, y) => x.i - y.i); desk = copy(disk); return 'Mọi thay đổi được ghi xuống đĩa trong một lần.'; },
-    undo: () => { desk = copy(disk); return 'Bỏ hết thay đổi chưa lưu, mặt quầy trở lại như trên đĩa.'; },
-    quit: () => { const lost = !same(); desk = copy(disk); return lost ? 'Những gì chưa lưu đã mất. App đọc lại đúng những gì có trên đĩa.' : 'Không mất gì, vì mọi thứ đã nằm trên đĩa.'; }
+    undo: () => { desk = copy(disk); return 'Mọi thay đổi chưa lưu bị bỏ hết, context trở lại giống như trên đĩa.'; },
+    quit: () => { const lost = !same(); desk = copy(disk); return lost ? 'Những gì chưa lưu đã mất. App đọc lại đúng những gì có trên đĩa.' : 'Không mất gì, vì trước đó bạn đã lưu hết rồi.'; }
   };
   el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const o = b.dataset.o; draw(o, act[o]()); });
   disk = [{ i: 0, t: NAMES[0], p: 3 }]; desk = copy(disk); next = 0;

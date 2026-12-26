@@ -103,7 +103,7 @@ Bước ở giữa hay bị quên nhất. Khi máy chủ trả về 404 hay 500,
 
 Vì hàm này không đụng gì tới giao diện nên bạn cũng thử riêng nó được.
 
-<p>Muốn cất lại để xem khi mất mạng thì học tiếp khoá <a href="../swiftdata/">SwiftData từ gốc</a>.</p>`, apple('documentation/foundation/urlsession', 'URLSession')],
+<p>Muốn cất lại để xem khi mất mạng thì học tiếp khoá <a href="../swiftdata/">SwiftData</a>.</p>`, apple('documentation/foundation/urlsession', 'URLSession')],
       v: ['tabs', { title: 'Máy chủ trả lời gì?', tabs: [
         { name: '200, JSON đúng', s: { a: '200', r: 'danh sách' }, n: 'Đổi được thành «[Showtime]».' },
         { name: '404', s: { a: '404', r: 'lỗi', x: 1 }, n: '«URLSession» **không** coi 404 là lỗi, nên bạn phải tự kiểm tra mã trả lời.' },
@@ -720,7 +720,7 @@ Khoá này viết theo tài liệu của Apple, và mọi đoạn code đều đ
 
 <ul><li><a href="https://developer.apple.com/documentation/swiftui">SwiftUI</a>: tài liệu đầy đủ</li><li><a href="https://developer.apple.com/documentation/updates/swiftui">SwiftUI updates</a>: có gì mới mỗi năm</li><li><a href="https://developer.apple.com/tutorials/swiftui">SwiftUI Tutorials</a>: bài thực hành của Apple</li><li><a href="https://developer.apple.com/design/human-interface-guidelines">Human Interface Guidelines</a>: thiết kế cho đúng kiểu Apple</li><li><a href="https://developer.apple.com/documentation/ios-ipados-release-notes/ios-ipados-27-release-notes">iOS 27 Release Notes</a></li></ul>
 
-<p>Học tiếp: <a href="../swiftdata/">SwiftData từ gốc</a> để lưu dữ liệu, <a href="../swift-concurrency/">Swift Concurrency</a> để hiểu kỹ <code>async</code>.</p>`] }],
+<p>Học tiếp: <a href="../swiftdata/">SwiftData</a> để lưu dữ liệu, <a href="../swift-concurrency/">Swift Concurrency</a> để hiểu kỹ <code>async</code>.</p>`] }],
   quiz: []
 });
 shotScenes();

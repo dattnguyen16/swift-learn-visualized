@@ -27,6 +27,7 @@ tools/                     tạo khoá và kiểm tra
   - Kiểu "X: Y" lặp đi lặp lại, kể cả trong danh sách. Hãy viết thành câu trọn vẹn.
   - Tự hỏi "Vì sao X?" rồi tự trả lời, hoặc mở câu bằng "Nói gọn:", "Để ý:", "Quy tắc:".
   - Từ mơ hồ như "thứ", "món", "chỗ" khi có thể gọi đúng tên, và cách nói dịch từ tiếng Anh như "lời hứa", "miễn phí".
+- Tên khoá, tên chương và tên bước nói thẳng người đọc sẽ biết thêm được gì, như “Đổi tên thuộc tính mà không mất dữ liệu” hay “Hai context cùng sửa một dòng”. Tránh tên kiểu khẩu hiệu hoặc ẩn dụ, như “SwiftData từ gốc”, “SwiftData trong một hình”, “Mặt quầy và nhà kho”.
 - Chương 0 nói rõ cần biết gì trước và cho người học tự thử. Không dùng khái niệm nào trước khi dạy nó.
 - Mỗi bước một ý, kèm một hình. Bước nào phải giải thích nhiều hơn một ý thì tách đôi.
 - Ví dụ lấy từ một chỗ quen thuộc ngoài đời và giữ nguyên suốt khoá.

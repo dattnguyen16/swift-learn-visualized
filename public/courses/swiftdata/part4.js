@@ -1,11 +1,11 @@
-part('Thiết kế dữ liệu',
+part('Thiết kế model',
 {
-  id: 'quan-he', name: 'Quan hệ', sum: 'Nối các model với nhau: một khách có nhiều phiếu, một truyện có nhiều thể loại.',
+  id: 'quan-he', name: 'Quan hệ giữa các model', sum: 'Nối các model với nhau, như một khách có nhiều phiếu thuê, hay một truyện thuộc nhiều thể loại.',
   steps: [
-    { t: 'Một khách, nhiều phiếu', s: 'Một và nhiều', g: 'k', d: [`
+    { t: 'Một khách có nhiều phiếu thuê', s: 'Một và nhiều', g: 'k', d: [`
 Bạn có thể ghi luôn tên và số điện thoại của khách vào từng phiếu thuê. Nhưng tới khi An đổi số, bạn phải sửa hai chục tờ phiếu, và sót một tờ là sai. Tốt hơn hết là phiếu chỉ **trỏ tới** An, còn thông tin của An nằm ở đúng một nơi.
 
-Muốn nối hai model, bạn cho model này một thuộc tính **có kiểu là model kia**. Ở đây khách giữ một mảng phiếu thuê, còn mỗi phiếu giữ một khách kiểu optional.`, swift({ run: 'An 2\nAn' })`
+Muốn nối hai model, bạn cho model này một thuộc tính **có kiểu là model kia**. Ở đây khách có một mảng phiếu thuê, còn mỗi phiếu có một khách.`, swift({ run: 'An 2\nAn' })`
 @Model
 final class Customer {
     var name: String
@@ -29,15 +29,15 @@ an.rentals.append(Rental(title: "Shin"))
 try context.save()
 print(an.name, an.rentals.count)
 print(an.rentals[0].customer?.name ?? "không ai")`, `
-**inverse** cho biết «rentals» và «customer» là **hai đầu của cùng một sợi dây**, và bạn chỉ ghi nó ở **một** bên. Nhờ vậy khi thêm phiếu vào khách, phiếu tự biết khách của mình là ai.
+**inverse** cho SwiftData biết «rentals» và «customer» là hai phía của **cùng một quan hệ**, và bạn chỉ ghi nó ở **một** bên. Nhờ vậy khi thêm phiếu vào khách, phiếu tự biết khách của mình là ai. Bạn cũng chỉ cần «insert» khách, các phiếu gắn vào khách sẽ được thêm theo.
 
-~ Trên phiếu có tên An, và trong sổ của An có tờ phiếu đó. Sửa một bên thì bên kia phải khớp theo.`],
-      v: ['tabs', { title: 'Sửa một đầu dây', tabs: [
+Trong kho, khách không hề giữ một danh sách nào. Bảng phiếu có thêm **một cột ghi số của khách**, và khi bạn đọc «an.rentals», SwiftData tìm mọi phiếu mang số của An. Biết được điều này, bạn sẽ dễ hiểu những bước tiếp theo.`],
+      v: ['tabs', { title: 'Đổi ở một bên, bên kia khớp theo', tabs: [
         { name: 'Chưa nối', s: { a: [], b: [] }, n: 'Phiếu «Conan» chưa có khách, và An cũng chưa có phiếu nào.' },
         { name: 'an.rentals.append(…)', s: { a: ['Conan'], b: ['Conan'] }, n: 'Bạn thêm từ phía khách, và «rental.customer» tự thành An.' },
-        { name: 'rental.customer = binh', s: { a: [], b: ['Conan'], c: 1 }, n: 'Bạn đổi từ phía phiếu. Phiếu tự rời mảng của An và sang mảng của Bình.' }] }] },
-    { t: 'Đừng để thiếu inverse', s: 'Khi thiếu inverse', g: 'v', d: [`
-Khi cả hai đầu đều đơn giản, SwiftData có thể tự đoán ra inverse, nhưng không phải lúc nào cũng đoán được. Ở ví dụ này, «customer» không phải optional, và hai đầu **không** được nối với nhau:`, swift({ title: 'Quên inverse', run: '0' })`
+        { name: 'rental.customer = binh', s: { a: [], b: ['Conan'], c: 1 }, n: 'Bạn đổi từ phía phiếu. Phiếu tự rời khỏi mảng của An và sang mảng của Bình.' }] }] },
+    { t: 'Quên inverse thì hai bên không khớp', s: 'Khi thiếu inverse', g: 'v', d: [`
+Khi cả hai bên đều đơn giản, SwiftData có thể tự đoán ra inverse, nhưng không phải lúc nào cũng đoán được. Ở ví dụ này, «customer» không phải optional, và hai thuộc tính **không** được nối với nhau:`, swift({ title: 'Quên inverse', run: '0' })`
 @Model
 final class Customer {
     var name: String
@@ -59,14 +59,14 @@ let an = Customer(name: "An")
 context.insert(Rental(title: "Conan", customer: an))
 try context.save()
 print(an.rentals.count)`, `
-Chương trình không báo lỗi gì, chỉ in ra con số sai. Vì vậy bạn nên tập hai thói quen:
+Phiếu biết khách của mình là An, vậy mà An lại không có phiếu nào. Chương trình không báo lỗi gì, chỉ in ra con số sai, nên rất khó phát hiện. Bạn nên tập hai thói quen:
 
 - Luôn ghi «@Relationship(inverse:)» ở một bên.
 - Để phía “một” là **optional**, vì sẽ có lúc bên kia bị xoá. iCloud cũng đòi điều này.`] },
-    { t: 'Mảng quan hệ không có thứ tự', s: 'Không có thứ tự', g: 'v', d: [`
-Mảng «rentals» trông như một mảng bình thường, nhưng kho chỉ nhớ **ai nối với ai** chứ không nhớ thứ tự. Lần sau đọc lại, thứ tự có thể đã khác.
+    { t: 'Mảng quan hệ không giữ thứ tự', s: 'Không có thứ tự', g: 'v', d: [`
+«rentals» trông như một mảng bình thường, nhưng trong kho chỉ có cột ghi **phiếu nào của khách nào**, không có gì ghi phiếu nào đứng trước. Vì vậy lần sau đọc lại, thứ tự có thể đã khác.
 
-~ Sổ ghi “An có phiếu 12, 15, 9”. Nhìn vào đó bạn biết những phiếu nào là của An, chứ không biết phiếu nào nằm trên phiếu nào.
+~ Trên mỗi tờ phiếu có ghi tên khách. Gom hết phiếu của An lại thì đủ, nhưng tờ nào nằm trên tờ nào là do lúc bạn gom.
 
 Khi cần thứ tự, bạn lưu thêm một thuộc tính để sắp xếp, như ngày hoặc số thứ tự.`, swift({ run: '[1, 2, 3, 4]' })`
 @Model
@@ -99,9 +99,9 @@ print(again.sorted.map(\.number))`],
       v: ['tabs', { title: 'Bộ Conan', tabs: [
         { name: 'Lúc thêm', s: { r: ['1', '2', '3', '4'] }, n: 'Bạn thêm lần lượt tập 1 tới tập 4.' },
         { name: 'Đọc lại từ kho', s: { r: ['3', '1', '4', '2'] }, n: 'Đủ cả bốn tập, nhưng thứ tự là bất kỳ.' },
-        { name: '.sorted theo number', s: { r: ['1', '2', '3', '4'], k: 1 }, n: 'Có «number» để dựa vào thì lúc nào bạn cũng sắp lại được.' }] }] },
-    { t: 'Nhiều với nhiều', s: 'Nhiều với nhiều', g: 'm', d: [`
-Một truyện có nhiều thể loại, và một thể loại cũng có nhiều truyện. Trường hợp này cả hai bên cùng giữ mảng, và bạn vẫn chỉ ghi «inverse» ở một bên.`, swift({ run: '["Hài", "Trinh thám"]\n["Conan", "Shin"]' })`
+        { name: 'Sắp theo number', s: { r: ['1', '2', '3', '4'], k: 1 }, n: 'Có «number» để dựa vào thì lúc nào bạn cũng sắp lại được.' }] }] },
+    { t: 'Quan hệ nhiều–nhiều', s: 'Nhiều và nhiều', g: 'm', d: [`
+Một truyện thuộc nhiều thể loại, và một thể loại cũng có nhiều truyện. Trường hợp này cả hai bên cùng giữ mảng, và bạn vẫn chỉ ghi «inverse» ở một bên.`, swift({ run: '["Hài", "Trinh thám"]\n["Conan", "Shin"]' })`
 @Model
 final class Comic {
     var title: String
@@ -129,9 +129,53 @@ shin.genres = [funny]
 try context.save()
 print(conan.genres.map(\.name).sorted())
 print(funny.comics.map(\.title).sorted())`, `
-Nếu cần ghi thêm thông tin **về chính mối nối**, như thuê ngày nào, bạn hãy tạo hẳn một model ở giữa. «Rental» của chúng ta chính là model như vậy, nó nối khách với truyện và giữ số ngày thuê.`] },
-    { t: 'Tìm qua quan hệ', s: 'Tìm qua quan hệ', g: 'm', d: [`
-Nếu đã có sẵn khách trong tay và dữ liệu ít, bạn cứ đọc «an.rentals». Còn khi cần lọc nhiều thì nên hỏi thẳng kho, vì trong «#Predicate» bạn đi qua quan hệ được, bằng «rentals.count», «contains» hoặc «customer?.name».`, swift({ run: '["Bình"]\n["Bình"]\n["Conan", "Shin"]' })`
+Một cột ở bảng truyện thì không ghi được nhiều thể loại, nên SwiftData tự lập thêm một bảng phụ, mỗi dòng ghi một cặp “truyện này, thể loại kia”. Bạn không nhìn thấy bảng đó trong code.
+
+Nếu cần ghi thêm thông tin **về chính cặp đó**, như thuê ngày nào và mấy ngày, bạn tạo hẳn một model ở giữa. «Rental» của tiệm chính là model như vậy, nó nối khách với truyện và giữ số ngày thuê.`] },
+    { t: 'Quan hệ một–một', s: 'Một và một', g: 'm', d: [`
+Ảnh bìa nặng hơn mọi thuộc tính khác của cuốn truyện cộng lại, trong khi danh sách chỉ cần tên và giá. Vì vậy bạn có thể tách ảnh sang một model riêng. Mỗi truyện có **một** bìa, mỗi bìa thuộc về **một** truyện, và đọc danh sách thì không phải đọc kèm ảnh.
+
+Khi đó cả hai phía đều là một object đơn chứ không phải mảng. Bạn vẫn để optional, và vẫn chỉ ghi «inverse» ở một bên.`, swift({ run: 'bìa của: Conan\nsau khi thay: 2 bìa\nsau khi dọn: 1 bìa' })`
+@Model
+final class Comic {
+    var title: String
+    @Relationship(inverse: \Cover.comic)
+    var cover: Cover?
+    init(title: String) { self.title = title }
+}
+
+@Model
+final class Cover {
+    var image: Data
+    var comic: Comic?
+    init(image: Data) { self.image = image }
+}
+
+let context = try openShop(Comic.self, Cover.self)
+let conan = Comic(title: "Conan")
+let old = Cover(image: Data([1, 2, 3]))
+context.insert(conan)
+conan.cover = old
+try context.save()
+print("bìa của:", old.comic?.title ?? "không ai")
+
+let covers = FetchDescriptor<Cover>()
+conan.cover = Cover(image: Data([4, 5, 6]))
+try context.save()
+print("sau khi thay:", try context.fetchCount(covers), "bìa")
+
+context.delete(old)
+try context.save()
+print("sau khi dọn:", try context.fetchCount(covers), "bìa")`, `
+! Khi bạn gán bìa mới, bìa cũ chỉ bị **gỡ ra** chứ không tự mất. Nó nằm lại trong kho mà không thuộc về cuốn nào, nên bạn phải tự xoá.
+
+Nếu muốn giới hạn ở một con số khác, như mỗi khách giữ tối đa ba phiếu, bạn ghi «@Relationship(maximumModelCount: 3)». Vượt quá thì «save()» báo lỗi và không ghi gì cả.`],
+      v: ['tabs', { title: 'Thay bìa của “Conan”', tabs: [
+        { name: 'Ban đầu', s: { a: 1, b: 0 }, n: 'Truyện và bìa A trỏ tới nhau.' },
+        { name: 'conan.cover = bìa B', s: { a: 2, b: 1 }, n: 'Truyện chuyển sang bìa B. Bìa A vẫn còn trong kho nhưng không thuộc về cuốn nào.' },
+        { name: 'context.delete(bìa A)', s: { a: 0, b: 1 }, n: 'Bạn xoá bìa cũ thì kho mới gọn lại.' }] }] },
+    { t: 'Lọc theo quan hệ', s: 'Lọc theo quan hệ', g: 'm', d: [`
+Nếu đã có sẵn khách trong tay thì bạn cứ đọc «an.rentals». Còn khi muốn hỏi ngược lại, kiểu “những khách nào đang giữ phiếu quá 7 ngày”, bạn viết điều kiện đi qua quan hệ, bằng «rentals.count», «contains» hoặc «customer?.name».`, swift({ run: '["Bình"]\n["Bình"]\n["Conan", "Shin"]' })`
 let context = try openShop(Customer.self, Rental.self)
 let an = Customer(name: "An"), binh = Customer(name: "Bình")
 context.insert(an)
@@ -154,32 +198,40 @@ let ofBinh = FetchDescriptor<Rental>(
     predicate: #Predicate { $0.customer?.name == "Bình" },
     sortBy: [SortDescriptor(\.title)])
 print(try context.fetch(ofBinh).map(\.title))`, `
-Khi bạn đọc «an» lên, các phiếu của An **chưa** được đọc theo mà chỉ được lấy khi bạn đụng tới «an.rentals». Điều này tiện khi xem một khách. Nhưng nếu lặp qua 50 khách mà khách nào cũng đụng tới, bạn đã hỏi kho 50 lần. Chương 25 sẽ chỉ cách phát hiện chuyện này.`, apple('documentation/swiftdata/relationship(_:deleterule:minimummodelcount:maximummodelcount:originalname:inverse:hashmodifier:)', '@Relationship', 'videos/play/wwdc2023/10195/', 'WWDC23: Model your schema with SwiftData')] }],
+Điều kiện chạy trong kho, nên SwiftData không phải đọc phiếu nào lên để trả lời ba câu hỏi này.
+
+Còn ở chiều đọc thông thường, khi bạn đọc «an» lên, SwiftData mới chỉ biết An có những phiếu nào chứ **chưa** đọc nội dung của chúng. Vì vậy «an.rentals.count» gần như không tốn gì, còn «an.rentals[0].title» thì phải hỏi kho thêm.
+
+! Danh sách 50 khách mà dòng nào cũng hiện tên một cuốn đang thuê thì kho bị hỏi thêm khoảng 50 lần. Khi đó bạn đặt «request.relationshipKeyPathsForPrefetching = [\\.rentals]» để đọc sẵn mọi phiếu trong một lượt. Chương 27 chỉ cách phát hiện chuyện này.`, apple('documentation/swiftdata/relationship(_:deleterule:minimummodelcount:maximummodelcount:originalname:inverse:hashmodifier:)', '@Relationship', 'videos/play/wwdc2023/10195/', 'WWDC23: Model your schema with SwiftData')] }],
   quiz: [
-    { q: '«inverse» để làm gì?', a: ['Đảo thứ tự mảng', 'Cho biết hai thuộc tính là hai đầu của cùng một quan hệ', 'Xoá cả hai bên'], c: 1, w: 'Nhờ đó khi bạn sửa một đầu thì đầu kia tự khớp theo.' },
-    { q: 'Mảng quan hệ đọc lại từ kho có giữ thứ tự không?', a: ['Có', 'Không, cần tự lưu thứ tự', 'Chỉ khi có inverse'], c: 1, w: 'Kho chỉ nhớ ai nối với ai chứ không nhớ thứ tự.' },
-    { q: 'Bạn cần lưu ngày thuê cho mỗi lần khách thuê truyện. Làm thế nào?', a: ['Mảng ngày trong «Comic»', 'Một model ở giữa khách và truyện', 'Hai mảng chạy song song'], c: 1, w: 'Thông tin về chính mối nối thì nên nằm trong một model riêng của mối nối đó.' },
-    { q: 'Bạn hiện các tập của bộ truyện bằng «ForEach(series.volumes)». Hôm nay đúng thứ tự, hôm sau lại lộn xộn. Vì sao?', a: ['Do «ForEach»', 'Mảng quan hệ không giữ thứ tự, phải sắp theo số tập', 'Do quên «inverse»'], c: 1, w: 'Trong lúc app chạy, mảng còn giữ thứ tự bạn thêm vào. Khi đọc lại từ kho thì không còn gì bảo đảm nữa.' }]
+    { q: '«inverse» để làm gì?', a: ['Đảo thứ tự mảng', 'Cho biết hai thuộc tính là hai phía của cùng một quan hệ', 'Xoá cả hai bên'], c: 1, w: 'Nhờ đó khi bạn sửa một bên thì bên kia tự khớp theo.' },
+    { q: 'Bạn cần lưu ngày thuê cho mỗi lần khách thuê truyện. Làm thế nào?', a: ['Mảng ngày trong «Comic»', 'Một model ở giữa khách và truyện', 'Hai mảng chạy song song'], c: 1, w: 'Thông tin về từng lần thuê thì nên nằm trong một model riêng, mỗi lần thuê là một dòng.' },
+    { q: 'Bạn hiện các tập của bộ truyện bằng «ForEach(series.volumes)». Hôm nay đúng thứ tự, hôm sau lại lộn xộn. Vì sao?', a: ['Do «ForEach»', 'Mảng quan hệ không giữ thứ tự, phải sắp theo số tập', 'Do quên «inverse»'], c: 1, w: 'Trong lúc app chạy, mảng còn giữ thứ tự bạn thêm vào. Khi đọc lại từ kho thì không còn gì bảo đảm nữa.' },
+    { q: 'Danh sách khách hiện thêm tên những cuốn mỗi người đang thuê. Cuộn thì giật, dù mỗi khách chỉ có vài phiếu. Nguyên nhân dễ gặp nhất là gì?', a: ['Dòng nào cũng phải hỏi kho thêm một lần để đọc nội dung các phiếu', 'Thiếu «deleteRule»', 'Mảng quan hệ không có thứ tự'], c: 0, w: 'Bạn đọc sẵn phiếu trong một lượt bằng «relationshipKeyPathsForPrefetching». Nếu chỉ hiện số phiếu thì không bị như vậy, vì SwiftData đã biết khách có những phiếu nào.' }]
 },
 {
-  id: 'xoa', name: 'Xoá thì sao', sum: 'Khi xoá một khách, những phiếu thuê của họ sẽ ra sao.',
+  id: 'xoa', name: 'Xoá model có quan hệ', sum: 'Khi xoá một khách, những phiếu thuê của khách đó sẽ ra sao, và làm sao để không xoá nhầm.',
   steps: [
-    { t: 'deleteRule quyết định', s: 'deleteRule', g: 'k', d: [`
-Bạn xoá khách An, trong khi vẫn còn ba phiếu đang trỏ về An. «deleteRule» ghi ở phía khách cho biết phải làm gì với ba phiếu đó:
+    { t: 'Chọn deleteRule', s: 'deleteRule', g: 'k', d: [`
+Bạn xoá khách An trong khi vẫn còn ba phiếu trỏ về An. «deleteRule» ghi ở phía khách cho biết phải làm gì với ba phiếu đó:
 
 - «.nullify» là mặc định, giữ phiếu lại và đặt «customer» thành «nil».
 - «.cascade» xoá luôn các phiếu.
 - «.deny» theo tài liệu là từ chối xoá khi còn phiếu.
 - «.noAction» không làm gì, bạn phải tự dọn.
 
-Hai lựa chọn đầu là đủ cho hầu hết app. Để chọn, bạn nghĩ xem khi mất đi bên cha thì bên con **còn ý nghĩa** không. Trang của một cuốn sách thì không, nên dùng «.cascade». Hoá đơn đã thu tiền thì vẫn còn, nên dùng «.nullify».`],
+Hai lựa chọn đầu là đủ cho hầu hết app. Để chọn, bạn nghĩ xem khi mất bên cha thì bên con **còn ý nghĩa** không. Trang của một cuốn sổ thì không, nên dùng «.cascade». Hoá đơn đã thu tiền thì vẫn còn, nên dùng «.nullify».`],
       v: ['tabs', { title: 'Xoá khách An, đang có ba phiếu', tabs: [
         { name: 'Trước khi xoá', s: { c: 1, r: 3, t: 1 }, n: 'An có ba phiếu.' },
         { name: '.nullify', s: { c: 0, r: 3, t: 0 }, n: 'Ba phiếu còn nguyên nhưng không thuộc về ai. Cách này hợp khi phiếu vẫn có ý nghĩa riêng, như để tính doanh thu.' },
-        { name: '.cascade', s: { c: 0, r: 0, t: 0 }, n: 'Phiếu bị xoá theo khách. Cách này hợp khi con chẳng còn nghĩa gì nếu thiếu cha.' }] }] },
-    { t: 'Thử hai cách', s: 'Thử hai cách', g: 'c', d: [`
-Trong khoá này, model đặt «.cascade» cho các phiếu của khách. Còn truyện thì không bị ảnh hưởng gì khi xoá khách.`],
-      v: ['trace', { title: 'Cascade', code: swift({ run: 'phiếu: 2\nkhách: 0 phiếu: 0' })`
+        { name: '.cascade', s: { c: 0, r: 0, t: 0 }, n: 'Phiếu bị xoá theo khách. Cách này hợp khi bên con không còn nghĩa gì nếu thiếu bên cha.' }] }] },
+    { t: 'Chạy thử .cascade', s: '.cascade', g: 'c', d: [`
+«Customer» dùng trong khoá này đặt «.cascade» cho mảng «rentals», nên xoá khách thì phiếu mất theo.
+
+Luật này chỉ đi **một chiều**, từ bên khai báo sang bên kia. Xoá một tờ phiếu thì khách vẫn còn nguyên. Chính vì vậy phải ghi đúng phía: nếu đặt nhầm «.cascade» lên «customer» của phiếu, xoá một tờ phiếu sẽ kéo theo cả khách.
+
+Trong bài tập cuối chương, bạn sẽ đổi sang «.nullify» để giữ phiếu lại mà tính doanh thu.`],
+      v: ['trace', { title: 'Xoá khách, phiếu mất theo', code: swift({ run: 'phiếu: 2\nkhách: 0 phiếu: 0' })`
 let context = try openShop(Customer.self, Rental.self)
 let an = Customer(name: "An")
 context.insert(an)
@@ -194,13 +246,13 @@ context.delete(an)
 try context.save()
 let people = try context.fetchCount(FetchDescriptor<Customer>())
 print("khách:", people, "phiếu:", try rentals(context))`, frames: [
-        { l: [1, 2, 3], s: { c: 1, r: 0 }, n: 'Một khách, chưa có phiếu.' },
-        { l: [4, 5, 6], s: { c: 1, r: 2 }, n: 'Bạn gán hai phiếu cho khách. Vì đã nối với khách nên phiếu tự vào context, không cần «insert».' },
-        { l: [7, 8, 9, 10], s: { c: 1, r: 2 }, o: 'phiếu: 2', n: 'Đếm phiếu trong kho.' },
+        { l: [1, 2, 3], s: { c: 1, r: 0 }, n: 'Có một khách, chưa có phiếu nào.' },
+        { l: [4, 5, 6], s: { c: 1, r: 2 }, n: 'Bạn gán hai phiếu cho khách. Vì đã gắn với khách nên phiếu tự vào context, không cần «insert».' },
+        { l: [7, 8, 9, 10], s: { c: 1, r: 2 }, o: 'phiếu: 2', n: 'Trong kho có hai phiếu.' },
         { l: [11, 12], s: { c: 0, r: 0 }, n: 'Bạn chỉ xoá khách, và «.cascade» trên «rentals» kéo theo cả phiếu.' },
-        { l: [13, 14], s: { c: 0, r: 0 }, o: 'khách: 0 phiếu: 0', n: 'Không còn phiếu mồ côi.' }] }] },
-    { t: 'Đừng trông vào .deny', s: 'Tự kiểm tra', g: 'v', d: [`
-Tài liệu nói «.deny» chặn việc xoá. Nhưng khi chạy thử trên macOS 27, khách **vẫn bị xoá** mà không có lỗi nào:`, swift({ title: '.deny trên macOS 27', run: 'khách còn: 0' })`
+        { l: [13, 14], s: { c: 0, r: 0 }, o: 'khách: 0 phiếu: 0', n: 'Không còn phiếu nào bị bỏ lại.' }] }] },
+    { t: '.deny không chặn được việc xoá', s: 'Tự kiểm tra', g: 'v', d: [`
+Tài liệu nói «.deny» chặn việc xoá khi còn phiếu. Nhưng khi chạy thử trên macOS 27, khách **vẫn bị xoá** mà không có lỗi nào:`, swift({ title: '.deny trên macOS 27', run: 'khách còn: 0' })`
 @Model
 final class Customer {
     var name: String
@@ -218,7 +270,7 @@ context.delete(an)
 try context.save()
 let left = try context.fetchCount(FetchDescriptor<Customer>())
 print("khách còn:", left)`, `
-Riêng «delete(model:)» thì gặp luật «.deny» lại báo lỗi. Vì cách chạy không thống nhất như vậy, luật nào quan trọng với app thì bạn nên **tự kiểm tra trong code** rồi báo cho người dùng:`, swift({ run: 'Còn 1 phiếu chưa trả' })`
+Riêng «delete(model:)» thì gặp luật «.deny» lại báo lỗi. Vì hai cách xoá không giống nhau, luật nào quan trọng với app thì bạn nên **tự kiểm tra trong code**. Làm vậy bạn còn biết được lý do để nói với người dùng:`, swift({ run: 'Còn 1 phiếu chưa trả' })`
 struct StillRenting: Error { let count: Int }
 
 func remove(_ customer: Customer,
@@ -240,27 +292,29 @@ do {
 }`, apple('documentation/swiftdata/schema/relationship/deleterule-swift.enum', 'DeleteRule')] }],
   quiz: [
     { q: 'Nếu không ghi «deleteRule» mà xoá khách thì phiếu sẽ ra sao?', a: ['Bị xoá theo', 'Còn, «customer» thành «nil»', 'Không xoá được khách'], c: 1, w: 'Mặc định là «.nullify».' },
-    { q: '«.cascade» nên đặt ở phía nào?', a: ['Phía cha, trên mảng chứa các con', 'Phía con', 'Cả hai'], c: 0, w: 'Nếu đặt ở phía con, xoá một phiếu sẽ xoá luôn cả khách!' },
+    { q: 'App bán hàng xoá một khách thì doanh thu tháng trước bỗng giảm. Vì sao?', a: ['Quan hệ khách với hoá đơn đặt «.cascade», nên hoá đơn bị xoá theo', 'Doanh thu tính sai múi giờ', 'Thiếu «#Index»'], c: 0, w: 'Hoá đơn có ý nghĩa riêng nên phải dùng «.nullify», và chép sẵn tên khách vào hoá đơn nếu cần.' },
     { q: 'Bạn muốn cấm xoá khách còn nợ truyện. Cách nào chắc chắn nhất?', a: ['«.deny»', 'Tự kiểm tra trước khi «delete»', '«.noAction»'], c: 1, w: 'Cách này vừa chắc, vừa cho bạn biết lý do để nói với người dùng.' },
-    { q: 'Bạn đặt nhầm «.cascade» ở phía phiếu thuê: «@Relationship(deleteRule: .cascade) var customer: Customer?». Khi xoá một phiếu thì sao?', a: ['Chỉ mất phiếu đó', 'Mất luôn khách, và có thể kéo theo mọi phiếu khác của khách', 'Lỗi biên dịch'], c: 1, w: 'Luật này nghĩa là khi xoá tôi thì xoá luôn đầu dây bên kia, nên đặt ngược chiều là mất dữ liệu.' }]
+    { q: 'Bạn đặt nhầm «.cascade» ở phía phiếu thuê: «@Relationship(deleteRule: .cascade) var customer: Customer?». Khi xoá một phiếu thì sao?', a: ['Chỉ mất phiếu đó', 'Mất luôn khách, và có thể kéo theo mọi phiếu khác của khách', 'Lỗi biên dịch'], c: 1, w: 'Luật này nghĩa là xoá bên này thì xoá luôn bên kia, nên đặt ngược chiều là mất dữ liệu.' }]
 },
 {
-  id: 'kieu-luu', name: 'Lưu những kiểu khác', sum: 'Lưu enum, struct nhỏ, ảnh lớn, và kiểu của thư viện khác.',
+  id: 'kieu-luu', name: 'Lưu enum, struct và ảnh', sum: 'Chọn kiểu cho từng thuộc tính, để lưu được, lọc được mà tệp dữ liệu không phình to.',
   steps: [
-    { t: 'Kiểu nào lưu thẳng được', s: 'Lưu thẳng được', g: 'k', d: [`
+    { t: 'Kiểu nào lưu được', s: 'Kiểu lưu được', g: 'k', d: [`
 Bạn lưu thẳng được «String», các kiểu số, «Bool», «Date», «Data», «URL», «UUID», mảng và optional của chúng, cùng mọi kiểu **Codable** bạn tự viết.
 
 Gặp kiểu khác, macro báo lỗi ngay lúc biên dịch. Khi đó bạn lưu một dạng đơn giản hơn, như mã màu thay cho «UIColor», hay «Data» thay cho «UIImage».
 
-! Mảng thì lưu được, nhưng bạn **đừng lọc theo nó**. Trên macOS 27, «$0.tags.contains("mới")» trong «#Predicate» làm app dừng. Nếu cần lọc, hãy tách ra một model riêng như ở chương 12.`],
-      v: ['sorter', { title: 'Đặt thẳng vào @Model được không?', ask: 'Thuộc tính này lưu được không?', yes: 'Được', no: 'Không', items: [
+! Mảng thì lưu được, nhưng bạn **đừng lọc theo nó**. Trên macOS 27, «$0.tags.contains("mới")» trong «#Predicate» làm app dừng. Nếu cần lọc theo nhãn, bạn tách nhãn ra một model riêng rồi nối bằng quan hệ nhiều–nhiều như ở chương 12.`],
+      v: ['sorter', { title: 'Khai báo thẳng trong @Model được không?', ask: 'Thuộc tính này lưu được không?', yes: 'Được', no: 'Không', items: [
         { code: 'var tags: [String]', yes: true, why: 'Mảng của các kiểu đơn giản thì lưu được.' },
         { code: 'var cover: UIImage', yes: false, why: 'Kiểu này không theo Codable, nên bạn lưu «Data» của ảnh.' },
         { code: 'var due: Date?', yes: true, why: 'Kiểu gốc lưu được thì optional của nó cũng lưu được.' },
-        { code: 'var onReturn: () -> Void', yes: false, why: 'Hàm không phải dữ liệu.' },
+        { code: 'var onReturn: () -> Void', yes: false, why: 'Hàm không phải là dữ liệu.' },
         { code: 'var link: URL', yes: true, why: '«URL» được hỗ trợ sẵn.' }] }] },
-    { t: 'Enum cho danh sách cố định', s: 'Enum', g: 'm', d: [`
-Nếu bạn lưu tình trạng của truyện bằng chữ «"het"», sẽ có ngày ai đó gõ «"hết"» và điều kiện lọc bỏ sót cuốn ấy. Tình trạng chỉ có vài giá trị cố định, nên bạn dùng enum «String, Codable» để không ai gõ sai được.`, swift({ run: '["Conan"]' })`
+    { t: 'Lưu và lọc theo enum', s: 'Enum', g: 'm', d: [`
+Nếu bạn lưu tình trạng của truyện bằng chữ, sẽ có ngày một nơi ghi «"rách"» còn nơi khác ghi «"rach"», và điều kiện lọc bỏ sót cuốn ấy. Tình trạng chỉ có vài giá trị cố định, nên bạn dùng một enum «String, Codable», gõ sai là trình biên dịch báo ngay.
+
+Trong kho, SwiftData ghi **chữ** của case đó, như «torn». **Từ iOS 27**, bạn lọc thẳng theo enum được:`, swift({ title: 'Lọc theo enum, từ iOS 27', run: '["Conan"]' })`
 enum Condition: String, Codable {
     case new, used, torn
 }
@@ -279,9 +333,13 @@ context.insert(Comic(title: "Conan", condition: .torn))
 context.insert(Comic(title: "Shin", condition: .new))
 try context.save()
 
-let all = try context.fetch(FetchDescriptor<Comic>())
-print(all.filter { $0.condition == .torn }.map(\.title))`, `
-Đoạn trên **lọc theo enum ngay trong kho**, và việc này chỉ làm được từ iOS 27. Nếu app còn chạy trên iOS cũ hơn, bạn lưu giá trị thô rồi bọc nó lại:`, swift({ title: 'Lọc được ở mọi phiên bản', run: '["Conan"]' })`
+let torn = Condition.torn
+print(try context.fetch(FetchDescriptor<Comic>(
+    predicate: #Predicate { $0.condition == torn }
+)).map(\.title))`, `
+Bạn phải đặt «.torn» vào một biến trước như trên. Viết thẳng «$0.condition == .torn» trong «#Predicate» thì không biên dịch được.
+
+Nếu app còn chạy trên iOS cũ hơn, bạn lưu chữ của case vào một thuộc tính riêng, rồi thêm một computed property để phần còn lại của app vẫn dùng enum:`, swift({ title: 'Lọc được trên mọi phiên bản', run: '["Conan"]' })`
 enum Condition: String, Codable { case new, used, torn }
 
 @Model
@@ -304,9 +362,13 @@ let torn = Condition.torn.rawValue
 print(try context.fetch(FetchDescriptor<Comic>(
     predicate: #Predicate { $0.conditionRaw == torn }
 )).map(\.title))`, `
-! Đừng đổi tên những case đã phát hành. Dữ liệu cũ vẫn ghi chữ cũ, nên đọc lên sẽ không khớp với case nào.`] },
-    { t: 'Struct nhỏ đi kèm', s: 'Struct Codable', g: 'm', d: [`
-Khi có vài giá trị luôn đi cùng nhau, bạn gom chúng vào một struct **Codable**. SwiftData tách struct đó thành từng cột nên bạn vẫn lọc được theo từng phần.`, swift({ run: '["Conan"]' })`
+! App đã phát hành thì đừng đổi tên case, vì dữ liệu cũ vẫn ghi chữ cũ và sẽ không khớp với case nào. Muốn đổi tên trong code, bạn giữ lại chữ cũ bằng cách viết «case damaged = "torn"».`],
+      v: ['tabs', { title: 'Lưu tình trạng “rách bìa”', tabs: [
+        { name: 'Bằng chữ tự do', s: { r: ['rách', 'rach', 'Rách'], hit: [1, 0, 0] }, n: 'Ba nơi ghi ba kiểu. Lọc «== "rách"» chỉ ra một cuốn.' },
+        { name: 'Bằng enum', s: { r: ['torn', 'torn', 'torn'], hit: [1, 1, 1] }, n: 'Chỉ có một cách ghi, nên lọc là ra đủ.' },
+        { name: 'Đổi tên case', s: { r: ['torn', 'torn', 'torn'], hit: [0, 0, 0], k: 'damaged' }, n: 'Code tìm «damaged», còn kho vẫn ghi «torn», nên không cuốn nào khớp.' }] }] },
+    { t: 'Lưu một struct nhỏ', s: 'Struct Codable', g: 'm', d: [`
+Khi có vài giá trị luôn đi cùng nhau, bạn gom chúng vào một struct **Codable**. SwiftData tách struct đó thành từng cột trong bảng của truyện, nên bạn vẫn lọc được theo từng phần.`, swift({ run: '["Conan"]' })`
 nonisolated struct Spot: Codable {
     var shelf: Int
     var floor: Int
@@ -336,8 +398,10 @@ Còn khi nào thì nên tạo hẳn một model? Bạn xem dữ liệu đó có 
 
 - Vị trí trên kệ chỉ có nghĩa với đúng cuốn đó, nên dùng struct.
 - Khách hàng thì có nhiều phiếu cùng trỏ tới, nên dùng model.`] },
-    { t: 'Kiểu của thư viện khác', s: '.codable', g: 'm', d: [`
-Có những kiểu Codable không phải do bạn viết, bên trong phức tạp hoặc có thể thay đổi. **Từ iOS 27**, bạn thêm «@Attribute(.codable)» cho chúng. SwiftData sẽ mã hoá cả giá trị thành một khối mà không cần biết bên trong có gì.`, swift({ run: '["đọc tại chỗ", "mang về"]' })`
+    { t: 'Lưu kiểu của thư viện khác', s: '.codable', g: 'm', d: [`
+Có những kiểu Codable không phải do bạn viết, bên trong phức tạp hoặc có thể thay đổi, như mã địa điểm của MapKit. SwiftData không tách chúng thành cột được, và app dừng ngay lúc mở kho.
+
+**Từ iOS 27**, bạn thêm «@Attribute(.codable)» cho những thuộc tính đó. SwiftData sẽ mã hoá cả giá trị thành một khối dữ liệu mà không cần biết bên trong có gì.`, swift({ run: '["đọc tại chỗ", "mang về"]' })`
 // giả sử đến từ một thư viện khác
 nonisolated enum Policy: Codable {
     case readHere
@@ -364,8 +428,10 @@ print(all.map {
     if case .readHere = $0.policy { "đọc tại chỗ" }
     else { "mang về" }
 })`, `
-Vì là một khối nên bạn **không lọc, cũng không sắp xếp** theo thuộc tính này được. Và khi kiểu đó đổi cấu trúc, SwiftData không tự chuyển dữ liệu cũ giúp bạn.`] },
-    { t: 'Ảnh bìa: cất ngoài', s: 'Ảnh lớn', g: 'm', d: [`
+Vì là một khối nên bạn **không lọc, cũng không sắp xếp** theo thuộc tính này được. Khi kiểu đó đổi cấu trúc, SwiftData cũng không chuyển dữ liệu cũ giúp bạn, kiểu đó phải tự đọc được dạng cũ của mình.
+
+! Với kiểu do chính bạn viết thì đừng dùng cách này. Bạn sẽ mất hết khả năng lọc và sắp xếp mà chẳng được gì.`] },
+    { t: 'Lưu ảnh ra tệp riêng', s: 'Ảnh lớn', g: 'm', d: [`
 Mỗi ảnh nặng vài MB, nếu nằm chung trong cơ sở dữ liệu thì tệp kho sẽ phình ra. Bạn thêm «.externalStorage» để SwiftData được phép cất ảnh thành **tệp riêng** bên cạnh, còn code sử dụng thì không đổi gì.`, swift({ run: '500000' })`
 @Model
 final class Comic {
@@ -385,27 +451,43 @@ try context.save()
 let other = ModelContext(container)
 let again = try other.fetch(FetchDescriptor<Comic>())[0]
 print(again.cover?.count ?? 0)`, `
-Với danh sách, bạn nên lưu thêm một ảnh nhỏ (thumbnail) ở thuộc tính khác, vì đọc ảnh gốc cho cả 50 dòng thì rất phí.
+Ảnh nhỏ thì SwiftData vẫn để trong cơ sở dữ liệu, vì mở hàng nghìn tệp tí hon còn chậm hơn. Khi chạy thử, ảnh 110 KB vẫn nằm trong kho, còn ảnh 130 KB đã được tách ra tệp riêng.
 
-~ Kệ ngoài chỉ để bìa nhỏ, còn áp phích khổ lớn cất trong kho, ai hỏi mới lấy ra.`, apple('documentation/swiftdata/schema/attribute/option', 'Attribute.Option', 'videos/play/wwdc2026/274/', 'WWDC26: What’s new in SwiftData')],
+Với danh sách, bạn nên lưu thêm một ảnh thu nhỏ (thumbnail) ở thuộc tính khác, vì giải nén ảnh gốc cho cả 50 dòng thì cuộn sẽ giật.
+
+~ Kệ ngoài chỉ để bìa nhỏ, còn áp phích khổ lớn cất trong tủ, ai hỏi mới lấy ra.`],
       v: ['tabs', { title: 'Tệp kho với 200 ảnh bìa', tabs: [
         { name: 'Để thẳng', s: { d: 400, o: 0 }, n: 'Ảnh nằm trong cơ sở dữ liệu nên tệp kho rất nặng, sao chép hay chuyển đổi đều chậm.' },
-        { name: '.externalStorage', s: { d: 1, o: 400 }, n: 'Cơ sở dữ liệu nhẹ hẳn vì chỉ ghi ảnh nằm ở tệp nào.' }] }] }],
+        { name: '.externalStorage', s: { d: 1, o: 400 }, n: 'Cơ sở dữ liệu nhẹ hẳn, vì chỉ ghi ảnh nằm ở tệp nào.' }] }] },
+    { t: 'Các lựa chọn khác của @Attribute', s: '@Attribute', g: 't', d: [`
+Bạn đã dùng «.externalStorage» và «.codable». «@Attribute» còn vài lựa chọn nữa, khi nào cần thì quay lại bảng này tìm.`,
+      table('Lựa chọn|Dùng khi', [
+        ['«.unique»', 'Không cho hai object có cùng giá trị ở thuộc tính này (chương 15)'],
+        ['«originalName:»', 'Đổi tên thuộc tính mà không mất dữ liệu cũ (chương 20)'],
+        ['«hashModifier:»', 'Báo rằng thuộc tính đã khác bản trước, dù khai báo vẫn y như cũ (chương 21)'],
+        ['«.preserveValueOnDeletion»', 'Vẫn muốn biết giá trị này sau khi object đã bị xoá (chương 22)'],
+        ['«.allowsCloudEncryption»', 'Mã hoá giá trị khi đưa lên iCloud (chương 25)'],
+        ['«.spotlight»', 'Để người dùng tìm thấy nội dung này từ ô tìm kiếm của iPhone'],
+        ['«.ephemeral»', 'Không ghi xuống đĩa, nhưng context vẫn biết là đã đổi'],
+        ['«.transformable(by:)»', 'Lưu một kiểu không theo Codable, bằng một «ValueTransformer» bạn tự viết']]), `
+«.ephemeral» dễ nhầm với «@Transient», vì cả hai đều không ghi xuống đĩa. Khác nhau ở chỗ đổi một thuộc tính «.ephemeral» thì «hasChanges» thành «true» và lần «save()» sau vẫn chạy, còn đổi thuộc tính «@Transient» thì context không hay biết gì. Hầu hết trường hợp bạn chỉ cần «@Transient».
+
+! «.allowsCloudEncryption» chỉ bảo vệ dữ liệu trên iCloud. Mật khẩu và token thì phải cất trong **Keychain**, vì tệp kho trên máy không được mã hoá riêng.`, apple('documentation/swiftdata/schema/attribute/option', 'Attribute.Option', 'videos/play/wwdc2026/274/', 'WWDC26: What’s new in SwiftData')] }],
   quiz: [
-    { q: 'Lưu «UIImage» vào model thế nào?', a: ['Khai báo thẳng', 'Lưu «Data», thêm «.externalStorage»', 'Không thể'], c: 1, w: '«UIImage» không theo Codable, và ảnh cũng nên nằm ngoài cơ sở dữ liệu.' },
-    { q: 'Khi nào chọn struct thay vì model?', a: ['Khi dữ liệu đó chỉ có nghĩa cùng với bên cha', 'Khi nhiều nơi cùng trỏ tới', 'Khi cần xoá riêng'], c: 0, w: 'Struct được lưu kèm trong model và không có danh tính riêng.' },
+    { q: 'Lưu «UIImage» vào model thế nào?', a: ['Khai báo thẳng', 'Lưu «Data», thêm «.externalStorage»', 'Không thể'], c: 1, w: '«UIImage» không theo Codable, và ảnh lớn cũng nên nằm ngoài cơ sở dữ liệu.' },
+    { q: 'Địa chỉ của khách gồm đường, quận, thành phố. Nên lưu thế nào?', a: ['Một struct Codable trong «Customer»', 'Một model «Address» riêng', 'Một chuỗi JSON'], c: 0, w: 'Địa chỉ chỉ có nghĩa cùng với khách đó. Struct được tách thành cột nên vẫn lọc theo quận được, còn chuỗi JSON thì không.' },
     { q: 'Thuộc tính «@Attribute(.codable)» có lọc bằng «#Predicate» được không?', a: ['Có', 'Không'], c: 1, w: 'Với kho, thuộc tính này là một khối đóng kín, không nhìn vào bên trong được.' },
-    { q: 'Muốn lọc theo enum ngay trong kho trên iOS 18 thì làm thế nào?', a: ['Dùng thẳng enum', 'Lưu «rawValue» thành thuộc tính riêng', 'Dùng «.codable»'], c: 1, w: 'So sánh chuỗi thì phiên bản nào của kho cũng làm được.' }]
+    { q: 'Bản 2 đổi tên case «torn» thành «damaged». Cập nhật xong, mục “Rách bìa” của người dùng bỗng trống. Vì sao?', a: ['Enum không lọc được', 'Kho vẫn ghi chữ “torn” nên không cuốn nào khớp với «damaged»', 'Phải xoá app cài lại'], c: 1, w: 'Viết «case damaged = "torn"» thì code có tên mới mà dữ liệu cũ vẫn đọc được.' }]
 },
 {
-  id: 'duy-nhat', name: 'Không trùng, tìm nhanh', sum: 'Để kho tự gộp dữ liệu trùng bằng .unique và #Unique, và tìm nhanh hơn bằng #Index.',
+  id: 'duy-nhat', name: 'Chống trùng và tìm nhanh', sum: 'Để kho tự gộp dữ liệu trùng bằng .unique và #Unique, và tìm nhanh hơn bằng #Index.',
   steps: [
-    { t: 'Trùng khoá thì gộp', s: '.unique', g: 'k', d: [`
+    { t: 'Không cho trùng với .unique', s: '.unique', g: 'k', d: [`
 Nếu app tải danh sách truyện từ mạng hai lần, bạn sẽ có hai cuốn “Conan”. Tự kiểm tra trước khi thêm cũng được, nhưng quên một nơi là dữ liệu trùng. Tốt hơn là để **kho** giữ luật này.
 
 Mỗi cuốn truyện có một mã ISBN riêng. Khi bạn đánh dấu mã đó bằng «@Attribute(.unique)», kho không bao giờ có hai cuốn cùng mã.
 
-Thêm một cuốn **trùng mã** cũng không phải là lỗi. Lúc «save()», cuốn mới **ghi đè** giá trị lên cuốn cũ. Cách làm này gọi là **upsert**: có rồi thì cập nhật, chưa có thì thêm.
+Thêm một cuốn **trùng mã** cũng không phải là lỗi. Lúc «save()», cuốn mới **ghi đè** giá trị lên cuốn cũ. Cách làm này gọi là **upsert** (ghép từ update và insert): có rồi thì cập nhật, chưa có thì thêm.
 
 ! Ghi đè ở đây là ghi đè **mọi** thuộc tính. Nếu cuốn mới có «note» trống thì ghi chú người dùng đã viết ở cuốn cũ cũng mất. Khi cần giữ lại phần nào đó, bạn tìm cuốn cũ trước rồi sửa từng thuộc tính.`],
       v: ['trace', { title: 'Nhập lại cùng một mã', code: swift({ run: 'trước save: 2\nsau save: 1\ngiá: 7' })`
@@ -428,10 +510,10 @@ try context.save()
 print("sau save:", try context.fetchCount(all))
 print("giá:", try context.fetch(all)[0].price)`, frames: [
         { l: [10, 11, 12, 13], s: { a: '5', b: '', d: '5' }, n: 'Cuốn mã 978-1, giá 5, đã nằm trong kho.' },
-        { l: [14, 15], s: { a: '5', b: '7', d: '5' }, o: 'trước save: 2', n: 'Bạn thêm một cuốn trùng mã, nên trên mặt quầy tạm thời có hai cuốn.' },
+        { l: [14, 15], s: { a: '5', b: '7', d: '5' }, o: 'trước save: 2', n: 'Bạn thêm một cuốn trùng mã. Luật chỉ được xét lúc lưu, nên trong context đang tạm có hai cuốn.' },
         { l: [16, 17], s: { a: '7', b: '', d: '7' }, o: 'sau save: 1', n: 'Lúc lưu, kho thấy trùng mã và gộp lại.' },
-        { l: [18], s: { a: '7', b: '', d: '7' }, o: 'giá: 7', n: 'Giá trị mới thắng.' }] }] },
-    { t: 'Trùng khi ghép nhiều cột', s: '#Unique', g: 'm', d: [`
+        { l: [18], s: { a: '7', b: '', d: '7' }, o: 'giá: 7', n: 'Giá trị mới được giữ lại.' }] }] },
+    { t: 'Không cho trùng cả cặp cột', s: '#Unique', g: 'm', d: [`
 Có khi từng cột thì được trùng, chỉ **cả cặp** mới không được. Chẳng hạn có nhiều cuốn tên “Conan”, cũng có nhiều cuốn “tập 1”, nhưng “Conan tập 1” thì chỉ có một.
 
 **#Unique** (từ iOS 18) nhận những nhóm cột như vậy, và bạn đặt nó ngay trong class.`, swift({ run: '["1: 6", "2: 5"]' })`
@@ -457,8 +539,8 @@ let all = try context.fetch(FetchDescriptor<Volume>(
     sortBy: [SortDescriptor(\.number)]))
 print(all.map { "\($0.number): \($0.price)" })`, `
 ! iCloud không hỗ trợ «.unique» và «#Unique». Nếu có ý định đồng bộ, bạn phải tự kiểm tra trùng như trong bài tập ở chương 5.`] },
-    { t: 'Mục lục cho kho', s: '#Index', g: 'm', d: [`
-Khi bạn tìm theo «title» trong mười nghìn cuốn, kho phải xem **từng cuốn một**. **#Index** (từ iOS 18) bảo kho giữ thêm một mục lục đã xếp sẵn để nhảy thẳng tới chỗ cần tìm.`, swift({ run: '1' })`
+    { t: 'Tìm nhanh hơn với #Index', s: '#Index', g: 'm', d: [`
+Khi bạn tìm theo «title» trong mười nghìn cuốn, kho phải xem **từng cuốn một**. **#Index** (từ iOS 18) bảo kho giữ thêm một mục lục (index) đã xếp sẵn, để nhảy thẳng tới dòng cần tìm.`, swift({ run: '1' })`
 @Model
 final class Comic {
     #Index<Comic>([\.title], [\.price, \.title])
@@ -478,23 +560,29 @@ print(try context.fetchCount(FetchDescriptor<Comic>(
     predicate: #Predicate { $0.title == "Tập 500" })))`, `
 Mỗi mảng trong «#Index» là một mục lục. Mục lục «[\\.price, \\.title]» hợp khi bạn lọc theo giá rồi sắp theo tên.
 
-~ Như mục lục cuối sách, tra thì nhanh hẳn, nhưng thêm một trang mới là phải sửa cả mục lục.
+~ Giống phần tra cứu theo vần ở cuối sách: tìm một từ thì nhanh hẳn, nhưng thêm một trang mới là phải sửa cả phần đó.
 
-Vì vậy bạn chỉ nên đặt mục lục cho những cột **hay lọc hoặc hay sắp xếp**, bởi nó tốn chỗ và làm mỗi lần ghi chậm đi một chút. Riêng cột «.unique» đã có mục lục sẵn.`, apple('documentation/swiftdata/index(_:)-74ia2', '#Index', 'documentation/swiftdata/unique(_:)', '#Unique', 'videos/play/wwdc2024/10137/', 'WWDC24: What’s new in SwiftData')],
+Vì vậy bạn chỉ nên đặt mục lục cho những cột **hay lọc hoặc hay sắp xếp**, bởi nó chiếm thêm dung lượng và làm mỗi lần ghi chậm đi một chút. Riêng cột «.unique» đã có mục lục sẵn.
+
+Mục lục chỉ giúp khi so sánh từ đầu giá trị, như «==», «<», hay sắp xếp. Với «contains» hoặc «localizedStandardContains», kho vẫn phải xem từng dòng.
+
+Khi đo thử với 100.000 cuốn, tìm đúng một tên mất 11 tới 21 mili giây nếu không có mục lục, và dưới 1 mili giây nếu có. Đổi lại, thêm từng ấy cuốn chậm đi khoảng 7%.
+
+Dữ liệu có toạ độ thì cần một loại mục lục khác. Khi tìm các tiệm nằm trong khung bản đồ đang hiện, bạn phải lọc theo hai chiều cùng lúc, và «.rtree» sinh ra cho việc đó: «#Index<Shop>(.rtree([\\.latitude, \\.longitude]))». Hai cột này phải khai báo kiểu «Float», để «Double» thì app dừng ngay lúc mở kho.`, apple('documentation/swiftdata/index(_:)-74ia2', '#Index', 'documentation/swiftdata/unique(_:)', '#Unique', 'videos/play/wwdc2024/10137/', 'WWDC24: What’s new in SwiftData')],
       v: ['tabs', { title: 'Tìm một cuốn trong 10.000', tabs: [
         { name: 'Không có mục lục', s: { n: '10.000', c: 'red' }, n: 'Phải xem từng cuốn một.' },
         { name: 'Có #Index', s: { n: '14', c: 'sage' }, n: 'Mục lục đã xếp theo thứ tự, mỗi lần so bỏ được một nửa, nên chỉ khoảng 14 lần là tới.' }] }] }],
   quiz: [
-    { q: 'Bạn thêm một cuốn trùng khoá «.unique» rồi «save()» thì sao?', a: ['Ném lỗi', 'Gộp vào cuốn cũ, giá trị mới thắng', 'Giữ cả hai'], c: 1, w: 'Cách gộp này gọi là upsert.' },
-    { q: 'Cột nào nên có «#Index»?', a: ['Mọi cột', 'Cột hay dùng để lọc hoặc sắp xếp', 'Cột chứa ảnh'], c: 1, w: 'Mỗi mục lục làm việc ghi chậm đi một chút.' },
+    { q: 'Bạn thêm một cuốn trùng mã «.unique» rồi «save()» thì sao?', a: ['Ném lỗi', 'Gộp vào cuốn cũ, giá trị mới được giữ lại', 'Giữ cả hai'], c: 1, w: 'Cách gộp này gọi là upsert.' },
+    { q: 'Mỗi lần tải lại danh sách từ server, ghi chú người dùng viết cho từng cuốn lại biến mất. Vì sao?', a: ['Server xoá ghi chú', 'Cuốn mới trùng mã ghi đè mọi thuộc tính, kể cả «note» đang trống', 'Autosave chưa kịp chạy'], c: 1, w: 'Bạn tìm cuốn cũ trước rồi chỉ sửa những thuộc tính mà server có. Chương 19 làm cách này.' },
     { q: '«#Unique<Volume>([\\.series, \\.number])» cấm điều gì?', a: ['Hai cuốn cùng «series»', 'Hai cuốn cùng «number»', 'Hai cuốn cùng cả «series» lẫn «number»'], c: 2, w: 'Các cột trong cùng một mảng được xét chung với nhau.' },
     { q: 'Bạn đặt «#Index» cho cả mười thuộc tính của model cho chắc. Hậu quả là gì?', a: ['Tìm gì cũng nhanh, không mất gì', 'Mỗi lần ghi phải cập nhật mười mục lục, kho to ra và lưu chậm đi', 'Lỗi biên dịch'], c: 1, w: 'Có mục lục thì đọc nhanh hơn nhưng ghi chậm đi, nên bạn chỉ đặt cho cột hay lọc hoặc hay sắp xếp.' }]
 },
 {
-  id: 'ke-thua', name: 'Kế thừa giữa các model', sum: 'Truyện, tạp chí và hộp trò chơi có phần chung. Khi nào thì nên dùng class cha.',
+  id: 'ke-thua', name: 'Model kế thừa model', sum: 'Truyện, tạp chí và hộp trò chơi có phần chung. Khi nào thì nên dùng class cha, khi nào thì không.',
   steps: [
-    { t: 'Class cha, class con', s: 'Class con', g: 'k', d: [`
-Tiệm bắt đầu cho thuê cả tạp chí lẫn cờ tỉ phú. Món hàng nào cũng có tên, có giá, và chủ tiệm muốn xem tất cả trong **một danh sách**.
+    { t: 'Model cha và model con', s: 'Model con', g: 'k', d: [`
+Tiệm bắt đầu cho thuê cả tạp chí lẫn cờ tỉ phú. Mặt hàng nào cũng có tên, có giá, và chủ tiệm muốn xem tất cả trong **một danh sách**.
 
 **Từ iOS 26**, một «@Model» kế thừa được từ model khác. Bạn để phần chung ở class cha, phần riêng ở class con. Khi lấy theo class cha, bạn nhận được **tất cả**, còn lấy theo class con thì chỉ ra loại đó.`, swift({ run: '3\n["Conan"]' })`
 @Model
@@ -532,12 +620,14 @@ print(try context.fetchCount(FetchDescriptor<Item>()))
 print(try context.fetch(FetchDescriptor<Book>()).map(\.name))`, `
 - Class cha không được «final».
 - Class con **bắt buộc** có «@available», vì tính năng này không có trên iOS cũ.
-- Bạn phải khai báo cả cha lẫn con cho container.`],
-      v: ['tabs', { title: 'Hỏi kho theo kiểu nào?', tabs: [
-        { name: 'FetchDescriptor<Item>', s: { on: [1, 1, 1] }, n: 'Lấy theo class cha thì ra mọi món hàng, kể cả của class con.' },
-        { name: 'FetchDescriptor<Book>', s: { on: [1, 0, 0] }, n: 'Chỉ sách.' },
-        { name: 'FetchDescriptor<Game>', s: { on: [0, 1, 0] }, n: 'Chỉ trò chơi.' }] }] },
-    { t: 'Lọc theo kiểu con', s: 'Lọc theo kiểu', g: 'm', d: [`
+- Bạn phải khai báo cả cha lẫn con cho container.
+
+Trong kho, mọi loại nằm chung **một bảng**, có thêm một cột ghi dòng đó thuộc loại nào. Nhờ vậy lấy theo class cha chỉ cần đọc một bảng.`],
+      v: ['tabs', { title: 'Lấy theo kiểu nào?', tabs: [
+        { name: 'FetchDescriptor<Item>', s: { on: [1, 1, 1] }, n: 'Lấy theo class cha thì ra mọi mặt hàng, kể cả của class con.' },
+        { name: 'FetchDescriptor<Book>', s: { on: [1, 0, 0] }, n: 'Chỉ có sách.' },
+        { name: 'FetchDescriptor<Game>', s: { on: [0, 1, 0] }, n: 'Chỉ có trò chơi.' }] }] },
+    { t: 'Lọc theo loại con', s: 'Lọc theo loại', g: 'm', d: [`
 Khi lấy theo class cha nhưng chỉ muốn một loại con, bạn dùng «is» trong «#Predicate». Còn nếu điều kiện nằm ở **phần riêng của class con** thì bạn lấy thẳng theo class con.`, swift({ run: '["Cờ tỉ phú"]\n["Cờ tỉ phú"]' })`
 @Model
 class Item {
@@ -567,23 +657,23 @@ print(try context.fetch(games).map(\.name))
 let big = FetchDescriptor<Game>(
     predicate: #Predicate { $0.players > 3 })
 print(try context.fetch(big).map(\.name))`, `
-! Dùng «as?» trong «#Predicate» thì biên dịch được nhưng kho không hỗ trợ, và «fetch» ném lỗi «unsupportedPredicate».
+Ở code Swift bình thường, bạn viết «if let game = item as? Game» để đọc phần riêng, chẳng hạn khi vẽ từng dòng trong danh sách chung.
 
-Ở code Swift bình thường, bạn vẫn viết «item as? Game» để đọc phần riêng.`] },
-    { t: 'Có nên kế thừa không', s: 'Có nên không', g: 'q', d: [`
-Kế thừa buộc các model vào nhau rất chặt, sửa class cha là mọi class con bị ảnh hưởng. Hơn nữa, mọi loại đều nằm chung một bảng, nên khi cha có quá nhiều con khác nhau thì bảng vừa rộng vừa thưa.
+! Dùng «as?» trong «#Predicate» thì biên dịch được nhưng kho không hỗ trợ, và «fetch» ném lỗi «unsupportedPredicate».`] },
+    { t: 'Khi nào nên kế thừa', s: 'Có nên kế thừa?', g: 'q', d: [`
+Kế thừa buộc các model vào nhau rất chặt, sửa class cha là mọi class con bị ảnh hưởng. Hơn nữa, vì nằm chung một bảng nên khi có quá nhiều loại khác nhau, bảng sẽ rất rộng mà phần lớn ô để trống.
 
-Ba câu hỏi bên cạnh sẽ giúp bạn quyết định có nên dùng hay không.`, apple('videos/play/wwdc2025/291/', 'WWDC25: Inheritance and schema migration', 'documentation/swiftdata/adopting-inheritance-in-swiftdata', 'Adopting inheritance in SwiftData')],
+Nó đáng dùng khi bạn **vừa** hay xem chung tất cả các loại, **vừa** hay xem riêng từng loại. Nếu chỉ cần một trong hai thì có cách đơn giản hơn. Ba câu hỏi bên cạnh sẽ giúp bạn quyết định.`, apple('videos/play/wwdc2025/291/', 'WWDC25: Inheritance and schema migration', 'documentation/swiftdata/adopting-inheritance-in-swiftdata', 'Adopting inheritance in SwiftData')],
       v: ['decide', { title: 'Chia sẻ phần chung bằng cách nào?', nodes: {
-        start: { q: 'B có đúng “là một loại” A không? (Chẳng hạn trò chơi là một món hàng.)', y: 'both', n: 'proto' },
+        start: { q: 'B có đúng “là một loại” A không? (Chẳng hạn trò chơi là một mặt hàng.)', y: 'both', n: 'proto' },
         proto: { r: 'Protocol', d: 'Nếu chỉ chung vài thuộc tính trùng tên thì bạn để hai model riêng, cùng theo một protocol.' },
         both: { q: 'Bạn có hay cần xem lẫn lộn tất cả các loại trong một danh sách không?', y: 'more', n: 'proto' },
         more: { q: 'Các loại có nhiều thuộc tính riêng không?', y: 'inh', n: 'enu' },
         inh: { r: 'Kế thừa', d: 'Lấy theo cha thì ra tất cả, lấy theo con thì ra riêng. Cần iOS 26 trở lên.' },
-        enu: { r: 'Một model và một enum', d: 'Thêm một «kind» là đủ, vừa đơn giản vừa chạy trên mọi phiên bản.' } } }] }],
+        enu: { r: 'Một model và một enum', d: 'Thêm một thuộc tính «kind» là đủ, vừa đơn giản vừa chạy trên mọi phiên bản.' } } }] }],
   quiz: [
     { q: '«FetchDescriptor<Item>» trả về gì khi có class con «Game»?', a: ['Chỉ «Item» thuần', 'Mọi loại, gồm cả «Game»', 'Lỗi'], c: 1, w: 'Lấy theo class cha thì nhận được mọi loại con.' },
     { q: 'Vì sao class con phải có «@available»?', a: ['Để chạy nhanh hơn', 'Kế thừa chỉ có từ iOS 26', 'Vì nó là «final»'], c: 1, w: 'Macro bắt buộc bạn ghi rõ phiên bản.' },
     { q: 'Hai loại hàng chỉ khác nhau một cái nhãn thì nên làm gì?', a: ['Hai class con', 'Một model có enum «kind»', 'Hai container'], c: 1, w: 'Khi không có thuộc tính riêng, kế thừa chỉ thêm rắc rối.' },
-    { q: 'Truyện và khách hàng đều có «name» và «createdAt». Cho cả hai kế thừa một model «Thing» có hợp lý không?', a: ['Có, bớt được hai dòng', 'Không. Khách không phải là một loại hàng như truyện, chỉ tình cờ trùng tên thuộc tính', 'Có, nếu là iOS 26'], c: 1, w: 'Kế thừa buộc hai model vào nhau mãi mãi, kể cả trong kho. Nếu chỉ chung tên thuộc tính thì một protocol là đủ.' }]
+    { q: 'Truyện và khách hàng đều có «name» và «createdAt». Cho cả hai kế thừa một model «Thing» có hợp lý không?', a: ['Có, bớt được hai dòng', 'Không. Khách không phải là một loại hàng như truyện, chỉ tình cờ trùng tên thuộc tính', 'Có, nếu là iOS 26'], c: 1, w: 'Kế thừa buộc hai model vào nhau, kể cả trong kho. Nếu chỉ chung tên thuộc tính thì một protocol là đủ.' }]
 });
