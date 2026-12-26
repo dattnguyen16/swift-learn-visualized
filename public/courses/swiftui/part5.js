@@ -1043,7 +1043,20 @@ struct ContentView: View {
         ['Tab Vé', 've', 'Cùng một «Box» với màn chi tiết. Tổng tiền là computed property nên không bao giờ lệch với danh sách.']]) },
     { t: 'Tự thử app trước khi đưa cho người khác', s: 'Tự kiểm tra', g: 'm', d: [`
 App chạy được trên máy bạn mới là một nửa. Người dùng thật cầm máy khác, cỡ chữ khác, và hay làm những điều bạn không nghĩ tới. Đi hết bảng dưới đây mất khoảng mười phút, mà bắt được phần lớn lỗi:`, table('Làm thử|Lỗi hay lộ ra|Chương', [['Đổi cỡ chữ lên mức lớn nhất', 'Chữ bị cắt, nút rơi khỏi màn hình', 27, 'tro-nang-1'], ['Bật nền tối', 'Chữ đen trên nền đen', 27, 'tro-nang-5'], ['Bật VoiceOver, đi qua từng màn', 'Nút chỉ có biểu tượng đọc ra tên vô nghĩa', 27, 'tro-nang-3'], ['Bật Chế độ máy bay rồi mở app', 'Màn hình trắng, không báo gì', 25, 'tai-du-lieu-1'], ['Bấm thật nhanh hai lần vào nút gửi', 'Đặt vé hai lần', 25, 'tai-du-lieu-4'], ['Ra màn hình chính giữa lúc đang gõ', 'Mất nội dung đang gõ dở', 12, 'app-4'], ['Xoá hết dữ liệu', 'Danh sách trống trơn, không có hướng dẫn', 19, 'tim-kiem-6'], ['Chạy trên iPad hoặc xoay ngang', 'Bố cục kéo giãn, bảng con che mất nút', 15, 'bo-cuc-them-5']]), `
-Bạn thử ngay với app rạp phim vừa ghép. Có ít nhất một dòng trong bảng trên mà nó chưa qua được, và tìm ra dòng đó cũng là một bài tập hay.`] }],
+Bạn thử ngay với app rạp phim vừa ghép, và nó hỏng ở đúng dòng đầu tiên, như trong hình. Ở cỡ chữ lớn nhất, lưới ghế cao hơn cả sheet mà lại không cuộn được, nên hàng A chui lên dưới thanh tiêu đề. Bài tập cuối chương là sửa lỗi này.`],
+      v: turns('Cỡ chữ của người dùng', 'low', x => ui`
+struct ContentView: View {
+    @State private var open = true
+    var body: some View {
+        Button("Chọn ghế") { open = true }
+            .sheet(isPresented: $open) {
+                SeatSheet(movie: Movie.all[2]) { print($0) }
+                    .dynamicTypeSize(${x})
+            }
+    }
+}`, [
+        ['Bình thường', '.large', 'Hai mươi ghế nằm gọn trong sheet.'],
+        ['Lớn nhất', '.accessibility5', 'Hàng A bị thanh tiêu đề che, vài tên ghế bị ngắt làm hai dòng, còn hàng D bị cắt mất phần dưới.']]) }],
   quiz: [
     { q: 'Vì sao ghế đang chọn không nằm trong «Box»?', a: ['Chưa giữ vé thì chỉ màn đó quan tâm', '«Box» không chứa được'], c: 0, w: 'State nên nằm ở nơi thấp nhất mà vẫn đủ dùng.' },
     { q: 'Giữ vé ở tab Phim thì tab Vé tự cập nhật. Nhờ đâu?', a: ['Gọi hàm tải lại', 'Cả hai đọc cùng một «Box» trong environment'], c: 1, w: 'Dữ liệu chỉ có một nguồn, và cả hai nơi cùng đọc từ đó.' },

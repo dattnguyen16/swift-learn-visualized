@@ -2169,5 +2169,72 @@ struct ContentView: View {
         }
         Text("Đã giữ \(box.tickets.count) vé")
     }
+}`),
+  ex('Chọn ghế khi chữ to nhất', MID, `Đây là màn chọn ghế ở bước 5, với cỡ chữ lớn nhất. Hàng A bị thanh tiêu đề che và hàng D bị cắt. Sửa cho khách xem và bấm được đủ 20 ghế, mà mỗi hàng vẫn giữ đúng 5 ghế như trong phòng chiếu.`,
+    'Lưới cao hơn sheet thì phải cuộn được. Còn chữ rộng hơn ô ghế thì chương 5 có cách cho nó nhỏ lại.', 'Ở đây có hai lỗi khác nhau. «ScrollView» giúp phần cao hơn sheet vẫn cuộn tới được, và lưới bắt đầu ngay dưới thanh tiêu đề nên hàng A không bị che nữa. «.lineLimit(1)» với «.minimumScaleFactor(0.5)» thì giữ mỗi tên ghế trên một dòng. Bớt số cột cũng hết tràn, nhưng ghế trên màn hình sẽ không còn khớp với phòng chiếu.',
+    deBai('Không thấy trọn hàng A, tên ghế C3 bị ngắt làm hai dòng.')`
+struct ContentView: View {
+    private let columns = Array(
+        repeating: GridItem(.flexible()), count: 5)
+    private let seats = ["A", "B", "C", "D"].flatMap { row in
+        (1...5).map { "\(row)\($0)" }
+    }
+    var body: some View {
+        Text("Chi tiết phim").sheet(isPresented: .constant(true)) {
+            NavigationStack {
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(seats, id: \.self) { seat in
+                        Button { print(seat) } label: {
+                            Text(seat)
+                                .frame(maxWidth: .infinity,
+                                       minHeight: 44)
+                                .background(
+                                    .gray.opacity(0.2),
+                                    in: .rect(cornerRadius: 10))
+                        }
+                    }
+                }
+                .padding()
+                .navigationTitle("Người Giữ Đèn")
+                .navigationBarTitleDisplayMode(.inline)
+            }
+            .presentationDetents([.medium])
+            .dynamicTypeSize(.accessibility5)
+        }
+    }
+}`, loiGiai('Đủ bốn hàng ghế, tên ghế nào cũng nằm trên một dòng.')`
+struct ContentView: View {
+    private let columns = Array(
+        repeating: GridItem(.flexible()), count: 5)
+    private let seats = ["A", "B", "C", "D"].flatMap { row in
+        (1...5).map { "\(row)\($0)" }
+    }
+    var body: some View {
+        Text("Chi tiết phim").sheet(isPresented: .constant(true)) {
+            NavigationStack {
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(seats, id: \.self) { seat in
+                            Button { print(seat) } label: {
+                                Text(seat)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.5)
+                                    .frame(maxWidth: .infinity,
+                                           minHeight: 44)
+                                    .background(
+                                        .gray.opacity(0.2),
+                                        in: .rect(cornerRadius: 10))
+                            }
+                        }
+                    }
+                    .padding()
+                }
+                .navigationTitle("Người Giữ Đèn")
+                .navigationBarTitleDisplayMode(.inline)
+            }
+            .presentationDetents([.medium])
+            .dynamicTypeSize(.accessibility5)
+        }
+    }
 }`)]
 });
