@@ -90,7 +90,7 @@ Lúc cất kho, bạn nhớ chép cả tệp «-wal», vì dữ liệu vừa th�
     { t: 'Xem SwiftData đang lưu và đọc gì', s: 'Xem SQL và tệp', g: 'm', d: [`
 Khi app chậm hoặc dữ liệu không như ý, bạn nên xem tận mắt SwiftData đang hỏi gì và ghi gì. Trong Xcode, bạn mở **Product → Scheme → Edit Scheme → Run → Arguments** rồi thêm «-com.apple.CoreData.SQLDebug 1». Từ đó mọi câu SQL cùng thời gian chạy của nó hiện ra trong khung console.
 
-Bạn mở một danh sách rồi đếm số câu «SELECT». Danh sách 50 dòng mà ra hơn 50 câu thì mỗi dòng đang tự hỏi kho, như đã nói ở chương 12.
+Bạn mở một danh sách rồi đếm số câu «SELECT». Danh sách 50 dòng mà ra hơn 50 câu thì mỗi dòng đang tự hỏi kho, như đã thấy ở chương 12.
 
 Tệp kho cũng mở được bằng bất kỳ công cụ đọc SQLite nào, chẳng hạn DB Browser for SQLite. Đường dẫn của tệp lấy từ container:`, swift({ run: 'tiem.store' })`
 let place = ModelConfiguration(url: newStore("tiem"))
@@ -103,8 +103,8 @@ Trong app, bạn in cả «store.url.path()» để có đường dẫn đầy �
 
 Còn khi muốn biết lần đọc nào lâu, lần đọc nào lặp lại, bạn chạy app trong **Instruments** với mẫu **Data Persistence**.`],
       v: ['tabs', { title: 'Bật SQLDebug rồi cuộn danh sách', tabs: [
-        { name: 'Bình thường', s: { q: 1 }, n: 'Một câu truy vấn lấy cả danh sách.' },
-        { name: 'Có vấn đề', s: { q: 50 }, n: '50 dòng thành 50 câu truy vấn, vì mỗi dòng đọc thêm «customer». Bạn đọc sẵn bằng «relationshipKeyPathsForPrefetching».' }] }] },
+        { name: 'Bình thường', s: { q: 2 }, n: 'Vài câu truy vấn là lấy đủ cả danh sách.' },
+        { name: 'Có vấn đề', s: { q: 52 }, n: 'Mỗi dòng đọc thêm một phiếu nên có thêm 50 câu. Bạn đọc sẵn bằng «relationshipKeyPathsForPrefetching» như ở chương 12.' }] }] },
     { t: 'Lỗi hay gặp và nguyên nhân', s: 'Lỗi hay gặp', g: 't', d: [`
 Khi app hỏng, bạn tìm dòng giống với những gì mình đang thấy rồi mở chương bên cạnh.`,
       table('Thấy gì|Thường là vì', [
@@ -114,6 +114,7 @@ Khi app hỏng, bạn tìm dòng giống với những gì mình đang thấy r�
         ['Danh sách trống trong preview', 'Chưa gắn container mẫu cho preview', 11, 'xem-truoc-1'],
         ['Thêm rồi mà lần sau mở lại không còn', 'Chưa «save()», hoặc tắt ngang bằng nút Stop', 4, 'context-4'],
         ['Đếm quan hệ ra 0 dù đã nối', 'Thiếu «inverse»', 12, 'quan-he-2'],
+        ['“Constraint trigger violation” khi gọi «delete(model:)»', 'Những dòng cần xoá còn nằm trong một mảng quan hệ không optional', 13, 'xoa-4'],
         ['Màn hình khựng', 'Làm việc nặng trên main thread, hoặc đọc quá nhiều', 17, 'model-actor-3'],
         ['App dừng khi đọc một model', 'Model đã bị xoá mà một biến hay một màn hình vẫn dùng', 10, 'sua-5'],
         ['Vừa sửa xong, lát sau giá trị quay về số cũ', 'Một context khác giữ bản cũ rồi lưu đè lên', 17, 'model-actor-5'],
@@ -124,7 +125,7 @@ Khi app hỏng, bạn tìm dòng giống với những gì mình đang thấy r�
   quiz: [
     { q: 'Vì sao mỗi test nên có container riêng?', a: ['Để chạy chậm lại', 'Để test này không ảnh hưởng test kia', 'Vì Xcode đòi'], c: 1, w: 'Tạo kho trong bộ nhớ rất nhanh, nên không có lý do gì để dùng chung.' },
     { q: 'Mọi test đều xanh, nhưng bản cập nhật vẫn làm app của người dùng không mở được. Bộ test đang thiếu gì?', a: ['Test giao diện', 'Test mở một tệp kho lấy từ bản cũ', 'Test tốc độ'], c: 1, w: 'Test chỉ dùng kho mới tinh thì không bao giờ chạm tới phần chuyển đổi dữ liệu.' },
-    { q: 'Bạn bật SQLDebug, cuộn danh sách 50 dòng thì thấy 51 câu truy vấn. Điều đó nghĩa là gì?', a: ['Bình thường, mỗi dòng một câu', 'Mỗi dòng đang tự đọc thêm một quan hệ, nên đọc sẵn quan hệ đó', 'Kho bị hỏng'], c: 1, w: 'Có một câu lấy danh sách, rồi mỗi dòng lại hỏi thêm một lần. Đọc sẵn bằng «relationshipKeyPathsForPrefetching» thì chỉ còn vài câu.' }]
+    { q: 'Bạn bật SQLDebug, mở danh sách 50 khách thì thấy hơn 50 câu truy vấn. Điều đó nghĩa là gì?', a: ['Bình thường, mỗi dòng một câu', 'Mỗi dòng đang tự đọc thêm một quan hệ, nên đọc sẵn quan hệ đó', 'Kho bị hỏng'], c: 1, w: 'Vài câu đầu lấy danh sách, còn lại là mỗi dòng hỏi thêm một lần. Đọc sẵn bằng «relationshipKeyPathsForPrefetching» thì chỉ còn vài câu.' }]
 },
 {
   id: 'du-an', name: 'Làm một app hoàn chỉnh', sum: 'Sắp xếp dự án, ráp mọi phần đã học thành một app chạy được, và chuyển dần từ Core Data.',
@@ -371,10 +372,10 @@ Bạn đi qua danh sách này trước mỗi lần phát hành:
 - Trong kho không có mật khẩu hay token.
 - Có nút xoá hết dữ liệu nếu app giữ thông tin cá nhân.
 
-Nút xoá hết dữ liệu chỉ cần gọi «delete(model:)» cho từng model. Bạn xoá phía “nhiều” trước, tức là phiếu thuê rồi mới tới khách và truyện:`, swift({ run: '0 cuốn, 0 phiếu' })`
+Nút xoá hết dữ liệu chỉ cần gọi «delete(model:)» cho từng model. Thứ tự ở đây quan trọng. Bạn xoá khách trước, vì phiếu còn gắn với khách thì không xoá hàng loạt được (chương 13):`, swift({ run: '0 cuốn, 0 phiếu' })`
 func wipe(_ context: ModelContext) throws {
-    try context.delete(model: Rental.self)
     try context.delete(model: Customer.self)
+    try context.delete(model: Rental.self)
     try context.delete(model: Comic.self)
     try context.save()
 }
@@ -391,7 +392,7 @@ try wipe(context)
 let comics = try context.fetchCount(FetchDescriptor<Comic>())
 let slips = try context.fetchCount(FetchDescriptor<Rental>())
 print("\(comics) cuốn, \(slips) phiếu")`, `
-! «ModelContainer» cũng có «deleteAllData()», xoá sạch cả kho bằng đúng một dòng. Nhưng gọi xong thì container đó **không dùng được nữa**, màn hình nào còn đụng tới là app dừng. Nếu chọn cách này, bạn phải tạo container mới rồi gắn lại vào app.`] }],
+! «ModelContainer» cũng có «erase()» (từ iOS 18, trước đó là «deleteAllData()»), xoá sạch cả kho bằng đúng một dòng. Nhưng gọi xong thì container đó **không ghi được nữa**, lần «save()» kế tiếp là app dừng. Nếu chọn cách này, bạn phải tạo container mới rồi gắn lại vào app.`] }],
   quiz: [
     { q: 'App SwiftUI nhỏ có nên bọc SwiftData trong một lớp riêng không?', a: ['Luôn luôn', 'Không cần, dùng «@Query» ngay trong View', 'Cấm dùng «@Query»'], c: 1, w: 'Khi nào có phần tính toán phức tạp thì bạn mới tách riêng phần đó ra.' },
     { q: 'Muốn Core Data và SwiftData dùng chung một tệp thì cần gì?', a: ['Hai tệp riêng', 'Tên trùng nhau và bật history tracking', 'iCloud'], c: 1, w: 'Thiếu history tracking thì SwiftData chỉ mở được kho ở chế độ đọc.' },
@@ -412,7 +413,8 @@ Bạn biết mình muốn làm gì mà quên cách viết thì tìm ở cột đ
         ['Gắn kho vào app', '«.modelContainer(for: Comic.self)»', 3, 'container-4'],
         ['Kho để thử', '«ModelConfiguration(isStoredInMemoryOnly: true)»', 3, 'container-2'],
         ['Thêm, xoá, lưu', '«insert(x)», «delete(x)», «save()»', 4, 'context-1'],
-        ['Gom nhiều thay đổi rồi lưu', '«context.transaction { … }»', 4, 'context-5'],
+        ['Xoá hàng loạt', '«context.delete(model: Comic.self, where: …)»', 4, 'context-3'],
+        ['Gom nhiều thay đổi rồi lưu', '«context.transaction { … }»', 4, 'context-6'],
         ['Đọc có điều kiện', '«FetchDescriptor(predicate:sortBy:)»', 5, 'fetch-1'],
         ['Tìm bỏ qua dấu', '«$0.title.localizedStandardContains(s)»', 6, 'predicate-2'],
         ['Lọc theo ngày', '«$0.due >= today && $0.due < tomorrow»', 6, 'predicate-5'],
@@ -431,7 +433,7 @@ Bạn biết mình muốn làm gì mà quên cách viết thì tìm ở cột đ
         ['Đổi tên mà giữ dữ liệu', '«@Attribute(originalName: "title")»', 20, 'doi-cau-truc-3'],
         ['Tự chuyển dữ liệu cũ', '«SchemaMigrationPlan»', 21, 'tu-chuyen-doi-2'],
         ['Đọc lịch sử', '«context.fetchHistory(…)»', 22, 'lich-su-2'],
-        ['Theo dõi ngoài View', '«ResultsObserver»', 23, 'theo-doi-2']])] },
+        ['Theo dõi ngoài View', '«ResultsObserver», trước iOS 27 thì «ModelContext.didSave»', 23, 'theo-doi-1']])] },
     { t: 'Nguồn', s: 'Nguồn', g: 't', d: [`
 Khoá học viết theo tài liệu và các buổi WWDC của Apple dưới đây. Mọi đoạn code có ghi kết quả đều đã chạy thật trên macOS 27 với Xcode 27.1. Khi tài liệu và máy thật khác nhau, bài học ghi theo máy thật và nói rõ điều đó.
 

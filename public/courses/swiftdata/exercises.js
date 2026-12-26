@@ -618,7 +618,7 @@ struct EditCustomer: View {
   ex('Form sửa có nút Huỷ', HARD, `
 Viết «Draft» mở một context riêng cho một cuốn, sửa trên đó, và có hai hàm «save()», «cancel()». Khi huỷ, cuốn trong kho phải còn nguyên.`,
     'Nhận vào container và mã của cuốn, đừng nhận object.', `
-Mọi thay đổi trong form chỉ nằm ở context riêng, nên người dùng bấm Huỷ thì bạn bỏ chúng đi mà kho không bị đụng tới. Context tự tạo vốn không tự lưu (chương 4), nên cũng không lo nó ghi xuống lúc người dùng còn đang gõ dở.`,
+Mọi thay đổi trong form chỉ nằm ở context riêng, nên người dùng bấm Huỷ thì bạn bỏ chúng đi mà kho không bị đụng tới. Đừng quên tắt autosave của context này (chương 4), nếu không nó có thể tự ghi xuống lúc người dùng còn đang gõ dở.`,
     swift({ title: 'Đề bài', run: 'Conan sửa dở' })`
 let main = try openShop(Comic.self)
 let conan = Comic(title: "Conan", price: 5)
@@ -634,6 +634,7 @@ final class Draft {
     let comic: Comic
     init(_ id: PersistentIdentifier, _ box: ModelContainer) {
         context = ModelContext(box)
+        context.autosaveEnabled = false
         comic = context.model(for: id) as! Comic
     }
     func save() throws { try context.save() }

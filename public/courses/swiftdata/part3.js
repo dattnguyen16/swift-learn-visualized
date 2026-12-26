@@ -317,7 +317,7 @@ struct ComicEditor: View {
 }`, `
 ~ Bạn chép phiếu ra một tờ nháp để sửa. Ưng thì chép lại vào sổ, không ưng thì bỏ tờ nháp đi.
 
-Khi form có rất nhiều ô, hoặc cho thêm bớt cả phiếu thuê ngay trong đó, chép từng thuộc tính sẽ rất mệt. Lúc đó bạn mở **một context riêng** cho form. Bấm Lưu thì gọi «save()» trên context đó, còn bấm Huỷ thì bỏ nó đi. Bài tập cuối chương làm theo cách này.`],
+Khi form có rất nhiều ô, hoặc cho thêm bớt cả phiếu thuê ngay trong đó, chép từng thuộc tính sẽ rất mệt. Lúc đó bạn mở **một context riêng** cho form và tắt autosave của nó. Bấm Lưu thì gọi «save()» trên context đó, còn bấm Huỷ thì bỏ nó đi. Bài tập cuối chương làm theo cách này.`],
       v: ['tabs', { title: 'Sửa tên một cuốn', tabs: [
         { name: 'Mở form', s: { l: 'Conan', d: 'Conan' }, n: 'Form chép tên hiện tại vào «@State».' },
         { name: 'Đang gõ', s: { l: 'Conan', d: 'Conan 2' }, n: 'Chỉ bản chép trong form thay đổi. Model chưa đổi nên danh sách vẫn như cũ.' },

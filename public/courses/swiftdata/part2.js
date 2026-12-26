@@ -305,10 +305,7 @@ for page in 0..<3 {
         { l: [8, 9, 10], s: { from: 2, limit: 2 }, o: 'Trang 2: ["Dragon Ball", "Thám tử Kindaichi"]', n: 'Trang hai bỏ qua 2 cuốn đầu.' },
         { l: [8, 9, 10], s: { from: 4, limit: 2 }, o: 'Trang 3: ["Tý Quậy"]', n: 'Trang ba bỏ qua 4 cuốn, nên chỉ còn một cuốn cuối.' }] }] },
     { t: 'Chỉ đọc những cột cần dùng', s: 'Đọc ít cột hơn', g: 'm', d: [`
-Một danh sách thường chỉ hiện tên và giá, trong khi model còn có ghi chú dài, ảnh bìa và nhiều thuộc tính khác. Đọc hết các cột cho từng dòng thì phí. «FetchDescriptor» có hai thuộc tính để bạn nói trước mình cần gì:
-
-- «propertiesToFetch» liệt kê những cột cần đọc ngay. Sau đó bạn đụng tới cột khác thì SwiftData tự đọc thêm, chỉ là chậm hơn một chút.
-- «relationshipKeyPathsForPrefetching» đọc sẵn những quan hệ mà bạn biết chắc sẽ dùng.
+Một danh sách thường chỉ hiện tên và giá, trong khi model còn có ghi chú dài, ảnh bìa và nhiều thuộc tính khác. Đọc hết các cột cho từng dòng thì phí. Bạn ghi những cột cần đọc ngay vào «propertiesToFetch» của «FetchDescriptor». Sau đó nếu code đụng tới cột khác thì SwiftData tự đọc thêm, chỉ là chậm hơn một chút.
 
 Nếu chỉ cần mã của các object, như để gửi cho một phần khác của app, bạn dùng «fetchIdentifiers».`, swift({ run: '["Conan", "Doraemon"]\n5' })`
 let context = try openShop(Comic.self)

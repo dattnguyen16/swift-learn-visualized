@@ -295,7 +295,7 @@ print("Lần 2:", comics[0].title)`, frames: [
         { l: [11, 12, 13], s: { file: 'Conan', open: 2 }, n: 'Mở lại đúng tệp đó.' },
         { l: [14, 15], s: { file: 'Conan', open: 2, desk: 'Conan' }, o: 'Lần 2: Conan', n: 'Dữ liệu được đọc lên từ tệp.' }] }] },
     { t: 'Tệp dữ liệu nằm ở đâu', s: 'Vị trí tệp', g: 't', d: [`
-Nếu bạn không chỉ định gì, SwiftData đặt tệp «default.store» vào thư mục «Application Support» của app. Đây là nơi dành cho dữ liệu app tự quản lý, người dùng không nhìn thấy trong ứng dụng Tệp.`, swift({ run: 'Application Support/default.store' })`
+Nếu bạn không chỉ định gì, SwiftData đặt tệp «default.store» vào thư mục «Application Support» của app. Đây là nơi dành cho dữ liệu app tự quản lý, người dùng không nhìn thấy trong ứng dụng Tệp. Thư mục này có trong bản sao lưu của iPhone, nên khi người dùng khôi phục sang máy mới thì dữ liệu của app cũng theo về.`, swift({ run: 'Application Support/default.store' })`
 let url = ModelConfiguration().url
 let folder = url.deletingLastPathComponent().lastPathComponent
 print("\(folder)/\(url.lastPathComponent)")`, `
@@ -469,19 +469,33 @@ context.rollback()
 print(try left(context))`, `
 «fillShelf» là hàm phụ, thêm sẵn năm cuốn vào kho để có dữ liệu mà thử. Khoá sẽ còn dùng nó nhiều.
 
-Khi cần xoá hàng nghìn dòng, bạn dùng «delete(model:where:)» như ở cuối đoạn code. SwiftData xoá thẳng trong kho mà không đọc từng object lên, nên rất nhanh. Đổi lại, nó **không chờ «save()»**. Dòng in cuối cùng cho thấy «rollback()» không lấy lại được cuốn nào, vì vậy hãy kiểm tra kỹ điều kiện, nhất là khi bỏ «where» đi thì mọi dòng của loại đó đều bị xoá.
+Khi cần xoá hàng nghìn dòng, bạn dùng «delete(model:where:)» như ở cuối đoạn code. SwiftData xoá thẳng trong kho mà không đọc từng object lên, nên rất nhanh. Đổi lại, nó **không chờ «save()»**. Tài liệu viết là có chờ, nhưng dòng in cuối cùng cho thấy «rollback()» không lấy lại được cuốn nào. Vì vậy hãy kiểm tra kỹ điều kiện, nhất là khi bỏ «where» đi thì mọi dòng của loại đó đều bị xoá. Với model có quan hệ, lệnh này còn thêm một điều kiện nữa, bạn sẽ gặp ở chương 13.
 
 ! Xoá xong thì đừng dùng tiếp object đó nữa. Hãy đặt biến đang giữ nó về «nil», nhất là khi màn hình chi tiết của nó còn đang mở.`] },
     { t: 'Khi nào SwiftData tự lưu', s: 'Tự lưu (autosave)', g: 'c', d: [`
-Context chính, tức là context mà các màn hình lấy bằng «@Environment(\\.modelContext)», có bật sẵn **autosave**. SwiftData tự lưu nó khi giao diện có sự kiện như app chuyển xuống nền, và một lúc sau khi dữ liệu đổi (lúc chạy thử, có lần phải chờ gần 15 giây). Còn context bạn tạo bằng «ModelContext(container)» thì **không tự lưu**, quên gọi «save()» là mất.`, swift({ run: 'chính: true, tự tạo: false' })`
+Context chính, tức là context mà các màn hình lấy bằng «@Environment(\\.modelContext)», có bật sẵn **autosave**. SwiftData tự lưu nó khi giao diện có sự kiện như app chuyển xuống nền, và một lúc sau khi dữ liệu đổi. Khi chạy thử thì “một lúc” ấy là gần 15 giây.
+
+Context bạn tự tạo bằng «ModelContext(container)» thì khó đoán hơn. Tài liệu của Apple ghi rằng autosave của nó tắt sẵn, nhưng trên macOS 27, context nào được tạo trên **main thread**, luồng lo vẽ giao diện, vẫn bật sẵn và cũng tự ghi xuống sau chừng ấy thời gian:`, swift({ run: 'chính: true, tự tạo: true' })`
 let container = try openShop(Comic.self).container
 let mine = ModelContext(container)
 print("chính: \(container.mainContext.autosaveEnabled),",
       "tự tạo: \(mine.autosaveEnabled)")`, `
-Kể cả với context chính, bạn vẫn nên **tự gọi** «save()» trong ba trường hợp:
+Còn context được tạo ở nền thì **không** tự lưu, quên gọi «save()» là mất. Bạn sẽ gặp loại này ở chương 17.
+
+Bạn không cần nhớ lúc nào bật, lúc nào tắt. Với context tự tạo, bạn cứ nói rõ ý mình ngay trong code:
+
+- Dữ liệu cần giữ lại thì gọi «save()» ngay khi làm xong.
+- Dữ liệu nháp, như những gì đang gõ dở trong một form có nút Huỷ, thì đặt «autosaveEnabled = false» để SwiftData không tự ghi xuống.
+
+! Bấm nút Stop trong Xcode là tắt ngang app nên autosave không kịp chạy. Khi thử xem dữ liệu có được giữ lại không, bạn đưa app về màn hình chính trước rồi hãy tắt.`],
+      v: ['desk', { title: 'Tắt app khi chưa lưu', ops: ['add', 'save', 'quit'], start: 'Thêm một cuốn rồi tắt app đột ngột. Sau đó thử lại, nhưng lưu trước khi tắt.' }] },
+    { t: 'Khi nào nên tự gọi save()', s: 'Tự gọi save()', g: 'm', d: [`
+Nhờ autosave, những thao tác lặt vặt như sửa ghi chú hay đổi số lượng thì bạn không phải lo việc lưu. Nhưng autosave có hai điểm yếu. Bạn không biết chính xác lúc nào nó chạy, và nó có thất bại thì cũng không ai báo cho bạn.
+
+Vì vậy, kể cả với context chính, bạn vẫn nên **tự gọi** «save()» trong ba trường hợp:
 
 - Người dùng vừa làm xong một việc quan trọng, như thanh toán hay bấm nút Lưu.
-- Bạn cần biết **có lưu được không**, vì autosave có thất bại thì cũng không ai báo cho bạn.
+- Bạn cần biết **có lưu được không** để còn báo cho người dùng.
 - Widget hoặc một context khác sắp đọc dữ liệu này.`, swift({ title: 'Lưu và báo lỗi', lib: 1 })`
 struct SaveButton: View {
     @Environment(\.modelContext) private var context
@@ -497,8 +511,9 @@ struct SaveButton: View {
         if let message { Text(message) }
     }
 }`, `
-! Bấm nút Stop trong Xcode là tắt ngang app nên autosave không kịp chạy. Khi thử xem dữ liệu có được giữ lại không, bạn đưa app về màn hình chính trước rồi hãy tắt.`],
-      v: ['desk', { title: 'Tắt app khi chưa lưu', ops: ['add', 'save', 'quit'], start: 'Thêm một cuốn rồi tắt app đột ngột. Sau đó thử lại, nhưng lưu trước khi tắt.' }] },
+«save()» hỏng thường là do máy hết dung lượng, hoặc do dữ liệu phạm một luật mà bạn đặt cho model. Khi đó các thay đổi vẫn còn nguyên trong context, nên người dùng dọn bớt máy hoặc sửa lại rồi bấm Lưu lần nữa là được.
+
+~ Việc lặt vặt thì cuối ngày chủ tiệm chép sổ một thể cũng được. Còn khách vừa trả tiền thì phải ghi sổ ngay, và nếu bút hết mực thì phải nói cho khách biết.`] },
     { t: 'Gom nhiều thay đổi vào một lần lưu', s: 'transaction', g: 'm', d: [`
 Cho thuê một cuốn là hai việc phải đi cùng nhau, vừa tạo phiếu **vừa** bớt một cuốn trên kệ. Nếu chỉ một trong hai được ghi xuống, số truyện trên kệ sẽ sai mà không ai biết sai từ lúc nào.
 
@@ -535,6 +550,7 @@ print("số phiếu: \(count)")`, `
   quiz: [
     { q: 'Muốn sửa giá một cuốn truyện thì gọi hàm gì?', a: ['«context.update(comic)»', 'Không gọi gì, chỉ gán «comic.price»', '«context.insert(comic)» lần nữa'], c: 1, w: 'Context tự theo dõi mọi model mà nó giữ, nên phép gán là đủ. Muốn xuống đĩa thì vẫn cần lưu.' },
     { q: 'Context A sửa giá mà chưa lưu. Context B đọc từ kho thì thấy gì?', a: ['Giá mới', 'Giá cũ', 'Lỗi'], c: 1, w: 'Thay đổi chỉ nằm trong bộ nhớ của A cho tới khi «save()».' },
-    { q: 'Bạn viết một hàm nhập truyện dùng «ModelContext(container)» của riêng nó. Chạy không báo lỗi gì, mà mở lại app thì không thấy cuốn nào. Vì sao?', a: ['Phải dùng «@Query» mới lưu được', 'Context tự tạo không tự lưu, mà hàm lại quên gọi «save()»', 'Mỗi container chỉ cho một context'], c: 1, w: 'Autosave chỉ bật sẵn cho context chính. Với context tự tạo, bạn luôn phải tự gọi «save()».' },
-    { q: 'Autosave đã bật, vậy lúc người dùng bấm “Thanh toán” có cần tự gọi «save()» không?', a: ['Không, SwiftData lo hết', 'Có, để chắc chắn đã ghi xuống và báo được lỗi nếu không ghi được', 'Có, vì autosave chỉ chạy một lần mỗi ngày'], c: 1, w: 'Bạn không biết chính xác autosave chạy lúc nào, và nó cũng không báo cho bạn khi thất bại.' }]
+    { q: 'Hàm nhập truyện chạy ở nền và tự tạo «ModelContext(container)» cho mình. Chạy không báo lỗi gì, mà mở lại app thì không thấy cuốn nào. Vì sao?', a: ['Phải dùng «@Query» mới lưu được', 'Context tạo ở nền không tự lưu, mà hàm lại quên gọi «save()»', 'Mỗi container chỉ cho một context'], c: 1, w: 'Autosave chỉ bật sẵn cho context tạo trên main thread. Với context tự tạo, bạn cứ tự gọi «save()» cho chắc.' },
+    { q: 'Autosave đã bật, vậy lúc người dùng bấm “Thanh toán” có cần tự gọi «save()» không?', a: ['Không, SwiftData lo hết', 'Có, để chắc chắn đã ghi xuống và báo được lỗi nếu không ghi được', 'Có, vì autosave chỉ chạy một lần mỗi ngày'], c: 1, w: 'Bạn không biết chính xác autosave chạy lúc nào, và nó cũng không báo cho bạn khi thất bại.' },
+    { q: 'Form sửa giá dùng một context riêng, tạo ngay trong màn hình. Người dùng gõ dở rồi bấm Huỷ, vậy mà giá trong kho đã đổi. Vì sao?', a: ['Nút Huỷ quên gọi «save()»', 'Context đó cũng có autosave và đã tự ghi xuống trong lúc người dùng còn gõ', 'Form nào cũng ghi thẳng vào kho'], c: 1, w: 'Context chỉ dùng làm bản nháp thì bạn đặt «autosaveEnabled = false» ngay khi tạo.' }]
 });

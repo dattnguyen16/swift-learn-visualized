@@ -135,7 +135,7 @@ Gặp lỗi này thì không còn cách nào biết chính xác đã đổi nh�
     { q: 'Người dùng ba tháng không mở app. Lần mở lại, code đọc lịch sử ném «historyTokenExpired». App nên làm gì?', a: ['Báo lỗi và yêu cầu cài lại', 'Bỏ token cũ, xử lý lại toàn bộ dữ liệu một lần, rồi cất token mới', 'Đọc lại bằng đúng token đó tới khi được'], c: 1, w: 'Đoạn lịch sử đó đã bị xoá nên không ai biết chính xác đã đổi những gì. Làm lại từ đầu một lần là chắc chắn nhất.' }]
 },
 {
-  id: 'theo-doi', name: 'Theo dõi thay đổi ngoài View', sum: 'Nhận dữ liệu mới nhất trong view model, UIKit hay bất cứ class nào, bằng hai công cụ có từ iOS 27.',
+  id: 'theo-doi', name: 'Theo dõi thay đổi ngoài View', sum: 'Nhận dữ liệu mới nhất trong view model, UIKit hay bất cứ class nào, trên iOS 27 và cả những bản cũ hơn.',
   steps: [
     { t: 'ResultsObserver', s: 'ResultsObserver', g: 'k', d: [`
 «@Query» chỉ dùng được trong View. **Từ iOS 27**, «ResultsObserver» làm đúng việc đó ở **bất cứ đâu**, từ một view model, một controller UIKit cho tới phần xử lý của một trò chơi.
@@ -158,7 +158,7 @@ Kiểu «Never» trong ví dụ nghĩa là không chia mục. Khi muốn chia, b
 
 ! Nó chỉ thấy dữ liệu **đã lưu**. Nếu bạn «insert» mà chưa «save()», «results» vẫn như cũ.
 
-Trên iOS cũ hơn, bạn phải tự «fetch» lại sau mỗi lần lưu.`],
+Trên iOS cũ hơn, bạn phải tự «fetch» lại sau mỗi lần lưu. Bước cuối chương chỉ cách làm việc đó.`],
       v: ['sorter', { title: 'Dùng cái nào?', ask: 'Trường hợp này nên dùng @Query hay ResultsObserver?', yes: '@Query', no: 'ResultsObserver', items: [
         { txt: 'Danh sách truyện trong một SwiftUI View', yes: true, why: '«@Query» sinh ra cho việc này, và chỉ cần một dòng.' },
         { txt: 'Class tính số liệu cho màn hình thống kê', yes: false, why: 'Class này không phải View nên không dùng được «@Query».' },
@@ -183,6 +183,51 @@ final class Stats {
         }
     }
 }`] },
+    { t: 'Danh sách UIKit tự cập nhật', s: 'Danh sách UIKit', g: 'm', d: [`
+Màn hình viết bằng UIKit không dùng được «@Query». Trước đây, mỗi lần dữ liệu đổi bạn phải nhớ gọi «reloadData()», quên một lần là danh sách hiện sai.
+
+Từ iOS 26, UIKit cũng biết theo dõi object «Observable» giống như SwiftUI. Những gì bạn đọc trong «updateProperties()» mà thay đổi thì UIKit tự gọi lại hàm này. «ResultsObserver» là «Observable», nên chỉ cần đọc nó ở đó:`, swift({ title: 'Danh sách truyện bằng UIKit', lib: 1 })`
+import UIKit
+
+final class ComicList: UITableViewController {
+    private let observer: ResultsObserver<Comic, Never>
+
+    init(context: ModelContext) throws {
+        observer = try ResultsObserver(
+            sortBy: [SortDescriptor(\.title)],
+            modelContext: context)
+        super.init(style: .plain)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.register(UITableViewCell.self,
+                           forCellReuseIdentifier: "comic")
+    }
+    override func updateProperties() {
+        super.updateProperties()
+        title = "\(observer.results.count) cuốn"
+        tableView.reloadData()
+    }
+
+    override func tableView(_ tableView: UITableView,
+        numberOfRowsInSection section: Int) -> Int {
+        observer.results.count
+    }
+    override func tableView(_ tableView: UITableView,
+        cellForRowAt path: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(
+            withIdentifier: "comic", for: path)
+        var content = cell.defaultContentConfiguration()
+        content.text = observer.results[path.row].title
+        cell.contentConfiguration = content
+        return cell
+    }
+}`, `
+Lần nào có người lưu vào kho, «results» đổi, UIKit gọi lại «updateProperties()», rồi tiêu đề và bảng được vẽ theo dữ liệu mới. Bạn không phải gọi «reloadData()» ở bất cứ nơi nào khác.
+
+Cách này vẽ lại cả bảng. Nếu muốn từng dòng trượt vào, trượt ra, bạn dùng «UITableViewDiffableDataSource» và lấy «persistentModelID» làm mã của mỗi dòng.`, apple('documentation/uikit/updating-views-automatically-with-observation-tracking-in-uikit', 'Updating views automatically with observation tracking in UIKit')] },
     { t: 'HistoryObserver báo khi có lịch sử mới', s: 'HistoryObserver', g: 'm', d: [`
 «HistoryObserver» không giữ dữ liệu, nó chỉ báo là **vừa có thêm lịch sử**. Mỗi khi có lần lưu mới, thuộc tính «eventCounter» của nó tăng lên. Bạn theo dõi con số đó, rồi đọc lịch sử như ở chương 22 để biết đã đổi những gì.
 
@@ -202,16 +247,54 @@ try await Task.sleep(for: .milliseconds(500))
 print("có tin mới:", observer.eventCounter > before)`, `
 Khi cần **danh sách mới nhất**, bạn dùng «ResultsObserver». Khi cần biết **cụ thể đã đổi gì** để gửi đi hay ghi lại, bạn dùng «HistoryObserver» cùng với lịch sử.
 
-Bạn lọc được theo người ghi bằng «authors», để app không phản ứng với chính những gì nó vừa ghi. Tuy vậy, khi chạy thử trên macOS 27, lần báo đầu tiên có thể do người khác ghi, nên lúc đọc lịch sử bạn vẫn phải lọc theo «author».`, apple('documentation/swiftdata/resultsobserver', 'ResultsObserver', 'documentation/swiftdata/historyobserver', 'HistoryObserver', 'videos/play/wwdc2026/274/', 'WWDC26: What’s new in SwiftData')],
+Bạn lọc được theo người ghi bằng «authors», để app không phản ứng với chính những gì nó vừa ghi. Tuy vậy, khi chạy thử trên macOS 27, lần báo đầu tiên có thể do người khác ghi, nên lúc đọc lịch sử bạn vẫn phải lọc theo «author».`],
       v: ['tabs', { title: 'Widget vừa ghi vào kho', tabs: [
         { name: 'Chưa có gì mới', s: { n: 0 }, n: '«eventCounter» đứng yên, và app không phải hỏi kho liên tục.' },
         { name: 'Widget lưu', s: { n: 1 }, n: 'Lịch sử có thêm một lần lưu nên «eventCounter» tăng lên 1.' },
-        { name: 'App đọc lịch sử', s: { n: 1, r: 1 }, n: 'App gọi «fetchHistory» từ token cũ, rồi chỉ xử lý phần mới.' }] }] }],
+        { name: 'App đọc lịch sử', s: { n: 1, r: 1 }, n: 'App gọi «fetchHistory» từ token cũ, rồi chỉ xử lý phần mới.' }] }] },
+    { t: 'Theo dõi trên iOS 18 và 26', s: 'Trước iOS 27', g: 'm', d: [`
+Hai công cụ trên cần iOS 27. Khi app còn hỗ trợ bản cũ hơn, bạn nghe thông báo «ModelContext.didSave». Cứ mỗi lần một context lưu xong, thông báo này được gửi đi, và bạn «fetch» lại là có dữ liệu mới.`, swift({ title: 'View model cho iOS 18 trở lên', run: 'còn 0 cuốn\ncòn 2 cuốn' })`
+@MainActor @Observable
+final class Stats {
+    private(set) var stock = 0
+    private let context: ModelContext
+    init(context: ModelContext) { self.context = context }
+
+    // gọi trong .task của màn hình
+    func follow() async throws {
+        let saves = NotificationCenter.default
+            .notifications(named: ModelContext.didSave)
+        try reload()
+        for await _ in saves { try reload() }
+    }
+    private func reload() throws {
+        let all = try context.fetch(FetchDescriptor<Comic>())
+        stock = all.reduce(0) { $0 + $1.stock }
+    }
+}
+
+let context = try openShop(Comic.self).container.mainContext
+let stats = Stats(context: context)
+let task = Task { try await stats.follow() }
+try await Task.sleep(for: .milliseconds(200))
+print("còn", stats.stock, "cuốn")
+
+context.insert(Comic(title: "Conan", price: 5, stock: 2))
+try context.save()
+try await Task.sleep(for: .milliseconds(200))
+print("còn", stats.stock, "cuốn")
+task.cancel()`, `
+Đi kèm thông báo còn có mã của những object vừa được thêm, sửa và xoá, nằm trong «userInfo» với các khoá ở «ModelContext.NotificationKey». Nhờ đó khi dữ liệu lớn, bạn chỉ đọc lại đúng những object vừa đổi.
+
+! «didSave» chỉ báo những lần lưu **trong chính app này**. Widget ghi vào kho thì app không nhận được gì.
+
+Trên iOS 17, nhiều người gặp trường hợp thông báo này không được gửi. Nếu còn hỗ trợ iOS 17, bạn gọi hàm đọc lại ngay sau mỗi lần «save()» cho chắc.`, apple('documentation/swiftdata/resultsobserver', 'ResultsObserver', 'documentation/swiftdata/historyobserver', 'HistoryObserver', 'documentation/swiftdata/modelcontext/didsave', 'didSave', 'videos/play/wwdc2026/274/', 'WWDC26: What’s new in SwiftData')] }],
   quiz: [
     { q: 'Trên iOS 27, một class không phải View cần danh sách luôn mới. Dùng gì?', a: ['«@Query»', '«ResultsObserver»', '«Timer» gọi «fetch»'], c: 1, w: 'Nó làm cùng việc với «@Query» nhưng dùng được ở bất cứ đâu.' },
     { q: 'Bạn gọi «withContinuousObservation» trong «init» mà không cất kết quả trả về. Số liệu chỉ đúng lúc đầu rồi đứng yên. Vì sao?', a: ['Phải gọi trong «body»', 'Token bị bỏ đi nên việc theo dõi dừng ngay', 'Thiếu «save()»'], c: 1, w: 'Bạn phải giữ token trong một thuộc tính chừng nào còn muốn theo dõi.' },
     { q: '«HistoryObserver» cho bạn biết gì?', a: ['Mục nào vừa đổi', 'Chỉ là có thay đổi mới, bạn tự đọc lịch sử', 'Toàn bộ dữ liệu'], c: 1, w: 'Nó chỉ báo có tin, còn nội dung thì nằm trong lịch sử.' },
-    { q: '«observer.results» không đổi dù vừa «context.insert(...)». Vì sao?', a: ['Nó chỉ thấy dữ liệu đã lưu, cần «save()»', 'Phải tạo observer mới', 'Vì thiếu «@Query»'], c: 0, w: 'Khác với «@Query» trên cùng context, ở đây bạn phải lưu xong thì kết quả mới có thêm cuốn mới.' }]
+    { q: '«observer.results» không đổi dù vừa «context.insert(...)». Vì sao?', a: ['Nó chỉ thấy dữ liệu đã lưu, cần «save()»', 'Phải tạo observer mới', 'Vì thiếu «@Query»'], c: 0, w: 'Khác với «@Query» trên cùng context, ở đây bạn phải lưu xong thì kết quả mới có thêm cuốn mới.' },
+    { q: 'App còn hỗ trợ iOS 18. View model cần tính lại tổng mỗi khi có dữ liệu mới được lưu. Làm thế nào?', a: ['Dùng «ResultsObserver»', 'Nghe «ModelContext.didSave» rồi «fetch» lại', 'Gọi «fetch» mỗi giây một lần'], c: 1, w: '«ResultsObserver» cần iOS 27. Hỏi kho mỗi giây thì vừa tốn pin, vừa vẫn hiện chậm.' }]
 },
 {
   id: 'widget', name: 'Dùng chung dữ liệu với widget', sum: 'Để app và widget cùng đọc, cùng ghi một kho mà không giẫm chân lên nhau.',
@@ -290,8 +373,9 @@ struct ReturnComic: AppIntent {
             for: Customer.self, Rental.self))
         context.author = "widget"
         let title = name
-        try context.delete(model: Rental.self,
-            where: #Predicate { $0.title == title })
+        let found = try context.fetch(FetchDescriptor<Rental>(
+            predicate: #Predicate { $0.title == title }))
+        for rental in found { context.delete(rental) }
         try context.save()
         return .result()
     }
@@ -306,7 +390,9 @@ struct RentalRow: View {
         }
     }
 }`, `
-Context ở đây do bạn tự tạo nên phải tự gọi «save()». Chạy xong «perform()», hệ thống tự vẽ lại widget.
+Bạn phải gọi «save()» ngay trong «perform()», đừng trông chờ vào autosave. Hàm này chạy xong thì hệ thống tự vẽ lại widget, rồi có thể cho nó ngủ luôn.
+
+Phiếu đang gắn với khách nên ta đọc lên rồi xoá từng phiếu, vì «delete(model:)» sẽ báo lỗi như đã thấy ở chương 13. Ví dụ này tìm phiếu theo tên truyện cho ngắn. Trong app thật, hai khách có thể cùng thuê một cuốn, nên bạn cho mỗi phiếu một mã riêng rồi tìm theo mã đó.
 
 Còn phía app thì tuỳ cách đọc:
 
@@ -424,11 +510,82 @@ print(try context.fetch(FetchDescriptor<Comic>())
 Trước khi xoá, bạn chuyển những gì còn thiếu sang bản được giữ, như ghi chú ở trên, hay các phiếu thuê đang trỏ tới nó.
 
 ~ Hai nhân viên cùng dán nhãn cho một thùng truyện. Phải thống nhất trước là giữ nhãn cũ hơn, chứ mỗi người tự ý bóc một cái thì thùng không còn nhãn nào.`] },
+    { t: 'Đưa đủ cấu trúc model lên iCloud', s: 'Đưa cấu trúc lên', g: 'm', d: [`
+iCloud không đọc được code của bạn. Lúc bạn thử app, nó chỉ tạo một cột khi có dữ liệu thật của cột đó được gửi lên. Nếu suốt thời gian thử không cuốn nào được ghi chú, iCloud sẽ không có cột «note», và bạn phát hành app với một cấu trúc bị thiếu.
+
+Thay vì phải nhớ điền đủ mọi ô, bạn gửi trọn cấu trúc lên bằng một hàm của **Core Data**, framework cũ hơn nằm ngay bên dưới SwiftData. Hàm này lấy từ hướng dẫn của Apple:`, swift({ title: 'Chỉ chạy trong bản Debug', lib: 1 })`
+import CoreData
+
+#if DEBUG
+func uploadSchema(_ config: ModelConfiguration) throws {
+    try autoreleasepool {
+        let store = NSPersistentStoreDescription(
+            url: config.url)
+        store.cloudKitContainerOptions =
+            NSPersistentCloudKitContainerOptions(
+                containerIdentifier: "iCloud.com.example.shop")
+        store.shouldAddStoreAsynchronously = false
+
+        guard let model = NSManagedObjectModel
+            .makeManagedObjectModel(for: [Comic.self])
+        else { return }
+        let container = NSPersistentCloudKitContainer(
+            name: "Shop", managedObjectModel: model)
+        container.persistentStoreDescriptions = [store]
+        container.loadPersistentStores { _, error in
+            if let error { print("Không mở được:", error) }
+        }
+        try container.initializeCloudKitSchema()
+
+        // đóng lại, nhường tệp cho SwiftData
+        let coordinator = container.persistentStoreCoordinator
+        for store in coordinator.persistentStores {
+            try coordinator.remove(store)
+        }
+    }
+}
+#endif`, `
+Bạn thay mã container bằng mã của mình, liệt kê đủ các model, rồi gọi hàm này **trước** khi tạo «ModelContainer». Hai bên không được cùng mở kho một lúc, nên cuối hàm phải đóng kho lại.
+
+Mỗi khi đổi model, bạn chỉ cần chạy một lần từ Xcode, rồi vào **CloudKit Console** xem các cột đã đủ chưa. Xong thì bỏ lời gọi đi, vì mỗi lần chạy nó lại gửi một loạt dữ liệu mẫu lên iCloud rồi xoá đi.`, apple('documentation/swiftdata/syncing-model-data-across-a-persons-devices', 'Syncing model data across a person’s devices')] },
+    { t: 'Biết app đang đồng bộ hay gặp lỗi', s: 'Theo dõi đồng bộ', g: 'm', d: [`
+Việc đồng bộ chạy âm thầm ở nền. Khi người dùng kêu “máy kia không thấy cuốn mới thêm”, bạn cần biết nó có chạy không, và nếu hỏng thì hỏng vì sao.
+
+SwiftData không có sẵn phần này. Nhưng bên dưới, nó giao việc đồng bộ cho «NSPersistentCloudKitContainer» của Core Data, và class này gửi một thông báo mỗi khi bắt đầu hay kết thúc một lượt gửi lên hoặc tải về. Bạn nghe thông báo đó rồi hiện một dòng trạng thái:`, swift({ title: 'Dòng trạng thái đồng bộ', lib: 1 })`
+import CoreData
+
+@MainActor @Observable
+final class SyncStatus {
+    private(set) var text = "Chưa đồng bộ lần nào"
+
+    // gọi trong .task của màn hình
+    func follow() async {
+        typealias Cloud = NSPersistentCloudKitContainer
+        let events = NotificationCenter.default
+            .notifications(named: Cloud.eventChangedNotification)
+        for await note in events {
+            let key = Cloud.eventNotificationUserInfoKey
+            guard let event = note.userInfo?[key]
+                as? Cloud.Event else { continue }
+            if let error = event.error {
+                text = "Lỗi: \(error.localizedDescription)"
+            } else if event.endDate == nil {
+                text = "Đang đồng bộ…"
+            } else {
+                text = "Đã đồng bộ"
+            }
+        }
+    }
+}`, `
+Không có lỗi nào mà máy kia vẫn chưa thấy dữ liệu mới thì thường chỉ là hệ thống đang chờ lúc thuận tiện, như khi máy còn nhiều pin và có mạng tốt.
+
+! Apple không cho lệnh nào để bắt đồng bộ ngay. Vì vậy đừng làm nút “Đồng bộ”, bấm vào cũng không có gì để gọi.`, apple('documentation/technotes/tn3164-debugging-the-synchronization-of-nspersistentcloudkitcontainer', 'TN3164: Debugging the synchronization')] },
     { t: 'Kiểm tra trước khi phát hành', s: 'Trước khi phát hành', g: 'v', d: [`
 iCloud có hai môi trường: **Development** dùng khi chạy từ Xcode, còn **Production** dành cho TestFlight và App Store.
 
 - Trước khi phát hành, bạn vào **CloudKit Console** bấm **Deploy Schema Changes** để chép cấu trúc sang Production. Quên bước này thì bản trên App Store không đồng bộ.
 - Đã lên Production thì cấu trúc **chỉ được thêm**, không xoá, không đổi tên, không đổi kiểu. Vì vậy hãy nghĩ kỹ tên thuộc tính trước lần phát hành đầu tiên.
+- Thuộc tính riêng tư, như số điện thoại của khách, thì đánh dấu «@Attribute(.allowsCloudEncryption)» ngay từ đầu để iCloud mã hoá nó. Lên Production rồi thì không bật thêm hay tắt đi được nữa.
 - Hãy thử thật bằng hai máy dùng cùng tài khoản. Muốn giục đồng bộ, bạn đưa app xuống nền rồi mở lại.
 - Thử cả lúc mất mạng: sửa cùng một cuốn trên hai máy rồi bật mạng lại, xem kết quả có chấp nhận được không.`, apple('documentation/swiftdata/syncing-model-data-across-a-persons-devices', 'Syncing model data across a person’s devices', 'documentation/coredata/creating-a-core-data-model-for-cloudkit', 'Creating a Core Data model for CloudKit')] }],
   quiz: [

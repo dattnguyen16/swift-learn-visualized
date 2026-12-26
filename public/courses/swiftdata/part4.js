@@ -198,11 +198,39 @@ let ofBinh = FetchDescriptor<Rental>(
     predicate: #Predicate { $0.customer?.name == "Bình" },
     sortBy: [SortDescriptor(\.title)])
 print(try context.fetch(ofBinh).map(\.title))`, `
-Điều kiện chạy trong kho, nên SwiftData không phải đọc phiếu nào lên để trả lời ba câu hỏi này.
+Điều kiện chạy trong kho, nên SwiftData không phải đọc phiếu nào lên để trả lời ba câu hỏi này.`] },
+    { t: 'Đọc sẵn quan hệ để danh sách không giật', s: 'Đọc sẵn (prefetch)', g: 'c', d: [`
+Khi bạn đọc một khách lên, SwiftData cũng hỏi luôn khách đó có **những phiếu nào**, nhưng **chưa** lấy nội dung của phiếu. Vì vậy «an.rentals.count» không tốn thêm gì. Tới lúc bạn đọc «an.rentals[0].title», nó mới quay lại kho để lấy tờ phiếu đó. Nhờ vậy, màn hình nào chỉ cần tên khách thì không phải tải cả đống phiếu theo.
 
-Còn ở chiều đọc thông thường, khi bạn đọc «an» lên, SwiftData mới chỉ biết An có những phiếu nào chứ **chưa** đọc nội dung của chúng. Vì vậy «an.rentals.count» gần như không tốn gì, còn «an.rentals[0].title» thì phải hỏi kho thêm.
+Chuyện này thành vấn đề khi **mỗi dòng** của danh sách đều cần tới phần chưa đọc. Khi chạy thử với 50 khách, mỗi dòng hiện thêm tên một cuốn đang thuê, kho bị hỏi thêm đúng 50 lần. Danh sách dài hơn nữa thì cuộn sẽ thấy giật.
 
-! Danh sách 50 khách mà dòng nào cũng hiện tên một cuốn đang thuê thì kho bị hỏi thêm khoảng 50 lần. Khi đó bạn đặt «request.relationshipKeyPathsForPrefetching = [\\.rentals]» để đọc sẵn mọi phiếu trong một lượt. Chương 27 chỉ cách phát hiện chuyện này.`, apple('documentation/swiftdata/relationship(_:deleterule:minimummodelcount:maximummodelcount:originalname:inverse:hashmodifier:)', '@Relationship', 'videos/play/wwdc2023/10195/', 'WWDC23: Model your schema with SwiftData')] }],
+~ Cần 50 tờ phiếu mà chạy vào kho 50 chuyến, mỗi chuyến lấy một tờ. Biết trước cần những tờ nào thì chỉ đi một chuyến là đủ.
+
+Để đọc sẵn mọi phiếu trong một lượt, bạn ghi quan hệ đó vào «relationshipKeyPathsForPrefetching» của yêu cầu:`, swift({ title: 'Danh sách khách kèm một cuốn đang thuê', lib: 1 })`
+struct CustomerList: View {
+    static var request: FetchDescriptor<Customer> {
+        var request = FetchDescriptor<Customer>(
+            sortBy: [SortDescriptor(\.name)])
+        request.relationshipKeyPathsForPrefetching =
+            [\.rentals]
+        return request
+    }
+    @Query(CustomerList.request)
+    private var customers: [Customer]
+
+    var body: some View {
+        List(customers) { customer in
+            LabeledContent(
+                customer.name,
+                value: customer.rentals.first?.title ?? "")
+        }
+    }
+}`, `
+Bạn chỉ đọc sẵn khi chắc chắn sẽ dùng tới, vì đọc sẵn mà không dùng thì lại tốn thêm bộ nhớ. Chương 27 chỉ cách đếm số lần kho bị hỏi trong app của mình.`, apple('documentation/swiftdata/relationship(_:deleterule:minimummodelcount:maximummodelcount:originalname:inverse:hashmodifier:)', '@Relationship', 'videos/play/wwdc2023/10195/', 'WWDC23: Model your schema with SwiftData')],
+      v: ['tabs', { title: 'Mở danh sách 50 khách', tabs: [
+        { name: 'Chỉ hiện số phiếu', s: { q: 2 }, o: 'SELECT … FROM ZCUSTOMER\nSELECT Z_PK, ZCUSTOMER FROM ZRENTAL …', n: 'Một câu lấy các khách, một câu hỏi phiếu nào của ai. Vậy là đủ để đếm.' },
+        { name: 'Hiện tên một cuốn', s: { q: 52 }, o: 'SELECT … FROM ZRENTAL WHERE Z_PK IN (?)\n… thêm 49 câu y như vậy', n: 'Mỗi dòng quay lại kho một lần để lấy phiếu của mình, nên có thêm 50 câu.' },
+        { name: 'Đọc sẵn phiếu', s: { q: 3 }, o: 'SELECT … FROM ZRENTAL WHERE …', n: 'Chỉ thêm một câu, lấy hết phiếu của cả 50 khách trong một lượt.' }] }] }],
   quiz: [
     { q: '«inverse» để làm gì?', a: ['Đảo thứ tự mảng', 'Cho biết hai thuộc tính là hai phía của cùng một quan hệ', 'Xoá cả hai bên'], c: 1, w: 'Nhờ đó khi bạn sửa một bên thì bên kia tự khớp theo.' },
     { q: 'Bạn cần lưu ngày thuê cho mỗi lần khách thuê truyện. Làm thế nào?', a: ['Mảng ngày trong «Comic»', 'Một model ở giữa khách và truyện', 'Hai mảng chạy song song'], c: 1, w: 'Thông tin về từng lần thuê thì nên nằm trong một model riêng, mỗi lần thuê là một dòng.' },
@@ -289,12 +317,50 @@ do {
     try remove(an, from: context)
 } catch let error as StillRenting {
     print("Còn \(error.count) phiếu chưa trả")
-}`, apple('documentation/swiftdata/schema/relationship/deleterule-swift.enum', 'DeleteRule')] }],
+}`] },
+    { t: 'Xoá hàng loạt khi có quan hệ', s: 'Xoá hàng loạt', g: 'v', d: [`
+Cuối năm, tiệm muốn xoá sạch phiếu cũ. Đọc hàng nghìn phiếu lên rồi xoá từng cái thì chậm, nên bạn dùng «delete(model:)» đã học ở chương 4. Lần này lệnh đó báo lỗi “Constraint trigger violation”, và không phiếu nào bị xoá.
+
+Lý do nằm ở cách nó làm việc. Khi bạn xoá từng object, SwiftData gỡ phiếu ra khỏi mảng «rentals» của khách trước rồi mới xoá. Còn «delete(model:)» xoá thẳng các dòng trong kho, không có ai gỡ giúp. Vì «rentals» được khai báo là mảng **không optional**, kho coi đó là phần bắt buộc phải có của khách và từ chối cả lệnh.
+
+Tuỳ việc cần làm mà bạn chọn một trong ba cách:
+
+- Xoá cả khách lẫn phiếu thì xoá **khách trước**. Phiếu của họ mất theo nhờ «.cascade», rồi bạn xoá hàng loạt những phiếu còn sót.
+- Chỉ xoá phiếu thì đọc các phiếu đó lên, xoá từng phiếu rồi lưu một lần.
+- Khai báo mảng là optional, «var rentals: [Rental]? = []», thì xoá hàng loạt được ngay. Model có đồng bộ iCloud vốn đã phải viết như vậy (chương 25).
+
+~ Muốn huỷ cả xấp phiếu thì trước hết phải gạch chúng khỏi trang của từng khách. Bỏ qua việc đó, trang của khách sẽ ghi những phiếu không còn tồn tại.`, apple('documentation/swiftdata/schema/relationship/deleterule-swift.enum', 'DeleteRule', 'documentation/swiftdata/modelcontext/delete(model:where:includesubclasses:)', 'delete(model:where:includeSubclasses:)')],
+      v: ['trace', { title: 'Phiếu trước hay khách trước', code: swift({ run: 'bị từ chối, còn 2 phiếu\nxoá khách, còn 1 phiếu\nxoá phiếu, còn 0 phiếu' })`
+let context = try openShop(Customer.self, Rental.self)
+let an = Customer(name: "An")
+context.insert(an)
+an.rentals = [Rental(title: "Conan", days: 2)]
+context.insert(Rental(title: "Shin", days: 1))
+try context.save()
+func left(_ context: ModelContext) throws -> String {
+    let all = FetchDescriptor<Rental>()
+    return "còn \(try context.fetchCount(all)) phiếu"
+}
+
+do {
+    try context.delete(model: Rental.self)
+} catch {
+    print("bị từ chối,", try left(context))
+}
+try context.delete(model: Customer.self)
+print("xoá khách,", try left(context))
+try context.delete(model: Rental.self)
+print("xoá phiếu,", try left(context))`, frames: [
+        { l: [2, 3, 4, 5, 6], s: { c: 1, r: ['Conan', 'Shin'], t: 1 }, n: 'An đang giữ phiếu “Conan”. Phiếu “Shin” thì không gắn với ai, vì khách của nó đã bị xoá từ trước.' },
+        { l: [12, 13, 14, 15, 16], s: { c: 1, r: ['Conan', 'Shin'], t: 1, no: 1 }, o: 'bị từ chối, còn 2 phiếu', n: 'Phiếu “Conan” còn nằm trong «rentals» của An, nên kho từ chối cả lệnh. Phiếu “Shin” cũng không bị xoá.' },
+        { l: [17, 18], s: { c: 0, r: ['Shin'] }, o: 'xoá khách, còn 1 phiếu', n: 'Xoá khách thì không vướng gì. «.cascade» kéo theo phiếu “Conan”.' },
+        { l: [19, 20], s: { c: 0, r: [] }, o: 'xoá phiếu, còn 0 phiếu', n: 'Phiếu còn lại không gắn với ai, nên giờ xoá hàng loạt được.' }] }] }],
   quiz: [
     { q: 'Nếu không ghi «deleteRule» mà xoá khách thì phiếu sẽ ra sao?', a: ['Bị xoá theo', 'Còn, «customer» thành «nil»', 'Không xoá được khách'], c: 1, w: 'Mặc định là «.nullify».' },
     { q: 'App bán hàng xoá một khách thì doanh thu tháng trước bỗng giảm. Vì sao?', a: ['Quan hệ khách với hoá đơn đặt «.cascade», nên hoá đơn bị xoá theo', 'Doanh thu tính sai múi giờ', 'Thiếu «#Index»'], c: 0, w: 'Hoá đơn có ý nghĩa riêng nên phải dùng «.nullify», và chép sẵn tên khách vào hoá đơn nếu cần.' },
     { q: 'Bạn muốn cấm xoá khách còn nợ truyện. Cách nào chắc chắn nhất?', a: ['«.deny»', 'Tự kiểm tra trước khi «delete»', '«.noAction»'], c: 1, w: 'Cách này vừa chắc, vừa cho bạn biết lý do để nói với người dùng.' },
-    { q: 'Bạn đặt nhầm «.cascade» ở phía phiếu thuê: «@Relationship(deleteRule: .cascade) var customer: Customer?». Khi xoá một phiếu thì sao?', a: ['Chỉ mất phiếu đó', 'Mất luôn khách, và có thể kéo theo mọi phiếu khác của khách', 'Lỗi biên dịch'], c: 1, w: 'Luật này nghĩa là xoá bên này thì xoá luôn bên kia, nên đặt ngược chiều là mất dữ liệu.' }]
+    { q: 'Bạn đặt nhầm «.cascade» ở phía phiếu thuê: «@Relationship(deleteRule: .cascade) var customer: Customer?». Khi xoá một phiếu thì sao?', a: ['Chỉ mất phiếu đó', 'Mất luôn khách, và có thể kéo theo mọi phiếu khác của khách', 'Lỗi biên dịch'], c: 1, w: 'Luật này nghĩa là xoá bên này thì xoá luôn bên kia, nên đặt ngược chiều là mất dữ liệu.' },
+    { q: 'Nút “Xoá hết phiếu” gọi «delete(model: Rental.self)». Lúc thử với vài phiếu không gắn với khách thì chạy tốt, còn máy người dùng thì báo “Constraint trigger violation”. Vì sao?', a: ['Kho của người dùng bị hỏng', 'Phiếu của họ còn nằm trong mảng «rentals» không optional của khách', 'Thiếu «save()» trước khi xoá'], c: 1, w: 'Bạn xoá khách trước, hoặc đọc phiếu lên rồi xoá từng cái. Dữ liệu dùng để thử cũng nên có quan hệ giống dữ liệu thật.' }]
 },
 {
   id: 'kieu-luu', name: 'Lưu enum, struct và ảnh', sum: 'Chọn kiểu cho từng thuộc tính, để lưu được, lọc được mà tệp dữ liệu không phình to.',
