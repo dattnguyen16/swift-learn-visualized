@@ -1,8 +1,8 @@
 part('Viết code an toàn',
 {
-  id: 'chaining', name: 'Optional chaining, ép kiểu', sum: 'Gọi tiếp nếu có giá trị, và hỏi xem một object thật sự thuộc kiểu nào.',
+  id: 'chaining', name: 'Optional chaining và ép kiểu', sum: 'Gọi tiếp nếu có giá trị, và hỏi xem một object thật sự thuộc kiểu nào.',
   steps: [
-    { t: '?. gọi tiếp nếu có', s: '?.', g: 'm', d: [`
+    { t: 'Gọi qua nhiều lớp optional bằng ?.', s: '?.', g: 'm', d: [`
 Để lấy số điện thoại của khách trong một đơn, bạn phải qua ba lần “có thể không có”: có đơn không, đơn có khách không, khách có để lại số không. Viết ba tầng «if let» lồng nhau chỉ để đọc một giá trị thì quá dài.
 
 Với «a?.b», nếu «a» có giá trị thì bạn nhận được «b», còn nếu «a» là «nil» thì **cả biểu thức** cũng là «nil». Bạn nối bao nhiêu tầng cũng được, Swift sẽ dừng ở «nil» đầu tiên gặp phải.`, swift({ run: '4\nnil' })`
@@ -23,7 +23,7 @@ print(order?.customer?.phone?.count as Any)`, `
         { name: 'không có số', s: { o: 1, c: 1, p: 0 }, n: 'Đi tới tận cuối mới gặp «nil».' },
         { name: 'không có khách', s: { o: 1, c: 0, p: 0 }, n: 'Swift dừng ở «customer» và không hỏi tới «phone» nữa.' },
         { name: 'không có đơn', s: { o: 0, c: 0, p: 0 }, n: 'Dừng ngay từ đầu mà không crash.' }] }] },
-    { t: 'is, as? và as!', s: 'Ép kiểu', g: 'm', d: [`
+    { t: 'Kiểm tra và ép kiểu với is, as?, as!', s: 'Ép kiểu', g: 'm', d: [`
 Một biến kiểu lớp cha có thể đang giữ object của lớp con. Trước khi dùng những phần chỉ lớp con mới có, bạn phải hỏi xem nó có đúng là lớp con đó không:
 
 - «x is MilkTea» trả lời đúng hoặc sai.
@@ -52,7 +52,7 @@ for drink in menu {
         { l: [9], s: { i: 0, got: 'nil' }, o: 'Trà thường', n: 'Chạy «else».' },
         { l: [5, 6], s: { i: 1, got: 'MilkTea' }, n: 'Object sau đúng là «MilkTea».' },
         { l: [7], s: { i: 1, got: 'MilkTea' }, o: 'Thêm trân châu', n: 'Biến «tea» có kiểu «MilkTea» nên đọc được cả «topping».' }] }] },
-    { t: 'Any: chứa gì cũng được', s: 'Any', g: 't', d: [`
+    { t: 'Any chứa được mọi kiểu', s: 'Any', g: 't', d: [`
 «Any» chứa được mọi loại giá trị, còn «AnyObject» chứa object của mọi class. Nhưng một khi đã cất vào «Any» thì Swift không còn biết bên trong là gì để giúp bạn, và mỗi lần dùng bạn phải tự ép về kiểu cũ.
 
 Bạn sẽ gặp nó ở vài thư viện cũ của Apple, chẳng hạn dữ liệu đi kèm một thông báo có kiểu «[AnyHashable: Any]».`, swift({ run: 'Số 3\nChữ Đào\nKhông rõ' })`
@@ -78,7 +78,7 @@ for thing in things {
 {
   id: 'loi', name: 'Xử lý lỗi', sum: 'Ném lỗi, bắt lỗi, và ba cách gọi một hàm có thể thất bại.',
   steps: [
-    { t: 'throw, try và catch', s: 'throws', g: 'k', d: [`
+    { t: 'Ném và bắt lỗi với throw, try, catch', s: 'throws', g: 'k', d: [`
 Khi một hàm không làm được việc của nó thì nên trả về gì? Nếu trả về «-1» hay «false», người gọi rất dễ quên kiểm tra, mà có kiểm tra cũng không biết vì sao thất bại. Swift tách hẳn thành hai đường: làm xong thì «return», không làm được thì «throw».
 
 Lỗi là giá trị của một kiểu có ghi «: Error», thường là enum. Hàm nào có thể thất bại thì phải ghi «throws», và nơi gọi **bắt buộc** viết «try». Vì vậy chỉ cần lướt mắt qua đoạn code, bạn đã biết dòng nào có thể gây lỗi.
@@ -106,7 +106,7 @@ do {
         { l: [11, 12], s: { at: 'lần 2' }, n: 'Hết hàng, gọi lần nữa.' },
         { l: [6], s: { at: 'lần 2', r: 'throw' }, n: '«throw» thoát khỏi hàm ngay và không trả về gì.' },
         { l: [14, 15], s: { at: 'lần 2', r: 'throw', e: 'soldOut' }, o: 'Hết Đào', n: 'Phần còn lại của «do» bị bỏ qua. «catch» khớp mẫu giống như «switch».' }] }] },
-    { t: 'try, try? hay try!', s: 'Ba cách gọi', g: 'm', d: [`
+    { t: 'Khi nào dùng try, try? hay try!', s: 'Ba cách gọi', g: 'm', d: [`
 Có ba cách gọi một hàm «throws»:
 
 - «try» chuyển lỗi cho «catch», hoặc cho hàm bên ngoài nếu hàm đó cũng «throws».
@@ -127,7 +127,7 @@ Hàm nào chỉ chuyển lỗi đi tiếp thì không cần «do-catch», bạn 
         { name: 'try? lỗi', s: { ok: 0, how: 'try?', r: 'nil' }, n: 'Bạn không còn biết lỗi là gì nữa.' },
         { name: 'try! lỗi', s: { ok: 0, how: 'try!', r: 'crash' }, n: 'Chương trình dừng.' },
         { name: 'try lỗi', s: { ok: 0, how: 'do-catch', r: 'soldOut' }, n: 'Bạn biết chính xác lỗi nào để báo cho khách.' }] }] },
-    { t: 'Nói rõ ném lỗi gì', s: 'Typed throws', g: 't', d: [`
+    { t: 'Ghi rõ loại lỗi hàm có thể ném', s: 'Typed throws', g: 't', d: [`
 Khi chỉ ghi «throws», hàm có thể ném bất kỳ loại lỗi nào, nên «catch» phải có một nhánh chung ở cuối. Từ Swift 6, bạn ghi được cả kiểu của lỗi, ví dụ «throws(ShopError)». Khi đó «catch» biết chắc «error» thuộc kiểu nào, và «switch» trên nó xét đủ được mọi trường hợp.`, swift({ run: 'Chưa mở cửa' })`
 enum ShopError: Error { case closed, soldOut }
 
@@ -154,9 +154,9 @@ do {
     { q: 'Khách bấm Thanh toán. Hàm «pay()» có thể ném “hết tiền” hoặc “mất mạng”. Gọi bằng gì?', a: ['«try?», hỏng thì bỏ qua', '«do-catch», báo cho khách đúng lý do', '«try!», cho gọn'], c: 1, w: 'Hai lý do này cần hai cách xử lý: hết tiền thì mời khách đổi thẻ, mất mạng thì mời thử lại. Dùng «try?» thì cả hai đều thành «nil» và bạn không phân biệt được.' }]
 },
 {
-  id: 'arc', name: 'ARC', sum: 'Khi nào một object bị huỷ, và vì sao có object không bao giờ bị huỷ.',
+  id: 'arc', name: 'ARC và rò rỉ bộ nhớ', sum: 'Khi nào một object bị huỷ, và vì sao có object không bao giờ bị huỷ.',
   steps: [
-    { t: 'Đếm xem còn ai giữ', s: 'Số đếm', g: 'c', d: [`
+    { t: 'Object bị huỷ khi không còn ai giữ', s: 'Số đếm', g: 'c', d: [`
 Object nằm trong bộ nhớ thì phải có lúc được dọn đi. Dọn sớm quá thì có nơi còn đang dùng, dọn trễ quá thì tốn bộ nhớ. Thời điểm hợp lý nhất là ngay khi **không còn ai dùng nó nữa**.
 
 Để biết lúc đó, Swift gắn cho mỗi object của class một **số đếm**, ghi lại có bao nhiêu nơi đang giữ nó. Khi nơi cuối cùng buông ra, số đếm về 0, object bị huỷ **ngay lập tức** và «deinit» chạy. Cơ chế này tên là **ARC**, và bạn không phải tự giải phóng bộ nhớ.
@@ -180,7 +180,7 @@ b = nil`, frames: [
         { l: [5], s: { a: 1, b: 1, n: 2 }, n: 'Thêm «b» cùng giữ thì số đếm là 2.' },
         { l: [6, 7], s: { b: 1, n: 1 }, o: 'Bỏ a', n: '«a» buông ra, số đếm còn 1. Object vẫn sống.' },
         { l: [8, 9, 2], s: { n: 0 }, o: 'Bỏ b\nHuỷ thẻ', n: 'Số đếm về 0, object bị huỷ ngay và «deinit» chạy.' }] }] },
-    { t: 'Hai bên giữ nhau: rò rỉ', s: 'Vòng giữ nhau', g: 'v', d: [`
+    { t: 'Hai object giữ nhau gây rò rỉ bộ nhớ', s: 'Vòng giữ nhau', g: 'v', d: [`
 Giả sử khách giữ một thẻ, còn thẻ lại giữ ngược về khách. Khi bên ngoài buông cả hai ra, mỗi object vẫn còn được object kia giữ, nên số đếm không bao giờ về 0. Tình huống này gọi là **retain cycle**, một dạng rò rỉ bộ nhớ.
 
 ~ Hai người cùng giữ cửa và nhường nhau đi trước. Không ai chịu đi, nên cánh cửa cứ mở mãi.
@@ -206,7 +206,7 @@ print("Xong")`, frames: [
         { l: [11, 12], s: { x: 1, y: 1, cn: 2, kn: 2, link: 1 }, n: 'Khi nối hai chiều, mỗi object được đếm thành 2.' },
         { l: [13, 14], s: { cn: 1, kn: 1, link: 1 }, n: 'Bên ngoài buông ra, nhưng mỗi object vẫn còn số đếm là 1.' },
         { l: [15], s: { cn: 1, kn: 1, link: 1, leak: 1 }, o: 'Xong', n: 'Không có dòng “Huỷ” nào được in ra. Hai object kẹt lại mãi trong bộ nhớ.' }] }] },
-    { t: 'weak và unowned', s: 'weak, unowned', g: 'm', d: [`
+    { t: 'Phá vòng giữ nhau bằng weak, unowned', s: 'weak, unowned', g: 'm', d: [`
 Để phá vòng giữ nhau, bạn chỉ cần cho **một chiều** không được tính vào số đếm. Swift có hai cách:
 
 - «weak var» luôn là optional. Khi object bị huỷ, nó **tự chuyển thành «nil»**.
@@ -238,7 +238,7 @@ card = nil`, frames: [
         { l: [13, 3], s: { y: 1, cn: 0, kn: 1, weak: 1 }, o: 'Huỷ khách', n: 'Số đếm của khách về 0 nên khách bị huỷ, và khách cũng không còn giữ thẻ nữa.' },
         { l: [14], s: { y: 1, cn: 0, kn: 1, weak: 1 }, o: 'Không có chủ', n: '«owner» tự thành «nil».' },
         { l: [15, 7], s: { cn: 0, kn: 0, weak: 1 }, o: 'Huỷ thẻ', n: 'Thẻ cũng được huỷ theo, không còn gì sót lại.' }] }] },
-    { t: 'Closure cũng giữ object', s: '[weak self]', g: 'v', d: [`
+    { t: 'Closure giữ self cũng gây rò rỉ', s: '[weak self]', g: 'v', d: [`
 Một object giữ closure trong property của nó, còn closure lại dùng «self» nên giữ ngược về object. Vậy là thành một vòng, và cách phá vòng là thêm capture list «[weak self]».
 
 Không phải closure nào cũng cần làm vậy. Closure dùng xong bỏ ngay, như trong «map» hay «filter», thì **không** cần «[weak self]». Bạn chỉ phải để ý khi closure được cất lại.
@@ -276,7 +276,7 @@ two = nil`, frames: [
 {
   id: 'bo-nho', name: 'Memory safety', sum: 'Vì sao Swift không cho hai nơi cùng sửa một biến, và cách xử lý khi gặp lỗi này.',
   steps: [
-    { t: 'Đang sửa thì không ai được chạm vào', s: 'Độc quyền', g: 'v', d: [`
+    { t: 'Biến đang sửa thì nơi khác không được dùng', s: 'Độc quyền', g: 'v', d: [`
 ~ Khi một người đang rót dở từ một bình trà, người khác không được đổ thêm vào hay rót ra từ chính bình đó. Nếu cả hai cùng làm thì chẳng ai biết cuối cùng trong bình còn bao nhiêu.
 
 Swift cũng giữ nguyên tắc ấy. Khi một biến đang được sửa qua «inout» hay «mutating», không nơi nào khác được đọc hoặc sửa nó. Nếu cho phép, kết quả sẽ phụ thuộc vào thứ tự của từng bước nhỏ bên trong hàm và gần như không đoán trước được.
@@ -298,7 +298,7 @@ class Jar {
 let jar = Jar()
 jar.add(to: &jar.tea)`, `
 Cả hai ví dụ trên đều chỉ có **một** luồng. Chuyện nhiều luồng cùng sửa một biến thì khác, bạn sẽ gặp trong khoá Swift Concurrency.`] },
-    { t: 'Tránh thế nào', s: 'Cách tránh', g: 'm', d: [`
+    { t: 'Chép giá trị ra trước rồi mới sửa', s: 'Cách tránh', g: 'm', d: [`
 Hầu như lúc nào bạn cũng sửa được bằng cách **chép giá trị ra trước**, rồi mới bắt đầu sửa:`, swift({ run: '10' })`
 class Jar {
     var tea = 5

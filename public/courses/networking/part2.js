@@ -2,7 +2,7 @@ part('Mạng cục bộ',
 {
   id: 'ethernet', name: 'Ethernet và địa chỉ MAC', sum: 'Dây nào chạy được bao nhanh, và bên trong một frame có những gì.',
   steps: [
-    { t: 'Dây và sóng', s: 'Dây và sóng', g: 't', d: [`
+    { t: 'Chọn dây theo tốc độ và khoảng cách', s: 'Dây và sóng', g: 't', d: [`
 Tầng dưới cùng biến bit thành tín hiệu: điện trong dây đồng, ánh sáng trong cáp quang, sóng radio trong Wi-Fi. Khi chọn dây, bạn chủ yếu cân nhắc **tốc độ** và **khoảng cách**.`, grid('Loại|Tốc độ thường gặp|Khoảng cách|Dùng ở đâu', [
         ['Cat5e', '1 Gbps', '100 m', 'Nhà, văn phòng'],
         ['Cat6', '1 Gbps, lên 10 Gbps nếu ngắn hơn khoảng 55 m', '100 m', 'Văn phòng'],
@@ -18,7 +18,7 @@ Với dây đồng, quá 100 m thì tín hiệu yếu dần và lỗi nhiều h�
         near: { q: 'Cần tới 10 Gbps?', y: 'c6a', n: 'c5e' },
         c6a: { r: 'Cat6a', d: 'Cáp này giữ được 10 Gbps đủ 100 m. Nếu đoạn dây ngắn thì Cat6 cũng đạt.' },
         c5e: { r: 'Cat5e hoặc Cat6', d: 'Cáp này đủ cho 1 Gbps. Nếu đi dây mới trong tường thì bạn nên chọn Cat6 trở lên, vì công kéo dây đắt hơn dây.' } } }] },
-    { t: 'Địa chỉ MAC', s: 'Địa chỉ MAC', g: 'k', d: [`
+    { t: 'Địa chỉ MAC dùng để làm gì', s: 'Địa chỉ MAC', g: 'k', d: [`
 Mỗi card mạng có một **địa chỉ MAC** dài 48 bit, viết thành sáu cặp hex như «3c:22:fb:12:34:56». Trong một mạng cục bộ, frame được giao theo địa chỉ này.
 
 - Ba byte đầu thường cho biết **hãng sản xuất**.
@@ -32,7 +32,7 @@ Có thể bạn thắc mắc đã có IP rồi sao còn cần MAC. IP cho biết
         { name: 'Card thật', s: { a: '3c:22:fb', b: '12:34:56', t: 'Hãng' }, n: 'Nửa đầu là mã hãng, nửa sau là số riêng của card.' },
         { name: 'Ngẫu nhiên', s: { a: 'da:a1:19', b: '7e:02:c4', t: 'Tự đặt' }, n: 'Khi chữ số thứ hai là **2, 6, a** hoặc **e**, địa chỉ này do phần mềm tự đặt chứ không phải của hãng.' },
         { name: 'Broadcast', s: { a: 'ff:ff:ff', b: 'ff:ff:ff', t: 'Mọi máy' }, n: 'Cả 48 bit đều là 1, và máy nào nhận được cũng phải đọc.' }] }] },
-    { t: 'Bên trong một frame', s: 'Một frame', g: 'c', d: [`
+    { t: 'Một frame gồm những phần nào', s: 'Một frame', g: 'c', d: [`
 Một frame Ethernet có năm phần, bạn bấm vào từng ô để xem.
 
 Phần dữ liệu tối đa là **1.500 byte**, con số này gọi là **MTU**. Nó quyết định gói IP được phép lớn cỡ nào (chương 12).
@@ -44,7 +44,7 @@ Phần dữ liệu tối đa là **1.500 byte**, con số này gọi là **MTU**
         ['Type', 16, '0x0800', 'Bên trong là gì: «0x0800» là IPv4, «0x86dd» là IPv6, «0x0806» là ARP.', 'ans'],
         ['Dữ liệu', 48, 'một gói IP', 'Thường là một gói IP. Ngắn hơn 46 byte thì được độn thêm cho đủ. Ô này không vẽ đúng tỉ lệ.', 'data', '46 tới 1.500 byte'],
         ['FCS', 32, '0x1c291ca3', 'Mã kiểm lỗi tính từ toàn bộ frame. Bên nhận tính lại, lệch là bỏ.', 'plain']] }] },
-    { t: 'Tự đọc một frame', s: 'Tự đọc frame', g: 'm', d: [`
+    { t: 'Đọc header Ethernet bằng Python', s: 'Tự đọc frame', g: 'm', d: [`
 Wireshark thật ra cũng chỉ làm đúng việc này, tức là cắt dãy byte theo vị trí đã quy ước. Mười bốn byte đầu tiên là header Ethernet.
 
 Hàm «struct.unpack» cắt giúp bạn theo một mẫu. Trong mẫu, «6s» là 6 byte, «H» là số 2 byte, còn «!» là thứ tự byte dùng trên mạng, tức là byte lớn đi trước.`],
@@ -73,7 +73,7 @@ print("kiểu", names[kind])`, frames: [
 {
   id: 'switch', name: 'Switch', sum: 'Switch tự học máy nào nằm ở cổng nào mà không cần ai cấu hình.',
   steps: [
-    { t: 'Học, chuyển tiếp, flood', s: 'Tự học', g: 'c', d: [`
+    { t: 'Switch tự học máy nào ở cổng nào', s: 'Tự học', g: 'c', d: [`
 Bạn cắm bốn máy vào một switch mới tinh thì chúng nói chuyện được với nhau ngay, không cần cài đặt gì. Switch tự học theo ba quy tắc:
 
 - **Học**: frame đi vào cổng nào thì ghi lại MAC **nguồn** kèm số cổng đó.
@@ -128,7 +128,7 @@ Vì switch chỉ gửi ra đúng cổng, nên khi mở Wireshark ở máy C, b�
 {
   id: 'arp', name: 'ARP và gateway', sum: 'Đã biết IP rồi thì làm sao tìm ra MAC để gửi frame.',
   steps: [
-    { t: 'Hỏi cả phòng, một người trả lời', s: 'Hỏi MAC', g: 'c', d: [`
+    { t: 'Tìm địa chỉ MAC của một máy bằng ARP', s: 'Hỏi MAC', g: 'c', d: [`
 Chương trình chỉ biết **IP** của máy kia, nhưng muốn gửi frame thì phải có **MAC**. **ARP** là giao thức giúp tìm MAC từ IP:
 
 - Máy hỏi gửi **broadcast**: “Ai giữ 192.168.1.20? Báo cho 192.168.1.10.”
@@ -141,7 +141,7 @@ Chương trình chỉ biết **IP** của máy kia, nhưng muốn gửi frame th
         { p: [['s>b', 'Ai là .20?', 'ask'], ['s>c', 'Ai là .20?', 'ask']], hot: 'a s', run: ['a-s', 's-b', 's-c'], n: 'A gửi **broadcast**, và switch chuyển ra mọi cổng.', kv: [['MAC đích', 'ff:ff:ff:ff:ff:ff', 1], ['Bảng ARP của A', 'trống']] },
         { p: [['s>a', 'Là tôi: 3c:22…', 'ans']], hot: 'b', run: ['a-s', 's-b'], n: 'B nhận ra IP của mình và trả lời riêng cho A. C bỏ qua.', kv: [['MAC đích', 'của máy A', 1], ['Bảng ARP của A', 'trống']] },
         { p: [['b', 'frame', 'eth']], hot: 'a b', run: ['a-s', 's-b'], n: 'A ghi vào bảng rồi gửi frame thật. Lần sau không cần hỏi nữa, cho tới khi mục này hết hạn.', kv: [['Bảng ARP của A', '192.168.1.20 → 3c:22:fb:12:34:56', 1]] }] }] },
-    { t: 'Khi máy kia ở mạng khác', s: 'Hỏi gateway', g: 'c', d: [`
+    { t: 'Gửi sang mạng khác phải qua gateway', s: 'Qua gateway', g: 'c', d: [`
 Đây là phần nhiều người hiểu nhầm nhất. ARP dùng broadcast, mà broadcast không qua được router, nên máy bạn không bao giờ hỏi được MAC của một server ngoài Internet.
 
 Vì vậy trước khi gửi, máy bạn xem IP đích có **cùng mạng** với mình không:
@@ -199,7 +199,7 @@ Trên máy thật, bạn xem bảng ARP bằng «arp -a» (macOS, Windows) hoặ
 {
   id: 'vlan', name: 'VLAN và vòng lặp', sum: 'Chia một switch thành nhiều mạng, và tránh để frame chạy vòng mãi.',
   steps: [
-    { t: 'Một switch, hai mạng', s: 'Một switch, hai mạng', g: 'k', d: [`
+    { t: 'Chia một switch thành nhiều mạng', s: 'Chia switch', g: 'k', d: [`
 Tiệm muốn cho khách dùng Wi-Fi mà không để họ nhìn thấy máy tính tiền. Mua hai switch thì tốn, nên bạn dùng **VLAN** để chia một switch thành nhiều mạng logic tách hẳn nhau.
 
 ~ Vẫn là một gian nhà, nhưng bạn xây vách ngăn khu bếp với khu khách, và muốn qua lại thì phải đi cửa có người trông.
@@ -251,7 +251,7 @@ Sau đó bạn đặt IP cho hai máy VLAN 10 là 192.168.10.11 và .12, gateway
 **Đạt khi**: lúc tắt router, hai máy cùng VLAN vẫn ping được nhau còn khác VLAN thì không, và khi bật router lại thì tất cả ping được nhau. Lệnh «show vlan brief» cho bạn xem cổng nào thuộc VLAN nào.
 
 Đây là cú pháp Cisco IOS nên không chạy thử tự động được, khoá học chỉ đối chiếu với tài liệu của Cisco.`, from(links('https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html', 'Cisco: Configure InterVLAN Routing with the Use of an External Router'))] },
-    { t: 'Vòng lặp và STP', s: 'Vòng lặp, STP', g: 'v', d: [`
+    { t: 'Nối hai dây mà không bị vòng lặp', s: 'Vòng lặp, STP', g: 'v', d: [`
 Bạn nối hai switch bằng **hai dây** cho chắc ăn, thế mà cả mạng lại sập. Lý do là switch flood broadcast ra dây thứ hai, switch kia lại flood ngược trở về, và cứ thế mãi. Frame Ethernet **không có bộ đếm** để tự mất đi như gói IP. Hiện tượng này gọi là **broadcast storm**.
 
 Có hai cách để dùng hai dây mà không bị vòng:
@@ -279,7 +279,7 @@ Loại switch quản lý được thường bật sẵn STP. Còn switch rẻ ti
 {
   id: 'wifi', name: 'Wi-Fi', sum: 'Mọi máy dùng chung một khoảng không nên phải nhường nhau.',
   steps: [
-    { t: 'Nghe trước rồi mới nói', s: 'Nghe rồi mới nói', g: 'c', d: [`
+    { t: 'Các máy chia nhau sóng Wi-Fi thế nào', s: 'Tránh va chạm', g: 'c', d: [`
 Với dây thì mỗi máy có một sợi riêng, còn với Wi-Fi thì mọi máy **dùng chung sóng**. Hai máy cùng phát là hỏng cả hai, mà máy đang phát lại không nghe được rằng mình bị đụng.
 
 Vì vậy Wi-Fi phải tránh va chạm từ trước, bằng cách gọi là **CSMA/CA**:
@@ -294,7 +294,7 @@ Cũng vì phải nhường nhau như vậy, Wi-Fi chậm hẳn khi đông ngư�
       v: ['timeline', { title: 'Hai máy cùng muốn gửi', unit: 'nhịp', keys: { run: 'Đang phát', wait: 'Nghe và chờ', other: 'ACK', block: 'Đụng nhau' }, modes: [
         { name: 'Có chờ ngẫu nhiên', lanes: [{ n: 'An', segs: [[0, 1, 'chờ', 'wait'], [1, 3, 'phát', 'run'], [4, 1, 'ACK', 'other']] }, { n: 'Bình', segs: [[0, 5, 'chờ', 'wait'], [5, 3, 'phát', 'run'], [8, 1, 'ACK', 'other']] }], note: 'An rút trúng thời gian chờ ngắn hơn nên phát trước, còn Bình nghe thấy kênh bận thì đợi.' },
         { name: 'Không chờ', lanes: [{ n: 'An', segs: [[0, 3, 'hỏng', 'block'], [3, 3, 'hỏng', 'block']] }, { n: 'Bình', segs: [[0, 3, 'hỏng', 'block'], [3, 3, 'hỏng', 'block']] }], note: 'Cả hai cứ thấy kênh rảnh là phát ngay, đụng nhau, rồi lại phát ngay. Không ai gửi xong được.' }] }] },
-    { t: 'Băng tần và kênh', s: 'Băng tần, kênh', g: 'k', d: [`
+    { t: 'Chọn băng tần và kênh', s: 'Băng tần, kênh', g: 'k', d: [`
 Wi-Fi dùng ba băng tần, mỗi băng có điểm mạnh riêng:
 
 - **2,4 GHz** đi xa và xuyên tường tốt, nhưng chậm và đông, vì lò vi sóng với Bluetooth cũng dùng băng này.
@@ -306,7 +306,7 @@ Mỗi băng lại chia thành các **kênh**. Ở 2,4 GHz, các kênh **chồng 
         { name: 'Kênh 1, 6, 11', s: { ch: [1, 6, 11] }, n: 'Ba kênh tách rời nhau nên không ai làm phiền ai.' },
         { name: 'Cùng kênh 6', s: { ch: [6, 6, 6] }, n: 'Ba tiệm dùng trùng kênh nên nghe thấy nhau và **nhường nhau**, mỗi tiệm được khoảng một phần ba.' },
         { name: 'Kênh 3, 5, 8', s: { ch: [3, 5, 8] }, n: 'Các kênh chồng nhau một phần. Máy này coi tiếng của máy kia là **nhiễu**, gửi hỏng rồi lại phải gửi lại.' }] }] },
-    { t: 'Các đời Wi-Fi', s: 'Các đời Wi-Fi', g: 't', d: [`
+    { t: 'Các đời Wi-Fi khác nhau ở đâu', s: 'Các đời Wi-Fi', g: 't', d: [`
 Tên bằng số cho dễ nhớ là do Wi-Fi Alliance đặt, còn tên 802.11 là của IEEE. Khi kết nối, hai bên dùng đời mới nhất mà **cả hai** cùng hỗ trợ.`, grid('Tên|Chuẩn|Băng tần', [
         ['Wi-Fi 4', '802.11n', '2,4 và 5 GHz'],
         ['Wi-Fi 5', '802.11ac', '5 GHz'],

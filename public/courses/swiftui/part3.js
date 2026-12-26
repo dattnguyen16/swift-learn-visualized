@@ -2,7 +2,7 @@ part('Dựng màn hình',
 {
   id: 'danh-sach', name: 'Danh sách', sum: 'ForEach tạo ra các dòng, List lo phần cuộn, chia mục, vuốt để xoá và kéo để đổi chỗ.',
   steps: [
-    { t: 'ForEach và List', s: 'List', g: 'k', crop: 'top', d: [`
+    { t: 'ForEach và List khác nhau thế nào', s: 'ForEach và List', g: 'k', crop: 'top', d: [`
 Hai cái tên này hay đi cùng nhau nên dễ bị lẫn, nhưng chúng làm hai việc khác hẳn:
 
 - **ForEach** tạo ra một View cho mỗi phần tử. Nó không cuộn và cũng không vẽ khung.
@@ -17,7 +17,7 @@ struct ContentView: View {
     }
 }`, `
 Khi kiểu dữ liệu theo «Identifiable», SwiftUI biết dòng nào là dòng nào, như bạn đã học ở chương 10.`] },
-    { t: 'Chia mục và đổi kiểu', s: 'Section, listStyle', g: 'm', d: [`
+    { t: 'Chia mục và đổi kiểu danh sách', s: 'Section, listStyle', g: 'm', d: [`
 «Section» gom các dòng thành nhóm có tiêu đề, còn «.listStyle» đổi dáng của cả danh sách mà không đụng tới nội dung.
 
 Màn hình Cài đặt trên iPhone cũng chỉ là một «List» có nhiều «Section». Khi dùng đồ có sẵn như vậy, bạn được luôn cách cuộn, khoảng cách và cách VoiceOver đọc mà không phải làm gì thêm.`],
@@ -42,7 +42,7 @@ struct ContentView: View {
         ['insetGrouped', '.insetGrouped', 'Mặc định trên iPhone: từng nhóm là một thẻ.'],
         ['plain', '.plain', 'Dòng kéo dài hai mép, tiêu đề mục dính lại khi cuộn.'],
         ['sidebar', '.sidebar', 'Dành cho cột bên trái trên iPad. Trên iPhone trông gần như mặc định.']]) },
-    { t: 'Vuốt để làm việc', s: 'Vuốt, kéo để tải lại', g: 'm', d: [`
+    { t: 'Vuốt để xoá, kéo xuống để tải lại', s: 'Vuốt, kéo để tải lại', g: 'm', d: [`
 Có ba thao tác quen thuộc trên danh sách, và mỗi thao tác gắn vào một nơi khác nhau:
 
 - «.onDelete» gắn vào **ForEach**. Người dùng vuốt để xoá, còn bạn nhận được vị trí các dòng.
@@ -74,7 +74,7 @@ struct ContentView: View {
         { l: [8], s: { r: ['Mưa Đầu Mùa', 'Trạm Cuối', 'Người Giữ Đèn'], w: 1 }, n: 'Người dùng vuốt dòng thứ hai rồi bấm Xoá. «spots» chứa vị trí 1.' },
         { l: [9], s: { r: ['Mưa Đầu Mùa', 'Người Giữ Đèn'] }, n: 'Bạn xoá phần tử trong **dữ liệu**, và danh sách tự khớp theo, có cả chuyển động.' },
         { l: [12, 13, 14], s: { r: ['Mưa Đầu Mùa', 'Trạm Cuối', 'Người Giữ Đèn'], z: 1 }, n: 'Kéo xuống để tải lại thì dữ liệu về đủ, nên dòng cũ hiện lại.' }] }] },
-    { t: 'Kéo để đổi chỗ', s: 'Đổi chỗ', g: 'm', d: [`
+    { t: 'Kéo để đổi thứ tự các dòng', s: 'Đổi thứ tự', g: 'm', d: [`
 Trong «List», cách quen thuộc là «.onMove»: người dùng nhấn giữ một dòng rồi kéo tới chỗ mới.
 
 **Từ iOS 27**, «.reorderable()» và «.reorderContainer» cho kéo đổi chỗ trong **mọi kiểu xếp**, kể cả lưới. Bạn nhận được mã của những phần tử được kéo và nơi thả chúng:`, ui({ shot: 0 })`
@@ -116,7 +116,7 @@ Cũng từ iOS 27, «.swipeActions» dùng được cả ngoài «List», miễn
 {
   id: 'luoi', name: 'Cuộn và lưới', sum: 'Lưới áp phích, cuộn ngang từng tấm, và chỉ dựng những gì sắp hiện ra.',
   steps: [
-    { t: 'Lưới với LazyVGrid', s: 'LazyVGrid', g: 'k', d: [`
+    { t: 'Xếp áp phích thành lưới', s: 'LazyVGrid', g: 'k', d: [`
 Danh sách một cột hợp với chữ. Còn với áp phích, người ta thích liếc nhiều tấm cùng lúc, nên bạn cần một cái lưới.
 
 Khi tạo lưới dọc, bạn phải mô tả các **cột**. Có ba loại:
@@ -141,7 +141,7 @@ struct ContentView: View {
         ['adaptive 100', '[GridItem(.adaptive(minimum: 100))]', 'Mỗi cột ít nhất 100, vừa ba cột.'],
         ['adaptive 160', '[GridItem(.adaptive(minimum: 160))]', 'Cột rộng hơn nên còn hai.'],
         ['cố định và co giãn', '[\n        GridItem(.fixed(90)), GridItem(.flexible())\n    ]', 'Cột đầu rộng đúng 90, cột sau lấy phần còn lại.']]) },
-    { t: 'Lazy là dựng dần', s: 'Lazy', g: 'c', d: [`
+    { t: 'Lazy chỉ dựng những gì sắp hiện ra', s: 'Lazy', g: 'c', d: [`
 «VStack» đặt trong «ScrollView» dựng **tất cả** các View con ngay từ đầu. Còn «LazyVStack» và «LazyVGrid» chỉ dựng những gì **sắp hiện ra**.
 
 Với vài chục dòng, bạn sẽ không thấy khác biệt gì. Với vài trăm dòng có ảnh thì phải dùng bản lazy, hoặc dùng «List».
@@ -180,7 +180,7 @@ struct ContentView: View {
 - «.scrollTransition» đổi dáng tấm áp phích khi nó đi vào hoặc đi ra khỏi vùng nhìn.
 
 Cho hai tấm bên cạnh ló ra là có chủ ý. Người dùng nhìn vào là biết **vẫn còn nữa**, bạn không cần thêm mũi tên hay chữ hướng dẫn.`] },
-    { t: 'Biết và điều khiển vị trí', s: 'Vị trí cuộn', g: 'm', d: [`
+    { t: 'Đọc và điều khiển vị trí cuộn', s: 'Vị trí cuộn', g: 'm', d: [`
 Từ iOS 18, bạn dùng «ScrollPosition» để ra lệnh cuộn về đầu, xuống cuối, hoặc tới một phần tử theo mã của nó. Vẫn là ý quen thuộc của SwiftUI: vị trí cuộn cũng là **dữ liệu**, bạn đổi dữ liệu thì màn hình cuộn theo.`, ui({ crop: 'low' })`
 struct ContentView: View {
     @State private var position = ScrollPosition(edge: .top)
@@ -213,7 +213,7 @@ Trong ví dụ, «.safeAreaInset» đặt một nút nổi ở đáy và **chừ
 {
   id: 'dieu-huong', name: 'Điều hướng', sum: 'Mở màn hình này chồng lên màn hình kia, và điều khiển cả chồng đó bằng dữ liệu.',
   steps: [
-    { t: 'Một chồng màn hình', s: 'NavigationStack', g: 'k', d: [`
+    { t: 'Mở màn hình mới với NavigationStack', s: 'NavigationStack', g: 'k', d: [`
 **NavigationStack** giữ một chồng các màn hình. Khi người dùng bấm vào «NavigationLink», một màn mới được đặt lên trên cùng, còn khi bấm Quay lại thì màn trên cùng được gỡ ra.
 
 ~ Bạn đi vào sảnh, qua hành lang, rồi vào phòng chiếu. Lúc ra thì đi ngược lại đúng con đường đó.
@@ -240,7 +240,7 @@ struct ContentView: View {
 }`, [
         ['Danh sách', '[]', 'Chồng chỉ có màn gốc.'],
         ['Bấm một phim', '[Movie.all[2]]', 'Màn chi tiết nằm trên. Nút quay lại tự có.']]) },
-    { t: 'Link mang giá trị', s: 'Giá trị và đích', g: 'c', d: [`
+    { t: 'Khai báo màn hình đích theo giá trị', s: 'Giá trị và đích', g: 'c', d: [`
 Theo cách cũ, bạn ghi luôn màn hình đích vào trong link. Với danh sách 500 phim, app phải tạo ra 500 màn chi tiết, trong khi khách chỉ xem một.
 
 Cách mới tách việc này làm hai. Link chỉ mang theo **một giá trị**, còn «.navigationDestination(for:)» cho biết **giá trị kiểu đó thì mở màn hình nào**. Nhờ vậy màn hình đích chỉ được dựng khi thật sự có người bấm, và từ bất cứ đâu trong app cũng dẫn tới nó theo cùng một cách.
@@ -265,7 +265,7 @@ struct ContentView: View {
         { l: [6], s: { p: ['Trạm Cuối'] }, n: 'Bấm vào link thì phim đó được thêm vào cuối «path».' },
         { l: [8, 9], s: { p: ['Trạm Cuối'], d: 1 }, n: 'SwiftUI tìm đích dành cho kiểu «Movie» và dựng màn chi tiết.' },
         { l: [2], s: { p: [] }, n: 'Bấm Quay lại thì phần tử cuối bị gỡ khỏi «path».' }] }] },
-    { t: 'Điều khiển bằng path', s: 'path', g: 'm', d: [`
+    { t: 'Mở thẳng màn hình nằm sâu bằng path', s: 'path', g: 'm', d: [`
 Khách bấm vào thông báo “Vé của bạn đã sẵn sàng”, và app phải mở thẳng màn hình vé, nằm sâu ba lớp. Bạn không thể giả vờ bấm ba cái link được.
 
 May là chồng màn hình chỉ là một **mảng**, tên thường đặt là «path». Bạn sửa mảng thì app đi tới màn hình khác:
@@ -309,7 +309,7 @@ Khi đó mọi đường đi trong app nằm gọn ở một nơi, và nếu th�
         { name: 'Xem phim', s: { p: ['phim'] }, n: '«path = [.movie]»' },
         { name: 'Chọn ghế', s: { p: ['phim', 'ghế'] }, n: '«path = [.movie, .seats]»' },
         { name: 'Xong', s: { p: ['phim', 'ghế', 'xong'] }, n: '«path = [.movie, .seats, .done]». Bấm “Về đầu” chỉ đơn giản là gán một mảng rỗng.' }] }] },
-    { t: 'iPad và cửa sổ rộng', s: 'SplitView', g: 'm', d: [`
+    { t: 'Hiện danh sách và chi tiết cạnh nhau', s: 'SplitView', g: 'm', d: [`
 **NavigationSplitView** đặt danh sách và phần chi tiết cạnh nhau khi màn hình đủ rộng. Trên iPhone, nó tự gập lại thành một chồng.
 
 Khi dùng nó, bạn không ra lệnh “mở màn chi tiết”. Bạn chỉ cho biết **đang chọn phim nào** bằng một «@State» optional, còn đặt hai phần cạnh nhau hay chồng lên nhau thì tuỳ chỗ rộng hẹp.`, ui`
@@ -342,9 +342,9 @@ struct ContentView: View {
     { q: 'Đặt vé xong, khách bấm Quay lại thì lại rơi vào màn thanh toán cũ. Bạn sửa thế nào?', a: ['Ẩn nút Quay lại ở mọi màn', 'Đặt vé xong thì gán «path» chỉ còn màn vé, bỏ các màn thanh toán', 'Dùng «dismiss» ba lần'], c: 1, w: 'Chồng màn hình là dữ liệu, nên muốn khách không quay lại màn thanh toán thì bạn gỡ các màn đó khỏi mảng.' }]
 },
 {
-  id: 'tab-sheet', name: 'Tab và cửa sổ tạm', sum: 'Chia app thành tab, mở tấm trượt lên, và hỏi lại trước khi xoá.',
+  id: 'tab-sheet', name: 'Tab, sheet và hộp thoại', sum: 'Chia app thành tab, mở tấm trượt lên, và hỏi lại trước khi xoá.',
   steps: [
-    { t: 'TabView', s: 'Tab', g: 'k', crop: 'full', d: [`
+    { t: 'Chia app thành các tab', s: 'Tab', g: 'k', crop: 'full', d: [`
 **TabView** chia app thành vài khu ngang hàng nhau. Mỗi khu có một «NavigationStack» **riêng**, nên khi đổi tab rồi quay về, người dùng vẫn ở đúng chỗ cũ.`, ui({ crop: 'full' })`
 struct ContentView: View {
     @State private var tab = "phim"
@@ -369,7 +369,7 @@ struct ContentView: View {
 ! Bạn đừng bọc cả «TabView» trong một «NavigationStack». Khi đó, mở thêm một màn hình là che mất thanh tab, và mọi tab phải dùng chung một chồng.
 
 «Tab» có từ iOS 18, còn trong code cũ bạn sẽ gặp «.tabItem». Từ iOS 26, thanh tab nổi trên nội dung và có thể thu nhỏ khi cuộn, nếu bạn thêm «.tabBarMinimizeBehavior(.onScrollDown)».`] },
-    { t: 'Sheet: tấm trượt lên', s: 'sheet', g: 'm', d: [`
+    { t: 'Mở một việc ngắn bằng sheet', s: 'sheet', g: 'm', d: [`
 **Sheet** dành cho một việc ngắn, làm xong thì đóng lại. Bạn mở nó bằng một giá trị optional: có giá trị thì sheet hiện ra, về «nil» thì sheet đóng.
 
 Bạn cũng có thể mở bằng một biến «Bool», nhưng khi đó phải giữ thêm một biến nữa cho biết là phim nào. Hai biến này có lúc lệch nhau, sheet đã mở mà phim vẫn còn trống. Một giá trị optional thì nói được cả hai điều cùng lúc.`],
@@ -395,7 +395,7 @@ struct ContentView: View {
         ['Mặc định', '', 'Gần kín màn hình. Vuốt xuống để đóng, «picked» tự về «nil».'],
         ['Nửa màn', '\n            .presentationDetents([.medium, .large])', 'Mở ở mức nửa màn, kéo lên thì lớn hết cỡ.'],
         ['Thấp', '\n            .presentationDetents([.height(320)])', 'Chiều cao cố định, hợp cho nội dung ngắn.']]) },
-    { t: 'Hỏi lại và báo lỗi', s: 'alert, confirmation', g: 'm', d: [`
+    { t: 'Báo lỗi và hỏi lại trước khi xoá', s: 'alert, confirmation', g: 'm', d: [`
 Khi cần người dùng dừng lại để đọc hoặc quyết định, bạn có hai loại hộp thoại:
 
 - **alert** báo một điều cần biết ngay, hoặc hỏi một câu quan trọng.
@@ -415,7 +415,7 @@ struct ContentView: View {
 Người dùng bấm nút nào thì hộp thoại cũng tự đóng, và «asking» về lại «false».
 
 ! Hộp thoại chặn mọi việc khác của người dùng, nên đừng dùng alert chỉ để báo “Đã lưu”, hiện một dòng chữ nhỏ là đủ. Bạn để dành alert cho những việc **không lấy lại được**.`], crop: 'full' },
-    { t: 'Chọn kiểu nào', s: 'Chọn cách mở', g: 'q', d: [`
+    { t: 'Chọn tab, sheet hay mở thêm màn hình', s: 'Chọn cách mở', g: 'q', d: [`
 Khi người dùng đi **sâu hơn** vào cùng một nội dung, bạn mở thêm màn hình trong stack. Khi đó là một **việc riêng**, làm xong rồi quay lại, bạn dùng sheet.`, apple('documentation/swiftui/modal-presentations', 'Modal presentations', 'documentation/swiftui/tabview', 'TabView')],
       v: ['decide', { title: 'Mở màn hình này bằng gì?', nodes: {
         start: { q: 'Đây có phải một khu chính của app, lúc nào cũng cần tới không?', y: 'tab', n: 'deep' },
@@ -435,7 +435,7 @@ Khi người dùng đi **sâu hơn** vào cùng một nội dung, bạn mở th�
 {
   id: 'nhap-lieu', name: 'Nhập liệu', sum: 'Form, ô chữ, bàn phím, và báo lỗi đúng lúc.',
   steps: [
-    { t: 'Form xếp sẵn cho bạn', s: 'Form', g: 'k', crop: 'full', d: [`
+    { t: 'Xếp các ô nhập với Form', s: 'Form', g: 'k', crop: 'full', d: [`
 Màn hình đặt vé có tới năm sáu ô nhập khác nhau. Nếu tự căn từng nhãn, từng khoảng cách thì vừa lâu, vừa khó giống các app của Apple.
 
 **Form** là một dạng danh sách dành riêng cho ô nhập. Bạn chỉ cần đặt «TextField», «Toggle», «Picker», «DatePicker» vào là có ngay dáng chuẩn iOS.`, ui({ crop: 'full' })`
@@ -465,7 +465,7 @@ struct ContentView: View {
         }
     }
 }`] },
-    { t: 'Ô chữ và bàn phím', s: 'TextField', g: 'm', d: [`
+    { t: 'Chọn bàn phím cho từng ô nhập', s: 'TextField', g: 'm', d: [`
 Bạn nên cho hệ thống biết mỗi ô nhập **loại dữ liệu gì**, để nó chọn bàn phím và gợi ý cho phù hợp:
 
 - «.keyboardType(.phonePad)» chọn loại bàn phím hiện ra.
@@ -499,7 +499,7 @@ struct ContentView: View {
         { txt: 'Email', yes: true, why: 'Địa chỉ email không phải từ có nghĩa, bị sửa là sai ngay.' },
         { txt: 'Lời nhắn cho rạp', yes: false, why: 'Đây là câu văn, nên sửa lỗi lại có ích.' },
         { txt: 'Mã giảm giá', yes: true, why: 'Đi kèm «.textInputAutocapitalization(.characters)» càng tốt.' }] }] },
-    { t: 'Con trỏ đang ở ô nào', s: '@FocusState', g: 'm', d: [`
+    { t: 'Chuyển con trỏ giữa các ô nhập', s: '@FocusState', g: 'm', d: [`
 **@FocusState** vừa cho biết người dùng đang gõ ở ô nào, vừa cho bạn chuyển sang ô khác.
 
 Con trỏ nằm ở đâu cũng là dữ liệu, giống như mọi phần khác trong SwiftUI. Vì vậy khi muốn hạ bàn phím, bạn không ra lệnh cho bàn phím mà gán «nil», tức là “không ô nào đang được nhập”.`],
@@ -526,7 +526,7 @@ struct ContentView: View {
         { l: [9, 10], s: { f: 'name', a: 'An' }, n: 'Người dùng gõ tên. Phím Return hiện chữ “Tiếp”.' },
         { l: [11], s: { f: 'phone', a: 'An' }, n: 'Bấm Return thì «focus» đổi, con trỏ nhảy sang ô sau mà bàn phím không hạ.' },
         { l: [14], s: { f: 'nil', a: 'An', b: '090…' }, n: 'Xong ô cuối, code gán «nil» và bàn phím hạ xuống.' }] }] },
-    { t: 'Kiểm tra và báo lỗi', s: 'Kiểm tra', g: 'm', d: [`
+    { t: 'Kiểm tra dữ liệu và báo lỗi', s: 'Kiểm tra', g: 'm', d: [`
 Bạn tính xem dữ liệu đã hợp lệ chưa ngay từ những gì người dùng nhập, và khoá nút khi còn thiếu. Lỗi thì chỉ nên báo **sau khi** họ đã gõ, đừng tô đỏ từ lúc màn hình vừa mở.
 
 ~ Nhân viên ở quầy đợi bạn đọc xong số điện thoại rồi mới nói là thiếu một số. Không ai ngắt lời bạn ngay từ chữ số đầu tiên.`, ui({ crop: 'top' })`
@@ -559,7 +559,7 @@ struct ContentView: View {
 {
   id: 'tim-kiem', name: 'Tìm kiếm và thanh công cụ', sum: 'Ô tìm kiếm có sẵn, nút trên thanh, và nên hiện gì khi không có dữ liệu.',
   steps: [
-    { t: 'searchable', s: 'Ô tìm kiếm', g: 'm', d: [`
+    { t: 'Thêm ô tìm kiếm với searchable', s: 'Ô tìm kiếm', g: 'm', d: [`
 «.searchable» gắn một ô tìm kiếm vào thanh điều hướng. Nó chỉ **đưa cho bạn những chữ người dùng gõ**, còn lọc thế nào là việc của bạn.
 
 Bạn viết phần lọc thành computed property như ở chương 6, tính «found» ra từ chữ đang gõ và giữ nguyên danh sách gốc. Đừng xoá bớt mảng gốc khi lọc, vì tới lúc người dùng xoá chữ đi, bạn không lấy lại được các phim đã bỏ.
@@ -599,7 +599,7 @@ struct ContentView: View {
         ['Chưa gõ', '', 'Ô trống thì hiện tất cả.'],
         ['Gõ “mua”', 'mua', 'Gõ “mua” vẫn ra “Mưa”: «localizedStandardContains» bỏ qua hoa thường và dấu của nguyên âm.'],
         ['Không thấy', 'xyz', '«ContentUnavailableView.search» là màn hình trống có sẵn cho việc tìm.']]) },
-    { t: 'Nút trên thanh', s: 'toolbar', g: 'm', d: [`
+    { t: 'Đặt nút lên thanh công cụ', s: 'toolbar', g: 'm', d: [`
 Với «.toolbar», bạn khai báo vị trí nút theo **ý nghĩa** của nó, chẳng hạn đây là nút Xong, thay vì nói “đặt ở góc phải”. Nút Xong trên iPhone nằm bên phải, nhưng trên máy khác có thể nằm nơi khác, và hệ thống sẽ tự đặt đúng theo thói quen của từng loại máy.
 
 - «.cancellationAction» và «.confirmationAction» dành cho nút Huỷ và nút Xong của một sheet.
@@ -624,7 +624,7 @@ struct ContentView: View {
     }
 }`, `
 Từ iOS 27, khi thanh quá chật thì các nút phụ tự gom vào menu “…”. Bạn dùng «.visibilityPriority» để cho biết nút nào phải được giữ lại.`], crop: 'full' },
-    { t: 'Menu và bộ lọc', s: 'Menu', g: 'm', crop: 'top', d: [`
+    { t: 'Gom các lựa chọn lọc vào menu', s: 'Menu', g: 'm', crop: 'top', d: [`
 Lọc theo thể loại, sắp theo giờ, chỉ hiện phim còn vé… nếu bày hết ra thì thanh công cụ không đủ chỗ. «Menu» gom nhiều lựa chọn vào sau một nút, và khi bạn đặt «Picker» bên trong, mục đang chọn sẽ có dấu tích.`, ui({ crop: 'top' })`
 struct ContentView: View {
     @State private var genre = "Phiêu lưu"
@@ -650,7 +650,7 @@ struct ContentView: View {
         }
     }
 }`] },
-    { t: 'Khi không có gì để hiện', s: 'Màn hình trống', g: 'm', d: [`
+    { t: 'Màn hình khi không có dữ liệu', s: 'Màn hình trống', g: 'm', d: [`
 Một màn hình trắng trơn làm người dùng tưởng app bị hỏng. **ContentUnavailableView** giúp bạn nói rõ vì sao đang trống và họ nên làm gì tiếp.`, ui`
 struct ContentView: View {
     var body: some View {

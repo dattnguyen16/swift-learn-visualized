@@ -1,7 +1,7 @@
 // Khai báo của khoá học. Trang chủ cũng nạp tệp này để vẽ thẻ khoá học, nên không đặt nội dung bài ở đây.
 course({
   id: 'networking',        // trùng tên thư mục, cũng là tiền tố khi lưu tiến độ nên đừng đổi
-  title: 'Mạng máy tính từ gốc',
+  title: 'Mạng máy tính',
   group: 'Computer Science',
   sum: 'Từ một bit trên dây tới cả hệ thống trên cloud: hiểu chuyện gì xảy ra khi mở một trang web, và tìm ra lỗi khi nó hỏng.',
   need: 'Dùng máy tính và một chút lập trình, chưa cần biết gì về mạng',

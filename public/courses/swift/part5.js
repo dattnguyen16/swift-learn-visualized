@@ -1,8 +1,8 @@
-part('Trừu tượng',
+part('Protocol và generics',
 {
   id: 'mo-rong', name: 'Extension và kiểu lồng nhau', sum: 'Thêm khả năng cho một kiểu có sẵn, và xếp những kiểu liên quan vào cùng một nơi.',
   steps: [
-    { t: 'Thêm vào kiểu có sẵn', s: 'Extension', g: 'k', d: [`
+    { t: 'Thêm chức năng vào kiểu có sẵn', s: 'Extension', g: 'k', d: [`
 Để in giá cho đẹp, bạn có thể viết một hàm «dong(35)». Hàm chạy tốt, nhưng người khác gõ «35.» rồi nhìn danh sách gợi ý thì không hề biết là có nó. Sẽ tiện hơn nhiều nếu khả năng đó nằm ngay trên «Int».
 
 **Extension** cho phép bạn thêm method, computed property, «init» và subscript vào một kiểu, kể cả kiểu do người khác viết.`, swift({ run: '35 nghìn đồng\ntrue' })`
@@ -19,7 +19,7 @@ Extension **không** thêm được stored property, cũng không viết lại �
 ! Những gì bạn thêm vào «Int» hay «String» sẽ hiện ra ở **mọi** con số, mọi chuỗi trong dự án. Vì vậy chỉ nên thêm điều gì có nghĩa với mọi giá trị.
 
 Người viết Swift cũng hay dùng extension để chia một kiểu lớn thành từng nhóm nhỏ cho dễ đọc.`] },
-    { t: 'Kiểu nằm trong kiểu', s: 'Kiểu lồng nhau', g: 'm', d: [`
+    { t: 'Khai báo kiểu bên trong kiểu khác', s: 'Kiểu lồng nhau', g: 'm', d: [`
 Có những kiểu chỉ có nghĩa khi đi cùng một kiểu khác, như size của đơn hàng. Bạn đặt luôn nó vào bên trong, vừa giữ được tên ngắn, vừa không sợ trùng: «Order.Size» và «Shirt.Size» là hai kiểu khác nhau.`, swift({ run: 'large' })`
 struct Order {
     enum Size { case medium, large }
@@ -42,7 +42,7 @@ Bạn cũng sẽ gặp một mẹo quen thuộc là viết **enum không có cas
 {
   id: 'protocol', name: 'Protocol', sum: 'Bản cam kết mà nhiều kiểu khác nhau cùng làm theo.',
   steps: [
-    { t: 'Protocol là một bản cam kết', s: 'Cam kết', g: 'k', d: [`
+    { t: 'Protocol ghi ra những gì một kiểu phải có', s: 'Cam kết', g: 'k', d: [`
 Quầy của tiệm bán trà, bánh, và cả ống hút. Ba món này chẳng họ hàng gì với nhau, nên bắt chúng chung một lớp cha thì rất gượng. Chúng chỉ giống nhau ở chỗ đều **bán được**, tức là đều có tên và có giá.
 
 **Protocol** ghi ra những gì một kiểu phải có, còn làm thế nào thì tuỳ từng kiểu. Struct, class và enum đều cam kết được, và mỗi kiểu có thể cam kết nhiều protocol cùng lúc.
@@ -118,7 +118,7 @@ Nếu protocol có một method cần sửa chính struct đó, bạn phải ghi
 {
   id: 'protocol-them', name: 'Protocol nâng cao', sum: 'Cài đặt sẵn, so sánh bằng nhau, giao việc cho object khác, và đọc JSON.',
   steps: [
-    { t: 'Cài đặt sẵn cho mọi kiểu', s: 'Cài đặt sẵn', g: 'm', d: [`
+    { t: 'Viết sẵn method cho mọi kiểu theo protocol', s: 'Cài đặt sẵn', g: 'm', d: [`
 Giả sử mười món cùng cam kết «Sellable», và chín món trong đó in nhãn y như nhau. Chẳng ai muốn chép hàm «label()» chín lần.
 
 Thay vào đó, bạn viết method trong **extension của protocol**. Mọi kiểu đã cam kết đều có sẵn method này, và kiểu nào muốn làm khác thì tự viết lại.`, swift({ run: '* Olong *\nBánh mới ra lò' })`
@@ -142,7 +142,7 @@ Chuyện này xảy ra vì khi mở chiếc hộp «any», Swift tra một bản
       v: ['tabs', { title: 'Bản nào chạy?', tabs: [
         { name: 'Tea', s: { i: 0 }, n: 'Kiểu này không tự viết «label()» nên dùng bản mẫu.' },
         { name: 'Cake', s: { i: 1 }, n: 'Kiểu này có bản riêng nên Swift chạy bản riêng.' }] }] },
-    { t: 'Equatable, Hashable, Comparable', s: 'So sánh', g: 'm', d: [`
+    { t: 'Cho phép so sánh, sắp xếp và làm khoá', s: 'So sánh', g: 'm', d: [`
 Thư viện chuẩn có ba cam kết mà bạn sẽ gặp liên tục:
 
 - **Equatable** cho phép so sánh bằng «==».
@@ -165,7 +165,7 @@ print([l, m].sorted()[0].name)`, `
         { name: 'm == m', s: { a: 'M, 500', op: '==', b: 'M, 500', r: 'true' }, n: 'Mọi property bằng nhau.' },
         { name: 'm == l', s: { a: 'M, 500', op: '==', b: 'L, 700', r: 'false' }, n: 'Chỉ cần một property khác.' },
         { name: 'm < l', s: { a: 'M, 500', op: '<', b: 'L, 700', r: 'true' }, n: 'Swift dùng quy tắc bạn viết, tức là so theo «ml». Có «<» rồi thì tự có luôn «>», «<=», «>=».' }] }] },
-    { t: 'Delegate: giao việc cho người khác', s: 'Delegate', g: 'm', d: [`
+    { t: 'Báo tin cho object khác qua delegate', s: 'Delegate', g: 'm', d: [`
 **Delegate** là một object nhận lời báo từ object khác thông qua một protocol. Trong ví dụ bên cạnh, người pha không cần biết ai đang đứng quầy, chỉ cần người đó biết nghe «didFinish». Thư viện của Apple dùng kiểu này rất nhiều.
 
 Property «delegate» thường được khai báo «weak» để hai object không giữ nhau thành vòng. Vì chỉ class mới dùng được «weak», protocol phải ghi thêm «: AnyObject».
@@ -195,7 +195,7 @@ barista.brew("Olong")`, frames: [
         { l: [19, 7], s: { cup: 1 }, o: 'Pha Olong', n: 'Người pha làm việc của mình.' },
         { l: [8], s: { cup: 1, call: 'didFinish' }, n: 'Pha xong thì báo. Nếu không có delegate, «?.» bỏ qua lời gọi này.' },
         { l: [13], s: { cup: 1, call: 'didFinish', said: 1 }, o: 'Mời khách nhận Olong', n: 'Nhận tin rồi làm gì tiếp là việc của quầy.' }] }] },
-    { t: 'Codable: đọc và ghi JSON', s: 'Codable', g: 'm', d: [`
+    { t: 'Đọc và ghi JSON với Codable', s: 'Codable', g: 'm', d: [`
 Dữ liệu từ server gần như lúc nào cũng tới dưới dạng **JSON**, về bản chất chỉ là một đoạn chữ. Bạn có thể tự dò từng khoá rồi ép kiểu bằng «as?», nhưng code sẽ rất dài, và lỡ gõ sai tên một khoá thì cũng chẳng ai báo.
 
 **Codable** lo việc đó giúp bạn. Khi mọi phần bên trong đều đã «Codable», bạn chỉ cần **ghi tên** cam kết này vào, Swift sẽ tự viết phần đọc và ghi, lấy luôn tên property làm tên khoá.`, swift({ run: 'Olong 35' })`
@@ -232,7 +232,7 @@ print(drink.name, drink.price)`, `
 {
   id: 'generics', name: 'Generics', sum: 'Viết một lần, dùng cho nhiều kiểu mà vẫn được kiểm tra kiểu.',
   steps: [
-    { t: 'Hàm dùng cho nhiều kiểu', s: 'Hàm generic', g: 'k', d: [`
+    { t: 'Viết một hàm dùng cho nhiều kiểu', s: 'Hàm generic', g: 'k', d: [`
 Bạn có hai hàm giống hệt nhau, chỉ khác kiểu dữ liệu. Gộp lại bằng «Any» thì được, nhưng kết quả trả về cũng thành «Any», nên bạn phải ép kiểu lại, mà lỡ đem số so với chữ thì cũng không ai cản.
 
 **Generics** cho bạn viết một lần mà vẫn giữ được phần kiểm tra kiểu. Bạn thay kiểu cụ thể bằng một **tên tạm**, thường là «T», rồi mỗi lần gọi hàm Swift tự điền kiểu thật vào đó.`, swift({ run: '40\nOlong' })`
@@ -249,7 +249,7 @@ func larger<T>(_ a: T, _ b: T) -> T {
         { name: 'số', s: { t: 'Int', in: [35, 40], r: 40 }, n: 'Trong lời gọi này, «T» là «Int».' },
         { name: 'chuỗi', s: { t: 'String', in: ['Olong', 'Dâu'], r: 'Olong' }, n: '«T» là «String», nên so theo thứ tự chữ cái.' },
         { name: 'lẫn lộn', s: { t: '?', in: [35, 'Dâu'], r: 'lỗi' }, n: 'Cả hai tham số phải cùng một kiểu «T», nên đoạn này không biên dịch được.' }] }] },
-    { t: 'Kiểu generic', s: 'Kiểu generic', g: 'k', d: [`
+    { t: 'Tạo một kiểu generic', s: 'Kiểu generic', g: 'k', d: [`
 Không chỉ hàm, kiểu cũng nhận được tham số kiểu, và bạn đã dùng chúng ngay từ đầu khoá: «[Int]» là cách viết tắt của «Array<Int>», còn «Int?» là «Optional<Int>».
 
 ~ Một chồng ly thì lúc nào cũng lấy ra chiếc đặt vào sau cùng. Chồng đĩa cũng làm việc y như vậy, nên bạn chỉ cần mô tả cách xếp chồng một lần.
@@ -273,7 +273,7 @@ print(shelf.count)`, frames: [
         { l: [10], s: { t: 'String', items: ['ly', 'đĩa'] }, n: 'Viết «shelf.push(5)» sẽ bị lỗi biên dịch, vì 5 không phải «String».' },
         { l: [11, 6], s: { t: 'String', items: ['ly'], out: 'đĩa' }, o: 'Optional("đĩa")', n: 'Lấy chiếc trên cùng ra. Kết quả có đúng kiểu «String?», không phải ép gì cả.' },
         { l: [12], s: { t: 'String', items: ['ly'], out: 'đĩa' }, o: '1', n: 'Còn một.' }] }] },
-    { t: 'Ràng buộc và where', s: 'where', g: 'm', d: [`
+    { t: 'Đặt điều kiện cho kiểu bằng where', s: 'where', g: 'm', d: [`
 Khi ràng buộc dài hơn một điều kiện, bạn chuyển nó vào mệnh đề «where». Extension cũng nhận điều kiện, nên bạn có thể chỉ thêm method khi phần tử thoả một yêu cầu nào đó.`, swift({ run: '75\ntrue' })`
 protocol Priced { var price: Int { get } }
 struct Drink: Priced { let price: Int }
@@ -296,7 +296,7 @@ Việc cam kết protocol cũng có thể kèm điều kiện. Chẳng hạn «A
         { txt: '«["Olong"].total», với extension bên cạnh.', yes: false, why: '«String» không phải «Priced».' },
         { txt: '«Set([Drink(price: 35)])», với «Drink» như bên cạnh.', yes: false, why: '«Set» đòi «Element: Hashable», mà «Drink» chưa cam kết.' },
         { txt: '«["b", "a"].sorted()»', yes: true, why: '«sorted()» dùng được khi «Element: Comparable», và «String» đáp ứng điều đó.' }] }] },
-    { t: 'associatedtype: protocol có ô trống', s: 'associatedtype', g: 't', d: [`
+    { t: 'Để trống một kiểu trong protocol', s: 'associatedtype', g: 't', d: [`
 Giả sử bạn viết protocol «Container» cho mọi loại hộp chứa. Nó phải nói được “lấy ra một phần tử”, nhưng phần tử thuộc kiểu gì thì tuỳ từng hộp. Ghi «Any» thì mất kiểu, còn ghi «String» thì chỉ dùng được cho chuỗi.
 
 Với protocol, bạn không viết «<T>» sau tên mà dùng «associatedtype». Đây là một ô trống, và mỗi kiểu khi cam kết sẽ tự điền vào. Thường thì Swift nhìn code của bạn là đoán được phải điền gì.`, swift({ run: '2 Đào' })`
@@ -327,7 +327,7 @@ Thật ra bạn vẫn dùng nó suốt. «Array», «Set» và «String» đều
 {
   id: 'some-any', name: 'some và any', sum: 'Giấu kiểu thật đi, hoặc đóng hộp lại để chứa được nhiều kiểu.',
   steps: [
-    { t: 'some: một kiểu, nhưng không nói tên', s: 'some', g: 'k', d: [`
+    { t: 'some giấu tên kiểu được trả về', s: 'some', g: 'k', d: [`
 Khi viết «-> some Sellable», bạn nói rằng hàm trả về **một kiểu cụ thể và cố định**, chỉ là không nêu tên. Người gọi biết giá trị nhận được làm được gì, còn trình biên dịch vẫn biết kiểu thật.
 
 Vì tên kiểu không lộ ra ngoài, bạn có thể đổi sang kiểu khác bên trong hàm mà nơi gọi không phải sửa. SwiftUI dùng cách này ở khắp nơi, chính là «some View» mà bạn hay thấy.
@@ -341,7 +341,7 @@ func pick(_ hot: Bool) -> some Sellable {
     return Cake()
 }`, `
 Đặt ở **tham số**, «some» là cách viết gọn của generics: «func sell(_ item: some Sellable)» tương đương với «func sell<T: Sellable>(_ item: T)».`] },
-    { t: 'any: chiếc hộp chứa kiểu nào cũng được', s: 'any', g: 'k', d: [`
+    { t: 'any chứa được nhiều kiểu khác nhau', s: 'any', g: 'k', d: [`
 «any Sellable» thì đúng là một chiếc hộp. Lúc chạy, bên trong là kiểu nào cũng được, và bạn thay bằng kiểu khác cũng được. Nhưng mỗi lần dùng Swift phải mở hộp nên chậm hơn một chút, và trình biên dịch không biết hai chiếc hộp có đang chứa cùng một kiểu hay không.
 
 ~ Lần này tiệm ghi “sữa từ một trang trại bất kỳ”. Hôm nay lấy nơi này, mai lấy nơi khác, nên phải mở ra xem mới biết hôm nay là loại nào.`, swift({ run: 'Trà\nBánh' })`
@@ -356,7 +356,7 @@ print(today.name)`],
       v: ['tabs', { title: 'Trong hộp có gì?', tabs: [
         { name: 'sáng', s: { i: 0, r: 'Tea' }, n: 'Sáng bán trà.' },
         { name: 'chiều', s: { i: 1, r: 'Cake' }, n: 'Buổi chiều đổi sang bánh, mà vẫn là một biến. Với «some» thì không đổi kiểu như vậy được.' }] }] },
-    { t: 'Chọn some hay any', s: 'Chọn loại nào', g: 't', d: [`
+    { t: 'Khi nào dùng some, khi nào dùng any', s: 'Chọn loại nào', g: 't', d: [`
 Bạn nên bắt đầu với **some**, và chỉ chuyển sang **any** khi thật sự cần chứa nhiều kiểu khác nhau trong cùng một biến hay một mảng.
 
 <div class="wrap"><table class="stack"><thead><tr><th></th><th>some</th><th>any</th></tr></thead><tbody><tr><td>Kiểu bên trong</td><td>Một, cố định</td><td>Đổi được lúc chạy</td></tr><tr><td>Mảng lẫn nhiều kiểu</td><td>Không</td><td>Được</td></tr><tr><td>Tốc độ</td><td>Như kiểu thật</td><td>Thêm bước mở hộp</td></tr></tbody></table></div>
@@ -374,7 +374,7 @@ Bạn nên bắt đầu với **some**, và chỉ chuyển sang **any** khi th�
 {
   id: 'pham-vi', name: 'Access control', sum: 'Quyết định phần nào của code được nhìn thấy từ bên ngoài.',
   steps: [
-    { t: 'Các mức nhìn thấy', s: 'Các mức', g: 'k', d: [`
+    { t: 'Chọn mức truy cập cho từng phần', s: 'Các mức', g: 'k', d: [`
 Nếu mọi phần trong kiểu của bạn đều mở, nơi nào trong dự án cũng có thể dùng tới. Sau này chỉ muốn đổi một chi tiết nhỏ bên trong, bạn cũng phải dò cả dự án xem có ai đang dựa vào nó không. Những phần đã giấu đi thì bạn đổi lúc nào cũng được.
 
 Swift chia ra nhiều mức, trong đó có nhắc tới **module**, tức là một app hoặc một thư viện, thứ bạn viết sau chữ «import». Đi từ kín nhất tới mở nhất:
@@ -392,7 +392,7 @@ Khi viết app, bạn chủ yếu dùng «private» và mức mặc định, cò
         { name: 'internal', s: { i: 2, n: 'cả app' }, n: 'Khi bạn không ghi gì thì Swift dùng mức này.' },
         { name: 'package', s: { i: 1, n: 'cả package' }, n: 'Dùng khi package chia thành nhiều module cần gọi lẫn nhau.' },
         { name: 'public', s: { i: 0, n: 'mọi nơi' }, n: 'Đã công khai rồi thì khó rút lại, vì có người khác đang dùng.' }] }] },
-    { t: 'private(set): ai cũng đọc, mình tôi sửa', s: 'private(set)', g: 'm', d: [`
+    { t: 'Cho đọc nhưng không cho sửa với private(set)', s: 'private(set)', g: 'm', d: [`
 Dữ liệu mà ai cũng sửa được thì sớm muộn sẽ có người sửa sai. Với «private(set)», bên ngoài đọc thoải mái, còn muốn sửa thì phải đi qua method của bạn.
 
 ~ Két tiền có cửa kính. Ai cũng nhìn được bên trong có bao nhiêu, nhưng tiền chỉ bỏ vào được qua khe của thu ngân.`, swift({ title: 'Sửa thẳng từ bên ngoài', bad: "setter is inaccessible" })`

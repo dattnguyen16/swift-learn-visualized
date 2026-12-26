@@ -8,16 +8,16 @@ Học tại: https://swift-learn-visualized.dattnguyen16.workers.dev
 
 | Khoá | Nội dung | Cần biết trước |
 | --- | --- | --- |
-| [Swift từ gốc](public/courses/swift) | Toàn bộ phần hướng dẫn trong sách Swift của Apple, Swift 6.4, 31 chương | Đã biết một ngôn ngữ khác |
+| [Swift](public/courses/swift) | Toàn bộ phần hướng dẫn trong sách Swift của Apple, Swift 6.4, 31 chương | Đã biết một ngôn ngữ khác |
 | [Swift Concurrency](public/courses/swift-concurrency) | Từ `async/await` tới Swift 6, 23 chương | Đã viết Swift cơ bản |
-| [SwiftUI từ gốc](public/courses/swiftui) | Từ một dòng `Text` tới app nhiều màn hình, có ảnh chụp từ iPhone giả lập, iOS 27, 29 chương | Swift cơ bản |
+| [SwiftUI](public/courses/swiftui) | Từ một dòng `Text` tới app nhiều màn hình, có ảnh chụp từ iPhone giả lập, iOS 27, 29 chương | Swift cơ bản |
 | [SwiftData](public/courses/swiftdata) | Lưu, tìm, chạy nền, đồng bộ iCloud và đổi cấu trúc mà không mất dữ liệu cũ, iOS 27, 29 chương | Swift cơ bản và từng dựng một màn hình SwiftUI |
 
 ### Computer Science
 
 | Khoá | Nội dung | Cần biết trước |
 | --- | --- | --- |
-| [Mạng máy tính từ gốc](public/courses/networking) | Từ sợi cáp tới HTTPS, VPC và gỡ lỗi mạng, có lab Linux và Python, 39 chương | Một chút lập trình, chưa cần biết gì về mạng |
+| [Mạng máy tính](public/courses/networking) | Từ sợi cáp tới HTTPS, VPC và gỡ lỗi mạng, có lab Linux và Python, 39 chương | Một chút lập trình, chưa cần biết gì về mạng |
 
 ## Thêm khoá mới
 

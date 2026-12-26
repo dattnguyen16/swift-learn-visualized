@@ -4,7 +4,7 @@ part('Nền tảng',
 {
   id: 'bat-dau', name: 'Trước khi bắt đầu', sum: 'Toàn cảnh khoá học và những gì cần biết trước.',
   steps: [
-    { t: 'Cả khoá trong một hình', s: 'Toàn cảnh', g: 'k', d: [`
+    { t: 'Khoá này gồm những phần nào', s: 'Toàn cảnh', g: 'k', d: [`
 Khoá học xoay quanh ba thứ:
 
 - **Một**: nói ngắn nó là gì.

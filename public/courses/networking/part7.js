@@ -2,7 +2,7 @@ part('Gỡ lỗi và dự án',
 {
   id: 'khoanh-vung', name: 'Khoanh vùng sự cố', sum: 'Bảy câu hỏi, từ sợi dây lên tới trang web, để biết mạng hỏng ở đâu.',
   steps: [
-    { t: 'Hỏi trước khi gõ lệnh', s: 'Hỏi trước khi gõ', g: 'm', d: [`
+    { t: 'Ba câu cần hỏi trước khi gõ lệnh', s: 'Hỏi trước khi gõ', g: 'm', d: [`
 “Mạng hỏng rồi” chưa phải là thông tin. Chỉ cần hỏi thêm ba câu, bạn thường tiết kiệm được cả buổi:
 
 - **Một máy hay mọi máy?** Nếu chỉ một máy thì lỗi ở máy đó, còn mọi máy cùng bị thì lỗi ở phần dùng chung.
@@ -18,7 +18,7 @@ Trong lúc sửa, **mỗi lần bạn chỉ đổi một chỗ**, ghi lại, và
         all: { q: 'Mọi trang đều hỏng?', y: 'net', n: 'site' },
         net: { r: 'Đường ra Internet hoặc DNS', d: 'Bạn xem router, nhà mạng và server DNS.' },
         site: { r: 'Trang đó, hoặc đường tới trang đó', d: 'Bạn thử từ 4G, nếu vẫn hỏng thì là lỗi của trang.' } } }] },
-    { t: 'Bảy câu hỏi, từ dưới lên', s: 'Bảy câu hỏi', g: 'm', d: [`
+    { t: 'Bảy câu hỏi để tìm ra tầng bị hỏng', s: 'Bảy câu hỏi', g: 'm', d: [`
 Mỗi câu đều dựa trên câu trước. Câu đầu tiên có câu trả lời “không” chính là **tầng bị hỏng**, và bạn khỏi cần xem các câu phía sau.`, grid('Câu hỏi|Lệnh|Ổn khi thấy', [
         ['1. Có nối vào mạng?', '<code>ip link</code>', 'UP, LOWER_UP'],
         ['2. Có địa chỉ?', '<code>ip addr</code>', 'IP bình thường, không phải 169.254…'],
@@ -36,7 +36,7 @@ Người quen việc hay nhảy thẳng vào **câu 5** vì nó chia đôi đo�
         { hot: 'i', run: ['a-r', 'r-i'], tag: { i: ['4', 'fin'] }, n: 'Gói ra tới Internet, vậy là nhà mạng ổn.', o: '64 bytes from 1.1.1.1' },
         { hot: 'd', run: ['a-r', 'r-i', 'i-d'], tag: { d: ['5', 'fin'] }, n: 'Tên đổi được ra địa chỉ.', o: 'status: NOERROR' },
         { hot: 'w', run: ['a-r', 'r-i'], cut: ['i-w'], tag: { w: ['6 hỏng', 'bad'] }, n: 'Cổng 443 không mở nên bạn dừng ở đây. Năm câu trước đều ổn, vậy lỗi nằm ở **server hoặc firewall của nó**.', o: 'connection refused' }] }] },
-    { t: 'Để máy hỏi hộ', s: 'Tự động hoá', g: 'm', d: [`
+    { t: 'Viết code tự kiểm tra từng tầng', s: 'Tự động hoá', g: 'm', d: [`
 Ba câu cuối gom được vào một hàm. Mỗi loại lỗi của Python ứng với đúng một tầng, nên việc còn lại chỉ là dịch lỗi ra tiếng người:`, python({ title: 'diagnose.py', run: 'tên không có thật: hỏng ở DNS\ncổng không ai nghe: hỏng ở ứng dụng, máy vẫn sống\nserver của tiệm: ổn' })`
 def diagnose(host, port):
     try:
@@ -70,9 +70,9 @@ print("server của tiệm:", diagnose(*shop))`, `
     { q: 'Trang công ty vừa chuyển máy chủ. Chỉ máy của Minh không vào được, còn các trang khác vẫn mở. «dig» trên máy Minh ra IP mới, nhưng «curl -v» lại nối tới IP cũ. Bạn nghi điều gì?', a: ['Nhà mạng chặn Minh', 'Tệp hosts trên máy Minh còn ghi IP cũ', 'Chứng chỉ hết hạn'], c: 1, w: '«dig» hỏi thẳng server DNS nên không nhìn tệp hosts, còn «curl» và trình duyệt thì có. Hai lệnh cho kết quả khác nhau là một manh mối rất tốt.' }]
 },
 {
-  id: 'trieu-chung', name: 'Từ triệu chứng tới bệnh', sum: 'Đọc báo lỗi, bắt gói làm bằng chứng, và tìm nguyên nhân cho bảy ca.',
+  id: 'trieu-chung', name: 'Từ triệu chứng tới nguyên nhân', sum: 'Đọc báo lỗi, bắt gói làm bằng chứng, và tìm nguyên nhân cho bảy ca.',
   steps: [
-    { t: 'Refused hay timed out', s: 'Refused, timed out', g: 'k', d: [`
+    { t: 'Phân biệt refused và timed out', s: 'Refused, timed out', g: 'k', d: [`
 Mấy lỗi này hay bị coi là một, nhưng chúng chỉ tới những nơi rất khác nhau:
 
 - **Connection refused** nghĩa là có gói **RST** quay về. Máy còn sống, đường đi tốt, chỉ là **không ai nghe** ở cổng đó. Bạn kiểm tra trên server bằng «ss -tulpn».
@@ -85,7 +85,7 @@ Có một ngoại lệ là firewall đặt «reject» cũng cho ra refused.`],
       v: ['ladder', { title: 'Cùng một lệnh curl', cols: [['Khách', 'pc'], ['Firewall', 'wall'], ['Server', 'server']], modes: [
         { name: 'Refused', rows: [[0, 1, 'SYN :443', 'eth', 'Khách gõ cổng 443.'], [1, 2, 'SYN :443', 'eth', 'Firewall cho qua.'], [2, 1, 'RST', 'bad', 'Hệ điều hành trả RST vì không chương trình nào mở cổng này.'], [1, 0, 'RST', 'bad', 'curl báo **Connection refused**, sau vài mili giây.']] },
         { name: 'Timed out', rows: [[0, 1, 'SYN :443', 'eth', 'Khách gõ cổng 443.'], [1, 1, 'bỏ', 'bad', 'Firewall im lặng bỏ gói.'], [0, 1, 'SYN lần 2', 'eth', 'Sau 1 giây, gửi lại.'], [0, 1, 'SYN lần 3', 'eth', 'Thêm 2 giây nữa, rồi 4, 8… Cuối cùng báo **timed out**.']] }] }] },
-    { t: 'Bảng tra triệu chứng', s: 'Bảng triệu chứng', g: 't', d: [`
+    { t: 'Bảng triệu chứng và nguyên nhân', s: 'Bảng triệu chứng', g: 't', d: [`
 Mỗi dòng dưới đây chỉ là một **nghi ngờ** hợp lý, còn cột cuối cho bạn cách xác nhận. Bạn đừng sửa gì khi chưa xác nhận, kẻo một lỗi lại thành hai.`, grid('Bạn thấy|Thường là|Kiểm tra', [
         ['Connection refused', 'Dịch vụ chưa chạy, hoặc chỉ nghe ở 127.0.0.1', '<code>ss -tulpn</code> trên server'],
         ['Timed out', 'Firewall, security group, sai đường', 'Luật vào, <code>traceroute</code>'],
@@ -103,7 +103,7 @@ Con số 1472 trong bảng cộng thêm 8 byte ICMP và 20 byte IP là vừa đ�
         { txt: 'Máy có IP «169.254.7.3».', yes: false, why: 'Đó là do máy mình không xin được địa chỉ.' },
         { txt: '«504 Gateway Timeout».', yes: true, why: 'Load balancer của họ chờ server phía sau quá lâu.' },
         { txt: 'Mọi trang đều báo chứng chỉ hết hạn.', yes: false, why: 'Khi mọi trang cùng hỏng thì bạn nên xem lại đồng hồ máy mình.' }] }] },
-    { t: 'Bắt gói làm bằng chứng', s: 'tcpdump, Wireshark', g: 'm', d: [`
+    { t: 'Bắt gói để biết lỗi ở bên nào', s: 'tcpdump, Wireshark', g: 'm', d: [`
 Khi một bên nói “tôi gửi rồi” còn bên kia nói “tôi có nhận gì đâu”, chỉ gói tin mới phân xử được. Bạn **bắt ở cả hai đầu cùng lúc** rồi so với nhau.`, bash({ title: 'Ghi ra tệp để mở bằng Wireshark', log: 1 })`
 sudo tcpdump -i any -nn -w loi.pcap \
   'host 198.51.100.7 and port 443'`, grid('Bộ lọc Wireshark|Để tìm', [
@@ -117,7 +117,7 @@ sudo tcpdump -i any -nn -w loi.pcap \
         { name: 'Cả hai đều thấy', s: { k: 0 }, n: 'Gói đã tới nơi. Server không trả lời là do ứng dụng, hoặc do firewall ngay trên máy đó.' },
         { name: 'Chỉ khách thấy', s: { k: 1 }, n: 'Gói rời khách mà không tới server, tức là mất ở **giữa đường**. Bạn đi hỏi người quản lý firewall.' },
         { name: 'Trả lời không về', s: { k: 2 }, n: 'Server đã trả lời nhưng khách không nhận được, tức là hỏng **chiều về**. Hay gặp khi bảng định tuyến ở server sai.' }] }] },
-    { t: 'Bắt bệnh', s: 'Bắt bệnh', g: 'q', d: [`
+    { t: 'Luyện tìm nguyên nhân qua bảy ca', s: 'Bảy ca thực tế', g: 'q', d: [`
 Đây là bảy ca có thật ngoài đời. Bạn bấm vào lệnh để xem kết quả, rồi chọn nguyên nhân.
 
 Hãy thử giải bằng **ít lệnh nhất**. Trước khi bấm một lệnh, bạn nghĩ xem câu trả lời của nó sẽ loại được bao nhiêu khả năng.`],
@@ -129,7 +129,7 @@ Hãy thử giải bằng **ít lệnh nhất**. Trước khi bấm một lệnh,
         { say: 'Từ khi bật VPN, trang chủ mở được nhưng tải tệp thì treo.', cmds: [['curl -I https://noibo.example', 'HTTP/2 200', 4, true], ['ping -M do -s 1472 10.2.0.9', 'message too long, mtu=1420', 1, false], ['dig noibo.example', 'NOERROR 10.2.0.9', 3, true]], opts: ['MTU qua đường hầm nhỏ hơn', 'Server yếu', 'DNS chậm'], a: 0, w: 'Gói nhỏ qua được còn gói lớn thì không. VPN bọc thêm một lớp nên MTU chỉ còn 1420.' },
         { say: 'Khách bên ngoài mở trang được. Riêng máy trong tiệm thì không.', cmds: [['dig tiembanh.example', 'NOERROR 192.168.1.50', 3, false], ['dig @1.1.1.1 tiembanh.example', 'NOERROR 203.0.113.10', 3, true], ['ping 192.168.1.50', 'Destination Host Unreachable', 1, false]], opts: ['DNS trong tiệm còn ghi địa chỉ cũ', 'Nhà mạng chặn', 'Trang web sập'], a: 0, w: 'Hai server DNS trả lời khác nhau. Router của tiệm đang ghi đè tên bằng một IP nội bộ không còn dùng.' },
         { say: 'Sáng nay mọi khách đều thấy trang cảnh báo đỏ.', cmds: [['curl https://tiembanh.example', 'curl: (60) SSL certificate problem: certificate has expired', 4, false], ['nc -vz tiembanh.example 443', 'succeeded!', 4, true], ['dig tiembanh.example', 'NOERROR 203.0.113.10', 3, true]], opts: ['Bị tấn công', 'Chứng chỉ hết hạn', 'Firewall chặn'], a: 1, w: 'Việc gia hạn tự động đã hỏng mà không ai biết. Sửa xong, bạn nên thêm cảnh báo trước 14 ngày.' }] }] },
-    { t: 'Lab: tự phá rồi tự sửa', s: 'Lab: phá rồi sửa', g: 'm', d: [`
+    { t: 'Lab: tự làm hỏng rồi tự sửa', s: 'Lab: phá rồi sửa', g: 'm', d: [`
 Cách học gỡ lỗi nhanh nhất là tự làm hỏng. Lab này dựng một máy khách và một server, rồi lần lượt gây ba lỗi để bạn thấy mỗi lỗi **báo ra** thế nào:`, bash({ title: 'Ba kiểu hỏng', solo: 1, run: 'bình thường: 200\nserver tắt: refused\nfirewall bỏ gói: timed out\nmất route: unreachable' })`
 sudo ip netns add cli; sudo ip netns add srv
 sudo ip link add c0 netns cli type veth peer name s0 netns srv
@@ -193,7 +193,7 @@ Khi làm xong, bạn nên viết một trang kể lại: vẽ sơ đồ, đã ch
         ops: { q: 'Công việc bạn nhắm tới có phải là cloud không?', y: 'cloud', n: 'net' },
         cloud: { r: 'Ứng dụng ba lớp', d: 'Bạn viết bằng Terraform để dựng và xoá được trong vài phút.' },
         net: { r: 'Công ty hai chi nhánh', d: 'Dự án này sát với kỳ thi chứng chỉ mạng và việc quản trị mạng.' } } }] },
-    { t: 'Dự án 1: DNS resolver từ root', s: 'DNS resolver', g: 'm', d: [`
+    { t: 'Dự án 1: tự viết DNS resolver', s: 'DNS resolver', g: 'm', d: [`
 Lần này bạn không nhờ ai hỏi hộ. Chương trình bắt đầu từ một root server, rồi đi theo từng lời chỉ dẫn cho tới khi có địa chỉ, đúng như bạn đã xem ở phần Ứng dụng.
 
 Điểm khó nhất là **đọc tên bị nén**. Khi hai bit đầu là «11», phần còn lại của tên nằm ở một vị trí khác trong gói.`, python({ title: 'resolver.py', solo: 1, real: 'cần hỏi thẳng root server qua UDP 53', run: /^hỏi 198\.41\.0\.4\n(hỏi .+\n)+www\.python\.org → \d+\.\d+\.\d+\.\d+$/ })`
@@ -268,7 +268,7 @@ Muốn làm tiếp, bạn cho chương trình nhớ kết quả theo TTL, hỏi 
         [2, 0, 'NS của python.org', 'ans', 'Có khi không kèm glue: lúc đó resolver phải tự đi tìm IP của server này trước.'],
         [0, 3, 'www.python.org?', 'ask', 'Server có thẩm quyền.'],
         [3, 0, 'A hoặc CNAME', 'safe', 'Có địa chỉ là xong. Gặp CNAME thì bắt đầu lại với tên mới.']] }] },
-    { t: 'Dự án 2: HTTP server', s: 'HTTP server', g: 'm', d: [`
+    { t: 'Dự án 2: tự viết HTTP server', s: 'HTTP server', g: 'm', d: [`
 Dự án này là một server phục vụ các tệp trong một thư mục. Có bốn yêu cầu tạo nên khác biệt giữa “chạy được” và “dùng được”:
 
 - Phục vụ được nhiều khách một lúc.
@@ -346,7 +346,7 @@ Sau đó bạn có thể làm tiếp: giữ kết nối để dùng lại, trả
         { txt: '«GET /../../etc/passwd»', yes: false, why: '«resolve()» tính ra đường dẫn thật, thấy nằm ngoài thư mục nên trả 403.' },
         { txt: '«GET /..%2f..%2fetc/passwd»', yes: false, why: 'Phải giải mã «%2f» **trước** rồi mới kiểm tra. Làm ngược lại là có lỗ hổng.' },
         { txt: '«GET /anh.html?v=2», có tệp «anh.html».', yes: true, why: 'Phần sau dấu hỏi được bỏ đi.' }] }] },
-    { t: 'Dự án 3: công ty hai chi nhánh', s: 'Hai chi nhánh', g: 'm', d: [`
+    { t: 'Dự án 3: mạng cho công ty hai chi nhánh', s: 'Hai chi nhánh', g: 'm', d: [`
 Tiệm bánh đã lớn thành công ty, trụ sở có **100 máy**, chi nhánh có **30 máy**, và dải được cấp là «10.20.0.0/22». Bạn dựng mạng này trong Packet Tracer.
 
 **Phải có**
@@ -365,7 +365,7 @@ Tiệm bánh đã lớn thành công ty, trụ sở có **100 máy**, chi nhánh
       v: ['net', { title: 'Rút đường chính thì sao?', nodes: { a: [-216, 56, 'switch', 'Trụ sở'], r: [-90, -20, 'router', 'R1'], s: [96, -20, 'router', 'R2'], b: [216, 56, 'switch', 'Chi nhánh'], c: [0, -130, 'router', 'R3'], d: [0, 100, 'cloud', 'Internet'] }, links: ['a-r', 's-b', ['r-s', 'chính'], ['r-c', 'dự phòng'], 'c-s', 'r-d', 's-d'], modes: [
         { name: 'Bình thường', frames: [{ run: ['a-r', 'r-s', 's-b'], n: 'OSPF chọn đường nối chính.' }] },
         { name: 'Đứt đường chính', frames: [{ run: ['a-r', 'r-c', 'c-s', 's-b'], cut: ['r-s'], n: 'OSPF báo tin, tính lại, rồi chuyển sang đường qua R3 mà không ai phải gõ lệnh.' }] }] }] },
-    { t: 'Dự án 4: ba lớp trên cloud', s: 'Ba lớp trên cloud', g: 'm', d: [`
+    { t: 'Dự án 4: hệ thống ba lớp trên cloud', s: 'Ba lớp trên cloud', g: 'm', d: [`
 Bạn dựng đúng sơ đồ ở chương 32, **toàn bộ bằng Terraform**, và để trong Git.
 
 **Phải có**

@@ -2,7 +2,7 @@ part('Nền tảng',
 {
   id: 'bat-dau', name: 'Trước khi bắt đầu', sum: 'Toàn cảnh khoá học, bạn cần biết gì trước, và gói tin đầu tiên bạn tự bắt.',
   steps: [
-    { t: 'Mạng máy tính trong một hình', s: 'Toàn cảnh', g: 'k', d: [`
+    { t: 'Mạng máy tính gồm những phần nào', s: 'Toàn cảnh', g: 'k', d: [`
 Bạn gõ một địa chỉ web, và nửa giây sau trang hiện ra. Trong nửa giây đó có khoảng chục giao thức thay nhau làm việc. Khoá học sẽ đi qua từng giao thức một, từ dưới lên trên:
 
 - **Phần II** đưa dữ liệu qua một đoạn dây hoặc một mạng Wi-Fi.
@@ -28,7 +28,7 @@ def price(count):
     return count * 3
 print(price(3))   # in ra 33`, yes: false, why: 'Hai số nguyên nhân với nhau thì ra 9.' },
         { txt: 'Một byte có 8 bit.', yes: true, why: 'Mỗi bit là 0 hoặc 1. Chương 1 sẽ dùng tới điều này.' }] }] },
-    { t: 'Chuẩn bị đồ nghề', s: 'Đồ nghề', g: 'm', d: [`
+    { t: 'Cài công cụ để làm thử', s: 'Công cụ cần cài', g: 'm', d: [`
 Bạn cần ba công cụ, tất cả đều miễn phí:
 
 - **Python 3.10 trở lên** để chạy code trong bài.
@@ -45,7 +45,7 @@ sudo apt install -y tcpdump nftables traceroute \
 ! Máy ảo hỏng thì bạn xoá đi tạo lại được. Đừng thử những lệnh có «sudo» trên máy bạn dùng hằng ngày, hay trên máy chủ đang chạy thật.
 
 <p>Tải công cụ: ${links('https://www.wireshark.org/download.html', 'Wireshark', 'https://canonical.com/multipass', 'Multipass', 'https://www.python.org/downloads/', 'Python').join(', ')}. Hai chương 8 và 17 dùng thêm ${links('https://www.netacad.com/cisco-packet-tracer', 'Cisco Packet Tracer')[0]}, cần tạo tài khoản.</p>`] },
-    { t: 'Những lệnh sẽ gặp lại nhiều lần', s: 'Lệnh quen tay', g: 't', d: [`
+    { t: 'Những lệnh dùng suốt khoá', s: 'Lệnh dùng suốt khoá', g: 't', d: [`
 Cùng một việc nhưng mỗi hệ điều hành lại gọi bằng một lệnh khác nhau. Bảng này để bạn tra khi cần, chưa phải nhớ, vì mỗi lệnh sẽ được nhắc lại ở chương dạy nó.`, grid('Muốn xem|Linux|macOS|Windows', [
         ['Địa chỉ IP của máy', '«ip addr»', '«ifconfig»', '«ipconfig /all»'],
         ['Bảng định tuyến', '«ip route»', '«netstat -rn»', '«route print»'],
@@ -54,7 +54,7 @@ Cùng một việc nhưng mỗi hệ điều hành lại gọi bằng một lệ
         ['Đi qua những đâu', '«traceroute»', '«traceroute»', '«tracert»'],
         ['Tên miền ra IP nào', '«dig»', '«dig»', '«nslookup»'],
         ['Cổng nào đang mở', '«ss -tulpn»', '«lsof -nP -iTCP -sTCP:LISTEN»', '«netstat -ano»']])] },
-    { t: 'Gói tin đầu tiên', s: 'Gói tin đầu tiên', g: 'm', d: [`
+    { t: 'Bắt gói tin đầu tiên', s: 'Gói tin đầu tiên', g: 'm', d: [`
 Bạn làm thử ngay trên máy mình:
 
 - Mở Wireshark và chọn card mạng đang dùng (Wi-Fi trên Mac thường là «en0»).
@@ -72,7 +72,7 @@ Mỗi lần ping sinh ra hai gói, **request** đi và **reply** về. Khi bấm
 {
   id: 'bit-byte', name: 'Bit, byte và hex', sum: 'Đổi số qua lại giữa thập phân, nhị phân và hex, và phân biệt Mbps với MB/s.',
   steps: [
-    { t: 'Tám công tắc của một byte', s: 'Tám công tắc', g: 'c', d: [`
+    { t: 'Tính giá trị của một byte từ tám bit', s: 'Đọc một byte', g: 'c', d: [`
 Địa chỉ IP, địa chỉ MAC, kích thước gói đều là những dãy bit được viết lại cho người dễ đọc. Khi đọc được dạng gốc, bạn sẽ thấy việc chia subnet ở chương 11 chỉ còn là phép trừ.
 
 Máy tính lưu mọi thứ bằng **bit**, mỗi bit là 0 hoặc 1, và tám bit gộp lại thành một **byte**. Mỗi vị trí trong byte có một giá trị cố định, vị trí sau bằng nửa vị trí trước:
@@ -83,7 +83,7 @@ Muốn biết byte bằng bao nhiêu, bạn cộng giá trị của những bit 
 
 ~ Bạn hình dung trong tiệm có tám cái đèn, mỗi đèn dán sẵn một con số. Đèn nào sáng thì cộng số của nó vào.`],
       v: ['bits', { title: 'Bật tắt từng bit', start: 192 }] },
-    { t: 'Đổi từ thập phân sang nhị phân', s: 'Đổi ngược lại', g: 'm', d: [`
+    { t: 'Đổi từ thập phân sang nhị phân', s: 'Sang nhị phân', g: 'm', d: [`
 Bạn đi từ trái sang phải, và ở mỗi vị trí thì xem **số còn lại có đủ để trừ không**. Đủ thì ghi 1 và trừ đi, không đủ thì ghi 0.
 
 Trong Python, «f"{n:08b}"» làm sẵn việc này. Dù vậy, bạn nên tự làm vài lần, vì quen tay rồi thì chia subnet ở chương 11 sẽ nhanh hơn nhiều.`],
@@ -104,7 +104,7 @@ print(bits)`, frames: [
         { l: [4, 5, 6], s: { n: 1, v: '8, 4', bits: '010011' }, n: 'Trừ được 8 thì còn 5, rồi trừ được 4 thì còn 1.' },
         { l: [4, 5, 6, 8], s: { n: 0, v: '2, 1', bits: '01001101' }, n: '1 không đủ trừ 2 nhưng đủ trừ 1. Tới đây là hết.' },
         { l: [9], s: { n: 0, bits: '01001101' }, o: '01001101', n: 'Bạn thử cộng lại: 64 + 8 + 4 + 1 = 77.' }] }] },
-    { t: 'Hex: viết gọn bốn bit một', s: 'Hex', g: 'k', d: [`
+    { t: 'Viết gọn dãy bit bằng hex', s: 'Hex', g: 'k', d: [`
 Dãy bit dài rất khó đọc, nên người ta viết gọn lại bằng **hex** (thập lục phân). Hex dùng 16 ký hiệu, từ 0 tới 9 rồi **a tới f** thay cho 10 tới 15. Một chữ số hex vừa khít bốn bit, nên một byte luôn viết được bằng đúng hai chữ số. Chẳng hạn «11000000» tách thành «1100» và «0000», tức 12 và 0, viết là «c0».`, python({ title: 'Đổi qua lại', solo: 1, run: 'c0 11000000\n192\n3c:22:fb' })`
 n = 192
 print(f"{n:02x} {n:08b}")
@@ -140,7 +140,7 @@ Thực tế sẽ lâu hơn một chút, vì gói nào cũng phải mang thêm ph
 {
   id: 'internet', name: 'Internet là gì', sum: 'Nhiều mạng độc lập nối với nhau và chở dữ liệu bằng những gói nhỏ.',
   steps: [
-    { t: 'Mạng của các mạng', s: 'Mạng của các mạng', g: 'k', d: [`
+    { t: 'Internet là nhiều mạng nối với nhau', s: 'Nhiều mạng nối nhau', g: 'k', d: [`
 Internet không thuộc về ai cả. Nó là hàng chục nghìn **mạng độc lập** cùng đồng ý nói chung một ngôn ngữ là giao thức **IP**.
 
 - **Host** (thiết bị đầu cuối) là điện thoại, laptop, máy chủ, nơi dữ liệu bắt đầu và kết thúc.
@@ -156,7 +156,7 @@ Internet không thuộc về ai cả. Nó là hàng chục nghìn **mạng độ
         { p: [['c>d', 'đơn hàng']], hot: 'd', run: ['c-d'], n: 'Nhà mạng A và B là hai công ty khác nhau, và họ gặp nhau ở **IXP**.' },
         { p: [['d>e', 'đơn hàng']], hot: 'e', run: ['d-e'], n: 'Nhà mạng B biết đường tới tiệm.' },
         { p: [['f', 'đơn hàng']], hot: 'f', run: ['e-f'], n: 'Đơn hàng đã tới nơi, dù mỗi chặng chỉ biết **chặng kế tiếp**.' }] }] },
-    { t: 'Chuyển mạch gói', s: 'Cắt thành gói', g: 'c', d: [`
+    { t: 'Dữ liệu được cắt thành gói nhỏ', s: 'Cắt thành gói', g: 'c', d: [`
 Internet cắt dữ liệu thành những **gói** nhỏ, thường tối đa 1.500 byte, rồi gửi từng gói một. Gói của nhiều người đi chung một đường dây, ai có gì gửi thì cứ gửi. Cách làm này gọi là **chuyển mạch gói**.
 
 ~ Bạn gửi bưu kiện chung một xe tải với cả phố, thay vì thuê riêng một xe chạy nửa rỗng.
@@ -190,7 +190,7 @@ Giao thức chỉ quy định những gì **đi trên dây**. Còn bên trong m�
 {
   id: 'cac-tang', name: 'Các tầng và đóng gói', sum: 'Mỗi tầng lo một việc và bọc thêm một lớp quanh dữ liệu.',
   steps: [
-    { t: 'Vì sao chia thành tầng', s: 'Chia việc', g: 'k', d: [`
+    { t: 'Vì sao mạng chia thành tầng', s: 'Chia thành tầng', g: 'k', d: [`
 Gửi một đơn hàng qua mạng là việc quá lớn cho một chương trình. Vì vậy người ta chia nó thành **bốn tầng**, mỗi tầng lo một việc và chỉ nhờ tới tầng ngay bên dưới.`, grid('Tầng|Câu hỏi|Địa chỉ dùng|Ví dụ', [
         ['Ứng dụng', 'Dữ liệu này có nghĩa gì?', 'Tên miền, URL', 'HTTP, DNS'],
         ['Giao vận', 'Dành cho chương trình nào?', 'Cổng (port)', 'TCP, UDP'],
@@ -199,7 +199,7 @@ Gửi một đơn hàng qua mạng là việc quá lớn cho một chương trì
 Nhờ chia tầng, trình duyệt không cần biết bạn dùng Wi-Fi hay cắm dây, và khi bạn chuyển từ Wi-Fi sang 5G cũng không ai phải viết lại trang web.
 
 ~ Trong tiệm cũng vậy, có người làm bánh, người viết phiếu giao và người lái xe. Mỗi người chỉ giao việc cho người kế tiếp.`] },
-    { t: 'Đóng gói: mỗi tầng bọc một lớp', s: 'Đóng gói', g: 'c', d: [`
+    { t: 'Mỗi tầng bọc thêm một lớp header', s: 'Đóng gói', g: 'c', d: [`
 Trên đường đi xuống, mỗi tầng thêm một **header** (phần đầu) vào trước dữ liệu của tầng trên, trong đó ghi những gì tầng đó cần. Việc này gọi là **đóng gói**. Bên nhận làm ngược lại, mỗi tầng gỡ đúng lớp của mình rồi đưa phần còn lại lên trên.
 
 ~ Bánh cho vào hộp, hộp cho vào túi ghi tên khách, túi cho vào thùng ghi địa chỉ, rồi thùng được dán nhãn của xe tải.
@@ -210,7 +210,7 @@ Dữ liệu ở mỗi tầng có một tên riêng, lần lượt là **message*
         { name: 'Giao vận', s: { k: 2 }, n: 'Tầng giao vận thêm header TCP có số cổng. Giờ nó được gọi là **segment**.' },
         { name: 'Mạng', s: { k: 3 }, n: 'Tầng mạng thêm header IP có địa chỉ máy nguồn và máy đích. Giờ nó được gọi là **packet**.' },
         { name: 'Liên kết', s: { k: 4 }, n: 'Tầng liên kết thêm header Ethernet ở đầu và FCS ở cuối. Giờ nó là **frame**, sẵn sàng lên dây.' }] }] },
-    { t: 'Ai mở tới lớp nào', s: 'Ai mở lớp nào', g: 'c', d: [`
+    { t: 'Thiết bị nào đọc tới tầng nào', s: 'Ai đọc tầng nào', g: 'c', d: [`
 Các thiết bị trên đường không mở hết gói hàng. Mỗi loại chỉ đọc tới lớp mà nó cần:
 
 - **Switch** đọc lớp Ethernet để biết gửi ra cổng nào.
@@ -224,7 +224,7 @@ Vì vậy **địa chỉ MAC đổi ở mỗi chặng, còn địa chỉ IP gi�
         { p: [['r', 'packet', 'ip']], hot: 'r', run: ['s-r'], n: 'Router gỡ lớp Ethernet và đọc IP đích để chọn đường.', kv: [['MAC đích', 'đã gỡ', 1], ['IP đích', 'web server', 1], ['Cổng đích', '443']] },
         { p: [['r>b', 'frame']], hot: 'r', run: ['r-b'], n: 'Router bọc một lớp Ethernet **mới**, trong đó MAC đích giờ là của server. IP đích vẫn như cũ.', kv: [['MAC đích', 'web server', 1], ['IP đích', 'web server'], ['Cổng đích', '443']] },
         { p: [['b', 'đơn hàng', 'eth']], hot: 'b', n: 'Server gỡ hết các lớp rồi dùng số cổng để đưa đơn hàng cho đúng chương trình.', kv: [['Còn lại', 'dữ liệu HTTP', 1]] }] }] },
-    { t: 'Còn mô hình OSI bảy tầng?', s: 'OSI bảy tầng', g: 't', d: [`
+    { t: 'So sánh với mô hình OSI bảy tầng', s: 'OSI bảy tầng', g: 't', d: [`
 **OSI** là một mô hình cũ hơn, chia thành bảy tầng. Internet không chạy theo nó, nhưng người trong nghề vẫn dùng **số tầng** của nó khi nói chuyện, như “lỗi tầng 2” hay “load balancer tầng 7”.`, grid('Tầng OSI|Ứng với|Ví dụ', [
         ['7 Application', 'Ứng dụng', 'HTTP, DNS, SSH'],
         ['6 Presentation', 'Ứng dụng', 'JSON, UTF-8'],
@@ -251,7 +251,7 @@ Từ đây trở đi, khoá học nói “tầng 2, 3, 4, 7” theo cách gọi 
 {
   id: 'do-tre', name: 'Độ trễ và băng thông', sum: 'Bốn loại trễ trên mỗi chặng, và vì sao mua gói cước cao hơn mà ping vẫn không giảm.',
   steps: [
-    { t: 'Bốn loại trễ', s: 'Bốn loại trễ', g: 'c', d: [`
+    { t: 'Bốn loại trễ trên mỗi chặng', s: 'Bốn loại trễ', g: 'c', d: [`
 Ở mỗi chặng, một gói mất thời gian cho bốn việc:
 
 - **Xử lý** là lúc router đọc header và chọn đường, thường rất nhỏ.
@@ -263,7 +263,7 @@ Từ đây trở đi, khoá học nói “tầng 2, 3, 4, 7” theo cách gọi 
 
 Bạn hãy kéo các thanh bên cạnh để xem cột nào cao nhất trong từng trường hợp.`],
       v: ['delay', { title: 'Một gói, một chặng' }] },
-    { t: 'Băng thông không mua được ping thấp', s: 'Ping và băng thông', g: 'v', d: [`
+    { t: 'Tăng gói cước không làm ping giảm', s: 'Ping và băng thông', g: 'v', d: [`
 **Ping** đo **RTT** (round-trip time), tức là thời gian một gói nhỏ đi tới nơi rồi quay về. Gói ping chỉ vài chục byte, nên gần như toàn bộ thời gian là lan truyền.
 
 Từ Việt Nam tới bờ tây nước Mỹ khoảng 13.000 km theo đường chim bay, và cáp thật còn dài hơn. Chỉ riêng lan truyền đã mất hơn 130 ms cho cả đi lẫn về, và bạn có mua gói cước gấp mười thì con số này cũng không đổi.`, python({ title: 'Mức thấp nhất vật lý cho phép', solo: 1, run: 'Hà Nội – TP.HCM: 12 ms\nViệt Nam – Singapore: 22 ms\nViệt Nam – California: 130 ms' })`
@@ -279,7 +279,7 @@ for name, km in [
 ! “Mạng nhanh” có hai nghĩa khác hẳn nhau. Chơi game và gọi video cần **trễ thấp**, còn tải phim cần **băng thông lớn**. Bạn nên biết rõ mình đang thiếu cái nào rồi hãy tốn tiền.
 
 Muốn trễ thấp hơn thì chỉ có cách **đưa dữ liệu lại gần**, và đó là việc của CDN ở chương 33.`] },
-    { t: 'Băng thông và thông lượng', s: 'Thông lượng', g: 'k', d: [`
+    { t: 'Băng thông khác thông lượng thế nào', s: 'Thông lượng', g: 'k', d: [`
 **Băng thông** là sức chứa tối đa của một đoạn đường, còn **thông lượng** là tốc độ bạn thật sự nhận được.
 
 ~ Tiệm nướng được 500 bánh mỗi giờ nhưng chỉ có một người gói, mà người đó gói được 60. Khách cũng chỉ nhận được 60.

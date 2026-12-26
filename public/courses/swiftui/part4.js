@@ -1,8 +1,8 @@
-part('Làm cho sống động',
+part('Chuyển động và hình vẽ',
 {
   id: 'chuyen-dong', name: 'Chuyển động', sum: 'Bạn đổi dữ liệu, còn SwiftUI vẽ những khung hình ở giữa.',
   steps: [
-    { t: 'Chuyển động là thay đổi có thời gian', s: 'withAnimation', g: 'k', d: [`
+    { t: 'Tạo chuyển động với withAnimation', s: 'withAnimation', g: 'k', d: [`
 Một tấm áp phích đang nhỏ bỗng nhiên to đùng thì người dùng phải mất một nhịp để hiểu chuyện gì vừa xảy ra. Nếu nó lớn lên từ từ, họ thấy ngay đó vẫn là tấm vừa rồi.
 
 Bạn không phải vẽ từng khung hình. Bạn chỉ cho biết **trạng thái đầu và trạng thái cuối**, còn SwiftUI tự điền phần ở giữa. Để làm vậy, bạn bọc dòng đổi dữ liệu trong «withAnimation», và mọi thứ thay đổi theo dữ liệu đó đều sẽ chuyển động.`, ui({ shot: 0 })`
@@ -23,7 +23,7 @@ struct ContentView: View {
         { name: 'linear', f: 'linear', n: 'Chạy đều từ đầu tới cuối, trông như máy, nên chỉ hợp với vòng xoay.' },
         { name: 'smooth', f: 'smooth', n: 'Vào nhanh rồi dừng êm. Đây là kiểu mặc định của SwiftUI.' },
         { name: 'bouncy', f: 'bouncy', n: 'Vượt quá một chút rồi quay về, hợp với những phản hồi vui như bấm thích.' }] }] },
-    { t: 'Đường cong và lò xo', s: 'Lò xo', g: 'c', d: [`
+    { t: 'Chọn kiểu chuyển động', s: 'Lò xo', g: 'c', d: [`
 Mặc định, SwiftUI dùng chuyển động kiểu **lò xo** (spring). Điểm hay của nó là khi đang chạy mà phải đổi hướng, nó đi tiếp từ **vận tốc hiện có** nên không bị giật.
 
 ~ Như chiếc ghế nệm trong rạp. Bạn vừa ngồi xuống đã đứng lên, ghế bật trở lại từ đúng chỗ đang lún, chứ không giật về vị trí ban đầu rồi mới bật.
@@ -35,7 +35,7 @@ Mặc định, SwiftUI dùng chuyển động kiểu **lò xo** (spring). Điể
 Khi cần, bạn thêm «.delay(0.2)» hoặc «.repeatForever()» vào cuối.`],
       v: ['motion', { title: 'Bốn viên bi, cùng quãng đường', race: 1, modes: [
         { name: 'Thả cùng lúc', all: ['linear', 'smooth', 'snappy', 'bouncy'], n: 'Cả bốn đều dài 0,8 giây. Bấm lại để xem lần nữa.' }] }] },
-    { t: 'Hai cách gắn', s: 'Hai cách gắn', g: 'm', d: [`
+    { t: 'withAnimation khác .animation thế nào', s: 'Hai cách gắn', g: 'm', d: [`
 Có hai cách để cho một thay đổi chuyển động:
 
 - «withAnimation { … }» bọc quanh **thay đổi**. Mọi View bị thay đổi đó ảnh hưởng đều chuyển động.
@@ -63,7 +63,7 @@ struct ContentView: View {
         { txt: 'Đổi tên biểu tượng từ "heart" sang "heart.fill"', yes: false, why: 'Hai hình khác nhau thì không có gì “ở giữa”. Bạn dùng «.contentTransition(.symbolEffect(.replace))».' },
         { txt: 'Màu từ xám sang tím', yes: true, why: 'Màu thật ra cũng là các con số.' },
         { txt: 'Vị trí khi thêm Spacer vào đầu HStack', yes: true, why: 'Vẫn là View cũ, chỉ đổi chỗ, nên nó trượt đi được.' }] }] },
-    { t: 'Biểu tượng biết cử động', s: 'symbolEffect', g: 'm', d: [`
+    { t: 'Cho biểu tượng SF Symbols chuyển động', s: 'symbolEffect', g: 'm', d: [`
 SF Symbols có sẵn các hiệu ứng như «.bounce», «.pulse», «.wiggle», «.replace». Khi bạn thêm «value:», hiệu ứng chạy một lần mỗi khi giá trị đổi.`, ui({ shot: 0 })`
 struct ContentView: View {
     @State private var liked = false
@@ -93,7 +93,7 @@ Bạn đừng cho mọi biểu tượng cùng cử động. Cử động nên d�
 {
   id: 'chuyen-canh', name: 'Chuyển cảnh', sum: 'Khi một View xuất hiện, biến mất, hoặc bay từ chỗ này sang chỗ khác.',
   steps: [
-    { t: 'transition: vào và ra', s: 'transition', g: 'k', d: [`
+    { t: 'Chuyển động khi View hiện ra, biến mất', s: 'transition', g: 'k', d: [`
 Một View vừa mới xuất hiện thì không có “trạng thái trước đó” để SwiftUI nối vào. **«.transition»** cho biết nó **đi vào từ đâu và đi ra bằng cách nào**. Nếu bạn không ghi gì thì nó mờ dần.`, ui({ shot: 0 })`
 struct ContentView: View {
     @State private var held = false
@@ -118,7 +118,7 @@ struct ContentView: View {
         { name: '.opacity', f: 'smooth', w: 'opacity', n: 'Mặc định: hiện mờ dần.' },
         { name: '.scale', f: 'bouncy', w: 'scale', n: 'Phóng từ nhỏ ra.' },
         { name: '.move(edge: .top)', f: 'bouncy', w: 'move', n: 'Trượt từ mép trên xuống. Muốn thêm mờ dần thì dùng «.combined».' }] }] },
-    { t: 'Một thứ, hai chỗ', s: 'matchedGeometry', g: 'm', d: [`
+    { t: 'Nối hai View thành một chuyển động', s: 'matchedGeometry', g: 'm', d: [`
 Khi khách bấm vào một chiếc vé, chiếc vé nhỏ biến mất ở đây và chiếc vé to hiện ra ở kia. Mắt người không tự nối được hai chuyện đó, trừ khi thấy chiếc vé **bay** từ chỗ này sang chỗ kia.
 
 Bên trong thật ra là **hai View** khác nhau. «matchedGeometryEffect» báo cho SwiftUI biết hai View này là một, nhờ vậy nó nối khung của chúng lại. Hai bên nhận ra nhau bằng một mã chung, đặt trong «@Namespace».`, ui`
@@ -147,7 +147,7 @@ struct ContentView: View {
     }
 }`, `
 ! Bạn đặt «matchedGeometryEffect» **trước** «.frame», và mỗi lúc chỉ nên có một trong hai View trên màn hình. Nếu cả hai cùng hiện, SwiftUI không biết phải lấy khung của bên nào.`] },
-    { t: 'Phóng to vào màn chi tiết', s: 'Phóng vào', g: 'm', d: [`
+    { t: 'Phóng to áp phích thành màn chi tiết', s: 'Phóng vào', g: 'm', d: [`
 Bước trước nối hai chỗ trong **cùng một màn hình**. Còn khi chuyển giữa **hai màn hình** của «NavigationStack» hoặc mở một sheet, từ iOS 18 bạn có thể cho màn mới **nở ra từ đúng tấm áp phích vừa bấm**, và vuốt để thu về.
 
 Bạn cần hai dòng dùng chung một mã:
@@ -181,7 +181,7 @@ struct ContentView: View {
         }
     }
 }`], crop: 'top' },
-    { t: 'Chuỗi nhiều nhịp', s: 'phaseAnimator', g: 'm', d: [`
+    { t: 'Chuyển động qua nhiều chặng', s: 'phaseAnimator', g: 'm', d: [`
 Khi chuyển động đi qua **vài chặng nối nhau**, bạn dùng «phaseAnimator» (iOS 17). Bạn đưa vào danh sách các chặng và cho biết mỗi chặng trông ra sao. Nếu có «trigger», chuỗi này chạy một vòng mỗi khi giá trị đó đổi.`, ui({ shot: 0 })`
 struct ContentView: View {
     @State private var taps = 0
@@ -213,7 +213,7 @@ Nếu cần chỉnh từng thuộc tính theo mốc thời gian riêng, bạn d�
 {
   id: 'cu-chi', name: 'Cử chỉ', sum: 'Chạm, kéo, chụm hai ngón, và khi nào nên để hệ thống tự lo.',
   steps: [
-    { t: 'Kéo theo ngón tay', s: 'DragGesture', g: 'm', d: [`
+    { t: 'Kéo View theo ngón tay', s: 'DragGesture', g: 'm', d: [`
 «DragGesture» báo cho bạn biết ngón tay đã kéo đi bao xa. **@GestureState** giữ quãng đường đó trong lúc kéo và **tự trở về ban đầu** khi người dùng nhấc tay.
 
 Ở ví dụ bên cạnh có tới **hai** giá trị, vì mỗi lần kéo mới thì quãng đường lại được đếm từ 0. Nếu chỉ có một biến, tới lần kéo thứ hai áp phích sẽ nhảy về giữa màn hình. Vì vậy «place» nhớ chỗ đã đặt, còn «drag» chỉ là phần đang kéo thêm.`],
@@ -241,7 +241,7 @@ struct ContentView: View {
         { l: [11, 12], s: { d: 40, p: 0 }, n: 'Đang kéo, «drag» theo sát ngón tay.' },
         { l: [11, 12], s: { d: 90, p: 0 }, n: 'Vẫn đang kéo, còn «place» chưa đổi.' },
         { l: [14, 15, 16], s: { d: 0, p: 90 }, n: 'Khi nhấc tay, quãng kéo được cộng vào «place» còn «drag» tự về 0, nên áp phích ở nguyên chỗ mới.' }] }] },
-    { t: 'Các cử chỉ khác', s: 'Chạm, giữ, chụm', g: 't', d: [table('Muốn|Dùng', [['Chạm', '«Button», hoặc «.onTapGesture» cho thứ không phải nút'], ['Chạm hai lần', '«.onTapGesture(count: 2)»'], ['Nhấn giữ ra menu', '«.contextMenu»'], ['Nhấn giữ', '«.onLongPressGesture»'], ['Chụm để phóng', '«MagnifyGesture»'], ['Xoay hai ngón', '«RotateGesture»'], ['Kéo thả giữa các chỗ', '«.draggable», «.dropDestination»']]), `
+    { t: 'Chạm hai lần, nhấn giữ và chụm', s: 'Chạm, giữ, chụm', g: 't', d: [table('Muốn|Dùng', [['Chạm', '«Button», hoặc «.onTapGesture» cho thứ không phải nút'], ['Chạm hai lần', '«.onTapGesture(count: 2)»'], ['Nhấn giữ ra menu', '«.contextMenu»'], ['Nhấn giữ', '«.onLongPressGesture»'], ['Chụm để phóng', '«MagnifyGesture»'], ['Xoay hai ngón', '«RotateGesture»'], ['Kéo thả giữa các chỗ', '«.draggable», «.dropDestination»']]), `
 Trước khi tự viết một cử chỉ, bạn xem hệ thống đã có sẵn chưa. Vuốt để xoá, kéo để tải lại hay nhấn giữ ra menu đều có rồi, và người dùng cũng quen tay.`, ui({ shot: 0 })`
 struct ContentView: View {
     @State private var zoom = 1.0
@@ -263,7 +263,7 @@ struct ContentView: View {
         { txt: 'Vuốt trái để xoá dòng', yes: true, why: '«.onDelete» hoặc «.swipeActions».' },
         { txt: 'Vuốt thẻ phim sang trái, phải để chọn thích hay không', yes: false, why: 'Bạn dùng «DragGesture» rồi xét quãng đường khi nhấc tay.' },
         { txt: 'Lướt ngang giữa các ảnh, dừng từng tấm', yes: true, why: '«ScrollView» với «.scrollTargetBehavior(.viewAligned)».' }] }] },
-    { t: 'Hai cử chỉ cùng chỗ', s: 'Tranh nhau', g: 'v', d: [`
+    { t: 'Khi hai cử chỉ tranh nhau', s: 'Tranh nhau', g: 'v', d: [`
 Khi cả View cha và View con đều có cử chỉ, **View con được ưu tiên**. Điều này thường đúng ý người dùng: họ chạm vào nút trong thẻ phim là muốn bấm **nút đó**, không phải mở cả thẻ.
 
 Nếu muốn khác đi, bạn có hai lựa chọn:
@@ -302,7 +302,7 @@ struct ContentView: View {
 {
   id: 've', name: 'Vẽ và biểu đồ', sum: 'Hình có sẵn, hình tự vẽ, Canvas khi có rất nhiều chi tiết, và biểu đồ.',
   steps: [
-    { t: 'Hình có sẵn và chuyển màu', s: 'Shape', g: 'k', d: [`
+    { t: 'Vẽ bằng những hình có sẵn', s: 'Shape', g: 'k', d: [`
 «Circle», «Capsule», «RoundedRectangle» đều là **Shape**. Bạn tô chúng bằng «.fill», viền bằng «.stroke», và dùng được cả làm nền lẫn làm khuôn cắt.`, ui`
 struct ContentView: View {
     var body: some View {
@@ -326,7 +326,7 @@ struct ContentView: View {
 Trong ví dụ, «.trim» chỉ lấy một phần đường viền, và thế là một vòng tròn trở thành thanh tiến độ.
 
 Hình của SwiftUI là hình vector nên phóng to bao nhiêu cũng sắc nét, và những giá trị như «0.7» hay màu đều **chuyển động được**. Một tấm ảnh PNG thì không làm được như vậy.`] },
-    { t: 'Tự vẽ một hình', s: 'Path', g: 'm', d: [`
+    { t: 'Tự vẽ một hình với Path', s: 'Path', g: 'm', d: [`
 Để tự vẽ hình tấm vé có hai vết khuyết, bạn tạo một kiểu theo protocol «Shape» và trả về một «Path», tức là đi từng nét bên trong khung được giao.`, ui`
 nonisolated struct TicketShape: Shape {
     func path(in rect: CGRect) -> Path {
@@ -357,7 +357,7 @@ struct ContentView: View {
 Mọi toạ độ ở đây đều tính từ «rect», không có con số nào ghi cứng. Nhờ vậy cùng một tấm vé dùng được cả cỡ nhỏ trong danh sách lẫn cỡ lớn ở màn chi tiết.
 
 SwiftUI có thể gọi «path» ở ngoài main thread, trong khi dự án mới mặc định gắn mọi kiểu vào MainActor. Vì vậy bạn phải ghi thêm «nonisolated».`] },
-    { t: 'Canvas: vẽ hàng trăm thứ', s: 'Canvas', g: 'm', d: [`
+    { t: 'Vẽ hàng trăm hình với Canvas', s: 'Canvas', g: 'm', d: [`
 Với sơ đồ 200 ghế, bạn đừng tạo 200 View chỉ để vẽ. **Canvas** vẽ thẳng lên một mặt giấy nên rất nhẹ, nhưng từng ghế không còn là View riêng và không tự nhận được chạm.
 
 ~ Vẽ 200 ô ghế lên giấy thì nhanh, nhưng tờ giấy không biết đâu là ghế A2. Xếp 200 quân cờ thì lâu hơn, bù lại quân nào cũng nhấc lên được.`, ui`
@@ -382,7 +382,7 @@ struct ContentView: View {
     }
 }`, `
 Vì vậy bạn chọn dựa theo nhu cầu của người dùng. Nếu họ cần **chạm vào từng ghế** thì dùng View, còn chỉ để nhìn thì dùng «Canvas».`] },
-    { t: 'Biểu đồ với Swift Charts', s: 'Charts', g: 'm', d: [`
+    { t: 'Vẽ biểu đồ với Swift Charts', s: 'Charts', g: 'm', d: [`
 Chỉ có ba con số thì bạn viết ra chữ cũng được. Nhưng để thấy phim nào đắt nhất hay tuần nào đông nhất thì nhìn hình nhanh hơn đọc số nhiều.
 
 **Swift Charts** là một thư viện riêng, viết theo cùng kiểu với SwiftUI, và bạn phải thêm «import Charts». Mỗi **mark** là một kiểu vẽ, như «BarMark», «LineMark», «PointMark», «SectorMark».`, ui`
@@ -416,9 +416,9 @@ Dòng «preset: .extended» đưa tên phim ra ngoài vùng vẽ để không đ
     { q: 'Sơ đồ rạp có 60 ghế, khách bấm vào ghế để chọn. Dùng gì?', a: ['«Canvas», vì nhẹ', 'Lưới các «Button»', 'Một tấm ảnh'], c: 1, w: '60 nút không phải là nhiều với SwiftUI. Bù lại bạn có sẵn phần chạm, trạng thái nhấn và VoiceOver.' }]
 },
 {
-  id: 'phong-cach', name: 'Phong cách riêng', sum: 'Gói kiểu dáng lại để dùng nhiều nơi, và Liquid Glass của iOS 26.',
+  id: 'phong-cach', name: 'Kiểu dáng riêng cho app', sum: 'Gói kiểu dáng lại để dùng nhiều nơi, và Liquid Glass của iOS 26.',
   steps: [
-    { t: 'ViewModifier: gói một chuỗi', s: 'ViewModifier', g: 'm', d: [`
+    { t: 'Gói nhiều modifier thành một', s: 'ViewModifier', g: 'm', d: [`
 Khi thấy cùng một chuỗi modifier xuất hiện tới lần thứ ba, bạn nên gói nó lại thành một «ViewModifier». Thêm một hàm trong «extension View» nữa thì gọi sẽ gọn hơn.`, ui`
 struct CardStyle: ViewModifier {
     func body(content: Content) -> some View {
@@ -445,7 +445,7 @@ struct ContentView: View {
     }
 }`, `
 Cái lợi không chỉ là code ngắn hơn. Sau này muốn đổi góc bo từ 16 thành 20, bạn chỉ sửa **một nơi** và không sợ sót màn hình nào.`] },
-    { t: 'ButtonStyle: nút của riêng bạn', s: 'ButtonStyle', g: 'm', d: [`
+    { t: 'Tự tạo kiểu nút với ButtonStyle', s: 'ButtonStyle', g: 'm', d: [`
 **ButtonStyle** chỉ lo **vẻ ngoài**, còn việc bấm vẫn do «Button» xử lý. Bên trong, bạn biết được nút có đang bị nhấn hay không để vẽ cho khác đi.
 
 ~ Nhân viên đổi đồng phục thì vẫn làm đúng việc cũ. Nút cũng vậy, bạn đổi dáng thoải mái mà VoiceOver vẫn đọc nó là nút.`, ui`
@@ -475,7 +475,7 @@ struct ContentView: View {
     }
 }`, `
 Bạn chỉ cần gắn một lần ở ngoài là mọi nút bên trong đều theo. «ToggleStyle», «LabelStyle» và «ProgressViewStyle» cũng hoạt động y như vậy.`] },
-    { t: 'Màu và vật liệu', s: 'Màu, vật liệu', g: 'm', d: [`
+    { t: 'Chọn màu theo vai trò và lớp nền mờ', s: 'Màu, vật liệu', g: 'm', d: [`
 Nếu bạn dùng màu theo **vai trò** thay vì theo mã màu, giao diện sẽ tự đúng cả khi người dùng bật nền tối:
 
 - «.primary» và «.secondary» dành cho chữ chính và chữ phụ.
@@ -507,7 +507,7 @@ struct ContentView: View {
 }`, [
         ['Sáng', '', 'Chữ đen, thẻ mờ sáng.'],
         ['Tối', '\n        .preferredColorScheme(.dark)', 'Chữ trắng, thẻ mờ tối. Không sửa màu nào cả.']]) },
-    { t: 'Liquid Glass', s: 'Liquid Glass', g: 'm', d: [`
+    { t: 'Dùng Liquid Glass từ iOS 26', s: 'Liquid Glass', g: 'm', d: [`
 Từ iOS 26, thanh và nút của hệ thống dùng **Liquid Glass**, một lớp kính bẻ cong những gì nằm phía sau. Nếu bạn dùng thanh, tab, sheet chuẩn thì đã **có sẵn, không phải làm gì**.
 
 Với phần tự vẽ, bạn gắn «.glassEffect» hoặc «.buttonStyle(.glass)». Khi có nhiều mảnh kính nằm gần nhau, bạn bọc chúng trong «GlassEffectContainer» để chúng hoà vào nhau.`, ui`

@@ -1,8 +1,8 @@
-part('App thật',
+part('Làm app thật',
 {
   id: 'tai-du-lieu', name: 'Tải dữ liệu', sum: 'Đang tải, có dữ liệu, trống và lỗi: một lần tải cần tới bốn màn hình.',
   steps: [
-    { t: 'Bốn trạng thái trong một enum', s: 'Bốn trạng thái', g: 'k', d: [`
+    { t: 'Gom bốn trạng thái vào một enum', s: 'Bốn trạng thái', g: 'k', d: [`
 Nhiều app chỉ làm cho trường hợp suôn sẻ. Khách vào thang máy, mất mạng, và thấy một màn hình trắng.
 
 Nếu bạn giữ trạng thái bằng ba biến rời «isLoading», «error», «movies», chúng còn có thể rơi vào những tổ hợp vô nghĩa như vừa đang tải vừa lỗi. Dùng một **enum** thì mỗi lúc chỉ có đúng một trạng thái, và khi bạn viết «switch», trình biên dịch bắt bạn trả lời đủ cả bốn trường hợp: đang tải, lỗi, trống và có dữ liệu.`],
@@ -34,7 +34,7 @@ struct ContentView: View {
         ['Có phim', '.loaded(Movie.all)', 'Trường hợp vui.'],
         ['Trống', '.loaded([])', 'Tải được nhưng không có gì. Hay bị quên nhất.'],
         ['Lỗi', '.failed', 'Nói lỗi bằng lời thường, và chỉ cách thử lại.']]) },
-    { t: 'Để logic ra ngoài View', s: 'Model lo việc tải', g: 'm', d: [`
+    { t: 'Đưa việc tải dữ liệu ra khỏi View', s: 'Model lo việc tải', g: 'm', d: [`
 View chỉ nên lo phần hiện ra. Việc tải và giữ trạng thái để cho một class «@Observable», gắn thêm «@MainActor» để chắc chắn trạng thái chỉ đổi trên luồng của giao diện.
 
 Tách ra như vậy, bạn thử được «load()» bằng code mà không cần mở màn hình, và đổi giao diện mà không đụng tới phần tải.
@@ -72,7 +72,7 @@ struct ContentView: View {
         { l: [9], s: { v: 'trống', m: '5 phim' }, n: 'Dữ liệu đã về và được gán vào «movies».' },
         { l: [19], s: { v: '5 dòng', m: '5 phim' }, n: '«body» đã đọc «store.movies» nên tự chạy lại.' },
         { l: [11], s: { v: '5 dòng', m: '5 phim' }, n: 'Còn nếu người dùng rời đi giữa chừng thì việc bị huỷ. Đó không phải lỗi, nên đừng báo.' }] }] },
-    { t: 'Gọi máy chủ thật', s: 'URLSession', g: 'm', d: [`
+    { t: 'Gọi máy chủ và đọc JSON', s: 'URLSession', g: 'm', d: [`
 Gọi máy chủ gồm ba bước: tải về, kiểm tra mã trả lời, rồi đổi JSON thành struct.`, ui({ shot: 0 })`
 nonisolated struct Showtime: Codable, Identifiable {
     let id: Int
@@ -116,9 +116,9 @@ Vì hàm này không đụng gì tới giao diện nên bạn cũng thử riêng
     { q: 'Code viết «times = (try? await fetch(...)) ?? []». Khách mất mạng sẽ thấy gì?', a: ['Thông báo lỗi mạng', 'Màn trống, như thể hôm nay không có suất chiếu', 'App dừng'], c: 1, w: '«try?» đã biến lỗi thành danh sách rỗng, nên khách tưởng rạp nghỉ. App thật phải tách riêng hai trường hợp này.' }]
 },
 {
-  id: 'tro-nang', name: 'Cho mọi người dùng', sum: 'Chữ to, nền tối, VoiceOver và nhiều ngôn ngữ, phần lớn đã có sẵn cho bạn.',
+  id: 'tro-nang', name: 'Trợ năng và nhiều ngôn ngữ', sum: 'Chữ to, nền tối, VoiceOver và nhiều ngôn ngữ, phần lớn đã có sẵn cho bạn.',
   steps: [
-    { t: 'Chữ to gấp ba', s: 'Chữ to', g: 'v', d: [`
+    { t: 'Khi người dùng phóng chữ to gấp ba', s: 'Chữ to', g: 'v', d: [`
 Người lớn tuổi, người vừa tháo kính, hay ai đang đứng ngoài nắng đều thấy chữ nhỏ khó đọc. Vì vậy có rất nhiều người chỉnh cỡ chữ, và họ có thể chỉnh to gấp ba.
 
 Những cỡ chữ có tên thì tự lớn theo, còn việc của bạn là **để bố cục chịu được**: đừng đặt chiều cao cứng, và chuyển sang xếp dọc khi hết chỗ.
@@ -148,7 +148,7 @@ struct ContentView: View {
 }`, [
         ['Bình thường', '.large', 'Vừa một hàng ngang.'],
         ['Rất to', '.accessibility3', 'Cỡ dành cho trợ năng thì đổi sang xếp dọc. «AnyLayout» đổi cách xếp mà vẫn giữ danh tính các con.']]) },
-    { t: 'VoiceOver đọc gì', s: 'VoiceOver', g: 'm', d: [`
+    { t: 'Viết lời đọc cho VoiceOver', s: 'VoiceOver', g: 'm', d: [`
 **VoiceOver** đọc màn hình lên cho người khiếm thị. Những View có sẵn đã tự có lời đọc, nên bạn chỉ cần sửa ba trường hợp:
 
 - Hình không kèm chữ thì thêm «.accessibilityLabel».
@@ -178,7 +178,7 @@ Lời đọc phải nói lên **ý nghĩa** chứ không tả hình vẽ, tức 
       v: ['tabs', { title: 'Vuốt qua một dòng phim', tabs: [
         { name: 'Chưa sửa', s: { r: ['sparkles', 'Trạm Cuối', '98 phút', 'heart, nút'], x: 1 }, n: 'Phải vuốt bốn lần, mà lời đọc của biểu tượng chẳng nói lên điều gì.' },
         { name: 'Đã sửa', s: { r: ['Trạm Cuối, 98 phút', 'Thích, nút'], x: 0 }, n: 'Chỉ vuốt hai lần, và câu nào cũng có nghĩa.' }] }] },
-    { t: 'Nền tối và tương phản', s: 'Nền tối', g: 'm', d: [`
+    { t: 'Kiểm tra nền tối và độ tương phản', s: 'Nền tối', g: 'm', d: [`
 Khi dùng màu theo vai trò, nền tối thường đúng ngay. Nếu có lỗi thì đa số là do chỉ **một nửa** bị ghi cứng, chẳng hạn chữ «.black» nằm trên một nền tự đổi màu.
 
 Bạn cũng đừng chỉ dùng màu để phân biệt. Ghế trống màu xanh, ghế đã bán màu đỏ thì với người mù màu trông như nhau, nên hãy thêm hình hoặc chữ.
@@ -199,7 +199,7 @@ struct ContentView: View {
 }`, [
         ['.black', '.black', 'Nền tối, chữ đen: không đọc được.'],
         ['.primary', '.primary', 'Tự thành trắng khi nền tối.']]) },
-    { t: 'Nhiều ngôn ngữ', s: 'Bản dịch', g: 'm', d: [`
+    { t: 'Dịch app sang nhiều ngôn ngữ', s: 'Bản dịch', g: 'm', d: [`
 Chữ viết thẳng trong «Text("…")» **đã sẵn sàng để dịch**. Bạn chỉ cần thêm một tệp **String Catalog** (File → New → String Catalog), Xcode sẽ tự gom mọi câu vào đó.
 
 - Chữ nằm trong một biến kiểu «String» thì không được dịch. Khi cần, bạn dùng «LocalizedStringResource».
@@ -227,9 +227,9 @@ struct ContentView: View {
     { q: 'Màn hình đã đẹp trên máy bạn. Trước khi phát hành, nên kiểm tra thêm ba điều nào?', a: ['Chữ rất to, nền tối, và bật VoiceOver đi qua một lượt', 'Ba màu nhấn khác nhau', 'Ba phiên bản Xcode'], c: 0, w: 'Ba điều này bắt được phần lớn những lỗi khiến người dùng thật không dùng được app.' }]
 },
 {
-  id: 'hieu-nang', name: 'Chạy cho mượt', sum: 'body nào chạy lại, vì sao nó chạy lại, và cách để nó đỡ việc.',
+  id: 'hieu-nang', name: 'Giữ cho app chạy mượt', sum: 'body nào chạy lại, vì sao nó chạy lại, và cách để nó đỡ việc.',
   steps: [
-    { t: 'Đọc ở đâu, chạy lại ở đó', s: 'Phạm vi chạy lại', g: 'c', d: [`
+    { t: 'Body nào chạy lại khi dữ liệu đổi', s: 'Phạm vi chạy lại', g: 'c', d: [`
 Khi state đổi, SwiftUI chạy lại «body» của **View đã đọc nó**. Vì vậy giá trị được đọc ở View càng nhỏ, nằm càng sâu, thì càng ít việc phải làm lại.
 
 Bạn cũng đừng quá sợ mỗi khi «body» chạy lại, vì như vậy **chưa phải là vẽ lại**. Nó chỉ tạo ra một bản mô tả mới để so với bản cũ, và việc đó rất rẻ. Chỉ đáng lo khi nó chạy lại **quá nhiều lần**, hoặc **mỗi lần quá lâu**.
@@ -238,7 +238,7 @@ Cách chữa hay dùng nhất là **tách phần hay đổi thành một View nh
       v: ['tabs', { title: 'Đồng hồ đếm ngược giữ vé', tabs: [
         { name: 'Đọc ở màn lớn', s: { on: [1, 1, 1, 1] }, n: 'Mỗi giây, «body» của cả màn hình lại chạy và tạo lại mô tả của mọi phần bên trong.' },
         { name: 'Tách riêng', s: { on: [0, 1, 0, 0] }, n: '«CountdownLabel» tự đọc thời gian, nên mỗi giây chỉ một nhãn nhỏ chạy lại.' }] }] },
-    { t: 'Xem vì sao nó chạy lại', s: '_printChanges', g: 'm', d: [`
+    { t: 'Tìm xem vì sao body chạy lại', s: '_printChanges', g: 'm', d: [`
 Khi tìm lỗi, bạn đặt dòng này vào đầu «body», nó sẽ in ra tên của thứ đã làm «body» chạy lại:`, ui({ shot: 0 })`
 struct ContentView: View {
     @State private var seats = 2
@@ -259,7 +259,7 @@ Bạn nên đo thay vì đoán, vì chỗ mình nghi thường không phải ch�
         { txt: 'View con nhận «let title: String», chữ không đổi', yes: false, why: 'Dữ liệu đưa vào vẫn như cũ nên SwiftUI bỏ qua.' },
         { txt: 'View con nhận «let seats: Int»', yes: true, why: 'Đầu vào đổi.' },
         { txt: 'View khác đọc «cart.note» của cùng class «@Observable»', yes: false, why: 'Chỉ những thuộc tính đã được đọc mới được theo dõi.' }] }] },
-    { t: 'Thói quen giữ app mượt', s: 'Thói quen tốt', g: 't', d: [table('Chậm|Mượt', [['Sắp xếp, lọc mảng lớn trong «body»', 'Tính sẵn khi dữ liệu đổi, rồi cất lại'], ['«DateFormatter()» mới trong mỗi dòng', '«Text(date, format:)»'], ['«VStack» 1000 dòng trong «ScrollView»', '«List» hoặc «LazyVStack»'], ['Ảnh 12 MP hiện trong ô 60 điểm', 'Thu nhỏ trước khi hiện'], ['«.id(UUID())» để “ép vẽ lại”', 'Sửa cho dữ liệu đúng nguồn'], ['Bọc mọi thứ trong «AnyView»', '«@ViewBuilder» hoặc «Group»']]), `
+    { t: 'Thói quen giữ app chạy mượt', s: 'Thói quen tốt', g: 't', d: [table('Chậm|Mượt', [['Sắp xếp, lọc mảng lớn trong «body»', 'Tính sẵn khi dữ liệu đổi, rồi cất lại'], ['«DateFormatter()» mới trong mỗi dòng', '«Text(date, format:)»'], ['«VStack» 1000 dòng trong «ScrollView»', '«List» hoặc «LazyVStack»'], ['Ảnh 12 MP hiện trong ô 60 điểm', 'Thu nhỏ trước khi hiện'], ['«.id(UUID())» để “ép vẽ lại”', 'Sửa cho dữ liệu đúng nguồn'], ['Bọc mọi thứ trong «AnyView»', '«@ViewBuilder» hoặc «Group»']]), `
 Bạn cứ đo trước rồi hẵng sửa. Đa số app bị chậm vì **một** chỗ tính nặng trong «body», chứ không phải vì có quá nhiều View.`, apple('documentation/xcode/understanding-and-improving-swiftui-performance', 'Understanding and improving SwiftUI performance')],
       v: ['timeline', { title: 'Một khung hình có 16,7 mili giây', unit: 'ms', modes: [
         { name: 'body nhẹ', note: 'Khung hình nào cũng xong sớm, nên màn hình 60 khung mỗi giây chạy mượt.', lanes: [{ n: 'Khung 1', segs: [[0, 4, 'body', 'run'], [4, 3, 'vẽ', 'other']] }, { n: 'Khung 2', segs: [[16.7, 4, 'body', 'run'], [20.7, 3, 'vẽ', 'other']] }] },
@@ -273,7 +273,7 @@ Bạn cứ đo trước rồi hẵng sửa. Đa số app bị chậm vì **một
 {
   id: 'uikit', name: 'Dùng chung với UIKit', sum: 'Dùng lại một View cũ của UIKit, và đặt SwiftUI vào trong app cũ.',
   steps: [
-    { t: 'Bọc một UIView', s: 'Bọc UIView', g: 'm', d: [`
+    { t: 'Dùng một UIView trong SwiftUI', s: 'Bọc UIView', g: 'm', d: [`
 SwiftUI ra đời sau UIKit tới 11 năm, nên vẫn có những thứ chỉ UIKit mới có. Cũng có khi công ty bạn đã có một View UIKit chạy tốt từ lâu. Bạn không cần viết lại, chỉ cần **bọc** nó.
 
 **UIViewRepresentable** làm việc đó qua hai hàm: «makeUIView» tạo ra View **một lần**, còn «updateUIView» chạy mỗi khi dữ liệu bên SwiftUI đổi.`],
@@ -300,7 +300,7 @@ struct ContentView: View {
         { l: [6, 7, 8], s: { u: 'đang quay' }, n: 'Ngay sau đó «updateUIView» chạy lần đầu với «isOn = true».' },
         { l: [16], s: { u: 'đang quay', t: 1 }, n: 'Người dùng tắt công tắc.' },
         { l: [6, 7, 8], s: { u: 'dừng', t: 1 }, n: 'Chỉ «updateUIView» chạy lại, trên chính UIView cũ. Bạn đừng tạo View mới ở đây.' }] }] },
-    { t: 'Chiều về: Coordinator', s: 'Coordinator', g: 'm', d: [`
+    { t: 'Nhận sự kiện từ UIKit qua Coordinator', s: 'Coordinator', g: 'm', d: [`
 Dữ liệu từ SwiftUI đi xuống UIKit qua «updateUIView». Còn khi có chuyện xảy ra ở phía UIKit, nó báo qua **delegate**, mà delegate thì phải là một class. **Coordinator** chính là class đó, nhận tin từ UIKit rồi ghi vào binding.`, ui`
 struct SearchField: UIViewRepresentable {
     @Binding var text: String
@@ -340,7 +340,7 @@ struct ContentView: View {
 ! Bạn nhìn kỹ dòng «if bar.text != text». Nếu thiếu nó, hai bên cứ đẩy giá trị qua lại cho nhau, và con trỏ nhảy lung tung trong lúc người dùng đang gõ.
 
 Ví dụ này chỉ để bạn hiểu cách làm. Trong app thật thì nên dùng «.searchable» có sẵn.`] },
-    { t: 'SwiftUI trong app cũ', s: 'SwiftUI trong UIKit', g: 'm', d: [`
+    { t: 'Đặt SwiftUI vào app UIKit cũ', s: 'SwiftUI trong UIKit', g: 'm', d: [`
 Theo chiều ngược lại, bạn dùng **UIHostingController**, một view controller chứa View của SwiftUI. Phần lớn công ty chuyển sang SwiftUI bằng cách này: màn hình **mới** viết bằng SwiftUI, còn màn hình cũ để yên cho tới khi có lý do phải sửa.`, ui({ shot: 0 })`
 struct TicketScreen: View {
     var body: some View { Text("Vé của tôi") }
@@ -374,7 +374,7 @@ Trước khi bọc một thứ gì, bạn xem SwiftUI đã có chưa. Bản đ�
 {
   id: 'kiem-thu', name: 'Preview và kiểm thử', sum: 'Xem nhiều trạng thái cùng lúc, và kiểm tra phần xử lý bằng test.',
   steps: [
-    { t: 'Preview là công cụ chính', s: '#Preview', g: 'm', d: [`
+    { t: 'Xem nhiều trạng thái cùng lúc với #Preview', s: '#Preview', g: 'm', d: [`
 **#Preview** cho bạn thấy View ngay trong Xcode. Với một View, bạn nên viết vài cái: lúc có dữ liệu, lúc trống, lúc chữ to, lúc nền tối. Như vậy nhanh hơn nhiều so với chạy app rồi bấm tới đúng chỗ.`, ui({ shot: 0 })`
 struct SeatToggle: View {
     @Binding var isTaken: Bool
@@ -415,7 +415,7 @@ struct ContentView: View {
             .padding()${x}
     }
 }`, [['Thường', '', 'Trường hợp hay gặp.'], ['Chữ rất to', '\n            .dynamicTypeSize(.accessibility3)', 'Vẫn đọc được, không bị cắt.'], ['Nền tối', '\n            .preferredColorScheme(.dark)', 'Màu tự đổi.']]) },
-    { t: 'Tách logic ra để thử', s: 'Thử logic', g: 'm', d: [`
+    { t: 'Tách phần xử lý ra để viết test', s: 'Thử logic', g: 'm', d: [`
 Bạn đừng cố viết test cho «body». Nó chỉ tả giao diện, thứ mà mắt nhìn là biết đúng sai và lại hay thay đổi. Quy tắc như “tối đa hai ghế” thì khác, sai mà mắt không thấy, trong khi khách thì mất tiền.
 
 Vì vậy bạn đưa các quy tắc vào model, rồi kiểm tra model như mọi đoạn code Swift khác:`, swift({ run: '1\nfalse\n2' })`
@@ -442,7 +442,7 @@ Trong dự án thật, bạn viết test bằng **Swift Testing**, với «@Test
         { txt: 'Nút có đủ khoảng đệm không', yes: false, why: 'Cái này nhìn là biết, và lại hay đổi.' },
         { txt: 'Tổng tiền khi có mã giảm giá', yes: true, why: 'Sai là mất tiền.' },
         { txt: 'Chữ rất to có bị cắt không', yes: false, why: 'Chỉ cần một preview với cỡ chữ to là thấy ngay.' }] }] },
-    { t: 'Bấm thử cả app', s: 'UI test', g: 'm', d: [`
+    { t: 'Test cả app như người dùng bấm thật', s: 'UI test', g: 'm', d: [`
 **UI test** mở app thật rồi bấm như một người dùng. Loại test này chậm và dễ hỏng, nên bạn chỉ viết cho vài luồng quan trọng nhất, như đặt vé từ đầu tới cuối.
 
 Bạn đặt «.accessibilityIdentifier» để test tìm được nút, kể cả khi chữ trên nút thay đổi.`, ui({ shot: 0 })`
@@ -475,9 +475,9 @@ Mã này không ai nghe thấy, kể cả người dùng VoiceOver. Đừng nh�
     { q: 'Hàm tính giảm giá đang nằm trong «body» của màn thanh toán. Muốn viết test cho nó thì phải làm gì trước?', a: ['Viết UI test bấm qua hết các màn', 'Chuyển hàm đó sang một struct riêng', 'Thêm «#Preview»'], c: 1, w: 'Khi đã ra khỏi View, bạn thử được cả trăm trường hợp trong chưa đầy một giây.' }]
 },
 {
-  id: 'du-an', name: 'Dự án: app rạp phim', sum: 'Ghép mọi thứ đã học thành một app nhỏ, chạy được từ đầu tới cuối.',
+  id: 'du-an', name: 'Làm app rạp phim', sum: 'Ghép mọi thứ đã học thành một app nhỏ, chạy được từ đầu tới cuối.',
   steps: [
-    { t: 'Các mảnh ghép', s: 'Sơ đồ app', g: 'k', d: [`
+    { t: 'App gồm những màn hình nào', s: 'Sơ đồ app', g: 'k', d: [`
 App của ta có hai tab: xem phim và vé của tôi. Từ một phim, người dùng đi vào chi tiết, mở sheet chọn ghế, giữ vé, rồi thấy vé xuất hiện ở tab bên kia.
 
 - Một class «Box» giữ các vé và được đặt trong environment.
@@ -486,7 +486,7 @@ App của ta có hai tab: xem phim và vé của tôi. Từ một phim, người
 Trước khi viết màn hình nào, bạn hãy trả lời cho từng dữ liệu: **ai sở hữu, ai sửa, ai chỉ đọc**. Trả lời xong thì chọn «@State», «@Binding», «let» hay environment gần như là tự động.
 
 Ba bước sau là ba phần của **cùng một tệp**, và bước cuối có bản đầy đủ để bạn sao chép.`] },
-    { t: 'Dữ liệu và màn phim', s: 'Dữ liệu, danh sách', g: 'm', d: [`
+    { t: 'Dữ liệu và màn danh sách phim', s: 'Dữ liệu, danh sách', g: 'm', d: [`
 «Box» không biết gì về giao diện, còn màn danh sách không biết gì về vé. Nhờ tách như vậy, ở bước sau bạn thêm màn hình mới mà không phải quay lại sửa hai phần này.`, ui({ crop: 'top' })`
 struct Ticket: Identifiable {
     let id = UUID()
@@ -595,7 +595,7 @@ struct ContentView: View {
             }
     }
 }`], crop: 'full' },
-    { t: 'Ghép lại thành app', s: 'Bản đầy đủ', g: 'm', d: [`
+    { t: 'Ghép các màn hình thành app', s: 'Bản đầy đủ', g: 'm', d: [`
 Đây là bản hoàn chỉnh, bạn dán đè lên «ContentView.swift» là chạy được. Hãy thử giữ một vé rồi sang tab Vé, sau đó đọc lại code và chỉ ra từng phần đã học nằm ở đâu.`, ui({ crop: 'full', title: 'ContentView.swift' })`
 struct Ticket: Identifiable {
     let id = UUID()
@@ -709,11 +709,11 @@ Nếu muốn làm tiếp, bạn có thể thêm ô tìm phim, cho áp phích ph�
 {
   id: 'tra-cuu', name: 'Tra cứu', sum: 'Bảng tra nhanh, những lỗi thường gặp, và nguồn để đọc thêm.',
   steps: [
-    { t: 'Giữ dữ liệu bằng gì', s: 'Bảng dữ liệu', g: 't', d: [
+    { t: 'Dữ liệu nào thì giữ bằng gì', s: 'Bảng dữ liệu', g: 't', d: [
       table('Viết|Khi nào|Chương', [['«let»', 'Chỉ hiện, cha đưa xuống', 1, 'view-3'], ['«@State»', 'Của riêng View này', 6, 'state-1'], ['«@Binding»', 'Sửa giá trị của nơi khác', 7, 'binding-2'], ['«@Observable»', 'Nhiều View cùng dùng, có logic', 8, 'observable-1'], ['«@Bindable»', 'Cần «$» từ một object nhận vào', 8, 'observable-3'], ['«@Environment»', 'Dùng ở nhiều lớp sâu', 9, 'environment-1'], ['«@FocusState»', 'Con trỏ ở ô nào', 16, 'nhap-lieu-3'], ['«@GestureState»', 'Giá trị chỉ sống trong lúc kéo', 20, 'cu-chi-1'], ['«@Namespace»', 'Nối hai View trong chuyển cảnh', 19, 'chuyen-canh-2']])] },
-    { t: 'Muốn làm gì, dùng gì', s: 'Bảng công cụ', g: 't', d: [
+    { t: 'Muốn làm gì thì dùng gì', s: 'Bảng công cụ', g: 't', d: [
       table('Muốn|Dùng|Chương', [['Xếp dọc, ngang, chồng', '«VStack», «HStack», «ZStack»', 3, 'bo-cuc-1'], ['Nút dài hết màn', '«.frame(maxWidth: .infinity)»', 4, 'khung-1'], ['Nhãn ở góc ảnh', '«.overlay(alignment:)»', 4, 'khung-2'], ['Tải dữ liệu khi mở màn', '«.task»', 11, 'vong-doi-1'], ['Vuốt để xoá', '«.onDelete»', 12, 'danh-sach-3'], ['Về thẳng màn đầu', '«path = []»', 14, 'dieu-huong-3'], ['Tấm trượt nửa màn', '«.presentationDetents»', 15, 'tab-sheet-2'], ['Hạ bàn phím', '«@FocusState» gán «nil»', 16, 'nhap-lieu-3'], ['Màn hình trống', '«ContentUnavailableView»', 17, 'tim-kiem-4'], ['Nút kiểu riêng', '«ButtonStyle»', 22, 'phong-cach-2'], ['Dùng View của UIKit', '«UIViewRepresentable»', 26, 'uikit-1']])] },
-    { t: 'Lỗi hay gặp', s: 'Lỗi hay gặp', g: 't', d: [table('Hiện tượng|Thường do|Chương', [['«left side of mutating operator isn\'t mutable»', 'Quên «@State»', 6, 'state-1'], ['Cha đổi mà con không đổi', 'Con chép vào «@State»', 6, 'state-4'], ['App dừng: “No Observable object of type…”', 'Quên «.environment(object)»', 9, 'environment-2'], ['State tự mất', 'Đổi nhánh «if» hoặc đổi «.id»', 10, 'danh-tinh-2'], ['Danh sách nhầm dòng', 'Mã là vị trí', 10, 'danh-tinh-4'], ['Link bấm không đi', 'Thiếu «navigationDestination»', 14, 'dieu-huong-2'], ['Ảnh tràn khung', 'Thiếu «.resizable()»', 5, 'chu-anh-3'], ['Không có chuyển động', 'Đổi dữ liệu ngoài «withAnimation»', 18, 'chuyen-dong-3']]), `
+    { t: 'Lỗi hay gặp và nguyên nhân', s: 'Lỗi hay gặp', g: 't', d: [table('Hiện tượng|Thường do|Chương', [['«left side of mutating operator isn\'t mutable»', 'Quên «@State»', 6, 'state-1'], ['Cha đổi mà con không đổi', 'Con chép vào «@State»', 6, 'state-4'], ['App dừng: “No Observable object of type…”', 'Quên «.environment(object)»', 9, 'environment-2'], ['State tự mất', 'Đổi nhánh «if» hoặc đổi «.id»', 10, 'danh-tinh-2'], ['Danh sách nhầm dòng', 'Mã là vị trí', 10, 'danh-tinh-4'], ['Link bấm không đi', 'Thiếu «navigationDestination»', 14, 'dieu-huong-2'], ['Ảnh tràn khung', 'Thiếu «.resizable()»', 5, 'chu-anh-3'], ['Không có chuyển động', 'Đổi dữ liệu ngoài «withAnimation»', 18, 'chuyen-dong-3']]), `
 Khi gặp “The compiler is unable to type-check this expression in reasonable time”, thường không phải do biểu thức quá khó mà vì có một lỗi nằm đâu đó trong một «body» dài. Bạn tách «body» thành vài View nhỏ thì lỗi thật sẽ hiện ra.`] },
     { t: 'Nguồn chính thức', s: 'Nguồn', g: 't', d: [`
 Khoá này viết theo tài liệu của Apple, và mọi đoạn code đều đã được biên dịch với SDK iOS 27.

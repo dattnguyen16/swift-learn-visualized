@@ -2,7 +2,7 @@ part('Bảo mật và mạng hiện đại',
 {
   id: 'tan-cong', name: 'Các kiểu tấn công', sum: 'Hiểu kẻ xấu làm gì ở mỗi tầng để biết phải chặn ở đâu.',
   steps: [
-    { t: 'Ba thứ cần giữ', s: 'Ba mục tiêu', g: 'k', d: [`
+    { t: 'Ba mục tiêu của bảo mật', s: 'Ba mục tiêu', g: 'k', d: [`
 Mọi việc bảo mật đều nhằm giữ một trong ba tính chất sau:
 
 - **Bí mật**: chỉ người được phép mới đọc được.
@@ -17,7 +17,7 @@ Khi gặp một mối nguy, bạn hãy xem nó đánh vào tính chất nào, v�
         { txt: 'Trang đặt bánh bị hàng triệu yêu cầu rác làm cho sập.', yes: false, why: 'Mất **sẵn sàng**.' },
         { txt: 'Số tài khoản trong hoá đơn bị đổi dọc đường.', yes: false, why: 'Đây là mất **toàn vẹn**, và cách phòng là mã hoá có xác thực cùng với chữ ký.' },
         { txt: 'Cơ sở dữ liệu khách hàng bị tải lên mạng.', yes: true, why: 'Lộ dữ liệu.' }] }] },
-    { t: 'Kẻ đứng giữa', s: 'Kẻ đứng giữa', g: 'v', d: [`
+    { t: 'Kẻ xấu chen vào giữa hai máy', s: 'Kẻ đứng giữa', g: 'v', d: [`
 Ở chương 7 bạn đã thấy ARP tin mọi câu trả lời. Kẻ xấu **trong cùng mạng** chỉ cần nói “tôi là gateway” là lưu lượng chạy qua máy nó. DHCP giả, hay Wi-Fi giả trùng tên với Wi-Fi của tiệm cũng là biến thể của cùng một ý.
 
 Cách phòng là xếp nhiều lớp:
@@ -31,7 +31,7 @@ Vì vậy bạn đừng bao giờ bấm “vẫn tiếp tục” khi trình duy�
         { name: 'Bình thường', frames: [{ p: [['a>r', 'mật khẩu', 'data']], run: ['a-r', 'r-w'], hot: 'r', n: 'Khách gửi thẳng cho router.', kv: [['Khách nghĩ gateway là', 'router']] }] },
         { name: 'Giả ARP, HTTP', frames: [{ p: [['a>x', 'mật khẩu', 'bad']], run: ['a-x', 'x-r', 'r-w'], hot: 'x', n: 'Kẻ xấu nói “gateway là tôi”, đọc hết rồi chuyển tiếp, nên khách không thấy gì lạ.', kv: [['Khách nghĩ gateway là', 'máy kẻ xấu', 1]] }] },
         { name: 'Giả ARP, có TLS', frames: [{ p: [['a>x', '7f a2 9c…', 'safe']], run: ['a-x', 'x-r', 'r-w'], hot: 'x', n: 'Gói vẫn đi qua kẻ xấu nhưng chỉ là dữ liệu đã mã hoá. Muốn chen vào thì nó phải có chứng chỉ thật của trang.', kv: [['Khách nghĩ gateway là', 'máy kẻ xấu'], ['Đọc được', 'không', 1]] }] }] }] },
-    { t: 'Làm quá tải', s: 'DDoS', g: 'v', d: [`
+    { t: 'Tấn công làm dịch vụ quá tải', s: 'DDoS', g: 'v', d: [`
 Kẻ xấu không cần đột nhập, chỉ cần làm cho dịch vụ quá bận. Có ba kiểu thường gặp:
 
 - **SYN flood**: gửi hàng loạt SYN với địa chỉ giả rồi bỏ đó, để server giữ chỗ cho những kết nối không bao giờ hoàn tất.
@@ -78,7 +78,7 @@ Không lớp nào hoàn hảo nên phải xếp **nhiều lớp**. Với một h
 {
   id: 'firewall', name: 'Firewall', sum: 'Chặn hết, rồi chỉ mở đúng những gì cần dùng.',
   steps: [
-    { t: 'Chặn mặc định', s: 'Chặn mặc định', g: 'k', d: [`
+    { t: 'Chặn hết rồi chỉ mở phần cần dùng', s: 'Chặn mặc định', g: 'k', d: [`
 **Firewall** xét từng gói theo một danh sách luật. Có hai cách nghĩ khi viết danh sách này:
 
 - **Cho mặc định**: cho qua hết và chỉ chặn những gì biết là xấu. Cách này lúc nào cũng sót.
@@ -107,7 +107,7 @@ print("quản trị SSH:", check("10.0.9.7", 22))`, frames: [
         { l: [13], s: { who: 'khách :443', r: 0, ok: 1 }, o: 'khách vào web: cho', n: 'Gói khớp ngay dòng một nên không xét tiếp.' },
         { l: [14], s: { who: 'khách :22', r: 2, ok: 0 }, o: 'khách vào SSH: chặn', n: 'Dòng một sai cổng, dòng hai sai địa chỉ, nên gói rơi xuống dòng cuối.' },
         { l: [15], s: { who: 'quản trị :22', r: 1, ok: 1 }, o: 'quản trị SSH: cho', n: 'Gói khớp dòng hai. Nếu dòng chặn nằm trên cùng thì hai luật kia thành vô dụng.' }] }] },
-    { t: 'Nhớ hay không nhớ kết nối', s: 'Có trạng thái', g: 'c', d: [`
+    { t: 'Firewall nhớ kết nối để cho trả lời đi vào', s: 'Có trạng thái', g: 'c', d: [`
 Server của bạn gọi ra ngoài để tải bản cập nhật, và câu trả lời phải **đi vào**. Nếu chặn mọi gói đi vào thì câu trả lời cũng bị chặn theo. Mỗi loại firewall xử lý chuyện này một cách:
 
 - **Không trạng thái** (stateless): xét riêng từng gói. Bạn phải mở tay cho chiều về, tức là mở hàng chục nghìn cổng tạm.
@@ -173,7 +173,7 @@ sudo ip netns del srv`, `
 Cổng 8080 **có** chương trình đang nghe mà vẫn “hết giờ”, giống hệt cổng 81 chẳng có gì. «drop» im lặng nên người ngoài không phân biệt được. Nếu bạn dùng «reject» thay cho «drop» thì họ nhận “từ chối” ngay.
 
 ! Khi sửa firewall của một máy ở xa, bạn luôn hẹn giờ tự gỡ luật sau vài phút. Chỉ cần gõ sai một dòng là bạn tự khoá mình ở ngoài.`] },
-    { t: 'Chia vùng: DMZ', s: 'Chia vùng', g: 'k', d: [`
+    { t: 'Tách server công khai vào vùng riêng', s: 'Vùng DMZ', g: 'k', d: [`
 Server web phải mở cho cả thế giới nên dễ bị chiếm nhất. Nếu bạn đặt nó chung mạng với cơ sở dữ liệu thì mất một là mất cả hai.
 
 Cách chia kinh điển có ba vùng: **Internet**, **DMZ** (nơi đặt các server công khai) và **nội bộ**. Giữa các vùng có luật như sau:
@@ -198,7 +198,7 @@ Cách chia kinh điển có ba vùng: **Internet**, **DMZ** (nơi đặt các se
 {
   id: 'vpn', name: 'VPN và Zero Trust', sum: 'Đường hầm mã hoá qua mạng công cộng, và vì sao vào được mạng nội bộ vẫn chưa đủ để được tin.',
   steps: [
-    { t: 'Gói nằm trong gói', s: 'Đường hầm', g: 'c', d: [`
+    { t: 'VPN bọc gói này trong gói khác', s: 'Đường hầm', g: 'c', d: [`
 Tiệm vừa mở chi nhánh hai. Máy ở hai nơi muốn nói chuyện như chung một mạng, nhưng ở giữa lại là Internet.
 
 **VPN** lấy nguyên gói tin nội bộ, **mã hoá**, rồi bỏ vào trong một gói khác có địa chỉ công cộng. Đầu bên kia mở ra và thả gói gốc vào mạng của mình, còn Internet chỉ thấy lớp ngoài.
@@ -211,7 +211,7 @@ Lớp bọc tốn chỗ nên MTU trong đường hầm nhỏ hơn. WireGuard m�
         { p: [['r', 'mã hoá rồi bọc', 'safe']], hot: 'r', n: 'Cổng VPN mã hoá cả gói và bọc thêm một lớp IP mới.', kv: [['Nguồn', '203.0.113.1', 1], ['Đích', '198.51.100.1', 1], ['Nội dung', 'đã mã hoá', 1]] },
         { p: [['i', 'UDP, đã mã hoá', 'safe']], hot: 'i', run: ['r-i', 'i-s'], n: 'Trên Internet, nó chỉ là gói UDP giữa hai địa chỉ công cộng.', kv: [['Nguồn', '203.0.113.1'], ['Đích', '198.51.100.1'], ['Nội dung', 'đã mã hoá']] },
         { p: [['s>b', 'gói nội bộ', 'data']], hot: 's b', run: ['s-b'], n: 'Đầu kia mở lớp bọc, kiểm tra, rồi thả gói gốc vào mạng của mình.', kv: [['Nguồn', '10.1.0.5'], ['Đích', '10.2.0.9'], ['Nội dung', 'đọc được']] }] }] },
-    { t: 'Chọn loại nào', s: 'Các loại VPN', g: 't', d: [`
+    { t: 'Chọn loại VPN', s: 'Các loại VPN', g: 't', d: [`
 Loại VPN nào cũng làm đúng việc ở bước trước là mã hoá rồi bọc. Chúng khác nhau ở chỗ cấu hình dài hay ngắn, và có **đi lọt** qua những mạng khó tính không.`, grid('Loại|Đặc điểm|Hợp với', [
         ['IPsec', 'Chuẩn lâu đời, thiết bị nào cũng có, cấu hình dài', 'Nối hai văn phòng'],
         ['WireGuard', 'Ngắn gọn, nhanh, chạy trên UDP', 'Máy cá nhân, server'],
@@ -269,7 +269,7 @@ wait
 echo "ở giữa chỉ thấy:" \
   "$(grep -o 'UDP, length' cap.txt | sort -u)"
 for x in a b; do sudo ip netns del $x; done`] },
-    { t: 'Zero Trust: đừng tin vì ở trong nhà', s: 'Zero Trust', g: 'k', d: [`
+    { t: 'Zero Trust kiểm tra từng yêu cầu', s: 'Zero Trust', g: 'k', d: [`
 VPN kiểu cũ có một lỗ hổng trong cách nghĩ, đó là hễ vào được mạng nội bộ thì **được tin**. Chỉ cần một máy nhân viên nhiễm mã độc là kẻ xấu đi được khắp nơi.
 
 **Zero Trust** bỏ giả định đó. Mỗi lần bạn truy cập **mỗi** ứng dụng, hệ thống đều kiểm tra lại:
@@ -294,7 +294,7 @@ Trong thực tế, hai cách này sống chung với nhau: VPN để tới đư�
 {
   id: 'cloud', name: 'Mạng trong cloud', sum: 'VPC gồm toàn những kiến thức bạn đã học, chỉ khác là làm bằng phần mềm.',
   steps: [
-    { t: 'Một VPC ba lớp', s: 'VPC ba lớp', g: 'c', d: [`
+    { t: 'Dựng một VPC ba lớp', s: 'VPC ba lớp', g: 'c', d: [`
 Khi thuê máy trên cloud, bạn được một mạng riêng gọi là **VPC**. Bên trong có subnet, bảng định tuyến, firewall, tức là toàn bộ kiến thức từ chương 10 tới giờ.
 
 Với một ứng dụng web, cách xếp phổ biến nhất là **ba lớp**:
@@ -313,7 +313,7 @@ Mỗi lớp nên có mặt ở ít nhất hai **Availability Zone** (các khu nh
           { p: [['b>n', 'tải bản vá', 'ask']], run: ['n-b'], hot: 'n', n: 'App B cần tải thư viện. Nó đi qua NAT gateway.', kv: [['Public', '10.0.1.0/24', 1], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24']] },
           { p: [['n>i', 'từ IP của NAT', 'ask']], run: ['i-n', 'n-b'], hot: 'i', n: 'Máy ra được Internet, nhưng chiều ngược lại thì không ai tự vào được, giống hệt router nhà bạn.', kv: [['Public', '10.0.1.0/24', 1], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24']] }] },
         { name: 'Kẻ xấu thử', frames: [{ p: [['i', 'tới 10.0.3.7', 'bad']], dim: '', hot: 'd', n: 'Địa chỉ riêng không đi được trên Internet, và subnet dữ liệu không có đường ra vào. Muốn tới đây thì phải chiếm được app server trước.', kv: [['Public', '10.0.1.0/24'], ['App', '10.0.2.0/24'], ['Data', '10.0.3.0/24', 1]] }] }] }] },
-    { t: 'Dịch từ cloud sang những gì đã học', s: 'Bảng dịch', g: 't', d: [`
+    { t: 'Tên gọi trong cloud ứng với kiến thức nào', s: 'Đối chiếu tên gọi', g: 't', d: [`
 Nhìn tên mới, người ta dễ tưởng phải học lại từ đầu. Thật ra mỗi tên ứng với một khái niệm cũ, chỉ khác là làm bằng phần mềm và đổi được trong vài giây. Bảng dưới dùng tên gọi của AWS, còn Google Cloud và Azure đều có phần tương đương.`, grid('Trong cloud|Bạn đã biết là|Nhớ điều này', [
         ['VPC', 'Mạng riêng của công ty', 'Chọn dải IP không trùng với nơi sẽ nối tới sau này'],
         ['Route table', 'Bảng định tuyến', 'Subnet là public <b>khi</b> có dòng 0.0.0.0/0 tới internet gateway'],
@@ -328,7 +328,7 @@ Từ cuối 2025, AWS có thêm NAT gateway kiểu **regional**, tự trải kh�
         { txt: '«10.0.0.0/16 → local», «0.0.0.0/0 → igw-1a2b»', yes: true, why: 'Có đường ra internet gateway.' },
         { txt: '«10.0.0.0/16 → local», «0.0.0.0/0 → nat-9f8e»', yes: false, why: 'Máy ra được Internet qua NAT, nhưng không ai vào được.' },
         { txt: '«10.0.0.0/16 → local»', yes: false, why: 'Subnet này chỉ nói chuyện được trong VPC, hợp cho cơ sở dữ liệu.' }] }] },
-    { t: 'Security group trỏ vào nhau', s: 'Security group', g: 'm', d: [`
+    { t: 'Viết luật theo nhóm thay vì theo IP', s: 'Security group', g: 'm', d: [`
 App server tự thêm bớt theo tải nên IP thay đổi liên tục. Nếu viết luật theo IP thì bạn sửa không kịp.
 
 Vì vậy security group cho phép ghi **nguồn là một security group khác**, như “cơ sở dữ liệu nhận cổng 5432 từ bất kỳ máy nào mang nhãn **app**”. Máy mới chỉ cần vào nhóm là có quyền ngay.
@@ -347,7 +347,7 @@ Với mô hình ba lớp, bạn có ba nhóm:
         { run: ['l-a'], hot: 'a', p: [['l', '8080', 'eth']], n: 'Chỉ máy trong nhóm **lb** vào được **app**.' },
         { run: ['a-d'], hot: 'd', p: [['a', '5432', 'eth']], n: 'Chỉ máy trong nhóm **app** vào được **db**.' },
         { cut: ['a-d'], hot: 'l', p: [['l', '5432', 'bad']], n: 'Load balancer gọi thẳng cơ sở dữ liệu thì không có luật nào cho phép, nên bị bỏ.' }] }] },
-    { t: 'Nối nhiều mạng lại', s: 'Nối các VPC', g: 'k', d: [`
+    { t: 'Nối nhiều VPC với nhau', s: 'Nối các VPC', g: 'k', d: [`
 Tới lúc nào đó bạn sẽ có nhiều VPC và cần nối chúng lại. Có ba cách:
 
 - **Peering** nối thẳng từng cặp. Cách này rẻ và đơn giản nhưng **không bắc cầu**: A nối B, B nối C thì A vẫn không tới được C.
@@ -393,7 +393,7 @@ LB có vài cách chia: **lần lượt** (round robin), **ít việc nhất** (
         { p: [['l>b', 'khách 2', 'eth']], run: ['u-l', 'l-b'], hot: 'b', tag: { a: ['khoẻ', 'fin'], b: ['khoẻ', 'fin'], c: ['khoẻ', 'fin'] }, n: 'Khách 2 vào B.' },
         { p: [['l>b', 'còn đó không?', 'ask']], hot: 'l', tag: { a: ['khoẻ', 'fin'], b: ['không trả lời', 'bad'], c: ['khoẻ', 'fin'] }, n: 'B sập. Health check hỏi vài lần mà không thấy trả lời.' },
         { p: [['l>c', 'khách 3', 'eth']], run: ['u-l', 'l-c'], cut: ['l-b'], dim: 'b', hot: 'c', tag: { a: ['khoẻ', 'fin'], b: ['đã rút ra', 'bad'], c: ['khoẻ', 'fin'] }, n: 'LB bỏ B khỏi danh sách. Khách 3 vào C mà không hay biết gì.' }] }] },
-    { t: 'Tầng 4 hay tầng 7', s: 'Tầng 4, tầng 7', g: 'k', d: [`
+    { t: 'Load balancer tầng 4 và tầng 7', s: 'Tầng 4, tầng 7', g: 'k', d: [`
 Hai loại LB khác nhau ở chỗ **mở gói ra tới đâu**. Loại mở ít thì nhanh và chở được mọi giao thức. Loại mở nhiều thì chia khéo hơn, nhưng phải hiểu HTTP và phải giải mã TLS.`, grid('|Tầng 4|Tầng 7', [
         ['Nhìn thấy', 'IP và cổng', 'Đường dẫn, header, cookie'],
         ['Làm được', 'Chuyển kết nối rất nhanh, giao thức nào cũng được', 'Chia theo URL, kết thúc TLS, thử lại, gắn WAF'],
@@ -407,7 +407,7 @@ LB tầng 7 thật ra là một **reverse proxy**. Nó nói chuyện HTTP với 
         { txt: 'Chia kết nối PostgreSQL cho hai bản chỉ đọc.', yes: false, why: 'Đây không phải HTTP, LB chỉ cần nhìn IP và cổng.' },
         { txt: 'Một chứng chỉ TLS cho mười server.', yes: true, why: 'LB giải mã TLS rồi mới gọi vào trong.' },
         { txt: 'Hàng triệu gói UDP mỗi giây cho máy chủ game.', yes: false, why: 'Việc này cần nhanh và không cần hiểu nội dung.' }] }] },
-    { t: 'Load balancer tí hon', s: 'Tự viết LB', g: 'm', d: [`
+    { t: 'Viết load balancer bằng Python', s: 'Tự viết LB', g: 'm', d: [`
 Toàn bộ ý tưởng nằm gọn trong một vòng lặp: lấy server kế tiếp, gọi thử, hỏng thì sang server sau. «open_shop» là hàm phụ mở một server nhỏ trên máy bạn, có sẵn trong bản sao chép.`, python({ title: 'Lần lượt, bỏ qua server chết', run: 'A B A B' })`
 from itertools import cycle
 
@@ -432,7 +432,7 @@ def ask():
 
 print(*[ask() for _ in range(4)])`, `
 LB thật không để khách phải là người phát hiện ra server chết, vì health check chạy riêng ở phía sau.`] },
-    { t: 'CDN: chép sẵn tới gần khách', s: 'CDN', g: 'c', d: [`
+    { t: 'Đặt nội dung gần người dùng với CDN', s: 'CDN', g: 'c', d: [`
 Ánh sáng không chạy nhanh hơn được (chương 4), nên muốn giảm độ trễ thì chỉ có cách **đứng gần hơn**. **CDN** có server ở hàng trăm thành phố, nơi nào cũng giữ bản sao nội dung của bạn.
 
 - **Hit** là khi có sẵn bản sao, CDN trả ngay.
@@ -448,7 +448,7 @@ Mẹo quan trọng nhất là đặt **tên tệp theo nội dung**, như «app.
         { p: [['c>o', 'logo.png?', 'ask']], hot: 'o', run: ['c-o'], n: '**Miss**: CDN chưa có nên phải sang California lấy.', kv: [['Mất', '205 ms', 1], ['CDN giữ', 'chưa có gì']] },
         { p: [['u', 'logo.png', 'ans']], hot: 'c', run: ['u-c'], n: 'CDN trả cho khách 1 và giữ lại một bản.', kv: [['Mất', '205 ms'], ['CDN giữ', 'logo.png', 1]] },
         { p: [['v', 'logo.png', 'safe']], hot: 'c v', run: ['v-c'], n: '**Hit**: khách 2 nhận được ngay, còn server gốc không hề biết có khách này.', kv: [['Mất', '5 ms', 1], ['CDN giữ', 'logo.png']] }] }] },
-    { t: 'Anycast: một địa chỉ, nhiều nơi', s: 'Anycast', g: 'c', d: [`
+    { t: 'Một địa chỉ IP có mặt ở nhiều nơi', s: 'Anycast', g: 'c', d: [`
 «1.1.1.1» có mặt ở hàng trăm thành phố mà vẫn chỉ là **một** địa chỉ IP. Làm được vậy là nhờ nhiều nơi cùng **báo một prefix** qua BGP. Mỗi mạng tự chọn đường “gần” nhất, nên khách ở đâu thì tới nơi gần đó.
 
 Kỹ thuật này gọi là **anycast**. DNS root, CDN và các dịch vụ chống DDoS đều dùng nó. Khi một nơi hỏng, nơi đó ngừng báo prefix và BGP tự dẫn khách sang nơi kế tiếp.
@@ -465,7 +465,7 @@ Kỹ thuật này gọi là **anycast**. DNS root, CDN và các dịch vụ ch�
     { q: 'Server chặn IP nào gọi quá 100 lượt mỗi phút. Sau khi đặt load balancer tầng 7 ở trước thì mọi khách đều bị chặn. Vì sao?', a: ['Load balancer gửi trùng yêu cầu', 'Server thấy mọi khách chung một IP, là IP của load balancer', 'Health check gọi quá nhiều'], c: 1, w: 'Địa chỉ thật nằm trong «X-Forwarded-For». Bạn đọc phần do load balancer của mình thêm vào, đừng tin phần khách tự gửi.' }]
 },
 {
-  id: 'container', name: 'Mạng container', sum: 'Tự dựng mạng của Docker bằng vài lệnh Linux, rồi nhìn sang Kubernetes.',
+  id: 'container', name: 'Mạng của container', sum: 'Tự dựng mạng của Docker bằng vài lệnh Linux, rồi nhìn sang Kubernetes.',
   steps: [
     { t: 'Container có mạng riêng nhờ đâu', s: 'Namespace', g: 'c', d: [`
 Suốt khoá này bạn đã dùng «ip netns» để tạo ra những “máy” trong lab, và Docker cũng dùng đúng cách đó. Mạng của container gồm bốn phần mà bạn đều đã học:
@@ -525,7 +525,7 @@ sudo kill $web; sudo nft delete table ip shopnat
 sudo ip netns del web; sudo ip netns del data
 sudo ip link del shop0`, `
 Vì ta gọi thử ngay trên máy chủ nên luật nằm ở «output». Docker thật đặt thêm một luật y như vậy ở «prerouting» cho khách từ ngoài tới.`] },
-    { t: 'Kubernetes: nhiều máy, một mạng phẳng', s: 'Kubernetes', g: 'k', d: [`
+    { t: 'Mỗi Pod trong Kubernetes có một IP riêng', s: 'Kubernetes', g: 'k', d: [`
 Kubernetes chạy container trên nhiều máy. Nó đặt ra một luật đơn giản: **mỗi Pod có một IP riêng, và mọi Pod gọi được nhau không qua NAT**, dù nằm ở máy nào. Để làm được điều đó, có bốn khái niệm bạn nên biết:
 
 - **CNI** là plugin biến luật trên thành sự thật, như Cilium hay Calico.
@@ -541,7 +541,7 @@ Ingress vẫn dùng được nhưng không được phát triển thêm nữa, r
         { p: [['g>s', 'web:80', 'eth']], run: ['g-s'], hot: 's', n: 'Gateway chuyển tới Service «web». Địa chỉ này không đổi dù Pod thay liên tục.' },
         { p: [['s>b', '10.4.2.3', 'eth']], run: ['s-b'], hot: 'b', n: 'Service chọn một Pod còn sống.' },
         { cut: ['s-b'], dim: 'b', run: ['s-a', 's-c'], hot: 'a c', n: 'Pod đó bị thay. Danh sách phía sau Service tự cập nhật nên bên gọi không biết gì.' }] }] },
-    { t: 'VXLAN: mạng ảo trên mạng thật', s: 'VXLAN', g: 'c', d: [`
+    { t: 'Nối Pod ở hai máy bằng VXLAN', s: 'VXLAN', g: 'c', d: [`
 Pod ở máy 1 gọi Pod ở máy 2, nhưng router ở giữa không hề biết dải IP của Pod. Một cách giải quyết là **bọc**, tức là lấy cả frame của Pod bỏ vào một gói UDP giữa hai máy thật. Đó là **VXLAN**, dùng cổng UDP 4789.
 
 Bạn đã gặp ý này ở VPN, chỉ khác là VXLAN **không mã hoá**, nó chỉ để đi nhờ.
@@ -567,7 +567,7 @@ Lớp bọc tốn khoảng **50 byte**, nên MTU bên trong phải là 1.450. Qu
 {
   id: 'giam-sat', name: 'Tự động hoá và giám sát', sum: 'Mạng viết bằng code, và biết hỏng trước khi khách gọi điện.',
   steps: [
-    { t: 'SDN: tách bộ não khỏi tay chân', s: 'SDN', g: 'k', d: [`
+    { t: 'Điều khiển cả mạng từ một nơi với SDN', s: 'SDN', g: 'k', d: [`
 Thiết bị mạng nào cũng làm hai việc:
 
 - **Control plane** quyết định gói nên đi đâu (OSPF, BGP, bảng định tuyến).
@@ -579,7 +579,7 @@ Theo kiểu cũ, mỗi thiết bị tự làm cả hai, và bạn phải đăng 
       v: ['net', { title: 'Đổi luật cho ba switch', nodes: { c: [0, -120, 'pc', 'Bộ điều khiển', '#fbe3d3'], a: [-190, 56, 'switch', 'Switch 1'], b: [0, 96, 'switch', 'Switch 2'], d: [190, 56, 'switch', 'Switch 3'] }, links: ['c-a', 'c-b', 'c-d', 'a-b', 'b-d'], modes: [
         { name: 'Kiểu cũ', frames: [{ cut: ['c-a', 'c-b', 'c-d'], dim: 'c', tag: { a: ['gõ tay', 'amber'], b: ['gõ tay', 'amber'], d: ['quên!', 'bad'] }, n: 'Bạn đăng nhập từng máy và gõ cùng một cấu hình ba lần. Quên một máy là mạng chạy lệch.' }] },
         { name: 'SDN', frames: [{ run: ['c-a', 'c-b', 'c-d'], hot: 'c', p: [['c>a', 'luật mới', 'ask'], ['c>b', 'luật mới', 'ask'], ['c>d', 'luật mới', 'ask']], n: 'Bạn khai báo một lần ở bộ điều khiển, còn các switch chỉ việc chuyển gói.' }] }] }] },
-    { t: 'Hạ tầng viết bằng code', s: 'Hạ tầng dạng code', g: 'k', d: [`
+    { t: 'Khai báo hạ tầng bằng code', s: 'Hạ tầng dạng code', g: 'k', d: [`
 Bấm chuột trên trang quản trị thì nhanh, nhưng sáu tháng sau không ai nhớ đã bấm những gì. **Hạ tầng dạng code** ghi mọi thứ vào tệp và để trong Git, nhờ vậy có lịch sử, có người duyệt, và dựng lại được khi cần.
 
 Những công cụ như **Terraform** hay **OpenTofu** làm việc theo kiểu **khai báo**. Bạn mô tả **trạng thái muốn có**, còn công cụ tự so với thực tế và chỉ làm phần khác nhau. Để cấu hình thiết bị và máy chủ thì người ta hay dùng **Ansible**.`, bash({ title: 'main.tf: chỉ app được gọi cơ sở dữ liệu', log: 1 })`
@@ -595,7 +595,7 @@ Trước khi «apply», bạn luôn đọc kỹ «terraform plan», nhất là n
         { name: 'Muốn có', s: { k: 0 }, n: 'Tệp trong Git mô tả ba subnet và mở cổng 443.' },
         { name: 'Đang có', s: { k: 1 }, n: 'Ngoài thực tế chỉ có hai subnet, và ai đó đã mở tay cổng 22.' },
         { name: 'plan', s: { k: 2 }, n: 'Hai bên khác nhau ở hai điểm nên plan đề nghị **thêm** một subnet và **gỡ** cổng 22. Bạn đọc kỹ, thấy đúng rồi mới «apply».' }] }] },
-    { t: 'Đo gì', s: 'Đo gì', g: 't', d: [`
+    { t: 'Nên đo những số liệu nào', s: 'Đo gì', g: 't', d: [`
 Đợi khách gọi điện mới biết hỏng thì đã muộn, nhưng đo hết mọi thứ rồi không ai xem cũng vô ích. Chỉ vài con số dưới đây là đủ để biết người dùng **có đang gặp khó không**, và khó **vì đâu**.`, grid('Con số|Cho biết', [
         ['Độ trễ p50, p95, p99', 'Người dùng điển hình và người dùng kém may mắn'],
         ['Tỉ lệ lỗi', 'Bao nhiêu phần trăm yêu cầu hỏng'],
@@ -616,7 +616,7 @@ print(f"p95 {cuts[94]:.0f} ms")`],
         { name: 'Trung bình', s: { k: 1 }, n: 'Trung bình là **245 ms**, mà không một ai thật sự gặp con số này.' },
         { name: 'p50', s: { k: 2 }, n: 'p50 là **50 ms**, tức là người ở giữa hàng thấy nhanh.' },
         { name: 'p95', s: { k: 3 }, n: 'p95 là **2.000 ms**, và con số này mới cho thấy có chuyện.' }] }] },
-    { t: 'Lấy số từ đâu, và khi nào thì báo', s: 'Nguồn số và cảnh báo', g: 'k', d: [`
+    { t: 'Lấy số liệu ở đâu và khi nào thì báo', s: 'Nguồn số và cảnh báo', g: 'k', d: [`
 Số liệu có thể lấy từ bốn nguồn:
 
 - **SNMP** hỏi thiết bị vài phút một lần. Cách này cũ nhưng thiết bị nào cũng có.

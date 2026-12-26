@@ -1,7 +1,7 @@
 // Khai báo của khoá học. Trang chủ cũng nạp tệp này để vẽ thẻ khoá học, nên không đặt nội dung bài ở đây.
 course({
   id: 'swiftui',        // trùng tên thư mục, cũng là tiền tố khi lưu tiến độ nên đừng đổi
-  title: 'SwiftUI từ gốc',
+  title: 'SwiftUI',
   group: 'iOS Development',  // nhóm trên trang chủ, viết giống hệt nhau thì vào chung một nhóm
   sum: 'Từ một dòng Text tới một app nhiều màn hình: bố cục, dữ liệu, điều hướng, chuyển động, và vì sao màn hình tự đổi.',
   need: 'Swift cơ bản: struct, closure, optional, protocol',

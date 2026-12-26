@@ -2,7 +2,7 @@ part('Hàm và closure',
 {
   id: 'ham', name: 'Hàm', sum: 'Nhãn tham số, giá trị mặc định, inout, guard và defer.',
   steps: [
-    { t: 'Nhãn giúp lời gọi đọc như câu nói', s: 'Nhãn tham số', g: 'k', d: [`
+    { t: 'Đặt nhãn cho tham số', s: 'Nhãn tham số', g: 'k', d: [`
 Nhìn vào «deliver(2, "An", true)», bạn khó mà đoán được «true» nghĩa là gì. Trong Swift, **nơi gọi** cũng phải ghi tên của tham số, nên đọc là hiểu ngay.
 
 Mỗi tham số có thể có **hai tên**. Tên đứng trước là **nhãn**, dùng khi gọi hàm. Tên đứng sau dùng trong thân hàm. Nếu bạn chỉ viết một tên thì nó đóng cả hai vai.`, swift({ run: 'Đã giao 2 ly cho An' })`
@@ -21,7 +21,7 @@ Muốn chọn nhãn cho hay, bạn cứ đọc to lời gọi lên xem có giố
         { name: 'to name', s: { call: 'to: "An"', name: 'name = "An"' }, n: 'Với «func deliver(to name: String)», bạn gọi bằng «to», còn bên trong hàm dùng «name».' },
         { name: 'name', s: { call: 'name: "An"', name: 'name = "An"' }, n: 'Với «func deliver(name: String)», một tên dùng cho cả hai nơi.' },
         { name: '_ name', s: { call: '"An"', name: 'name = "An"' }, n: 'Với «func deliver(_ name: String)», khi gọi không cần ghi nhãn.' }] }] },
-    { t: 'Giá trị mặc định', s: 'Mặc định', g: 'm', d: [`
+    { t: 'Đặt giá trị mặc định cho tham số', s: 'Giá trị mặc định', g: 'm', d: [`
 Khi một tham số có sẵn giá trị mặc định, nơi gọi được phép bỏ qua nó. Nhờ vậy bạn chỉ cần viết một hàm, thay vì vài hàm gần giống nhau chỉ khác số tham số. Những tham số như thế nên đặt ở **cuối**, để phần bắt buộc đứng trước.`, swift({ run: 'Đào size M\nĐào size L' })`
 func pour(_ name: String, size: String = "M") {
     print("\(name) size \(size)")
@@ -36,7 +36,7 @@ func sum(_ prices: Int...) -> Int {
 }
 print(sum(35, 40, 20))`, `
 Còn khi cần trả về nhiều giá trị, bạn trả về một tuple, ví dụ «-> (min: Int, max: Int)».`] },
-    { t: 'inout: sửa biến của nơi gọi', s: 'inout', g: 'm', d: [`
+    { t: 'Sửa biến của nơi gọi bằng inout', s: 'inout', g: 'm', d: [`
 Bên trong hàm, tham số là **hằng**, nên sửa nó sẽ bị báo lỗi. Nếu muốn hàm sửa được biến ở bên ngoài, bạn khai báo tham số là «inout», còn nơi gọi phải viết thêm dấu «&». Ai đọc tới dòng gọi đó cũng biết biến này có thể bị đổi.
 
 ~ Bạn đưa ly cho nhân viên rót thêm rồi nhận lại **đúng chiếc ly đó**, chứ không phải một ly mới.
@@ -56,7 +56,7 @@ print(price)`, frames: [
         { l: [6], s: { price: 50, amount: 50 }, n: 'Viết «&price» là cho hàm mượn chính biến này.' },
         { l: [2], s: { price: 45, amount: 45 }, n: 'Hàm sửa «amount» cũng chính là sửa «price».' },
         { l: [7], s: { price: 45 }, o: '45', n: 'Hàm chạy xong và trả biến lại, giá trị mới vẫn còn nguyên.' }] }] },
-    { t: 'guard và defer', s: 'guard, defer', g: 'm', d: [`
+    { t: 'Thoát sớm với guard, dọn dẹp với defer', s: 'guard, defer', g: 'm', d: [`
 Hàm nào nhận dữ liệu từ ngoài vào cũng phải kiểm tra vài điều kiện trước khi làm việc chính. Nếu dùng «if» lồng nhau, phần việc chính bị đẩy dần sang phải, còn dòng báo lỗi thì nằm cách xa điều kiện của nó.
 
 **guard** sinh ra cho đúng việc này. Bạn viết điều kiện phải có, và nếu không đạt thì khối «else» **bắt buộc** phải thoát, bằng «return», «throw» hoặc «break». Khi đạt, giá trị vừa mở ra dùng được trong **suốt phần còn lại** của hàm mà không phải thụt vào thêm lớp nào.
@@ -90,7 +90,7 @@ order("ba")`, frames: [
 {
   id: 'closure', name: 'Closure', sum: 'Hàm không tên, cách viết gọn dần, và map, filter, reduce trên mảng.',
   steps: [
-    { t: 'Hàm cũng là một giá trị', s: 'Hàm là giá trị', g: 'k', d: [`
+    { t: 'Dùng hàm như một giá trị', s: 'Hàm là giá trị', g: 'k', d: [`
 Trong Swift, hàm cũng có kiểu như số hay chuỗi. «(Int) -> Int» là kiểu của những hàm nhận vào một «Int» và trả về một «Int». Đã có kiểu thì hàm gán được cho biến, và cũng truyền được vào một hàm khác.`, swift({ run: '40\n32' })`
 func normal(_ price: Int) -> Int { price }
 func member(_ price: Int) -> Int { price * 8 / 10 }
@@ -105,7 +105,7 @@ print(pricing(40))`, `
       v: ['tabs', { title: 'Đổi hàm trong biến', tabs: [
         { name: 'normal', s: { f: 'normal', r: 40 }, n: 'Sau tên hàm không có ngoặc, vì ta đang đưa **chính cái hàm** cho biến chứ chưa gọi nó.' },
         { name: 'member', s: { f: 'member', r: 32 }, n: 'Vẫn là lời gọi «pricing(40)», nhưng kết quả khác vì bên trong đã là hàm khác.' }] }] },
-    { t: 'Viết gọn dần tới $0', s: 'Viết gọn', g: 'c', d: [`
+    { t: 'Các cách viết gọn một closure', s: 'Viết gọn', g: 'c', d: [`
 Có những hàm chỉ dùng đúng một lần, và đặt tên cho chúng thì hơi phí công. **Closure** cho phép bạn viết luôn phần thân vào chỗ cần, không cần tên. Cả năm cách dưới đây đều làm **cùng một việc** là xếp giá từ cao xuống thấp, cách sau gọn hơn cách trước:`, swift({ run: '[50, 40, 35]' })`
 let prices = [35, 50, 40]
 
@@ -126,7 +126,7 @@ Gặp một closure khó hiểu do người khác viết, bạn cứ làm ngư�
         { name: '3', s: { v: 'a, b in a > b', w: 140, cut: 'bỏ return' }, n: 'Thân closure chỉ có một biểu thức, nên giá trị của nó chính là giá trị trả về.' },
         { name: '4', s: { v: '$0 > $1', w: 96, cut: 'bỏ tên tham số' }, n: '«$0» là tham số thứ nhất, còn «$1» là tham số thứ hai.' },
         { name: '5', s: { v: 'sorted { $0 > $1 }', w: 160, cut: 'đưa ra ngoài ngoặc' }, n: 'Khi closure là tham số cuối, bạn viết nó ra ngoài ngoặc tròn được. Cách này gọi là **trailing closure** và được dùng nhiều nhất.' }] }] },
-    { t: 'map, filter, reduce', s: 'map và bạn bè', g: 'm', d: [`
+    { t: 'Biến đổi mảng với map, filter, reduce', s: 'map, filter, reduce', g: 'm', d: [`
 Khi dùng vòng lặp để đổi một mảng, bạn phải viết ra từng bước: tạo mảng rỗng, đi qua từng phần tử, thêm kết quả vào. Người đọc phải lần theo cả ba bước mới hiểu bạn định làm gì. «map» thì nói thẳng ý định đó: đổi mỗi phần tử thành một giá trị khác.
 
 Ba hàm dưới đây thay được phần lớn vòng lặp trên mảng. Chúng giữ nguyên mảng gốc và trả về kết quả mới.`, swift({ run: '[70, 100, 80]\n[40, 50]\n125\n[3]' })`
@@ -148,9 +148,9 @@ print(["3", "ba"].compactMap { Int($0) })`, `
     { q: '«$1» trong closure là gì?', a: ['Tham số đầu tiên', 'Tham số thứ hai', 'Giá 1 đô'], c: 1, w: 'Swift đếm từ 0, nên «$0» là tham số đầu tiên và «$1» là tham số thứ hai.' }]
 },
 {
-  id: 'capture', name: 'Closure giữ biến', sum: 'Closure nhớ được các biến quanh nó, và có thể sống lâu hơn hàm đã tạo ra nó.',
+  id: 'capture', name: 'Closure giữ biến bên ngoài', sum: 'Closure nhớ được các biến quanh nó, và có thể sống lâu hơn hàm đã tạo ra nó.',
   steps: [
-    { t: 'Closure giữ biến bên ngoài', s: 'Capture', g: 'c', d: [`
+    { t: 'Biến vẫn sống khi closure còn dùng', s: 'Capture', g: 'c', d: [`
 Closure dùng được những biến nằm quanh chỗ nó được viết ra. Khi đó nó **giữ** (capture) chính biến ấy, chứ không phải một bản sao. Vì vậy dù hàm tạo ra biến đã chạy xong, biến vẫn còn sống chừng nào closure còn dùng tới.
 
 ~ Người pha chế nghỉ ở quầy cũ và mang theo tờ giấy ghi số của mình. Quầy đã dọn đi, tờ giấy thì vẫn nằm trong túi.
@@ -171,7 +171,7 @@ print(next())`, frames: [
         { l: [3], s: { cups: 0, next: 1 }, n: 'Hàm trả về closure rồi kết thúc, nhưng «cups» vẫn còn vì closure đang giữ nó.' },
         { l: [9, 4, 5], s: { cups: 1, next: 1 }, o: '1', n: 'Gọi lần thứ nhất, biến được giữ tăng lên 1.' },
         { l: [10, 4, 5], s: { cups: 2, next: 1 }, o: '2', n: 'Gọi lần thứ hai vẫn là biến đó, nên nó nhớ được số cũ.' }] }] },
-    { t: 'Gán closure là dùng chung', s: 'Dùng chung', g: 'c', d: [`
+    { t: 'Hai tên cùng trỏ tới một closure', s: 'Dùng chung', g: 'c', d: [`
 Closure là **kiểu tham chiếu**. Khi bạn gán nó sang một tên khác, cả hai tên cùng trỏ tới một closure và dùng chung các biến mà nó giữ. Muốn có bộ biến mới, bạn phải gọi lại hàm đã tạo ra closure.`, swift({ title: 'Giữ giá trị lúc này thôi', run: '10' })`
 var price = 10
 let show = { [price] in print(price) }
@@ -196,7 +196,7 @@ print(b())`, frames: [
         { l: [8], s: { x: 2, b: 1 }, o: '2', n: 'Bấm ở «b» thì ra số 2, vì cả hai dùng chung một biến «cups».' },
         { l: [9], s: { x: 2, y: 0, b: 2 }, n: 'Gọi lại hàm tạo thì có một máy mới với biến mới.' },
         { l: [10], s: { x: 2, y: 1, b: 2 }, o: '1', n: 'Máy mới đếm lại từ đầu.' }] }] },
-    { t: '@escaping: closure ở lại sau hàm', s: '@escaping', g: 'k', d: [`
+    { t: 'Khi nào closure cần @escaping', s: '@escaping', g: 'k', d: [`
 Khi bạn đưa closure vào một hàm, có hai chuyện có thể xảy ra: hàm gọi nó ngay, hoặc cất nó đi để gọi sau. Hai trường hợp này khác nhau nhiều, vì closure bị cất lại thì mọi biến nó giữ cũng phải sống theo.
 
 Mặc định, Swift coi closure truyền vào chỉ được dùng **trong lúc** hàm đang chạy. Nếu hàm định **cất** nó lại, bạn phải ghi thêm «@escaping». Người đọc nhìn vào khai báo là biết closure này có thể còn chạy rất lâu sau khi hàm đã xong.`, swift({ title: 'Cất mà không khai báo', bad: 'non-escaping parameter' })`
@@ -214,7 +214,7 @@ jobs[0]()`],
         { txt: 'Hàm thêm closure vào một mảng để gọi khi trà pha xong.', yes: true, why: 'Closure được cất lại nên sống lâu hơn lời gọi hàm.' },
         { txt: 'Hàm trả về một closure mới, bên trong có dùng closure được truyền vào.', yes: true, why: 'Closure mới giữ closure cũ và mang nó ra khỏi hàm.' },
         { txt: 'Hàm gọi closure hai lần ngay trong thân.', yes: false, why: 'Gọi bao nhiêu lần cũng được, miễn là vẫn trong lúc hàm chạy.' }] }] },
-    { t: '@autoclosure: để dành, chưa tính', s: '@autoclosure', g: 't', d: [`
+    { t: 'Chỉ tính tham số khi cần với @autoclosure', s: '@autoclosure', g: 't', d: [`
 Giả sử bạn viết «a ?? tinhRatLau()». Nếu «a» đã có giá trị mà vế phải vẫn được tính thì thật phí công. Nhưng bắt người dùng gõ «a ?? { tinhRatLau() }» thì lại rườm rà.
 
 «@autoclosure» dung hoà hai chuyện đó. Nơi gọi vẫn viết như đang truyền một giá trị bình thường, còn Swift âm thầm gói biểu thức ấy vào một closure và chỉ tính khi hàm cần tới.
