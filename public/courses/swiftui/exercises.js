@@ -1800,9 +1800,9 @@ struct ContentView: View {
     }
 }`)],
 'tro-nang': [
-  ex('Đọc được số sao', MID, `VoiceOver đang đọc năm ngôi sao thành năm lần “favorite”. Sửa để nó đọc một câu “4 trên 5 sao”.`,
+  ex('Đọc được số sao', MID, `VoiceOver đang đọc hàng sao này thành bốn lần “Mục Ưa Thích” và một lần “Ưa Thích”. Sửa để nó đọc một câu “4 trên 5 sao”.`,
     'Gộp cả hàng thành một phần tử rồi đặt nhãn.', '«children: .ignore» bỏ lời đọc của từng ngôi sao, còn nhãn mới thì nói đúng ý nghĩa.',
-    deBai('Năm phần tử, lời đọc vô nghĩa.')`
+    deBai('Năm phần tử, và không câu nào cho biết phim được mấy sao.')`
 struct ContentView: View {
     let stars = 4
     var body: some View {
@@ -1827,9 +1827,9 @@ struct ContentView: View {
         .accessibilityLabel("\(stars) trên 5 sao")
     }
 }`),
-  ex('Đổi số vé bằng VoiceOver', MID, `Bộ chọn số vé này tự vẽ bằng biểu tượng và «.onTapGesture». Người dùng VoiceOver nghe được “2 vé” nhưng không có cách nào đổi. Sửa để họ vuốt lên xuống là đổi được số.`,
+  ex('Đổi số vé bằng VoiceOver', MID, `Bộ chọn số vé này tự vẽ bằng biểu tượng và «.onTapGesture». Người dùng VoiceOver nghe “Xóa”, “2 vé”, “Thêm” rời nhau, không biết đây là nút và cũng chẳng dám bấm vào “Xóa”. Sửa để họ vuốt lên xuống là đổi được số.`,
     'Gộp cả hàng thành một phần tử, rồi khai báo cách tăng giảm.', 'VoiceOver giờ thấy một điều khiển duy nhất, có tên, có giá trị và chỉnh được. Dùng «Stepper» có sẵn thì bạn được tất cả những điều này mà không phải viết gì thêm.',
-    deBai('VoiceOver đọc ba phần rời nhau, không đổi được số.')`
+    deBai('VoiceOver đọc ba phần rời nhau, dấu trừ thành “Xóa”.')`
 struct ContentView: View {
     @State private var tickets = 2
     var body: some View {

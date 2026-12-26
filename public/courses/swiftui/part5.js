@@ -423,9 +423,9 @@ struct ContentView: View {
         }
     }
 }`, `
-Lời đọc phải nói lên **ý nghĩa** chứ không tả hình vẽ, tức là “Thích” chứ không phải “hình trái tim”. Bạn cũng không cần thêm chữ “nút”, vì VoiceOver tự đọc phần đó.`],
+Biểu tượng của SF Symbols có sẵn lời đọc bằng tiếng Việt, nhưng iOS không biết bạn dùng nó để làm gì. Dấu trừ để bớt một vé thì được đọc là “Xóa”, còn hình lấp lánh thì thành “Tia Lửa”. Vì vậy bạn viết lời đọc theo **ý nghĩa** của nó trong app, và không cần thêm chữ “nút”, vì VoiceOver tự đọc phần đó.`],
       v: ['tabs', { title: 'Vuốt qua một dòng phim', tabs: [
-        { name: 'Chưa sửa', s: { r: ['sparkles', 'Trạm Cuối', '98 phút', 'heart, nút'], x: 1 }, n: 'Phải vuốt bốn lần, mà lời đọc của biểu tượng chẳng nói lên điều gì.' },
+        { name: 'Chưa sửa', s: { r: ['Trạm Cuối', 'Tia Lửa', 'Yêu Thích, nút', '98 phút'], x: 1 }, n: 'Phải vuốt bốn lần. “Tia Lửa” không liên quan gì tới phim, còn thời lượng thì mãi sau nút tim mới được đọc, vì nó nằm thấp hơn.' },
         { name: 'Đã sửa', s: { r: ['Trạm Cuối, 98 phút', 'Thích, nút'], x: 0 }, n: 'Chỉ vuốt hai lần, và câu nào cũng có nghĩa.' }] }] },
     { t: 'Cho VoiceOver chỉnh được View tự vẽ', s: 'Điều khiển tự vẽ', g: 'm', d: [`
 Bạn vẽ một hàng năm ngôi sao để khách chấm điểm phim. Nhìn bằng mắt thì hiểu ngay, còn VoiceOver phải đọc từng ngôi sao một, mà không nói đây là gì, đang mấy sao, muốn đổi thì làm sao.
@@ -466,7 +466,7 @@ Nếu View tự vẽ hoạt động y như một điều khiển có sẵn thì 
 
 Việc nào đang nằm sau một cử chỉ, như vuốt để xoá, thì bạn khai thêm bằng «.accessibilityAction(named: "Xoá vé") { … }». Người dùng VoiceOver sẽ thấy nó trong danh sách những việc làm được.`],
       v: ['tabs', { title: 'VoiceOver đọc hàng sao', tabs: [
-        { name: 'Chưa sửa', s: { r: ['star.fill', 'star.fill', 'star.fill', 'star', 'star'], x: 1 }, n: 'Vuốt năm lần, nghe năm cái tên, và vẫn không biết mình có đổi được gì không.' },
+        { name: 'Chưa sửa', s: { r: ['Mục Ưa Thích', 'Mục Ưa Thích', 'Mục Ưa Thích', 'Ưa Thích', 'Ưa Thích'], x: 1 }, n: 'Vuốt năm lần, nghe năm lần “ưa thích”, mà vẫn không biết phim được mấy sao và có đổi được không.' },
         { name: 'Đã sửa', s: { r: ['Chấm điểm, 3 trên 5 sao'], x: 0 }, n: 'Chỉ còn một phần tử. VoiceOver đọc thêm lời nhắc là vuốt lên hoặc xuống để điều chỉnh.' },
         { name: 'Vuốt lên', s: { r: ['4 trên 5 sao'], x: 0 }, n: '«.accessibilityAdjustableAction» chạy, số sao tăng lên và giá trị mới được đọc ra.' }] }] },
     { t: 'Kiểm tra nền tối và độ tương phản', s: 'Nền tối', g: 'm', d: [`
@@ -1042,7 +1042,7 @@ struct ContentView: View {
         ['Tab Phim', 'phim', 'Đây là tab mở đầu tiên. Số trên tab Vé đọc từ «box.tickets.count», nên giữ thêm vé là nó tự tăng.'],
         ['Tab Vé', 've', 'Cùng một «Box» với màn chi tiết. Tổng tiền là computed property nên không bao giờ lệch với danh sách.']]) },
     { t: 'Tự thử app trước khi đưa cho người khác', s: 'Tự kiểm tra', g: 'm', d: [`
-App chạy được trên máy bạn mới là một nửa. Người dùng thật cầm máy khác, cỡ chữ khác, và hay làm những điều bạn không nghĩ tới. Đi hết bảng dưới đây mất khoảng mười phút, mà bắt được phần lớn lỗi:`, table('Làm thử|Lỗi hay lộ ra|Chương', [['Đổi cỡ chữ lên mức lớn nhất', 'Chữ bị cắt, nút rơi khỏi màn hình', 27, 'tro-nang-1'], ['Bật nền tối', 'Chữ đen trên nền đen', 27, 'tro-nang-5'], ['Bật VoiceOver, đi qua từng màn', 'Nút chỉ có biểu tượng đọc ra tên vô nghĩa', 27, 'tro-nang-3'], ['Bật Chế độ máy bay rồi mở app', 'Màn hình trắng, không báo gì', 25, 'tai-du-lieu-1'], ['Bấm thật nhanh hai lần vào nút gửi', 'Đặt vé hai lần', 25, 'tai-du-lieu-4'], ['Ra màn hình chính giữa lúc đang gõ', 'Mất nội dung đang gõ dở', 12, 'app-4'], ['Xoá hết dữ liệu', 'Danh sách trống trơn, không có hướng dẫn', 19, 'tim-kiem-6'], ['Chạy trên iPad hoặc xoay ngang', 'Bố cục kéo giãn, bảng con che mất nút', 15, 'bo-cuc-them-5']]), `
+App chạy được trên máy bạn mới là một nửa. Người dùng thật cầm máy khác, cỡ chữ khác, và hay làm những điều bạn không nghĩ tới. Đi hết bảng dưới đây mất khoảng mười phút, mà bắt được phần lớn lỗi:`, table('Làm thử|Lỗi hay lộ ra|Chương', [['Đổi cỡ chữ lên mức lớn nhất', 'Chữ bị cắt, nút rơi khỏi màn hình', 27, 'tro-nang-1'], ['Bật nền tối', 'Chữ đen trên nền đen', 27, 'tro-nang-5'], ['Bật VoiceOver, đi qua từng màn', 'Nút bớt vé hình dấu trừ được đọc là “Xóa”', 27, 'tro-nang-3'], ['Bật Chế độ máy bay rồi mở app', 'Màn hình trắng, không báo gì', 25, 'tai-du-lieu-1'], ['Bấm thật nhanh hai lần vào nút gửi', 'Đặt vé hai lần', 25, 'tai-du-lieu-4'], ['Ra màn hình chính giữa lúc đang gõ', 'Mất nội dung đang gõ dở', 12, 'app-4'], ['Xoá hết dữ liệu', 'Danh sách trống trơn, không có hướng dẫn', 19, 'tim-kiem-6'], ['Chạy trên iPad hoặc xoay ngang', 'Bố cục kéo giãn, bảng con che mất nút', 15, 'bo-cuc-them-5']]), `
 Bạn thử ngay với app rạp phim vừa ghép, và nó hỏng ở đúng dòng đầu tiên, như trong hình. Ở cỡ chữ lớn nhất, lưới ghế cao hơn cả sheet mà lại không cuộn được, nên hàng A chui lên dưới thanh tiêu đề. Bài tập cuối chương là sửa lỗi này.`],
       v: turns('Cỡ chữ của người dùng', 'low', x => ui`
 struct ContentView: View {

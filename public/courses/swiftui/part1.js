@@ -489,7 +489,7 @@ struct ContentView: View {
         ['Để mặc định', '', 'Khung chữ nằm giữa «VStack», nhưng các dòng bên trong vẫn thẳng mép trái.'],
         ['Căn giữa', '\n                .multilineTextAlignment(.center)', 'Giờ từng dòng mới nằm giữa.'],
         ['Một dòng', '\n                .lineLimit(1)', 'Hết một dòng thì phần còn lại bị cắt, thay bằng dấu “…”.'],
-        ['Thu nhỏ', '\n                .lineLimit(2)\n                .minimumScaleFactor(0.5)', 'Chữ tự nhỏ lại cho vừa hai dòng, nhiều nhất là còn một nửa.']]) },
+        ['Một dòng, thu nhỏ', '\n                .lineLimit(1)\n                .minimumScaleFactor(0.5)', 'Cũng một dòng, nhưng chữ tự nhỏ lại cho vừa nên không bị cắt. Nhỏ nhất là còn một nửa.']]) },
     { t: 'Dùng biểu tượng có sẵn với SF Symbols', s: 'Biểu tượng', g: 'm', d: [`
 Nếu tự vẽ biểu tượng, bạn phải xuất ra đủ cỡ, đủ độ đậm, mà đặt cạnh chữ thì vẫn hay bị lệch. **SF Symbols** là hàng nghìn biểu tượng Apple làm sẵn, vẽ khớp với chữ. Bạn gọi chúng bằng tên và chỉnh y như chỉnh chữ, bằng «.font» và «.foregroundStyle».`, ui`
 struct ContentView: View {

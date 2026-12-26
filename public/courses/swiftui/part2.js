@@ -261,7 +261,7 @@ Kiểu cũ dùng «ObservableObject» với «@Published» thì kém tinh hơn: 
     { t: 'Lấy binding từ object với @Bindable', s: '@Bindable', g: 'm', d: [`
 Với «let booking», bạn đọc được dữ liệu và gán được «booking.seats = 3» trong một nút. Nhưng «TextField» lại đòi binding, mà «let» thì không cho bạn dùng dấu «$».
 
-Khi nhận một object và muốn dùng «$» với thuộc tính của nó, bạn khai báo bằng **@Bindable**.`, ui`
+Khi nhận một object và muốn dùng «$» với thuộc tính của nó, bạn khai báo bằng **@Bindable**.`, ui({ crop: 'top' })`
 @Observable
 class Booking {
     var name = "An"
