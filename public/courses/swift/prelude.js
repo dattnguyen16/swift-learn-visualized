@@ -23,6 +23,14 @@ struct OrderLine {
     var total: Int { (item.price + size.rawValue) * count }
 }
 
+func serve(
+    _ name: String,
+    done: (String) -> Void,
+    failed: () -> Void
+) {
+    if name == "Olong" { done(name) } else { failed() }
+}
+
 enum CartError: Error {
     case empty
     case badCount(Int)

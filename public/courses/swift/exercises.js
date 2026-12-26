@@ -61,8 +61,8 @@ print(Double(sum) / Double(count))`)],
 'chuoi': [
   ex('Viết tắt tên món', EASY, `
 Từ «"trà sữa olong"», bạn tạo ra «"TSO"», tức là lấy chữ cái đầu của mỗi từ rồi viết hoa.`,
-    '«split(separator: " ")» cắt chuỗi thành các từ. «first» trả về optional.', `
-Mỗi từ cắt ra là một «Substring» và cũng có «first» như chuỗi. «if let» lo luôn trường hợp từ bị rỗng.`,
+    '«split(separator: " ")» cắt chuỗi thành các từ, còn «prefix(1)» lấy một ký tự đầu.', `
+Mỗi từ cắt ra là một «Substring», dùng được mọi hàm của chuỗi. «uppercased()» trả về một chuỗi mới nên bạn nối thẳng nó vào «short».`,
     swift({ title: 'Đề bài', run: 'Kết quả:' })`
 let name = "trà sữa olong"
 var short = ""
@@ -72,9 +72,7 @@ print("Kết quả:", short)`,
 let name = "trà sữa olong"
 var short = ""
 for word in name.split(separator: " ") {
-    if let letter = word.first {
-        short += letter.uppercased()
-    }
+    short += word.prefix(1).uppercased()
 }
 print("Kết quả:", short)`),
   ex('Che số điện thoại', MID, `
@@ -88,12 +86,26 @@ print(hidden)`,
 let phone = "0901234567"
 let stars = String(repeating: "*", count: phone.count - 3)
 let hidden = stars + phone.suffix(3)
-print(hidden)`)],
+print(hidden)`),
+  ex('Lấy số điện thoại trong tin nhắn', HARD, `
+Bạn in mọi số điện thoại có trong tin nhắn, mỗi số một dòng. Số điện thoại bắt đầu bằng số 0, tiếp theo là đúng chín chữ số.`,
+    'Mẫu «\\d{3}» khớp với đúng ba chữ số. «m.0» là cả đoạn khớp được.', `
+«0» khớp với đúng số 0, còn «\\d{9}» là chín chữ số tiếp theo. Số tiền 90000 không lọt vào kết quả vì nó không bắt đầu bằng số 0 theo sau là chín chữ số.`,
+    swift({ title: 'Đề bài', run: 'Xong' })`
+let text = "An 0901234567 nợ 90000, Chi 0912345678"
+// in từng số điện thoại ở đây
+print("Xong")`,
+    swift({ title: 'Lời giải', run: '0901234567\n0912345678\nXong' })`
+let text = "An 0901234567 nợ 90000, Chi 0912345678"
+for m in text.matches(of: /0\d{9}/) {
+    print(m.0)
+}
+print("Xong")`)],
 'optional': [
   ex('Bỏ hết dấu chấm than', EASY, `
 Đoạn code này crash khi khách gõ chữ thay vì gõ số. Bạn sửa để nếu gõ sai thì coi như khách mua **1** ly.`,
     'Đây là trường hợp đã có sẵn một giá trị thay thế hợp lý.', `
-«??» vừa mở hộp vừa đưa ra giá trị thay thế khi rỗng, nên kết quả là một «Int» bình thường.`,
+«??» lấy số ra nếu đọc được, còn không thì dùng số 1, nên kết quả luôn là một «Int» bình thường.`,
     swift({ title: 'Đề bài', crash: 'Unexpectedly found nil' })`
 let typed = "hai"
 let cups = Int(typed)!
@@ -104,7 +116,7 @@ let cups = Int(typed) ?? 1
 print("Mua \(cups) ly")`),
   ex('Cần cả hai', MID, `
 Chỉ in tổng tiền khi đọc được **cả** giá lẫn số lượng. Nếu thiếu một trong hai thì in «Thiếu thông tin».`,
-    'Một «if let» mở được nhiều optional cùng lúc, ngăn cách nhau bằng dấu phẩy.', `
+    'Một «if let» kiểm tra được nhiều optional cùng lúc, ngăn cách nhau bằng dấu phẩy.', `
 Chỉ cần một trong hai là «nil» thì cả điều kiện sai, và chương trình chạy nhánh «else».`,
     swift({ title: 'Đề bài', bad: 'must be unwrapped' })`
 let price = Int("35")
@@ -146,7 +158,19 @@ print(missing)`,
 let menu: Set = ["Dâu", "Cam", "Olong", "Bưởi"]
 let inStock: Set = ["Olong", "Dâu"]
 let missing = menu.subtracting(inStock).sorted()
-print(missing)`)],
+print(missing)`),
+  ex('Mảng còn phần tử mà vẫn crash', MID, `
+Đoạn này định cộng giá của hai món cuối danh sách, nhưng chạy tới là crash. Bạn hãy tìm lý do và sửa để in ra «80».`,
+    'Phần tử đầu tiên của «prices[2...]» nằm ở vị trí nào?', `
+«prices[2...]» là một ArraySlice nên giữ số vị trí cũ là 2 và 3, vị trí 0 không tồn tại. Bọc nó trong «Array(...)» thì vị trí bắt đầu lại từ 0. Bạn cũng có thể viết «top[2] + top[3]», nhưng cách đó sẽ sai ngay khi danh sách dài thêm.`,
+    swift({ title: 'Đề bài', crash: 'Index out of bounds' })`
+let prices = [35, 45, 30, 50]
+let top = prices[2...]
+print(top[0] + top[1])`,
+    swift({ title: 'Lời giải', run: '80' })`
+let prices = [35, 45, 30, 50]
+let top = Array(prices[2...])
+print(top[0] + top[1])`)],
 're-nhanh': [
   ex('Mua 5 tặng 1', EASY, `
 Bạn in số thứ tự của các ly từ 1 tới 12, riêng ly thứ 6 và ly thứ 12 thì in «Tặng».`,
@@ -255,7 +279,35 @@ func ship(_ phone: String?, _ text: String) -> String {
     return "Giao \(cups) ly tới \(phone)"
 }
 print(ship("0901", "2"))
-print(ship(nil, "2"))`)],
+print(ship(nil, "2"))`),
+  ex('Két tiền bị bỏ mở', MID, `
+Hàm này quên đóng két khi khách trả thiếu tiền. Bạn sửa sao cho mọi đường thoát đều in «Đóng két», mà chỉ viết dòng đó **một** lần.`,
+    'Việc nào phải làm dù thoát bằng đường nào thì nên hẹn trước, ngay sau khi mở két.', `
+«defer» đặt ngay dưới dòng mở két nên có hiệu lực với mọi đường thoát phía sau, kể cả những đường mà người khác thêm vào sau này.`,
+    swift({ title: 'Đề bài', run: 'Mở két\nThối 5\nĐóng két\nMở két\nThiếu tiền' })`
+func charge(_ price: Int, paid: Int) {
+    print("Mở két")
+    if paid < price {
+        print("Thiếu tiền")
+        return
+    }
+    print("Thối \(paid - price)")
+    print("Đóng két")
+}
+charge(35, paid: 40)
+charge(35, paid: 20)`,
+    swift({ title: 'Lời giải', run: 'Mở két\nThối 5\nĐóng két\nMở két\nThiếu tiền\nĐóng két' })`
+func charge(_ price: Int, paid: Int) {
+    print("Mở két")
+    defer { print("Đóng két") }
+    guard paid >= price else {
+        print("Thiếu tiền")
+        return
+    }
+    print("Thối \(paid - price)")
+}
+charge(35, paid: 40)
+charge(35, paid: 20)`)],
 'closure': [
   ex('Bỏ vòng lặp', EASY, `
 Bạn viết lại đoạn này bằng «filter», «map» và «reduce»: lấy các món giá từ 40 trở lên, giảm mỗi món 5, rồi tính tổng.`,
@@ -294,7 +346,32 @@ func apply(
     }
     return result
 }
-print(apply(80, times: 3) { $0 / 2 })`)],
+print(apply(80, times: 3) { $0 / 2 })`),
+  ex('Bảng doanh thu theo món', HARD, `
+Từ danh sách bán hàng, bạn in tổng tiền của từng món, món nào thu nhiều hơn đứng trên. Kết quả phải là «Đào 200» rồi tới «Olong 70».`,
+    'Gom nhóm theo tên, đổi mỗi nhóm thành tổng tiền, rồi xếp các cặp theo giá trị.', `
+Mỗi lời gọi làm đúng một việc, nên bạn in thử kết quả ở giữa chừng được khi cần dò lỗi. Khi duyệt Dictionary bằng «sorted», mỗi phần tử là một cặp có «key» và «value».`,
+    swift({ title: 'Đề bài', bad: "cannot find 'totals' in scope" })`
+let sales = [
+    (name: "Olong", money: 70),
+    (name: "Đào", money: 80),
+    (name: "Đào", money: 120)
+]
+// tạo totals ở đây
+for (name, money) in totals.sorted(by: { $0.value > $1.value }) {
+    print(name, money)
+}`,
+    swift({ title: 'Lời giải', run: 'Đào 200\nOlong 70' })`
+let sales = [
+    (name: "Olong", money: 70),
+    (name: "Đào", money: 80),
+    (name: "Đào", money: 120)
+]
+let totals = Dictionary(grouping: sales) { $0.name }
+    .mapValues { list in list.reduce(0) { $0 + $1.money } }
+for (name, money) in totals.sorted(by: { $0.value > $1.value }) {
+    print(name, money)
+}`)],
 'capture': [
   ex('Máy phát số có bước nhảy', MID, `
 Bạn viết «makeCounter(step:)» trả về một closure. Mỗi lần được gọi, closure tăng thêm «step» rồi trả về số mới. Hai máy tạo ra phải đếm riêng.`,
