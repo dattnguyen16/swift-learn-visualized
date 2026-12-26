@@ -462,7 +462,7 @@ print(try context.fetch(FetchDescriptor<Comic>(
 )).map(\.title))`, `
 Bạn cần «nonisolated» khi làm trong **dự án app mới** của Xcode, nơi mọi kiểu mặc định thuộc main actor. SwiftData phải mã hoá struct này ở bất cứ đâu, nên thiếu từ đó là báo lỗi. Trong dự án dòng lệnh thì có hay không đều được.
 
-Vì mỗi phần của struct là một cột, thêm một phần mới vào struct cũng là đổi cấu trúc kho. Phần mới nên là optional, nếu không thì kho cũ có thể không mở được (chương 20).
+Vì mỗi phần của struct là một cột, thêm một phần mới vào struct cũng là đổi cấu trúc kho. Phần mới phải là optional. Với thuộc tính của model thì ghi giá trị mặc định là đủ (chương 20), còn với phần nằm trong struct thì ghi rồi kho cũ vẫn không mở được.
 
 Còn khi nào thì nên tạo hẳn một model? Bạn xem dữ liệu đó có **đứng một mình** được không, và có nơi nào khác cùng dùng nó không:
 
