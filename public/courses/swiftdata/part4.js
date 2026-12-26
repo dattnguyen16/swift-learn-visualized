@@ -559,7 +559,7 @@ Mỗi cuốn truyện có một mã ISBN riêng. Khi bạn đánh dấu mã đó
 
 Thêm một cuốn **trùng mã** cũng không phải là lỗi. Lúc «save()», cuốn mới **ghi đè** giá trị lên cuốn cũ. Cách làm này gọi là **upsert** (ghép từ update và insert): có rồi thì cập nhật, chưa có thì thêm.
 
-! Ghi đè ở đây là ghi đè **mọi** thuộc tính. Nếu cuốn mới có «note» trống thì ghi chú người dùng đã viết ở cuốn cũ cũng mất. Khi cần giữ lại phần nào đó, bạn tìm cuốn cũ trước rồi sửa từng thuộc tính. Riêng các phiếu đang gắn với cuốn cũ thì vẫn còn nguyên.`],
+! Ghi đè ở đây là ghi đè **mọi** thuộc tính. Nếu cuốn mới có «note» trống thì ghi chú người dùng đã viết ở cuốn cũ cũng mất. Khi cần giữ lại phần nào đó, bạn tìm cuốn cũ trước rồi sửa từng thuộc tính. Riêng quan hệ thì không mất, cuốn cũ đang nối với object nào thì vẫn nối với object đó.`],
       v: ['trace', { title: 'Nhập lại cùng một mã', code: swift({ run: 'trước save: 2\nsau save: 1\ngiá: 7' })`
 @Model
 final class Comic {
