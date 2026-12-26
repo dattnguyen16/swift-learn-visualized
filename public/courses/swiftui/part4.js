@@ -625,7 +625,7 @@ struct ContentView: View {
         .padding()
     }
 }`, `
-Ba modifier ở cuối chỉ để dễ đọc hơn. «chartXScale» chừa chỗ bên phải cho con số, còn trục giá thì ẩn đi vì cột nào cũng đã ghi giá. Theo mặc định, tên phim nằm trong vùng vẽ và đè lên cột, nên «AxisMarks» đưa chúng ra bên trái.
+Ba modifier có tên bắt đầu bằng «chart» giúp biểu đồ dễ đọc hơn. «chartXScale» chừa chỗ bên phải cho con số, còn trục giá thì ẩn đi vì cột nào cũng đã ghi giá. Theo mặc định, tên phim nằm trong vùng vẽ và đè lên cột, nên «AxisMarks» đưa chúng ra bên trái.
 
 VoiceOver đọc được từng cột mà bạn không phải làm gì thêm.`] },
     { t: 'Xuất một View thành ảnh', s: 'ImageRenderer', g: 'm', d: [`
