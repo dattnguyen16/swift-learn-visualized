@@ -816,7 +816,39 @@ func take(_ stock: Int) throws -> Int {
     guard stock > 0 else { throw Empty() }
     return stock - 1
 }
-do { _ = try take(0) } catch { print("Lỗi") }`)],
+do { _ = try take(0) } catch { print("Lỗi") }`),
+  ex('Món nào hỏng, hỏng vì gì', MID, `
+Đoạn này dừng ở món hỏng đầu tiên, nên món cuối không được làm. Bạn sửa để **cả ba** món đều được thử, rồi in ra kết quả hoặc lý do của từng món.`,
+    'Bọc từng lời gọi vào «Result { … }», rồi dùng «switch» lấy ra xem.', `
+«Result» giữ lỗi lại như một giá trị bình thường, nên vòng lặp không bị ngắt. Nếu chỉ cần biết làm được hay không thì «try?» gọn hơn, nhưng bạn sẽ không còn lý do để báo cho khách.`,
+    swift({ title: 'Đề bài', run: 'Xong Olong\nDừng: hết Đào' })`
+enum BarError: Error { case out(String) }
+
+func make(_ name: String) throws -> String {
+    if name == "Đào" { throw BarError.out(name) }
+    return "Xong \(name)"
+}
+do {
+    for name in ["Olong", "Đào", "Dâu"] {
+        print(try make(name))
+    }
+} catch BarError.out(let name) {
+    print("Dừng: hết", name)
+}`,
+    swift({ title: 'Lời giải', run: 'Xong Olong\nLỗi: out("Đào")\nXong Dâu' })`
+enum BarError: Error { case out(String) }
+
+func make(_ name: String) throws -> String {
+    if name == "Đào" { throw BarError.out(name) }
+    return "Xong \(name)"
+}
+for name in ["Olong", "Đào", "Dâu"] {
+    let result = Result { try make(name) }
+    switch result {
+    case .success(let text): print(text)
+    case .failure(let error): print("Lỗi:", error)
+    }
+}`)],
 'arc': [
   ex('Tìm vòng giữ nhau', MID, `
 Tiệm giữ nhân viên, nhân viên lại giữ tiệm. Bạn thêm **một từ** để cả hai được huỷ.`,
@@ -905,7 +937,28 @@ print(menu)`,
     swift({ title: 'Lời giải', run: '["Dâu", "Đào", "Olong"]' })`
 var menu = ["Olong", "Đào", "Dâu"]
 menu.swapAt(0, 2)
-print(menu)`)]
+print(menu)`),
+  ex('Rót từ bình này sang bình kia', MID, `
+Hàm «pour» chạy tốt với hai biến rời, nhưng báo lỗi khi hai bình nằm trong cùng một mảng. Bạn viết lại hàm để rót được từ bình 0 sang bình 1.`,
+    'Cho hàm mượn **cả mảng** một lần, kèm hai số thứ tự.', `
+Bây giờ mảng chỉ được cho mượn một lần. Mọi việc đọc và sửa bên trong hàm đi lần lượt từng dòng, nên không có hai lần sửa nào chồng lên nhau.`,
+    swift({ title: 'Đề bài', bad: 'overlapping accesses' })`
+func pour(_ from: inout Int, _ to: inout Int) {
+    to += from
+    from = 0
+}
+var jars = [3, 2]
+pour(&jars[0], &jars[1])
+print(jars)   // muốn: [0, 5]`,
+    swift({ title: 'Lời giải', run: '[0, 5]' })`
+func pour(from: Int, to: Int, in jars: inout [Int]) {
+    let amount = jars[from]
+    jars[from] = 0
+    jars[to] += amount
+}
+var jars = [3, 2]
+pour(from: 0, to: 1, in: &jars)
+print(jars)`)]
 });
 
 /* V. Trừu tượng */

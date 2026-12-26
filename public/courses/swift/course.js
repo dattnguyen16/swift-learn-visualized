@@ -17,7 +17,7 @@ course({
 
 Một số đề bài cố ý chưa biên dịch được, vì còn thiếu phần bạn phải viết.`,
   moved: [{ 'protocol-them': [[1], [2], [3], [5], [6]] }],        // thêm bước 4, nên câu ôn và bài tập lùi một số
-  size: { chapters: 31, steps: 123, sims: 98, ex: 63, learn: 153 },
+  size: { chapters: 31, steps: 127, sims: 102, ex: 65, learn: 157 },
   cover: () => { const A = [-200, -66], B = [0, -152], D = [198, -66], E = [-152, 112], F = [152, 112], M = [0, 6];
     const cup = (c, k) => `<g transform="scale(${k})"><path d="M5-44L13-68" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M5-44L13-68" stroke="${C.sage}" stroke-width="4" stroke-linecap="round"/><path d="M-16-44H16L11 1Q0 7-11 1Z" fill="${c}" stroke="${OL}" stroke-width="1.500"/><g fill="${OL}"><circle cx="-6" cy="-3" r="3"/><circle cx="1" cy="-1" r="3"/><circle cx="7" cy="-4" r="3"/></g><ellipse cy="-44" rx="17.500" ry="6" fill="#fff8f2" stroke="${OL}" stroke-width="1.500"/></g>`;
     return scene([[A, 3.1], [B, 2.3], [D, 2.9], [E, 3.4], [F, 2.6]].map(([a, t]) => rod(M, a, { run: t })).join('') + pads(

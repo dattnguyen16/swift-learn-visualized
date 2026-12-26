@@ -76,7 +76,7 @@ for thing in things {
     { q: '«let x: Any = "35"». «x as? Int» ra gì?', a: ['35', 'nil', 'Crash'], c: 1, w: 'Bên trong đang là một chuỗi, mà «as?» không đổi chuỗi thành số. Bạn phải lấy ra «String» trước rồi dùng «Int(...)».' }]
 },
 {
-  id: 'loi', name: 'Xử lý lỗi', sum: 'Ném lỗi, bắt lỗi, và ba cách gọi một hàm có thể thất bại.',
+  id: 'loi', name: 'Xử lý lỗi', sum: 'Ném lỗi, bắt lỗi, viết câu báo lỗi cho người dùng, và khi nào nên dừng hẳn chương trình.',
   steps: [
     { t: 'Ném và bắt lỗi với throw, try, catch', s: 'throws', g: 'k', d: [`
 Khi một hàm không làm được việc của nó thì nên trả về gì? Nếu trả về «-1» hay «false», người gọi rất dễ quên kiểm tra, mà có kiểm tra cũng không biết vì sao thất bại. Swift tách hẳn thành hai đường: làm xong thì «return», không làm được thì «throw».
@@ -119,7 +119,7 @@ func open(_ hour: Int) throws -> Int {
 }
 print((try? open(6)) as Any)
 print((try? open(6)) ?? 0)`, `
-Hàm nào chỉ chuyển lỗi đi tiếp thì không cần «do-catch», bạn ghi «throws» ở khai báo rồi gọi bằng «try» là được.
+Hàm nào chỉ chuyển lỗi đi tiếp thì không cần «do-catch», bạn ghi «throws» ở khai báo rồi gọi bằng «try» là được. Những hàm nhận closure như «map» cũng vậy. Closure ném lỗi thì «map» ném tiếp lỗi đó ra ngoài, nên bạn viết «try orders.map { try sell($0) }».
 
 ! «try?» làm mất lý do của lỗi. Không đọc được ảnh nền thì dùng «try?» cũng hợp lý. Nhưng nếu lưu đơn hàng mà cũng dùng «try?» thì khi lưu hỏng, đơn sẽ mất mà không ai hay biết.`],
       v: ['tabs', { title: 'Cùng một hàm, ba cách gọi', tabs: [
@@ -127,6 +127,33 @@ Hàm nào chỉ chuyển lỗi đi tiếp thì không cần «do-catch», bạn 
         { name: 'try? lỗi', s: { ok: 0, how: 'try?', r: 'nil' }, n: 'Bạn không còn biết lỗi là gì nữa.' },
         { name: 'try! lỗi', s: { ok: 0, how: 'try!', r: 'crash' }, n: 'Chương trình dừng.' },
         { name: 'try lỗi', s: { ok: 0, how: 'do-catch', r: 'soldOut' }, n: 'Bạn biết chính xác lỗi nào để báo cho khách.' }] }] },
+    { t: 'Viết câu báo lỗi cho người dùng đọc', s: 'LocalizedError', g: 'm', d: [`
+Bạn bắt được lỗi rồi hiện «error.localizedDescription» lên màn hình, và khách đọc thấy “The operation couldn’t be completed. (TraSua.ShopError error 0.)”. Khách không hiểu câu đó nói gì, mà Swift thì cũng không thể tự nghĩ ra lời báo cho kiểu lỗi của bạn.
+
+Muốn có một câu dễ hiểu, bạn ghi «LocalizedError» thay cho «Error», rồi viết property «errorDescription» trả về câu cần hiện:`, swift({ run: 'Món Đào vừa hết' })`
+import Foundation
+
+enum ShopError: LocalizedError {
+    case soldOut(String), closed
+
+    var errorDescription: String? {
+        switch self {
+        case .soldOut(let name): "Món \(name) vừa hết"
+        case .closed: "Tiệm đã đóng cửa"
+        }
+    }
+}
+let error: Error = ShopError.soldOut("Đào")
+print(error.localizedDescription)`, `
+Nơi bắt lỗi không cần biết đó là lỗi gì. Lỗi mạng hay lỗi đọc tệp của Apple cũng có sẵn «localizedDescription», nên chỉ một dòng code là hiện được mọi loại lỗi.
+
+~ Trong bếp thì ghi “hết đào, mã kho 12”, còn ra quầy thì nhân viên nói “Món này vừa hết, bạn đổi món khác nhé”. Cùng một chuyện, nhưng hai người nghe cần hai câu khác nhau.
+
+! Khi ghi log để tự tìm lỗi, bạn hãy in thẳng «error» chứ đừng in «localizedDescription». Câu viết cho khách không cho biết đó là case nào và mang theo dữ liệu gì.`],
+      v: ['tabs', { title: 'Cùng một lỗi, in ra ba cách', tabs: [
+        { name: 'chỉ ghi Error', s: { k: ': Error', l: ['The operation', 'couldn’t be', 'completed…'] }, n: '«localizedDescription» chỉ đưa ra được một câu chung chung kèm số thứ tự của case.' },
+        { name: 'ghi LocalizedError', s: { k: ': LocalizedError', l: ['Món Đào', 'vừa hết'] }, n: '«localizedDescription» lấy câu bạn viết trong «errorDescription».' },
+        { name: 'print(error)', s: { k: 'print(error)', l: ['soldOut("Đào")'] }, n: 'In đúng case và dữ liệu đi kèm. Câu này dành cho bạn, không dành cho khách.' }] }] },
     { t: 'Ghi rõ loại lỗi hàm có thể ném', s: 'Typed throws', g: 't', d: [`
 Khi chỉ ghi «throws», hàm có thể ném bất kỳ loại lỗi nào, nên «catch» phải có một nhánh chung ở cuối. Từ Swift 6, bạn ghi được cả kiểu của lỗi, ví dụ «throws(ShopError)». Khi đó «catch» biết chắc «error» thuộc kiểu nào, và «switch» trên nó xét đủ được mọi trường hợp.`, swift({ run: 'Chưa mở cửa' })`
 enum ShopError: Error { case closed, soldOut }
@@ -143,15 +170,59 @@ do {
     case .soldOut: print("Hết hàng")
     }
 }`, `
-! Dù vậy, đa số hàm vẫn nên dùng «throws» bình thường, để sau này thêm loại lỗi mới không làm hỏng code của người gọi. Ghi rõ kiểu lỗi chỉ hợp với code nội bộ trong một module, nơi các loại lỗi đã ổn định.`, book('errorhandling', 'Error Handling')],
-      v: ['decide', { title: 'Optional, throws hay crash?', nodes: {
-        start: { q: 'Chỉ có một lý do thất bại và ai cũng hiểu?', y: 'opt', n: 'b' }, opt: { r: 'Trả về optional', d: 'Ví dụ «Int("ba")», hoặc tìm mà không thấy.' },
-        b: { q: 'Thất bại nghĩa là lập trình viên viết sai?', y: 'pre', n: 'thr' }, pre: { r: 'precondition', d: '«precondition(cups > 0)» dừng chương trình để bạn đi sửa code.' }, thr: { r: 'throws', d: 'Nơi gọi biết lý do và tự quyết định phải làm gì.' } } }] }],
+! Dù vậy, đa số hàm vẫn nên dùng «throws» bình thường, để sau này thêm loại lỗi mới không làm hỏng code của người gọi. Ghi rõ kiểu lỗi chỉ hợp với code nội bộ trong một module, nơi các loại lỗi đã ổn định.`],
+      v: ['tabs', { title: 'Trong catch, error thuộc kiểu nào?', tabs: [
+        { name: 'throws', s: { k: 'throws', r: 'any Error' }, n: 'Có thể là bất kỳ lỗi nào, nên «switch» hay «catch» phải có nhánh chung ở cuối.' },
+        { name: 'throws(ShopError)', s: { k: 'throws(ShopError)', r: 'ShopError' }, n: 'Swift biết chắc kiểu của lỗi. Quên một case thì bạn được nhắc ngay lúc biên dịch.' },
+        { name: 'không ghi throws', s: { k: '-> Int', r: '' }, n: 'Hàm không ném lỗi, nên khi gọi không cần «try» mà cũng không có gì để bắt.' }] }] },
+    { t: 'Cất kết quả hoặc lỗi lại bằng Result', s: 'Result', g: 'm', d: [`
+Quầy phải làm mười món trong một đơn, và món thứ ba hết hàng. Nếu để lỗi ném ra, vòng lặp dừng luôn ở đó và bảy món sau không ai làm. Nếu dùng «try?» thì làm được hết, nhưng về sau không biết món nào hỏng vì lý do gì. Bạn cần **cất lại** kết quả của từng món, kể cả khi kết quả đó là một lỗi.
+
+«Result» là một enum có sẵn với hai case. Case «.success» mang theo giá trị, còn case «.failure» mang theo lỗi. Bạn bọc lời gọi vào «Result { try … }» thì lỗi không ném ra nữa mà nằm gọn trong case «.failure».
+
+Muốn mở ra trở lại, bạn viết «try result.get()», và nếu bên trong là lỗi thì nó ném ra đúng lỗi đó.
+
+Trước khi có «async/await», các hàm chạy ngầm trả kết quả qua một closure kiểu «(Result<Data, Error>) -> Void», nên trong nhiều thư viện bạn vẫn còn gặp «Result». Với code mới viết, đa số trường hợp chỉ cần «throws» là đủ.`],
+      v: ['trace', { title: 'Làm hai món, một món hết hàng', code: swift({ run: 'Lỗi: soldOut("Đào")\nBán 35' })`
+enum ShopError: Error { case soldOut(String) }
+
+func sell(_ name: String, left: Int) throws -> Int {
+    guard left > 0 else { throw ShopError.soldOut(name) }
+    return 35
+}
+let stock = [("Đào", 0), ("Olong", 2)]
+let results = stock.map { name, left in
+    Result { try sell(name, left: left) }
+}
+for result in results {
+    switch result {
+    case .success(let price): print("Bán", price)
+    case .failure(let error): print("Lỗi:", error)
+    }
+}`, frames: [
+        { l: [8, 9, 4], s: { at: 'Đào', r: ['failure'] }, n: '«sell» ném lỗi vì hết đào. «Result» giữ lỗi đó lại nên «map» vẫn chạy tiếp.' },
+        { l: [9, 5], s: { at: 'Olong', r: ['failure', 'success'] }, n: 'Món thứ hai làm được. Mảng giờ có đủ kết quả của cả hai món.' },
+        { l: [11, 12, 14], s: { at: 'Đào', r: ['failure', 'success'] }, o: 'Lỗi: soldOut("Đào")', n: 'Lúc này mới lấy từng kết quả ra xem. Món đầu là lỗi, và vẫn còn nguyên lý do.' },
+        { l: [11, 12, 13], s: { at: 'Olong', r: ['failure', 'success'] }, o: 'Bán 35', n: 'Món sau là giá trị.' }] }] },
+    { t: 'Dừng chương trình khi hàm bị gọi sai', s: 'precondition', g: 'm', d: [`
+«throws» dành cho những chuyện vẫn xảy ra dù code của bạn đúng, như hết hàng hay mất mạng. Còn nếu có nơi nào gọi «pour(0)» thì đó là lỗi của người viết code, và không người dùng nào sửa giúp được. Khi đó, dừng ngay tại dòng sai sẽ dễ tìm lỗi hơn nhiều so với chạy tiếp bằng dữ liệu hỏng.`, swift({ crash: 'Precondition failed: Phải rót ít nhất 1 ly' })`
+func pour(_ cups: Int) {
+    precondition(cups > 0, "Phải rót ít nhất 1 ly")
+    print("Rót", cups)
+}
+pour(0)`, `
+Swift có ba hàm làm việc này, khác nhau ở cách chúng chạy trong bản phát hành cho người dùng:`,
+`<div>${table('Hàm|Chạy thế nào, hợp với việc gì', [['«assert»', 'Chỉ kiểm tra khi bạn chạy thử, còn bản phát hành thì bỏ qua. Hợp với những phép kiểm tra tốn thời gian.'], ['«precondition»', 'Bản phát hành cũng kiểm tra. Hợp với điều mà nếu sai thì chạy tiếp sẽ làm hỏng dữ liệu.'], ['«fatalError»', 'Không kiểm tra gì mà dừng luôn. Bạn đặt nó ở nhánh code không bao giờ được chạy tới.']])}</div>`, `
+! Đừng dùng ba hàm này cho dữ liệu người dùng gõ vào hay dữ liệu tải từ mạng. Dữ liệu đó sai lúc nào cũng được, và app không nên crash chỉ vì khách gõ nhầm.`, book('errorhandling', 'Error Handling', 'thebasics#Assertions-and-Preconditions', 'Assertions and Preconditions')],
+      v: ['decide', { title: 'Optional, throws hay dừng chương trình?', nodes: {
+        start: { q: 'Chỉ có một lý do thất bại và ai cũng hiểu?', y: 'opt', n: 'b' }, opt: { r: 'Trả về optional', d: 'Ví dụ «Int("ba")», hoặc tìm trong mảng mà không thấy.' },
+        b: { q: 'Thất bại nghĩa là người viết code đã gọi sai?', y: 'pre', n: 'thr' }, pre: { r: 'precondition', d: '«precondition(cups > 0)» dừng chương trình ngay để bạn đi sửa code.' }, thr: { r: 'throws', d: 'Nơi gọi biết lý do và tự quyết định phải làm gì.' } } }] }],
   quiz: [
     { q: 'Dòng 2 trong «do» ném lỗi. Dòng 3 có chạy không?', a: ['Có', 'Không, nhảy thẳng tới catch', 'Tuỳ lỗi'], c: 1, w: 'Nếu có việc phải dọn dẹp dù lỗi hay không, bạn đặt nó trong «defer».' },
-    { q: '«try?» trả về gì khi hàm ném lỗi?', a: ['Đối tượng lỗi', 'nil', '0'], c: 1, w: 'Bạn không còn biết lỗi gì đã xảy ra, nên chỉ dùng khi lý do không quan trọng.' },
+    { q: '«try?» trả về gì khi hàm ném lỗi?', a: ['Chính lỗi đó', 'nil', '0'], c: 1, w: 'Bạn không còn biết lỗi gì đã xảy ra, nên chỉ dùng khi lý do không quan trọng.' },
     { q: 'Hàm A gọi hàm B có «throws» mà không muốn tự bắt. A cần gì?', a: ['Ghi «throws» và gọi bằng «try»', 'Dùng «try!»', 'Không cần gì'], c: 0, w: 'Khi đó lỗi được chuyển tiếp lên nơi đã gọi A.' },
-    { q: 'Khách bấm Thanh toán. Hàm «pay()» có thể ném “hết tiền” hoặc “mất mạng”. Gọi bằng gì?', a: ['«try?», hỏng thì bỏ qua', '«do-catch», báo cho khách đúng lý do', '«try!», cho gọn'], c: 1, w: 'Hai lý do này cần hai cách xử lý: hết tiền thì mời khách đổi thẻ, mất mạng thì mời thử lại. Dùng «try?» thì cả hai đều thành «nil» và bạn không phân biệt được.' }]
+    { q: 'Khách bấm Thanh toán. Hàm «pay()» có thể ném “hết tiền” hoặc “mất mạng”. Gọi bằng gì?', a: ['«try?», hỏng thì bỏ qua', '«do-catch», báo cho khách đúng lý do', '«try!», cho gọn'], c: 1, w: 'Hai lý do này cần hai cách xử lý: hết tiền thì mời khách đổi thẻ, mất mạng thì mời thử lại. Dùng «try?» thì cả hai đều thành «nil» và bạn không phân biệt được.' },
+    { q: 'App hiện “The operation couldn’t be completed. (TraSua.PayError error 1.)” cho khách. Bạn sửa ở đâu?', a: ['Cho «PayError» tuân theo «LocalizedError» và viết «errorDescription»', 'Đổi «print» thành «assert»', 'Dùng «try?» để khỏi hiện gì cả'], c: 0, w: 'Câu tiếng Anh kia là câu mặc định, dùng khi kiểu lỗi không tự viết lời báo. Số 1 là thứ tự của case trong enum, đếm từ 0.' }]
 },
 {
   id: 'arc', name: 'ARC và rò rỉ bộ nhớ', sum: 'Khi nào một object bị huỷ, và vì sao có object không bao giờ bị huỷ.',
@@ -159,13 +230,15 @@ do {
     { t: 'Object bị huỷ khi không còn ai giữ', s: 'Số đếm', g: 'c', d: [`
 Object nằm trong bộ nhớ thì phải có lúc được dọn đi. Dọn sớm quá thì có nơi còn đang dùng, dọn trễ quá thì tốn bộ nhớ. Thời điểm hợp lý nhất là ngay khi **không còn ai dùng nó nữa**.
 
-Để biết lúc đó, Swift gắn cho mỗi object của class một **số đếm**, ghi lại có bao nhiêu nơi đang giữ nó. Khi nơi cuối cùng buông ra, số đếm về 0, object bị huỷ **ngay lập tức** và «deinit» chạy. Cơ chế này tên là **ARC**, và bạn không phải tự giải phóng bộ nhớ.
+Để biết lúc đó, Swift gắn cho mỗi object của class một **số đếm**, ghi lại có bao nhiêu nơi đang giữ nó. Khi nơi cuối cùng buông ra, số đếm về 0 và object bị huỷ **ngay lập tức**. Cơ chế này tên là **ARC**, và bạn không phải tự giải phóng bộ nhớ.
 
-~ Như đèn trong phòng kho: còn người ở trong thì đèn còn sáng, người cuối cùng bước ra thì tắt.
+Nếu có việc phải làm đúng lúc object bị huỷ, chẳng hạn đóng một tệp đang mở, bạn viết việc đó trong «deinit». Swift tự gọi nó, còn bạn thì không gọi được. Khi học, «deinit» với một dòng «print» là cách dễ nhất để thấy object mất đi lúc nào.
 
-Java hay JavaScript dùng bộ dọn rác, vốn chạy vào lúc nào là tuỳ nó. Với ARC, bạn biết chính xác object mất đi ở dòng code nào.
+~ Đèn trong phòng kho sáng khi còn người ở trong, và người cuối cùng bước ra thì đèn tắt.
 
-Chỉ object của class mới có số đếm. Struct và enum thì được sao chép nên không cần tới chuyện này.`],
+Java hay JavaScript dùng bộ dọn rác, vốn chạy vào lúc nào là tuỳ nó. Với ARC, bạn đoán được lúc object mất đi, vì đó là lúc nơi giữ cuối cùng buông ra. Riêng biến nằm trong một hàm có thể được buông ngay sau **lần dùng cuối**, không đợi tới dấu ngoặc đóng.
+
+Struct và enum thì mỗi nơi có một bản riêng, nên không cần đếm xem còn ai giữ.`],
       v: ['trace', { title: 'Một thẻ, hai người giữ', code: swift({ run: 'Bỏ a\nBỏ b\nHuỷ thẻ' })`
 class Member {
     deinit { print("Huỷ thẻ") }
@@ -185,7 +258,7 @@ Giả sử khách giữ một thẻ, còn thẻ lại giữ ngược về khách
 
 ~ Hai người cùng giữ cửa và nhường nhau đi trước. Không ai chịu đi, nên cánh cửa cứ mở mãi.
 
-Lỗi này rất **im lặng**. App không crash, cũng không báo gì, chỉ có bộ nhớ tăng dần khi dùng lâu. Muốn tìm nhanh, bạn thêm «deinit» có một dòng «print» vào class, đóng màn hình lại rồi xem dòng đó có hiện ra không.`],
+Lỗi này rất **im lặng**. App không crash, cũng không báo gì, chỉ có bộ nhớ tăng dần khi dùng lâu. Muốn tìm nhanh, bạn thêm «deinit» có một dòng «print» vào class, đóng màn hình lại rồi xem dòng đó có hiện ra không. Nếu không hiện, nút **Debug Memory Graph** của Xcode sẽ vẽ ra object nào đang giữ object nào.`],
       v: ['trace', { title: 'Không ai bị huỷ', code: swift({ run: 'Xong' })`
 class Customer {
     var card: Card?
@@ -206,18 +279,15 @@ print("Xong")`, frames: [
         { l: [11, 12], s: { x: 1, y: 1, cn: 2, kn: 2, link: 1 }, n: 'Khi nối hai chiều, mỗi object được đếm thành 2.' },
         { l: [13, 14], s: { cn: 1, kn: 1, link: 1 }, n: 'Bên ngoài buông ra, nhưng mỗi object vẫn còn số đếm là 1.' },
         { l: [15], s: { cn: 1, kn: 1, link: 1, leak: 1 }, o: 'Xong', n: 'Không có dòng “Huỷ” nào được in ra. Hai object kẹt lại mãi trong bộ nhớ.' }] }] },
-    { t: 'Phá vòng giữ nhau bằng weak, unowned', s: 'weak, unowned', g: 'm', d: [`
-Để phá vòng giữ nhau, bạn chỉ cần cho **một chiều** không được tính vào số đếm. Swift có hai cách:
+    { t: 'Phá vòng giữ nhau bằng weak', s: 'weak', g: 'm', d: [`
+Để phá vòng giữ nhau, bạn chỉ cần cho **một chiều** không được tính vào số đếm, bằng cách ghi «weak» trước biến ở chiều đó.
 
-- «weak var» luôn là optional. Khi object bị huỷ, nó **tự chuyển thành «nil»**.
-- «unowned let» không phải optional. Nếu dùng tới sau khi object đã bị huỷ, chương trình **crash**.
+Biến «weak» trỏ tới object nhưng không giữ object lại. Khi object bị huỷ, biến **tự chuyển thành «nil»**, vì vậy nó luôn là optional và mỗi lần dùng bạn phải tính tới trường hợp object không còn nữa.
 
-Khi còn phân vân, bạn cứ chọn «weak».
+Chọn chiều nào thì tuỳ **bên nào sở hữu bên nào**. Khách sở hữu thẻ, nên khách giữ chặt thẻ, còn thẻ chỉ trỏ về khách bằng «weak». Trong giao diện cũng vậy, màn hình sở hữu các nút trên đó, nên nút nào cần trỏ về màn hình thì dùng «weak».
 
-Vậy nên đặt «weak» ở chiều nào? Bạn hãy nghĩ xem **bên nào sở hữu bên nào**. Khách sở hữu thẻ, nên khách giữ chặt thẻ, còn thẻ chỉ trỏ về khách bằng «weak». Tương tự, phần tử con trỏ về cha thì dùng «weak».
-
-! Đừng đặt «weak» ở cả hai chiều. Lúc đó không ai giữ ai, và object vừa tạo ra đã bị huỷ.`],
-      v: ['trace', { title: 'Chiều về là weak', code: swift({ run: 'Huỷ khách\nKhông có chủ\nHuỷ thẻ' })`
+! Đừng đặt «weak» ở cả hai chiều. Khi đó không bên nào giữ bên nào, và object nào không được một biến khác giữ thì vừa tạo ra đã bị huỷ.`],
+      v: ['trace', { title: 'Thẻ trỏ về khách bằng weak', code: swift({ run: 'Huỷ khách\nKhông có chủ\nHuỷ thẻ' })`
 class Customer {
     var card: Card?
     deinit { print("Huỷ khách") }
@@ -233,11 +303,36 @@ card?.owner = an
 an = nil
 print(card?.owner == nil ? "Không có chủ" : "Còn chủ")
 card = nil`, frames: [
-        { l: [9, 10], s: { x: 1, y: 1, cn: 1, kn: 1, weak: 1 }, n: 'Như trước.' },
+        { l: [9, 10], s: { x: 1, y: 1, cn: 1, kn: 1, weak: 1 }, n: 'Hai object, mỗi object được một biến giữ, giống hệt ví dụ trước.' },
         { l: [11, 12], s: { x: 1, y: 1, cn: 1, kn: 2, link: 1, weak: 1 }, n: 'Thẻ trỏ về khách bằng «weak», nên khách vẫn đếm là 1.' },
         { l: [13, 3], s: { y: 1, cn: 0, kn: 1, weak: 1 }, o: 'Huỷ khách', n: 'Số đếm của khách về 0 nên khách bị huỷ, và khách cũng không còn giữ thẻ nữa.' },
         { l: [14], s: { y: 1, cn: 0, kn: 1, weak: 1 }, o: 'Không có chủ', n: '«owner» tự thành «nil».' },
         { l: [15, 7], s: { cn: 0, kn: 0, weak: 1 }, o: 'Huỷ thẻ', n: 'Thẻ cũng được huỷ theo, không còn gì sót lại.' }] }] },
+    { t: 'Dùng unowned khi bên kia sống lâu hơn', s: 'unowned', g: 'm', d: [`
+Có những object không bao giờ tồn tại một mình, chẳng hạn một tấm thẻ thành viên lúc nào cũng phải có chủ. Nếu ghi «weak var owner: Customer?» thì nơi nào đọc «owner» cũng phải mở optional, chỉ để lo cho một trường hợp không thể xảy ra.
+
+«unowned» cũng không tính vào số đếm, nhưng **không phải optional**. Bạn dùng nó khi biết chắc object bên kia sống lâu ít nhất bằng object bên này:`, swift({ run: 'An\nHuỷ khách\nHuỷ thẻ' })`
+class Customer {
+    let name: String
+    var card: Card?
+    init(name: String) { self.name = name }
+    deinit { print("Huỷ khách") }
+}
+class Card {
+    unowned let owner: Customer
+    init(owner: Customer) { self.owner = owner }
+    deinit { print("Huỷ thẻ") }
+}
+var an: Customer? = Customer(name: "An")
+if let an { an.card = Card(owner: an) }
+print(an?.card?.owner.name ?? "")
+an = nil`, `
+! Nếu bạn đoán sai và object kia bị huỷ trước, lần đọc «owner» tiếp theo sẽ làm chương trình **crash** với câu «Attempted to read an unowned reference». Khi còn phân vân, bạn cứ chọn «weak».`],
+      v: ['sorter', { title: 'Chiều này nên dùng gì?', ask: 'Bạn chọn unowned hay weak?', yes: 'unowned', no: 'weak', items: [
+        { txt: 'Thẻ thành viên trỏ về khách. Thẻ được tạo ra từ một khách, và khách mất thì thẻ cũng mất.', yes: true, why: 'Thẻ không thể sống lâu hơn khách, nên lúc nào đọc «owner» cũng có khách.' },
+        { txt: 'Hàm tải ảnh trỏ về màn hình đã gọi nó. Khách có thể đóng màn hình trước khi ảnh về.', yes: false, why: 'Màn hình có thể mất trước. Dùng «weak» thì ảnh về chỉ việc bỏ qua, dùng «unowned» thì app crash.' },
+        { txt: 'Một dòng trong đơn hàng trỏ về đơn chứa nó. Đơn bị huỷ thì mọi dòng cũng bị huỷ theo.', yes: true, why: 'Dòng nằm trong đơn nên không bao giờ sống lâu hơn đơn.' },
+        { txt: 'Nhân viên trỏ về tiệm đang làm. Tiệm đóng cửa thì nhân viên vẫn còn đó.', yes: false, why: 'Tiệm mất trước nhân viên, nên «shop» phải có lúc là «nil».' }] }] },
     { t: 'Closure giữ self cũng gây rò rỉ', s: '[weak self]', g: 'v', d: [`
 Một object giữ closure trong property của nó, còn closure lại dùng «self» nên giữ ngược về object. Vậy là thành một vòng, và cách phá vòng là thêm capture list «[weak self]».
 
@@ -269,9 +364,10 @@ two = nil`, frames: [
         { l: [17, 18, 5], s: { n: 0, free: 1 }, o: 'Bỏ tiệm 2\nHuỷ Nắng', n: 'Buông là huỷ ngay.' }] }] }],
   quiz: [
     { q: 'Struct có «deinit» và số đếm không?', a: ['Có', 'Không', 'Chỉ khi có property class'], c: 1, w: 'Mỗi nơi có một bản riêng của struct nên không cần đếm xem còn ai giữ.' },
-    { q: 'Vì sao «weak var» phải là optional?', a: ['Vì object có thể bị huỷ, lúc đó nó thành nil', 'Vì nhanh hơn', 'Quy ước đặt tên'], c: 0, w: 'Nó cũng phải là «var», vì giá trị của nó sẽ tự đổi thành «nil».' },
+    { q: 'Vì sao «weak var» phải là optional?', a: ['Vì object có thể bị huỷ, lúc đó nó thành nil', 'Vì nhanh hơn', 'Quy ước đặt tên'], c: 0, w: 'Swift tự đổi nó thành «nil», bạn không phải viết dòng nào. Từ Swift 6.3 còn có «weak let», dùng khi bạn không muốn ai gán nó sang object khác.' },
     { q: '«prices.map { self.tax($0) }» có cần «[weak self]» không?', a: ['Có, luôn luôn', 'Không, closure dùng xong là bỏ', 'Chỉ trong struct'], c: 1, w: 'Closure không được cất lại ở đâu nên không thể tạo thành vòng.' },
-    { q: 'Màn hình đã đóng mà dòng «print» trong «deinit» không hiện. Nghi gì trước?', a: ['Swift chưa dọn tới', 'Có vòng giữ nhau, thường là closure giữ «self»', '«deinit» chỉ chạy khi thoát app'], c: 1, w: 'ARC huỷ object ngay khi số đếm về 0, nên không có chuyện “chưa dọn tới”. Object chưa bị huỷ nghĩa là vẫn còn ai đó giữ nó.' }]
+    { q: 'Màn hình đã đóng mà dòng «print» trong «deinit» không hiện. Nghi gì trước?', a: ['Swift chưa dọn tới', 'Có vòng giữ nhau, thường là closure giữ «self»', '«deinit» chỉ chạy khi thoát app'], c: 1, w: 'ARC huỷ object ngay khi số đếm về 0, nên không có chuyện “chưa dọn tới”. Object chưa bị huỷ nghĩa là vẫn còn ai đó giữ nó.' },
+    { q: 'Closure tải ảnh ghi «[unowned self]». Khách đóng màn hình rồi ảnh mới về. Chuyện gì xảy ra?', a: ['Closure bỏ qua, không làm gì', 'App crash', 'Màn hình tự mở lại'], c: 1, w: 'Màn hình đã bị huỷ nên «self» trỏ vào một object không còn nữa. Đổi sang «[weak self]» kèm «guard let self else { return }» thì closure chỉ việc dừng lại.' }]
 },
 {
   id: 'bo-nho', name: 'Memory safety', sum: 'Vì sao Swift không cho hai nơi cùng sửa một biến, và cách xử lý khi gặp lỗi này.',
@@ -328,5 +424,6 @@ var cups = [1, 2]
 swap(&cups[0], &cups[1])`, yes: false, why: 'Swift coi đây là sửa cả mảng hai lần. Bạn dùng «cups.swapAt(0, 1)» thay vào.' }] }] }],
   quiz: [
     { q: 'Vì sao «swap(&menu[0], &menu[1])» bị từ chối?', a: ['Vì hai phần tử khác kiểu', 'Vì mỗi lần là sửa trên cả mảng', 'Vì mảng là let'], c: 1, w: 'Muốn đổi chỗ hai phần tử, bạn dùng «swapAt» có sẵn của Array.' },
-    { q: 'Gặp lỗi overlapping accesses, thử gì trước?', a: ['Chép giá trị ra một hằng rồi dùng nó', 'Đổi sang class', 'Thêm «try»'], c: 0, w: 'Khi đã đọc xong rồi mới sửa thì hai việc không còn chồng lên nhau.' }]
+    { q: 'Gặp lỗi overlapping accesses, thử gì trước?', a: ['Chép giá trị ra một hằng rồi dùng nó', 'Đổi sang class', 'Thêm «try»'], c: 0, w: 'Khi đã đọc xong rồi mới sửa thì hai việc không còn chồng lên nhau.' },
+    { q: 'Hai nơi cùng dùng một property của **class** thì lỗi này chỉ hiện ra lúc chạy, không hiện lúc biên dịch. Vì sao?', a: ['Vì nhiều biến có thể cùng trỏ tới một object, và chỉ lúc chạy mới biết đó có phải cùng một object không', 'Vì class chạy chậm hơn struct', 'Vì trình biên dịch bỏ qua class'], c: 0, w: 'Với biến cục bộ kiểu struct thì Swift nhìn code là biết hết, nên báo lỗi được ngay lúc biên dịch.' }]
 });
