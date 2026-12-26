@@ -164,10 +164,11 @@ print(till.total)`],
         { name: 'Bạn viết', s: { w: '@Observable class Till', a: '' }, n: 'Một dòng.' },
         { name: 'Swift thấy', s: { w: 'class Till', a: 'get, set, báo thay đổi' }, n: 'Mỗi property trở thành một cặp «get» và «set» có báo cho người theo dõi. Trong Xcode, bạn bấm chuột phải vào macro rồi chọn Expand Macro để xem tận mắt.' }] }] },
     { t: 'Macro được viết thế nào', s: 'Tự viết macro', g: 'c', d: [`
-Bước này bạn đọc để hiểu, chưa cần làm ngay. Một macro gồm hai nửa nằm ở **hai module**: phần khai báo, và phần thực hiện chạy bên trong trình biên dịch. Lệnh «swift package init --type macro» tạo sẵn cho bạn một package mẫu có đủ cả hai, còn package là gì thì chương 32 sẽ nói.`, swift({ title: 'Khai báo', skip: 'Macro phải nằm trong một package riêng' })`
+Bước này bạn đọc để hiểu, chưa cần làm ngay. Một macro gồm hai nửa nằm ở **hai module**: phần khai báo, và phần thực hiện chạy bên trong trình biên dịch. Lệnh «swift package init --type macro --name Shop» tạo sẵn cho bạn một package mẫu có đủ cả hai, còn package là gì thì chương 32 sẽ nói.`, swift({ title: 'Khai báo', skip: 'Macro phải nằm trong một package riêng' })`
 @freestanding(expression)
 public macro labeled(_ value: Int) -> (String, Int) =
     #externalMacro(module: "ShopMacros", type: "LabeledMacro")`, swift({ title: 'Thực hiện', skip: 'Macro phải nằm trong một package riêng, dùng SwiftSyntax' })`
+import SwiftCompilerPlugin
 import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
@@ -182,8 +183,17 @@ public struct LabeledMacro: ExpressionMacro {
         }
         return "(\(literal: value.description), \(value))"
     }
+}
+
+@main
+struct ShopPlugin: CompilerPlugin {
+    let providingMacros: [Macro.Type] = [
+        LabeledMacro.self,
+    ]
 }`, `
 Phần thực hiện nhận vào **cây cú pháp** của đoạn code rồi trả về đoạn code mới. Vì chạy lúc biên dịch nên nó không biết các giá trị lúc chương trình chạy.
+
+Khối «@main» ở cuối liệt kê những macro mà package này cung cấp. Bạn quên ghi tên macro vào đó thì nơi gọi báo lỗi “macro implementation type … could not be found”. Ghi đủ rồi, nơi khác chỉ cần «import Shop» là viết được «#labeled(35 * 2)».
 
 Trước khi tự viết macro, bạn hãy thử hàm, generics và property wrapper trước đã. Macro chỉ đáng công khi có một đoạn cứ lặp lại mà ba cách kia đều không gói được.`, book('macros', 'Macros')],
       v: ['tabs', { title: '#labeled(35 * 2)', tabs: [
