@@ -22,7 +22,7 @@ Bài cấu hình Cisco: gõ trong Packet Tracer. Phần này không chạy thử
     'cong-socket': [[1], [2], [3], [4], [6], [8]], 'ket-noi-tcp': [[1], [2], [3], [4], [6], [7]],
     'tin-cay': [[1], [2], [3], [4], [6]], 'tac-nghen': [[1], [2], [3, 4], [5], [6]],
     'dns': [[1], [2], [3], [4], [6], [7]], 'http': [[1], [2], [3], [4], [6], [7], [8]],
-    'firewall': [[1], [2], [3], [5], [6]], 'load-balancer': [[1], [2], [3], [5], [6], [7]], 'container': [[1], [2], [4], [5], [6]],
+    'firewall': [[1], [2], [3], [5], [6]], 'load-balancer': [[1], [2], [3], [5], [6], [7]], 'container': [[1], [2], [4], [5], [6]], 'khoanh-vung': [[1], [2], [3], [5]],
   }],
   size: { chapters: 41, steps: 192, sims: 167, ex: 85, learn: 232 },
   // hình bìa tự vẽ đủ thiết bị, vì trang chủ không nạp viz.js của khoá
