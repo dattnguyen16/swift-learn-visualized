@@ -16,8 +16,8 @@ Khi bạn thêm **@State**, SwiftUI cất giá trị ở **một nơi riêng bê
 
 ~ Bạn gửi áo ở quầy và cầm về một chiếc thẻ. View giống như chiếc thẻ, in lại bao nhiêu lần cũng được, còn chiếc áo thì vẫn treo ở quầy.`],
       v: ['tabs', { title: 'Tạo lại View thì giá trị còn không?', tabs: [
-        { name: 'var thường', s: { v: '1', k: '' }, n: 'Giá trị nằm trong struct, nên struct mới là giá trị cũng mới.' },
-        { name: '@State', s: { v: 'mới', k: '3' }, n: 'Struct đã là cái mới, nhưng giá trị nằm trong kho của SwiftUI nên vẫn là 3.' }] }] },
+        { name: 'var thường', s: { v: '1', k: '' }, n: 'Giá trị nằm trong struct, nên struct được tạo lại thì số vé cũng quay về 1.' },
+        { name: '@State', s: { v: 'mới', k: '3' }, n: 'Struct đã là bản mới, nhưng giá trị nằm trong kho của SwiftUI nên vẫn là 3.' }] }] },
     { t: 'Đổi @State thì màn hình tự vẽ lại', s: 'Vòng cập nhật', g: 'k', d: [`
 Bạn luôn khai báo «@State private var» kèm một giá trị ban đầu. Nó phải là **private**, vì chỉ View này được giữ giá trị đó.
 
@@ -46,18 +46,19 @@ struct ContentView: View {
 Tổng tiền tính được từ số vé, nên bạn **đừng** tạo thêm một «@State» cho nó. Khi hai giá trị cùng nói về một chuyện, sớm muộn chúng cũng lệch nhau. Hãy dùng computed property:`, ui`
 struct ContentView: View {
     @State private var tickets = 2
-    private var total: Int { tickets * 90 }
+    private var total: Int { tickets * 90_000 }
     var body: some View {
         VStack(spacing: 16) {
             Stepper("Số vé: \(tickets)",
                     value: $tickets, in: 1...8)
-            LabeledContent("Tổng", value: "\(total).000đ")
+            LabeledContent("Tổng", value: total,
+                           format: .currency(code: "VND"))
                 .bold()
         }
         .padding()
     }
 }`, `
-Dấu «$» trước «tickets» sẽ được giải thích ở chương sau.
+«Stepper» là cặp nút cộng trừ có sẵn, còn «LabeledContent» đặt nhãn ở một mép và giá trị ở mép kia. Dấu «$» trước «tickets» sẽ được giải thích ở chương sau.
 
 Quy tắc chung là mỗi dữ kiện chỉ có **một nguồn duy nhất**, còn những gì khác thì tính ra từ đó. Vì vậy trước khi thêm một «@State», bạn hãy tự hỏi xem có **suy ra được** nó từ những gì đang có không.`] },
     { t: 'Giá trị ban đầu chỉ được dùng một lần', s: 'Giá trị ban đầu', g: 'v', d: [`
@@ -76,7 +77,8 @@ struct SeatPicker: View {
     var body: some View {
         Stepper("Số ghế: \(count)", value: $count)
     }
-}`, apple('documentation/swiftui/state()', 'State()', 'documentation/swiftui/managing-user-interface-state', 'Managing user interface state')],
+}`, `
+Trong những dự án viết bằng Xcode cũ hơn, bạn sẽ gặp dòng «_count = State(initialValue: suggested)» ở trong «init». Nó cũng làm đúng việc này.`, apple('documentation/swiftui/state()', 'State()', 'documentation/swiftui/managing-user-interface-state', 'Managing user interface state')],
       v: ['tabs', { title: 'Cha đổi gợi ý từ 2 sang 4', tabs: [
         { name: 'Lần đầu', s: { p: '2', k: '2' }, n: 'State nhận 2 làm giá trị ban đầu.' },
         { name: 'Cha gửi 4', s: { p: '4', k: '2' }, n: 'View vẫn là View cũ nên state giữ nguyên 2. Rất nhiều người hiểu nhầm chỗ này.' }] }] }],
@@ -178,11 +180,40 @@ struct ContentView: View {
         .padding()
     }
 }`, `
-Khi muốn xem trước một View nhận binding, bạn đưa vào «.constant(true)», tức là một binding có giá trị cố định.`, apple('documentation/swiftui/binding', 'Binding')] }],
+Khi muốn xem trước một View nhận binding, bạn đưa vào «.constant(true)», tức là một binding có giá trị cố định.`] },
+    { t: 'Tự viết binding khi kiểu không khớp', s: 'Binding tự viết', g: 'm', d: [`
+«Toggle» đòi một «Binding<Bool>». Vậy mà ghế khách đang chọn lại nằm trong một «Set», không hề có biến «Bool» nào để bạn thêm dấu «$».
+
+Thật ra binding chỉ là **một cặp closure**, một cái để đọc và một cái để ghi. Khi dữ liệu không có sẵn đúng kiểu, bạn tự viết cặp đó:`, ui`
+struct ContentView: View {
+    @State private var picked: Set = ["A2"]
+    var body: some View {
+        VStack {
+            ForEach(["A1", "A2", "A3"], id: \.self) { seat in
+                Toggle("Ghế \(seat)", isOn: isPicked(seat))
+            }
+            Text("Đã chọn \(picked.count) ghế")
+        }
+        .padding()
+    }
+
+    private func isPicked(_ seat: String) -> Binding<Bool> {
+        Binding {
+            picked.contains(seat)
+        } set: { isOn in
+            if isOn { picked.insert(seat) }
+            else { picked.remove(seat) }
+        }
+    }
+}`, `
+Dữ liệu thật vẫn chỉ có một, là «picked». Binding này không cất gì cả, nó chỉ đổi “ghế có trong tập hợp không” thành đúng sai để «Toggle» hiểu được.
+
+! Phần ghi chỉ nên **ghi giá trị**. Nếu còn muốn lưu xuống máy hay gọi máy chủ khi khách đổi ghế, bạn để dành cho «.onChange» ở chương 11, vì chẳng ai nghĩ tới việc tìm những dòng đó trong một binding.`, apple('documentation/swiftui/binding', 'Binding')] }],
   quiz: [
     { q: 'Vì sao «TextField» cần «$name» chứ không phải «name»?', a: ['Vì cú pháp bắt buộc như vậy', 'Vì nó phải ghi ngược chữ người dùng gõ'], c: 1, w: 'Binding vừa đọc được vừa ghi được vào giá trị gốc.' },
     { q: 'Khai báo «@Binding» có cần giá trị ban đầu không?', a: ['Có', 'Không, giá trị là của nơi khác'], c: 1, w: 'View con chỉ giữ đường dây dẫn tới giá trị, còn giá trị thật nằm ở View cha.' },
     { q: 'View con chỉ hiện tên phim thì dùng gì?', a: ['«@Binding var»', '«@State var»', '«let»'], c: 2, w: 'Đã không sửa gì thì «let» là đủ.' },
+    { q: 'Phim yêu thích nằm trong một «Set» các mã phim, còn «Toggle» cần «Binding<Bool>». Làm thế nào?', a: ['Thêm một «@State» kiểu «Bool» cho mỗi phim', 'Viết «Binding(get:set:)» đọc và sửa cái «Set» đó', 'Đổi «Toggle» thành «Text»'], c: 1, w: 'Thêm biến «Bool» là có hai nơi cùng nói về một chuyện. Binding tự viết thì không cất gì, nên không có gì để lệch.' },
     { q: 'Màn chọn ghế và thanh tổng tiền là hai View nằm cạnh nhau, và cả hai đều cần danh sách ghế đã chọn. Bạn đặt «@State» ở đâu?', a: ['Trong màn chọn ghế', 'Mỗi View một «@State»', 'Trong View cha chứa cả hai'], c: 2, w: 'View cha là nơi thấp nhất bao trùm cả hai. Từ đó, màn chọn ghế nhận «@Binding», còn thanh tổng tiền chỉ cần «let».' }]
 },
 {
@@ -195,7 +226,7 @@ Lúc này bạn nên gom cả dữ liệu **lẫn** phần xử lý vào một c
 @Observable
 class Cart {
     var tickets: [String] = ["Mưa Đầu Mùa"]
-    var total: Int { tickets.count * 75 }
+    var total: Int { tickets.count * 75_000 }
     func add(_ title: String) { tickets.append(title) }
 }
 
@@ -203,15 +234,18 @@ struct ContentView: View {
     @State private var cart = Cart()
     var body: some View {
         VStack(spacing: 16) {
-            Text("\(cart.tickets.count) vé, \(cart.total).000đ")
+            Text("\(cart.tickets.count) vé")
                 .font(.title2)
+            Text(cart.total, format: .currency(code: "VND"))
             Button("Thêm vé Trạm Cuối") {
                 cart.add("Trạm Cuối")
             }
         }
     }
 }`, `
-View nào **tạo ra** object thì giữ nó bằng «@State» để object sống cùng View. View nào chỉ nhận vào thì khai báo bằng «let» hoặc «var» bình thường.`] },
+View nào **tạo ra** object thì giữ nó bằng «@State» để object sống cùng View. View nào chỉ nhận vào thì khai báo bằng «let» hoặc «var» bình thường.
+
+Struct của View được tạo lại liên tục, nhưng từ Xcode 27 thì «Cart()» chỉ chạy đúng một lần. Còn ở dự án dùng Xcode cũ hơn, mỗi lần như vậy lại có thêm một «Cart» được tạo ra rồi bỏ đi ngay. Dữ liệu vẫn đúng, chỉ là bạn đừng làm việc nặng trong «init» của class.`] },
     { t: 'Chỉ View đọc dữ liệu mới bị vẽ lại', s: 'Theo dõi chính xác', g: 'c', d: [`
 SwiftUI ghi lại **từng thuộc tính** mà «body» đã đọc. Nếu một thuộc tính khác thay đổi, View đó không phải chạy lại.
 
@@ -378,7 +412,44 @@ struct ContentView: View {
 }`, `
 Dù vậy, bạn đừng dùng environment chỉ để khỏi phải truyền tham số. Khi chỉ đưa xuống một hai lớp, tham số bình thường **rõ ràng hơn**, vì nhìn vào «init» là biết View cần gì.
 
-Environment hợp với những gì **cả một nhánh** đều cần và ít khi đổi, như màu chủ đề, giỏ vé, người đang đăng nhập. Tên phim của riêng một dòng thì không nên để vào đó.`, apple('documentation/swiftui/environment', 'Environment')] }],
+Environment hợp với những gì **cả một nhánh** đều cần và ít khi đổi, như màu chủ đề, giỏ vé, người đang đăng nhập. Tên phim của riêng một dòng thì không nên để vào đó.`] },
+    { t: 'Gửi thông tin từ View con lên trên', s: 'PreferenceKey', g: 'c', d: [`
+Environment chỉ đi xuống. Có lúc bạn lại cần chiều ngược lại, như khi thanh ở đáy màn hình phải hiện một câu do màn bên trong quyết định, mà giữa hai nơi là bốn năm lớp View.
+
+SwiftUI cũng cần chiều này cho chính nó. Chẳng hạn ở chương 16, bạn sẽ gắn tiêu đề lên View **bên trong**, thế mà thanh điều hướng ở **bên ngoài** lại đổi chữ. Để tự làm điều tương tự, bạn khai báo một **PreferenceKey**. View con gửi bằng «.preference», còn View ở trên nhận bằng «.onPreferenceChange»:`, ui`
+struct FooterKey: PreferenceKey {
+    static let defaultValue = ""
+    static func reduce(value: inout String,
+                       nextValue: () -> String) {
+        value = value.isEmpty ? nextValue() : value
+    }
+}
+
+struct SeatScreen: View {
+    @State private var seats = 2
+    var body: some View {
+        Stepper("Ghế: \(seats)", value: $seats, in: 1...8)
+            .preference(key: FooterKey.self,
+                        value: "Đang giữ \(seats) ghế")
+    }
+}
+
+struct ContentView: View {
+    @State private var footer = ""
+    var body: some View {
+        VStack(spacing: 24) {
+            SeatScreen()
+            Text(footer)
+                .padding()
+                .background(.yellow, in: .capsule)
+        }
+        .padding()
+        .onPreferenceChange(FooterKey.self) { footer = $0 }
+    }
+}`, `
+Hàm «reduce» dùng khi có **nhiều** View con cùng gửi. Nó gộp các giá trị lại thành một, ở đây là lấy câu đầu tiên không rỗng.
+
+! Nếu View nhận chỉ nằm ngay trên View gửi thì đừng dùng cách này. Một «@Binding» hoặc một closure truyền xuống ngắn hơn nhiều, và người đọc code thấy ngay dữ liệu đi đường nào.`, apple('documentation/swiftui/environment', 'Environment', 'documentation/swiftui/preferences', 'Preferences')] }],
   quiz: [
     { q: 'Bạn quên gắn «.environment(cart)» thì chuyện gì xảy ra?', a: ['Lỗi biên dịch', 'App dừng khi View đó hiện ra', '«cart» là nil'], c: 1, w: 'Trình biên dịch không kiểm tra được chuyện này, nên tốt nhất là gắn ở nơi cao nhất của app.' },
     { q: 'Đặt «.environment» lên một View thì ai nhận được?', a: ['Cả app', 'View đó và mọi thứ bên trong', 'View cha'], c: 1, w: 'Giá trị trong environment chỉ truyền xuống dưới, không đi ngược lên cha.' },
@@ -393,7 +464,7 @@ Environment hợp với những gì **cả một nhánh** đều cần và ít k
 
 Mỗi lần «body» chạy lại, SwiftUI phải khớp bản mới với bản cũ. Nó dựa vào **danh tính** của từng View:
 
-- **Theo vị trí**, ví dụ “cái thứ hai trong VStack này”. Đây là cách mặc định.
+- **Theo vị trí**, ví dụ “View thứ hai trong VStack này”. Đây là cách mặc định.
 - **Theo mã**, do bạn đặt bằng «.id(…)» hoặc lấy từ mã trong «ForEach».
 
 Nếu danh tính vẫn như cũ, SwiftUI **giữ lại «@State»** và chuyển động mượt mà. Nếu danh tính khác đi, đó là một View mới và state bắt đầu lại từ đầu.
@@ -506,7 +577,7 @@ Với «.task(id: day)», mỗi khi «day» đổi thì việc cũ **bị huỷ*
     { t: 'onChange chạy mỗi khi giá trị đổi', s: '.onChange', g: 'm', d: [`
 «.onChange(of:)» chạy một đoạn code mỗi khi giá trị đổi. Nó dành cho **việc phụ**, như ghi nhật ký, rung máy hay lưu nháp.
 
-Để biết có nên dùng nó không, bạn nhìn vào kết quả mình muốn. Nếu là **thứ hiện trên màn hình** thì cứ tính ra trong «body». Nếu là **một việc nằm ngoài màn hình** thì mới dùng «.onChange».`, ui`
+Để biết có nên dùng nó không, bạn nhìn vào kết quả mình muốn. Nếu là **nội dung hiện trên màn hình** thì cứ tính ra trong «body». Nếu là **một việc nằm ngoài màn hình** thì mới dùng «.onChange».`, ui`
 struct ContentView: View {
     @State private var seats = 2
     @State private var message = "Chưa đổi gì"
@@ -537,6 +608,7 @@ struct ContentView: View {
     }
 }`],
       v: ['sorter', { title: '.task có chạy lại không?', ask: 'Việc này có làm .task của màn danh sách chạy lại không?', yes: 'Có', no: 'Không', items: [
+        { txt: 'Mở một sheet rồi đóng lại', yes: false, why: 'Màn danh sách vẫn nằm ngay bên dưới sheet, chưa hề biến mất.' },
         { txt: 'Vào chi tiết rồi quay lại danh sách', yes: true, why: 'Màn danh sách biến mất rồi hiện ra thêm một lần nữa.' },
         { txt: 'Một @State trong màn đó đổi', yes: false, why: '«body» chạy lại, nhưng View vẫn ở đó.' },
         { txt: 'Khoá máy rồi mở lại', yes: false, why: 'Màn hình vẫn còn đó, nên muốn biết thì phải dùng «scenePhase».' },
@@ -546,4 +618,157 @@ struct ContentView: View {
     { q: 'Ô tìm kiếm gọi máy chủ theo chữ đang gõ. Nên dùng gì?', a: ['«.task(id: text)»', '«.onAppear»', 'Gọi trong «body»'], c: 0, w: 'Mỗi khi người dùng gõ thêm chữ, việc tìm cũ tự bị huỷ.' },
     { q: 'Tổng tiền phải đổi theo số vé. Bạn dùng gì?', a: ['«.onChange» rồi gán vào state', 'Computed property'], c: 1, w: 'Ở đây chỉ cần một phép tính, không cần phản ứng với thay đổi nào cả.' },
     { q: 'Mỗi lần quay lại từ màn chi tiết, danh sách lại chớp vòng xoay và tải lại từ đầu. Vì sao?', a: ['«.task» chạy lại khi màn danh sách hiện ra lần nữa', 'Vì «List» quên dữ liệu', 'Vì «@State» bị xoá'], c: 0, w: 'State vẫn còn nguyên. Bạn thêm «guard movies.isEmpty else { return }» ở đầu việc tải là hết chớp.' }]
+},
+{
+  id: 'app', name: 'App và những gì được nhớ lại', sum: 'Tệp có @main, dữ liệu chung cho cả app, và lựa chọn vẫn còn khi mở lại.',
+  steps: [
+    { t: 'App bắt đầu chạy từ đâu', s: '@main', g: 'k', d: [`
+Từ đầu khoá tới giờ bạn chỉ sửa «ContentView.swift». Còn việc tạo ra «ContentView» và đưa nó lên màn hình thì nằm ở tệp kia của dự án, tệp có chữ **@main**:`, ui({ shot: 0 })`
+@main
+struct CinemaApp: App {
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+        }
+    }
+}
+
+struct ContentView: View {
+    var body: some View {
+        Text("Đang chiếu")
+    }
+}`, `
+- «App» là cả ứng dụng. Mỗi dự án chỉ có đúng một «@main».
+- «Scene» là một phần giao diện do hệ thống quản lý, thường là một cửa sổ.
+- «WindowGroup» tạo ra các cửa sổ, cửa sổ nào cũng dựng theo cùng một bản mẫu.
+
+~ «App» giống ban quản lý của rạp, còn mỗi cửa sổ là một phòng chiếu. Phòng nào cũng xây theo cùng bản vẽ, nhưng đang chiếu gì thì mỗi phòng một khác.
+
+! Đoạn này đã có «@main» nên khi dán vào «ContentView.swift» để thử, bạn phải xoá tệp «…App.swift» có sẵn của dự án.`],
+      v: ['tabs', { title: 'Một bản mẫu, nhiều cửa sổ', tabs: [
+        { name: 'iPhone', s: { a: 'phim', b: '' }, n: 'Trên iPhone, app chỉ có một cửa sổ chiếm hết màn hình.' },
+        { name: 'iPad, mở thêm', s: { a: 'phim', b: 'vé' }, n: 'Trên iPad, người dùng mở được cửa sổ thứ hai của cùng app. Mỗi cửa sổ có một bộ «@State» riêng, nên mỗi bên xem một màn khác nhau.' }] }] },
+    { t: 'Dùng chung một giỏ vé cho cả app', s: 'State ở App', g: 'm', d: [`
+Nếu «ContentView» giữ giỏ vé bằng «@State» thì mỗi cửa sổ có một giỏ riêng. Khách thêm vé ở cửa sổ bên trái mà cửa sổ bên phải vẫn báo trống.
+
+Dữ liệu nào thuộc về **cả app** thì bạn giữ ở «App», rồi đưa xuống qua environment:`, ui({ shot: 0 })`
+@Observable
+class Cart {
+    var count = 0
+}
+
+struct ContentView: View {
+    @Environment(Cart.self) private var cart
+    var body: some View {
+        Button("\(cart.count) vé") { cart.count += 1 }
+    }
+}
+
+@main
+struct CinemaApp: App {
+    @State private var cart = Cart()
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .environment(cart)
+        }
+    }
+}`, `
+Đây cũng là nơi yên tâm nhất để gắn environment, vì mọi màn hình của app đều nằm bên dưới, không màn nào bị thiếu giỏ.
+
+Còn màn đang mở, chữ đang gõ, bộ lọc đang chọn thì thuộc về **từng cửa sổ**, nên bạn cứ để «@State» trong View như cũ.`],
+      v: ['tabs', { title: 'Thêm 2 vé ở cửa sổ trái', tabs: [
+        { name: 'State ở ContentView', s: { k: '', a: '2 vé', b: '0 vé' }, n: 'Hai cửa sổ có hai giỏ, cửa sổ phải không hay biết gì.' },
+        { name: 'State ở App', s: { k: '2', a: '2 vé', b: '2 vé' }, n: 'Cả app chỉ có một giỏ, nên hai cửa sổ luôn khớp nhau.' }] }] },
+    { t: 'Nhớ lựa chọn sau khi tắt app', s: '@AppStorage', g: 'm', d: [`
+Khách chọn xếp phim theo thời lượng, hôm sau mở lại thì app đã quên mất. «@State» chỉ sống trong lúc app đang chạy.
+
+Bạn đổi «@State» thành **@AppStorage** kèm một cái tên. SwiftUI ghi giá trị xuống «UserDefaults», kho nhỏ mà iOS dành cho mỗi app, rồi đọc lại ở lần mở sau:`, ui({ crop: 'top' })`
+enum Sorting: String, CaseIterable {
+    case title = "Tên phim", minutes = "Thời lượng"
+}
+
+struct ContentView: View {
+    @AppStorage("onlyNew") private var onlyNew = false
+    @AppStorage("sorting") private var sorting = Sorting.title
+    var body: some View {
+        Form {
+            Toggle("Chỉ hiện phim mới", isOn: $onlyNew)
+            Picker("Xếp theo", selection: $sorting) {
+                ForEach(Sorting.allCases, id: \.self) {
+                    Text($0.rawValue)
+                }
+            }
+        }
+    }
+}`, `
+- Lưu được «Bool», số, chuỗi, «URL», «Data», và enum có giá trị thô là «String» hoặc «Int».
+- Giá trị sau dấu bằng chỉ dùng khi trong kho **chưa có gì**.
+- Hai View ghi cùng một tên thì đọc chung một giá trị, và cùng vẽ lại khi nó đổi.
+
+! Kho này dành cho vài lựa chọn nhỏ. Mật khẩu và mã đăng nhập phải để trong **Keychain**, còn danh sách vé thì để trong cơ sở dữ liệu như SwiftData.`], crop: 'top' },
+    { t: 'Quay lại đúng màn đang xem', s: '@SceneStorage', g: 'c', d: [`
+Khách đang ở tab Vé thì chuyển sang app ngân hàng để trả tiền. Trong lúc đó iOS cần bộ nhớ nên lặng lẽ tắt app của bạn. Khi khách quay lại, app phải chạy từ đầu và rơi về tab Phim.
+
+Với **@SceneStorage**, hệ thống cất giúp giá trị của từng cửa sổ và trả lại khi cửa sổ đó được mở lại:`, ui({ shot: 0 })`
+struct ContentView: View {
+    @SceneStorage("tab") private var tab = "phim"
+    var body: some View {
+        TabView(selection: $tab) {
+            Tab("Phim", systemImage: "film", value: "phim") {
+                Text("Đang chiếu")
+            }
+            Tab("Vé", systemImage: "ticket", value: "ve") {
+                Text("Vé của bạn")
+            }
+        }
+    }
+}`, `
+<p>(<code>TabView</code> sẽ học kỹ ở <a href="#tab-sheet-1">chương 17</a>.)</p>
+
+Bạn chỉ nên cất những giá trị nhỏ cho biết người dùng **đang ở đâu**, như tab đang mở hay chữ đang gõ dở. Hệ thống không hứa sẽ lưu vào lúc nào, nên dữ liệu quan trọng thì đừng để ở đây.`],
+      v: ['tabs', { title: 'Giá trị nào còn sau mỗi việc?', tabs: [
+        { name: 'Sang app khác', s: { a: 1, b: 1, c: 1 }, n: 'App vẫn nằm trong bộ nhớ nên cả ba đều còn.' },
+        { name: 'iOS tắt app', s: { a: 0, b: 1, c: 1 }, n: 'App bị tắt lúc ở nền. «@State» mất, còn hai loại kia được đọc lại khi app mở lên.' },
+        { name: 'Khách vuốt tắt app', s: { a: 0, b: 0, c: 1 }, n: 'Khi khách gạt bỏ app khỏi màn đa nhiệm, cửa sổ đó coi như đóng hẳn nên «@SceneStorage» cũng mất. Chỉ «@AppStorage» còn lại.' }] }] },
+    { t: 'Nhận việc từ hệ thống qua app delegate', s: 'App delegate', g: 'm', d: [`
+Vài thông báo của iOS vẫn chỉ gửi cho **app delegate**, class đứng ra nhận việc cho cả app trong UIKit. Ví dụ hay gặp nhất là mã thiết bị để gửi thông báo đẩy. Nhiều thư viện của bên thứ ba cũng bắt bạn viết một dòng khởi động ở đó.
+
+Bạn viết class đó như trong UIKit, rồi gắn vào «App» bằng **@UIApplicationDelegateAdaptor**:`, ui({ shot: 0 })`
+class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        didRegisterForRemoteNotificationsWithDeviceToken
+            token: Data
+    ) {
+        print("Mã thiết bị dài \(token.count) byte")
+    }
+}
+
+@main
+struct CinemaApp: App {
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
+    @Environment(\.scenePhase) private var phase
+    var body: some Scene {
+        WindowGroup {
+            Text("Đang chiếu")
+        }
+        .onChange(of: phase) {
+            if phase == .background { print("Lưu nháp") }
+        }
+    }
+}`, `
+Trước khi viết app delegate, bạn xem SwiftUI đã có sẵn cách làm chưa. App xuống nền thì đọc «scenePhase» như ở cuối đoạn trên, app được mở bằng một đường link thì dùng «.onOpenURL» ở chương 16.
+
+«scenePhase» đọc trong «App» cho biết tình trạng của **cả app**, còn đọc trong một View thì chỉ nói về cửa sổ chứa View đó.`, apple('documentation/swiftui/app-organization', 'App organization', 'documentation/swiftui/scenestorage', 'SceneStorage', 'documentation/swiftui/uiapplicationdelegateadaptor', 'UIApplicationDelegateAdaptor')],
+      v: ['sorter', { title: 'Có cần app delegate không?', ask: 'Việc này có phải viết app delegate không?', yes: 'Cần', no: 'Không cần', items: [
+        { txt: 'Lưu bản nháp khi app xuống nền', yes: false, why: 'Chỉ cần theo dõi «scenePhase».' },
+        { txt: 'Lấy mã thiết bị để gửi thông báo đẩy', yes: true, why: 'iOS chỉ trả mã này qua app delegate.' },
+        { txt: 'Mở đúng phim khi khách bấm một đường link', yes: false, why: 'Đã có «.onOpenURL».' },
+        { txt: 'Tạo giỏ vé dùng chung', yes: false, why: 'Bạn giữ nó bằng «@State» trong «App».' }] }] }],
+  quiz: [
+    { q: 'Trên iPad, khách thêm vé ở cửa sổ này mà cửa sổ kia vẫn hiện giỏ trống. Sửa ở đâu?', a: ['Thêm «@Bindable»', 'Chuyển «@State» giữ giỏ từ «ContentView» lên «App»', 'Đổi giỏ thành struct'], c: 1, w: 'Mỗi cửa sổ có một «ContentView» với bộ state riêng. Chỉ «App» mới có đúng một bản cho cả app.' },
+    { q: 'Khách chọn cỡ chữ to trong app và muốn lần sau mở lên vẫn vậy. Cất ở đâu?', a: ['«@State»', '«@SceneStorage»', '«@AppStorage»'], c: 2, w: 'Đây là một lựa chọn nhỏ của người dùng, phải còn cả khi app đã bị tắt hẳn.' },
+    { q: 'Mã đăng nhập nhận từ máy chủ có nên để trong «@AppStorage» không?', a: ['Có, vì nó nhỏ', 'Không, phải để trong Keychain'], c: 1, w: '«UserDefaults» không dành cho dữ liệu bí mật. Keychain được mã hoá và gắn với khoá máy.' },
+    { q: 'Khách gạt bỏ app khỏi màn đa nhiệm rồi mở lại, tab đang xem không được nhớ dù đã dùng «@SceneStorage». Có phải lỗi không?', a: ['Phải, vì nó luôn được lưu', 'Không, khách đã đóng hẳn cửa sổ đó'], c: 1, w: 'Giá trị sống theo cửa sổ. Nếu muốn nhớ cả trong trường hợp này thì bạn dùng «@AppStorage».' }]
 });
