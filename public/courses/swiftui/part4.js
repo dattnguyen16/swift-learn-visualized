@@ -203,7 +203,7 @@ struct ContentView: View {
             if big {
                 Poster(movie: movie)
                     .matchedGeometryEffect(id: "poster", in: room)
-                    .frame(width: 220)
+                    .frame(width: 200)
             } else {
                 HStack {
                     Poster(movie: movie)
@@ -801,7 +801,7 @@ struct ContentView: View {
         .tint(.orange)${x}
     }
 }`, [
-        ['Sáng', '', 'Chữ đen, thẻ mờ sáng.'],
+        ['Sáng', '', 'Chữ đen, thẻ mờ sáng. Giá vé màu cam thì hơi khó đọc, nên màu nhấn vẫn phải tự kiểm tra độ tương phản.'],
         ['Tối', '\n        .preferredColorScheme(.dark)', 'Chữ trắng, thẻ mờ tối. Không sửa màu nào cả.']]) },
     { t: 'Dùng Liquid Glass từ iOS 26', s: 'Liquid Glass', g: 'm', d: [`
 Từ iOS 26, thanh và nút của hệ thống dùng **Liquid Glass**, một lớp kính bẻ cong những gì nằm phía sau. Nếu bạn dùng thanh, tab, sheet chuẩn thì đã **có sẵn, không phải làm gì**.

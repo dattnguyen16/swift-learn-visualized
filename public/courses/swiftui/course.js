@@ -24,7 +24,7 @@ course({
     'phong-cach': [[1], [2], [4], [5], [6]], 'tai-du-lieu': [[1], [2], [3], [5]], 'tro-nang': [[1], [3], [5], [6], [7]], uikit: [[1], [2], [4], [5]],
     'du-an': [[1], [2], [3], [4], [6]], 'tra-cuu': [[1], [2], [3], [6]]
   }],
-  size: { chapters: 32, steps: 160, sims: 88, ex: 63, learn: 191 },   // node tools/check.mjs --fix tự ghi
+  size: { chapters: 32, steps: 160, sims: 89, ex: 64, learn: 191 },   // node tools/check.mjs --fix tự ghi
   cover: () => { const A = [-196, -70], B = [6, -148], D = [200, -62], E = [-120, 112], F = [130, 116], M = [2, 4];
     const lines = (c, w) => box(-30, -4, 0, 60, 8, 50, '#fffaf5', { r: 3 }) + on('L', 0, 4, 0, `<rect x="-24" y="-44" width="48" height="16" rx="3" fill="${c}"/><path d="M-24-20h${w}M-24-11h${w - 14}" stroke="${OL}" stroke-width="2.600" stroke-linecap="round"/>`);
     const poster = (c, x) => at(x, 0, 0, box(-15, -4, 0, 30, 8, 44, c, { r: 3 }) + on('L', 0, 4, 0, `<circle cy="-26" r="7" fill="#fff" opacity=".85"/><path d="M-9-9h18" stroke="${inkOn(c)}" stroke-width="2.400" stroke-linecap="round"/>`));

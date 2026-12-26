@@ -67,6 +67,7 @@ await Promise.all(Array.from({ length: os.availableParallelism() }, async () => 
 await boot;
 const sim = (...a) => run('xcrun', 'simctl', ...a);
 sim('status_bar', udid, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100', '--wifiBars', '3', '--cellularBars', '4');
+for (const d of ['com.apple.Preferences', 'com.apple.keyboard.preferences']) sim('spawn', udid, 'defaults', 'write', d, 'DidShowContinuousPathIntroduction', '-bool', 'true');   // máy mới tinh hiện màn giới thiệu gõ lướt, che mất bàn phím
 sim('install', udid, app);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const BLANK = 30000; let first = true;

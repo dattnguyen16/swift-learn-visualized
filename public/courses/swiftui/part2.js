@@ -550,7 +550,7 @@ Ngược lại, khi muốn một View **làm lại từ đầu**, bạn chỉ c�
     { t: 'Tải dữ liệu khi màn hình hiện ra', s: '.task', g: 'm', d: [`
 Danh sách phim phải tải từ mạng. Nếu bạn tải trong «body» thì lần vẽ nào cũng tải lại, mà đặt trong «init» thì cũng vậy, vì View được tạo lại liên tục. Việc tải cần gắn với **màn hình đang hiện** chứ không phải với struct.
 
-Đó là việc của «.task». Nó chạy một việc «async» **trước khi View hiện ra** và **tự huỷ** khi View biến mất.`, ui`
+Đó là việc của «.task». Nó chạy một việc «async» **trước khi View hiện ra** và **tự huỷ** khi View biến mất.`, ui({ crop: 'top' })`
 struct ContentView: View {
     @State private var titles: [String] = []
     var body: some View {

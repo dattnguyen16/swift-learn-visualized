@@ -234,9 +234,9 @@ struct ContentView: View {
             .scrollTargetLayout()
         }
         .scrollTargetBehavior(.viewAligned)
-        .contentMargins(.horizontal, 70)
+        .contentMargins(.horizontal, 100)
         .scrollIndicators(.hidden)
-        .frame(height: 400)
+        .frame(height: 320)
     }
 }`, `
 - «.contentMargins» chừa lề hai bên để hai tấm kế cận ló ra một chút.

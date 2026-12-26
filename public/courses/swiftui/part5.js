@@ -37,7 +37,7 @@ struct ContentView: View {
     }
 }`, [
         ['Đang tải', '.waiting', 'Vòng xoay kèm một câu nói đang chờ gì.'],
-        ['Có phim', '.loaded(Movie.all)', 'Trường hợp vui.'],
+        ['Có phim', '.loaded(Movie.all)', 'Tải xong thì danh sách phim hiện ra.'],
         ['Trống', '.loaded([])', 'Tải được nhưng không có gì. Trường hợp này hay bị quên nhất.'],
         ['Lỗi', '.failed', 'Nói lỗi bằng lời thường, kèm một nút để thử lại ngay.']]) },
     { t: 'Đưa việc tải dữ liệu ra khỏi View', s: 'Model lo việc tải', g: 'm', d: [`
