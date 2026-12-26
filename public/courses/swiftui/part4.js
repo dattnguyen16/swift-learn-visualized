@@ -385,7 +385,10 @@ Nếu muốn khác đi, bạn có hai lựa chọn:
 
 Kéo ngang bên trong một danh sách cuộn dọc rất dễ bị danh sách giành mất. Bạn đặt «DragGesture(minimumDistance: 20)» để những cú chạm và cuộn nhẹ không bị hiểu thành kéo.
 
-! Có khi không cử chỉ nào tranh nhau mà bấm vẫn không ăn. Một là vì phần trống trong «HStack» không nhận được chạm, nên bạn thêm «.contentShape(.rect)» để bấm vào đâu trên dòng cũng được. Hai là vì có một lớp khác phủ lên nút, như dải màu mờ trên áp phích, và nó nhận mất cú chạm. Bạn gắn «.allowsHitTesting(false)» vào lớp đó.`, ui`
+Cũng có khi không cử chỉ nào tranh nhau mà bấm vẫn không ăn, thường vì một trong hai lý do:
+
+- Phần trống trong «HStack» không nhận được chạm. Bạn thêm «.contentShape(.rect)» để bấm vào đâu trên dòng cũng được.
+- Có một lớp khác phủ lên nút, như dải màu mờ trên áp phích, và nó nhận mất cú chạm. Bạn gắn «.allowsHitTesting(false)» vào lớp đó.`, ui`
 struct ContentView: View {
     @State private var taps = 0
     var body: some View {

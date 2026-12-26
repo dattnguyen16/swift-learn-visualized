@@ -1064,7 +1064,7 @@ Bài viết và video cách đây một hai năm sẽ không nhắc tới nhữn
 Còn vài phần khoá chưa dùng tới, bạn biết tên để khi cần thì tìm:
 
 - Từ iOS 26, «TextEditor» nhận «AttributedString» nên soạn được chữ đậm, chữ màu. «ToolbarSpacer» tách các nhóm nút trên thanh, «.tabBarMinimizeBehavior» thu nhỏ thanh tab khi cuộn, còn «.tabViewBottomAccessory» đặt thêm một thanh nhỏ ngay trên thanh tab, như thanh bài hát đang phát.
-- Từ iOS 27, «.swipeActionsContainer()» cho vuốt dòng cả ở ngoài «List», «ToolbarOverflowMenu» dồn nút phụ vào menu, và «.asyncImageURLSession» giúp «AsyncImage» giữ lại ảnh đã tải.
+- Từ iOS 27, «.swipeActionsContainer()» cho vuốt dòng cả ở ngoài «List», «ToolbarOverflowMenu» dồn nút phụ vào menu, và «.asyncImageURLSession» cho bạn chỉnh cách «AsyncImage» tải và giữ ảnh.
 - Từ iOS 27.1, «ArrangementView» và «.onHingeChange» xếp màn hình theo bản lề của iPhone gập.
 
 ! API mới hơn phiên bản iOS thấp nhất mà app hỗ trợ thì phải đặt trong «if #available», như ở chương 0.`] },
