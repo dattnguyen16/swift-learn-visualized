@@ -1,5 +1,5 @@
 // Mở mọi trang bằng trình duyệt thật, bấm thử mô phỏng, rồi báo lỗi JS, trang bị tràn ngang, hình trống. Cần có Playwright.
-//   node tools/check-ui.mjs [mã khoá…]                    bốn cỡ màn hình
+//   node tools/check-ui.mjs [mã khoá…]                    năm cỡ màn hình
 //   node tools/check-ui.mjs <mã khoá> --only <mã chương>  chỉ một chương
 //   thêm --shot <thư mục>                                 chụp lại từng trang để tự xem
 import fs from 'node:fs';
@@ -38,7 +38,8 @@ async function walk(size, dark, touch) {
   const p = await open(size, dark, touch), look = async where => {
     count++; p.where = `${where} ở ${size}`;
     const r = await p.evaluate(() => {
-      const wide = document.documentElement.scrollWidth - innerWidth, main = document.querySelector('main'), text = main.innerText, stage = document.querySelector('.stage');
+      // không so với innerWidth: trên điện thoại số này tự nới theo phần bị tràn nên hiệu luôn bằng 0
+      const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth, main = document.querySelector('main'), text = main.innerText, stage = document.querySelector('.stage');
       const empty = [...document.querySelectorAll('.scene')].some(s => { const b = s.querySelector('svg')?.getBBox(); return !b || b.width < 50; });
       // chữ trần nằm cạnh <code>, <b> trong khối flex thì mỗi mảnh thành một cột riêng, phải bọc cả câu trong một thẻ
       const split = [...main.querySelectorAll('code,b,strong,a')].map(e => e.parentElement).find(e => /flex|grid/.test(getComputedStyle(e).display) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))?.textContent.trim().slice(0, 40);
@@ -59,7 +60,14 @@ async function walk(size, dark, touch) {
       await p.evaluate(h => new Promise(r => { location.hash = h; setTimeout(r, 30); }), h);
       await look(`${id}#${h}`);
       // bấm qua mọi khung của mô phỏng, rồi thử các nút còn lại một lượt
-      await p.evaluate(async () => { const dock = document.querySelector('.dock'); if (!dock) return; for (let i = 0; i < 12; i++) dock.querySelector('.go')?.click(); for (const b of [...dock.querySelectorAll('button:not(.copy)')]) if (b.isConnected && !b.disabled) b.click(); await new Promise(r => setTimeout(r, 10)); });
+      const over = await p.evaluate(async () => {
+        const dock = document.querySelector('.dock'), doc = document.documentElement; let most = 0; if (!dock) return 0;
+        const press = b => { b.click(); most = Math.max(most, doc.scrollWidth - doc.clientWidth); };
+        for (let i = 0; i < 12; i++) { const b = dock.querySelector('.go'); if (b) press(b); }
+        for (const b of [...dock.querySelectorAll('button:not(.copy)')]) if (b.isConnected && !b.disabled) press(b);
+        await new Promise(r => setTimeout(r, 10)); return most;
+      });
+      if (over > 1) bad.push(`${p.where}: bấm mô phỏng thì tràn ngang ${over}px`);
     }
   }
 }
@@ -108,7 +116,19 @@ async function groups() {
   if (shot) { await a.screenshot({ path: `${shot}/nha-1440.png`, fullPage: true }); await a.setViewportSize({ width: 375, height: 740 }); await a.screenshot({ path: `${shot}/nha-375.png`, fullPage: true }); await x.screenshot({ path: `${shot}/khoa-1440.png` }); }
 }
 
-const jobs = [() => walk('1440x900'), () => walk('1280x720', 1), () => walk('820x1180'), () => walk('375x740', 1, 1), ...(only ? [] : [groups, ...list.map(id => () => flow(id))])];
+// 4. Safari trước 17.5 chưa hiểu light-dark(): đổi tên hàm này trong style.css để giả làm máy cũ, màu vẫn phải đủ và vẫn đổi được sáng tối
+async function elder() {
+  const p = await open('375x740', 0, 1), id = IDS[0], is = (what, ok) => { count++; if (!ok) bad.push(`máy cũ: ${what}`); };
+  p.where = 'máy cũ';
+  await p.route('**/lib/style.css', async r => { if (r.request().resourceType() !== 'stylesheet') return r.continue(); const x = await r.fetch(); return r.fulfill({ response: x, body: (await x.text()).replaceAll('light-dark(', 'chua-co(') }); });
+  await p.addInitScript(() => { const has = CSS.supports.bind(CSS); CSS.supports = (...a) => !/light-dark/.test(a) && has(...a); });
+  const tone = c => p.waitForFunction(c => getComputedStyle(document.body).backgroundColor === c, c).then(() => true, () => false);
+  await p.goto(`${base}courses/${id}/#${loadCourse(id).chapters[1].id}-1`);
+  is('nền sáng có màu', await tone('rgb(254, 244, 236)')); await p.click('#theme'); is('đổi được sang nền tối', await tone('rgb(26, 24, 23)'));
+  is('cặp màu nào cũng đổi được', await p.evaluate(() => ![...document.querySelectorAll('style')].some(s => /light-dark\([^)]/.test(s.textContent))));
+}
+
+const jobs = [() => walk('1440x900'), () => walk('1280x720', 1), () => walk('820x1180'), () => walk('375x740', 1, 1), () => walk('320x640', 0, 1), ...(only ? [] : [groups, elder, ...list.map(id => () => flow(id))])];
 await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.shift()().catch(e => bad.push(e.message.split('\n')[0])); }));
 await browser.close(); server.close();
 if (notes.length) console.log('Lưu ý:\n  ' + [...new Set(notes)].join('\n  '));

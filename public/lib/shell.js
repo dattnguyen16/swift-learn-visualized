@@ -18,12 +18,16 @@ q$('.skip').onclick = e => { e.preventDefault(); q$('main').focus(); };
 {
   const root = document.documentElement, night = matchMedia('(prefers-color-scheme:dark)');
   const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : night.matches;
-  const paint = () => { root.classList.toggle('dark', dark()); q$('meta[name=theme-color]')?.setAttribute('content', dark() ? '#1a1817' : '#fef4ec'); q$('#theme').innerHTML = icon(dark() ? 'sun' : 'moon'); q$('#theme').setAttribute('aria-label', dark() ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'); };
+  // Safari trước 17.5 chưa hiểu light-dark() nên mất hết màu: nạp thêm một bản của style.css, trong đó mỗi cặp chỉ còn một màu
+  const old = !CSS.supports('color', 'light-dark(red,red)') && document.head.appendChild(document.createElement('style'));
+  let css = '';
+  const paint = () => { if (old) old.textContent = css.replace(/light-dark\(([^,()]+),([^,()]+)\)/g, (_, a, b) => dark() ? b : a); root.classList.toggle('dark', dark()); q$('meta[name=theme-color]')?.setAttribute('content', dark() ? '#1a1817' : '#fef4ec'); q$('#theme').innerHTML = icon(dark() ? 'sun' : 'moon'); q$('#theme').setAttribute('aria-label', dark() ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'); };
   if (read('giao-dien', 'web')) root.dataset.theme = read('giao-dien', 'web');
   q$('#theme').onclick = () => keep('giao-dien', root.dataset.theme = dark() ? 'light' : 'dark', 'web');
   night.addEventListener('change', paint);
   new MutationObserver(paint).observe(root, { attributeFilter: ['data-theme'] });   // trang chứa web này cũng có thể đổi data-theme
   paint();
+  if (old) fetch(q$('link[href$="style.css"]').href).then(r => r.text()).then(t => { css = t; paint(); });
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('.copy');

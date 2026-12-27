@@ -71,4 +71,4 @@ node tools/check-code.mjs
 node tools/check-ui.mjs
 ```
 
-Lệnh đầu kiểm tra cấu trúc, liên kết và câu ôn. Lệnh thứ hai biên dịch và chạy mọi đoạn code đúng như nút Sao chép đưa ra. Lệnh thứ ba mở từng trang ở bốn cỡ màn hình.
+Lệnh đầu kiểm tra cấu trúc, liên kết và câu ôn. Lệnh thứ hai biên dịch và chạy mọi đoạn code đúng như nút Sao chép đưa ra. Lệnh thứ ba mở từng trang ở năm cỡ màn hình.
