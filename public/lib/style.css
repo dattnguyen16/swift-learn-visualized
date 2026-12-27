@@ -9,6 +9,8 @@
 --m:light-dark(#dff0df,#1f3524);--on-m:light-dark(#2f6a3a,#a8d8ac);--t:light-dark(#e9e4f7,#2f2945);--on-t:light-dark(#5b4a92,#cfc3f2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* iPhone: không tự phóng to chữ khi xoay ngang, và bấm nhanh một nút nhiều lần không làm trang phóng to */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}a,button,summary,label,select{touch-action:manipulation}
 /* một phông duy nhất cho chữ, code và hình; tắt chữ ghép để != hay -> hiện đúng như khi gõ */
 body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.65 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.25;text-wrap:balance}
@@ -200,7 +202,8 @@ main{display:flex;flex-direction:column;gap:16px;padding:16px 20px 90px}.title{f
 main{padding-inline:14px}.scene{margin:0 -14px}.steps a{padding:0 2px;flex:1 1 20px}.steps a[aria-current]{flex:1 1 20px;padding:0 2px}.steps a[aria-current] span{display:none}.steps a[aria-current] b{background:none}.pager{padding-inline:12px;gap:8px}.steps{gap:4px}.prev{padding:0 11px}.next{padding:0 12px 0 16px}.lg{display:none}.sm{display:inline}.card{padding:14px 15px 16px}.dock{padding:12px 14px 14px}
 .stack thead{display:none}.half td:first-child{width:auto}.vh{position:static;width:auto;height:auto;clip-path:none;white-space:normal}.stack tr{display:block;padding:8px 12px}.stack tr+tr{border-top:1px solid var(--line)}.stack td{display:block;border:0;padding:1px 0}}
 @media(min-width:641px){#look{display:none}}
-@media(pointer:coarse){.err button{display:inline-flex;min-height:44px;padding:4px 11px}button,.fold>summary,.stub summary,.tick-l,input[type=text],select,.dock>header .copy,.code .copy{min-height:44px}.stub summary{align-items:center}input[type=range]{height:44px}.tree a,.tree summary,.areas a,.learn li,.all li{min-height:44px}.learn li a,.all li a{padding-block:13px}.ck{width:24px;height:24px}.steps a{height:44px}.prev,.next{height:44px}.ib{width:44px}.find input{height:44px}.find>.ic{top:13px}kbd{display:none}.stack td a{display:inline-block;padding-block:4px}}
+/* màn cảm ứng: đủ rộng cho ngón tay. iPhone tự phóng to trang khi chạm vào ô nhập có chữ dưới 16px */
+@media(pointer:coarse){input[type=text],select,.find input{font-size:16px}.err button{display:inline-flex;min-height:44px;padding:4px 11px}button,.fold>summary,.stub summary,.tick-l,input[type=text],select,.dock>header .copy,.code .copy{min-height:44px}.stub summary{align-items:center}input[type=range]{height:44px}.tree a,.tree summary,.areas a,.learn li,.all li{min-height:44px}.learn li a,.all li a{padding-block:13px}.ck{width:24px;height:24px}.steps a{height:44px}.prev,.next{height:44px}.ib{width:44px}.find input{height:44px}.find>.ic{top:13px}kbd{display:none}.stack td a{display:inline-block;padding-block:4px}}
 @media(prefers-reduced-motion:no-preference){.steam{animation:steam 2.4s infinite ease-in-out}@keyframes steam{50%{translate:0 -5px;opacity:.4}}.arc{animation:flow 1.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-9.1}}.pop{animation:pop .35s both}@keyframes pop{from{opacity:0;translate:0 -10px}}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 

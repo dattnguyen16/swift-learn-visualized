@@ -2,14 +2,14 @@
 //   node tools/check-ui.mjs [mã khoá…]                    năm cỡ màn hình
 //   node tools/check-ui.mjs <mã khoá> --only <mã chương>  chỉ một chương
 //   thêm --shot <thư mục>                                 chụp lại từng trang để tự xem
+//   thêm --browser webkit                                 mở bằng bộ máy của Safari, cũng nhận firefox
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { SITE, IDS, loadCourse } from './load.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
-const args = process.argv.slice(2), opt = k => args.includes(k) ? args[args.indexOf(k) + 1] : null, only = opt('--only'), shot = opt('--shot');
+const args = process.argv.slice(2), opt = k => args.includes(k) ? args[args.indexOf(k) + 1] : null, only = opt('--only'), shot = opt('--shot'), engine = opt('--browser') || 'chromium';
 const ids = args.filter((a, i) => a[0] !== '-' && !/^--/.test(args[i - 1] || '')), list = ids.length ? ids : IDS;
 if (shot) fs.mkdirSync(shot, { recursive: true });
 
@@ -20,13 +20,13 @@ const server = http.createServer((q, r) => {
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': e ? 'text/html' : TYPE[path.extname(f)] || 'text/plain' }); r.end(e ? fs.readFileSync(`${SITE}/404.html`) : d); });
 });
 await new Promise(r => server.listen(0, r));
-const base = `http://localhost:${server.address().port}/`, browser = await chromium.launch(), bad = [], notes = [];
+const base = `http://localhost:${server.address().port}/`, browser = await createRequire(import.meta.url)('playwright')[engine].launch(), bad = [], notes = [];
 let count = 0;
 
 const open = async (size, dark, touch) => {
-  const [width, height] = size.split('x').map(Number), ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', hasTouch: !!touch, isMobile: !!touch });
+  const [width, height] = size.split('x').map(Number), ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', hasTouch: !!touch, ...(engine !== 'firefox' && { isMobile: !!touch }) });   // Firefox không giả làm điện thoại được
   const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.where = size;
-  if (!shot) await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+  if (!shot) await p.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ contentType: 'text/css', body: '' }));
   p.on('pageerror', e => bad.push(`${p.where}: ${e.message}`));
   p.on('console', m => m.type() === 'error' && !/ERR_FAILED|fonts/.test(m.text()) && bad.push(`${p.where}: ${m.text()}`));
   return p;
@@ -83,7 +83,7 @@ async function flow(id) {
   await p.click('.pager .next'); is('vừa tự bỏ dấu thì Tiếp không đánh dấu lại', (await saved(`${id}-da-hoc`)).length === 0);
   await p.click('#buoc-nay'); await p.click('#again'); is('Học lại từ đầu xoá hết', (await saved(`${id}-da-hoc`)).length === 0);
   await p.click('#again'); is('khôi phục tiến độ vừa xoá', (await saved(`${id}-da-hoc`)).length === 1);
-  const ch = loadCourse(id).chapters[1], at = () => p.evaluate(() => location.hash);
+  const ch = loadCourse(id).chapters[1], at = h => p.waitForFunction(h => location.hash === h, h).then(() => true, () => false);
   await p.fill('#find', ch.name.toLowerCase()); is('tìm bài theo tên chương thì bài của chương đó đứng đầu', (await p.locator('.hits a').first().getAttribute('href')).startsWith(`#${ch.id}-`)); await p.press('#find', 'Escape');
   // câu ôn (đáp án bị xáo mỗi lần mở): có tổng điểm, làm lại được, và trả lời bằng bàn phím không mất chỗ đang đứng
   await p.evaluate(h => location.hash = h, `${ch.id}-${ch.steps.length + 1}`); await p.waitForSelector('fieldset');
@@ -91,9 +91,9 @@ async function flow(id) {
   is('câu ôn hiện tổng điểm', (await p.locator('.score').innerText()).includes(`Đúng ${ch.quiz.length - 1} trên ${ch.quiz.length} câu`)); is('trả lời xong vẫn đứng ở câu đó', await p.evaluate(() => !!document.activeElement.closest('fieldset')));
   await p.click('.score button'); is('làm lại thì xoá câu trả lời', await p.locator('fieldset .right').count() === 0);
   // địa chỉ có số bước không còn nữa thì về đầu chương đó
-  await p.evaluate(h => location.hash = h, `${ch.id}-99`); await p.waitForTimeout(50); is('số bước sai thì về đầu chương', await at() === `#${ch.id}-1`);
+  await p.evaluate(h => location.hash = h, `${ch.id}-99`); is('số bước sai thì về đầu chương', await at(`#${ch.id}-1`));
   // điện thoại: tới được Bài tập và Tra cứu từ mục lục
-  await p.setViewportSize({ width: 390, height: 800 }); await p.click('#menu'); await p.click('.areas a'); await p.waitForTimeout(50); is('mục lục trên điện thoại mở được trang bài tập', await at() === '#bai-tap'); await p.setViewportSize({ width: 1440, height: 900 });
+  await p.setViewportSize({ width: 390, height: 800 }); await p.click('#menu'); await p.click('.areas a'); is('mục lục trên điện thoại mở được trang bài tập', await at('#bai-tap')); await p.setViewportSize({ width: 1440, height: 900 });
   await p.evaluate(h => location.hash = h, first); await p.waitForTimeout(50);
   await p.click('#theme'); const tone = await p.evaluate(() => document.documentElement.dataset.theme);
   await p.click('.brand'); await p.waitForSelector('.course'); is('trang chủ dùng cùng giao diện sáng tối', await p.evaluate(() => document.documentElement.dataset.theme) === tone);
@@ -120,7 +120,7 @@ async function groups() {
 async function elder() {
   const p = await open('375x740', 0, 1), id = IDS[0], is = (what, ok) => { count++; if (!ok) bad.push(`máy cũ: ${what}`); };
   p.where = 'máy cũ';
-  await p.route('**/lib/style.css', async r => { if (r.request().resourceType() !== 'stylesheet') return r.continue(); const x = await r.fetch(); return r.fulfill({ response: x, body: (await x.text()).replaceAll('light-dark(', 'chua-co(') }); });
+  await p.route('**/lib/style.css', r => r.request().resourceType() === 'stylesheet' ? r.fulfill({ contentType: 'text/css', body: fs.readFileSync(`${SITE}/lib/style.css`, 'utf8').replaceAll('light-dark(', 'chua-co(') }) : r.continue());
   await p.addInitScript(() => { const has = CSS.supports.bind(CSS); CSS.supports = (...a) => !/light-dark/.test(a) && has(...a); });
   const tone = c => p.waitForFunction(c => getComputedStyle(document.body).backgroundColor === c, c).then(() => true, () => false);
   await p.goto(`${base}courses/${id}/#${loadCourse(id).chapters[1].id}-1`);

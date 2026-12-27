@@ -1,5 +1,6 @@
 // Trang khoá học: định tuyến theo hash (#actor-2 = chương "actor", bước 2), cây khoá học, tiến độ, tìm kiếm.
-{
+// Bọc trong một hàm chứ không chỉ trong { }: Safari cũ (đã gặp ở 15.4 và 16.4) không cho hàm khai báo trong khối đọc biến let của khối đó, cả trang sẽ trắng.
+(() => {
 const CH = COURSE.flatMap(p => p.chapters);
 // thứ tự trong chương: các bước, Ôn tập, Bài tập. Chương mở đầu mang số 0.
 CH.forEach((c, i) => { c.no = i; c.ex = exOf(c.id); c.learn = c.steps.length + (c.quiz.length ? 1 : 0); c.n = c.learn + (c.ex.length ? 1 : 0); });
@@ -208,4 +209,4 @@ addEventListener('storage', e => { if (e.key === null || [`${INFO.id}-da-hoc`, `
 addEventListener('pageshow', e => e.persisted && reread());
 addEventListener('hashchange', route);
 route();
-}
+})();

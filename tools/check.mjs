@@ -18,6 +18,15 @@ function page(dir, title, sum, say) {
 }
 if (!pick.length) page('', 'Tự học trực quan', 'Các khoá tự học lập trình miễn phí bằng tiếng Việt, mỗi bài có một hình để bấm thử và code đã chạy thật.', (w, what) => { bad++; console.log(`HỎNG trang chủ, ${w}: ${what}`); });
 
+// Safari cũ (đã gặp ở 15.4 và 16.4) không cho hàm khai báo trong một khối { } đọc biến let của khối đó: trang trắng trơn, mà Chromium vẫn chạy tốt
+for (const f of [...fs.readdirSync(`${SITE}/lib`).map(x => `lib/${x}`), ...(pick.length ? pick : IDS).flatMap(id => fs.readdirSync(`${SITE}/courses/${id}`).map(x => `courses/${id}/${x}`))].filter(f => f.endsWith('.js'))) {
+  let block = false;
+  fs.readFileSync(`${SITE}/${f}`, 'utf8').split('\n').forEach((l, i) => {
+    if (/^\{\s*$/.test(l)) block = true; else if (/^\}\s*$/.test(l)) block = false;
+    else if (block && /^\s*(async\s+)?function\b/.test(l)) { bad++; console.log(`HỎNG ${f} dòng ${i + 1}: khai báo hàm trong khối { }, Safari cũ không chạy được. Đổi khối thành (() => { … })(), hoặc viết const tên = () => …`); }
+  });
+}
+
 for (const id of pick.length ? pick : IDS) {
   const no = [], say = (where, what) => no.push(`${where}: ${what}`), { INFO, COURSE, EX, SCENES, VIZ, LANGS, ICON, SNIPPETS, chapters, renderBody, renderCode, md } = loadCourse(id);
 

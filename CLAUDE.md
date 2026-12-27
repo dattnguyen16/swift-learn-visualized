@@ -58,7 +58,7 @@ node tools/check-ui.mjs <mã> --shot <thư mục nháp>
 
 - `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, độ dài đáp án câu ôn. Thêm `--fix` thì ghi lại `size` trong `course.js` và phần `<head>` của `index.html` (tên, lời tả, ảnh chia sẻ, lấy từ `course.js`). Chạy vài giây.
 - `check-code.mjs`: chạy đúng những gì nút Sao chép đưa ra, so với `run`, `bad`, `crash`, `hang`. `--only 9` là chỉ chương 9, `--alt` là môi trường thứ hai của ngôn ngữ. Đoạn nào bị bỏ qua phải nói lại cho người dùng.
-- `check-ui.mjs`: mở mọi trang ở năm cỡ màn hình, bấm thử mô phỏng, bắt lỗi JS và tràn ngang. `--only <mã chương>` là một chương.
+- `check-ui.mjs`: mở mọi trang ở năm cỡ màn hình, bấm thử mô phỏng, bắt lỗi JS và tràn ngang. `--only <mã chương>` là một chương. Mặc định chạy bằng Chromium, thêm `--browser webkit` là bộ máy của Safari. Máy đám mây chỉ cài sẵn Chromium, muốn có WebKit thì lấy trong image `mcr.microsoft.com/playwright`: thẻ `v1.20.0-focal` là Safari 15.4, `v1.33.0-jammy` là 16.4.
 - Sửa gì trong `public/lib/` thì kiểm tra lại **mọi** khoá (bỏ mã khoá đi).
 
 Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.
@@ -134,6 +134,7 @@ Hình vẽ trong `lib/iso.js`: bệ `pad` và `pads`, nối bằng `rod` hoặc 
 
 - Các tệp là `<script>` thường, chung một không gian tên: tên hằng trong khoá không được trùng tên trong `lib/`. Hai khoá thì không đụng nhau vì mỗi khoá một trang.
 - `course.js` chạy trước `shell.js` và chỉ được dùng `core.js`, `iso.js`.
+- Đừng khai báo `function` trong một khối `{ }` trần: Safari cũ (đã gặp ở 15.4 và 16.4) không cho hàm đó đọc biến `let` của khối, cả trang sẽ trắng dù Chromium vẫn chạy. Viết `const tên = () => …`, hoặc bọc cả tệp trong `(() => { … })()` như `lib/app.js`. `check.mjs` bắt được lỗi này.
 - Kiểu riêng của trang chủ đều bắt đầu bằng `.home` ở cuối `style.css`.
 - Repo và web đều công khai: không để thông tin cá nhân, khoá bí mật hay code của công ty trong bài.
 - Đổi `id` khoá, mã chương hoặc số thứ tự bước là làm lệch tiến độ người đang học. Nếu buộc phải đổi, khai báo `moved` (xem `moveSteps` trong `lib/core.js`).

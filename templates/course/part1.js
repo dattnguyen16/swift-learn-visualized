@@ -5,11 +5,11 @@ part('Nền tảng',
   id: 'bat-dau', name: 'Trước khi bắt đầu', sum: 'Toàn cảnh khoá học và những gì cần biết trước.',
   steps: [
     { t: 'Khoá này gồm những phần nào', s: 'Toàn cảnh', g: 'k', d: [`
-Khoá học xoay quanh ba thứ:
+Khoá này đi qua ba ý chính:
 
-- **Một**: nói ngắn nó là gì.
-- **Hai**: nói ngắn nó là gì.
-- **Ba**: nói ngắn nó là gì.
+- **Ý một** giúp người học làm được việc gì, viết thành một câu trọn vẹn.
+- **Ý hai** nối tiếp ý một ra sao.
+- **Ý ba** dùng để làm gì khi đi làm thật.
 
 ~ Một chỗ quen thuộc ngoài đời đi theo người học tới hết khoá.`] },
     { t: 'Bạn cần biết gì trước', s: 'Cần biết trước', g: 'q', d: [`
