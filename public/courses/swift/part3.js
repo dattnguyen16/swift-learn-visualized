@@ -82,9 +82,9 @@ func total(_ bill: Bill) -> Int {
 let bill = Bill.combo(.item(35), .combo(.item(20), .item(5)))
 print(total(bill))`, book('enumerations', 'Enumerations')] }],
   quiz: [
-    { q: 'Lợi ích lớn nhất của «switch» trên enum mà không có «default»?', a: ['Chạy nhanh hơn', 'Thêm case mới thì trình biên dịch chỉ ra mọi chỗ phải sửa', 'Ít dòng hơn'], c: 1, w: 'Nếu có «default», case mới sẽ âm thầm rơi vào đó và không ai được nhắc.' },
+    { q: 'Lợi ích lớn nhất của «switch» trên enum mà không có «default»?', a: ['Thêm case mới là được báo mọi nơi cần sửa', 'Chương trình chạy nhanh hơn vì có ít nhánh hơn', 'Code ngắn hơn vì bỏ được nhánh nằm cuối cùng'], c: 0, w: 'Nếu có «default», case mới sẽ âm thầm rơi vào đó và không ai được nhắc.' },
     { q: '«case ready(table: Int)» có gì?', a: ['Raw value', 'Associated value', 'Giá trị mặc định'], c: 1, w: 'Mỗi lần tạo giá trị, bạn đưa vào một số bàn khác nhau.' },
-    { q: 'Vì sao «Size(rawValue: "M")» trả về optional?', a: ['Vì enum là optional', 'Vì chuỗi có thể không ứng với case nào', 'Vì chậm'], c: 1, w: 'Gặp một chuỗi lạ như «"XXL"», kết quả là «nil».' }]
+    { q: 'Vì sao «Size(rawValue: "M")» trả về optional?', a: ['Vì chuỗi có thể không ứng với case nào', 'Vì bên trong, enum nào cũng là optional', 'Vì việc tìm case chậm nên phải chờ kết quả'], c: 0, w: 'Gặp một chuỗi lạ như «"XXL"», kết quả là «nil».' }]
 },
 {
   id: 'struct-class', name: 'Struct và class', sum: 'Khi nào mỗi nơi có một bản riêng, khi nào nhiều nơi dùng chung một object.',
@@ -338,7 +338,7 @@ Các thư viện của Apple dùng key path rất nhiều. SwiftUI hỏi «ForEa
     { q: 'Trong «didSet», giá trị cũ nằm ở đâu?', a: ['newValue', 'oldValue', 'Mất rồi'], c: 1, w: 'Lúc «didSet» chạy, property đã mang giá trị mới rồi.' },
     { q: 'Property wrapper giúp gì?', a: ['Dùng lại một quy tắc cho nhiều property', 'Làm property chạy nhanh hơn', 'Biến struct thành class'], c: 0, w: 'Bạn viết quy tắc ở một nơi, rồi gắn «@» vào mọi property cần tới nó.' },
     { q: '«lazy var total = price * count». Đọc «total» xong mới đổi «count». Đọc lại thì «total» thế nào?', a: ['Tính lại theo «count» mới', 'Vẫn là số cũ', 'Crash'], c: 1, w: '«lazy» chỉ tính đúng một lần. Nếu muốn lúc nào cũng đúng thì phải dùng computed property.' },
-    { q: 'Trong SwiftUI có «@State var name = ""», và ô nhập chữ viết «TextField("Tên", text: $name)». Vì sao đưa «$name» mà không đưa «name»?', a: ['«$name» chạy nhanh hơn', 'Ô nhập chữ cần ghi được vào biến, còn «name» chỉ là một chuỗi đã đọc ra', 'Dấu «$» đổi chuỗi thành số'], c: 1, w: '«$name» là «projectedValue», ở đây là một Binding. Có nó thì ô nhập chữ vừa đọc vừa ghi được vào đúng biến của bạn.' }]
+    { q: 'Trong SwiftUI có «@State var name = ""», và ô nhập chữ viết «TextField("Tên", text: $name)». Vì sao đưa «$name» mà không đưa «name»?', a: ['Vì ô nhập chữ cần ghi lại vào đúng biến đó', 'Vì đọc «$name» nhanh hơn là đọc thẳng «name»', 'Vì «$name» đổi chuỗi sang kiểu mà ô nhập chữ cần'], c: 0, w: '«$name» là «projectedValue», ở đây là một Binding. Có nó thì ô nhập chữ vừa đọc vừa ghi được vào đúng biến của bạn.' }]
 },
 {
   id: 'method', name: 'Method và subscript', sum: 'Hàm nằm trong một kiểu, phần thuộc về cả kiểu, và cách tự định nghĩa dấu ngoặc vuông.',
@@ -545,10 +545,10 @@ Lúc closure này chạy, object còn chưa tạo xong nên bên trong không d�
         { name: 'var a: Int { … }', s: { k: 'mỗi lần đọc', c: 3 }, n: 'Đây là computed property, không có dấu «=» và cũng không có «()». Đọc ba lần thì chạy ba lần.' }] }] }],
   quiz: [
     { q: 'Struct có «let name: String» và «var note: String?». «init» bắt buộc gán gì?', a: ['Cả hai', 'Chỉ «name»', 'Không cần gán gì'], c: 1, w: 'Property optional khai báo bằng «var» thì tự có giá trị ban đầu là «nil».' },
-    { q: 'Khi nào nên dùng «init?»?', a: ['Khi có nhiều property', 'Khi dữ liệu đầu vào có thể không hợp lệ', 'Khi dùng class'], c: 1, w: 'Vì kết quả là optional nên nơi gọi buộc phải xử lý trường hợp «nil».' },
+    { q: 'Khi nào nên dùng «init?»?', a: ['Khi dữ liệu đưa vào có thể không hợp lệ', 'Khi kiểu có quá nhiều property phải gán', 'Khi muốn tạo giá trị trước, điền dữ liệu sau'], c: 0, w: 'Vì kết quả là optional nên nơi gọi buộc phải xử lý trường hợp «nil».' },
     { q: 'Muốn thêm «init» mà vẫn giữ memberwise initializer thì viết ở đâu?', a: ['Trong extension', 'Trong struct', 'Không thể'], c: 0, w: 'Nếu viết «init» ngay trong struct thì bản Swift tạo sẵn sẽ biến mất.' },
-    { q: 'Hàm «apply(_ coupon: Coupon)» có cần kiểm tra «percent» nằm trong 1...100 không, nếu «Coupon» chỉ tạo được qua «init?» ở trên?', a: ['Có, kiểm tra lại cho chắc', 'Không, giá trị sai không thể trở thành «Coupon»', 'Chỉ cần khi chạy thử'], c: 1, w: '«init?» đã kiểm tra rồi, và «percent» là «let» nên về sau cũng không ai đổi nó thành giá trị sai được.' },
-    { q: 'Một property viết «let formatter = { … }()». Trong ngoặc nhọn, bạn đọc một property khác của cùng struct thì sao?', a: ['Đọc được bình thường', 'Lỗi biên dịch, vì lúc đó giá trị chưa tạo xong', 'Đọc ra «nil»'], c: 1, w: 'Đổi thành «lazy var» thì được, vì closure chỉ chạy ở lần đọc đầu tiên, khi mọi property đã có giá trị.' }]
+    { q: 'Hàm «apply(_ coupon: Coupon)» có cần kiểm tra «percent» nằm trong 1...100 không, nếu «Coupon» chỉ tạo được qua «init?» ở trên?', a: ['Không, mã sai thì đã không tạo được «Coupon»', 'Có, vì «percent» có thể bị sửa sau khi tạo xong', 'Có, vì «init?» chỉ kiểm tra lúc biên dịch'], c: 0, w: '«init?» đã kiểm tra rồi, và «percent» là «let» nên về sau cũng không ai đổi nó thành giá trị sai được.' },
+    { q: 'Một property viết «let formatter = { … }()». Trong ngoặc nhọn, bạn đọc một property khác của cùng struct thì sao?', a: ['Lỗi biên dịch, vì lúc đó giá trị chưa tạo xong', 'Đọc được, vì closure chạy sau mọi property khác', 'Biên dịch được, nhưng luôn đọc ra «nil»'], c: 0, w: 'Đổi thành «lazy var» thì được, vì closure chỉ chạy ở lần đọc đầu tiên, khi mọi property đã có giá trị.' }]
 },
 {
   id: 'ke-thua', name: 'Kế thừa', sum: 'Lớp con dùng lại phần của lớp cha, viết lại phần khác biệt, và khởi tạo đúng thứ tự.',
@@ -679,5 +679,5 @@ print(Sweet().name)`, yes: true, why: 'Lớp con đã viết lại đủ «init�
     { q: 'Trong «init» của lớp con, việc nào làm trước?', a: ['Gọi super.init', 'Gán property của lớp con', 'Gọi method của cha'], c: 1, w: 'Lớp con phải gán đủ phần của mình rồi mới được gọi lên lớp cha.' },
     { q: '«let d: Drink = MilkTea()». «d.describe()» chạy bản nào?', a: ['Của Drink', 'Của MilkTea', 'Cả hai'], c: 1, w: 'Swift nhìn vào object thật bên trong, không nhìn kiểu ghi trên biến.' },
     { q: 'Cần cho «Drink» (struct), «Cake» (struct) và «GiftCard» (class) cùng có hàm «label()». Cách nào được?', a: ['Tạo lớp cha «Item» cho cả ba', 'Một protocol mà cả ba cùng tuân theo', 'Không làm được'], c: 1, w: 'Struct không kế thừa được nên không thể có lớp cha chung. Protocol thì struct, enum hay class đều dùng được.' },
-    { q: 'Bạn viết «init(price:)» cho một lớp con của «UIView», và Xcode đòi thêm «required init?(coder:)». Vì sao?', a: ['Vì «UIView» ghi «required» ở «init» đó, nên lớp con tự viết «init» thì phải viết lại nó', 'Vì property «price» chưa có giá trị', 'Vì lớp con quên gọi «super.init»'], c: 0, w: 'Nếu lớp con không tự viết «init» nào và mọi property mới đều có giá trị ban đầu, nó có sẵn «init» đó nên Xcode không đòi gì.' }]
+    { q: 'Bạn viết «init(price:)» cho một lớp con của «UIView», và Xcode đòi thêm «required init?(coder:)». Vì sao?', a: ['Vì «UIView» bắt mọi lớp con phải có «init» đó', 'Vì property «price» chưa có giá trị ban đầu', 'Vì «init(price:)» quên gọi «super.init» ở cuối'], c: 0, w: '«init» đó được ghi «required», nên lớp con đã tự viết một «init» thì phải viết lại cả nó. Còn nếu lớp con không tự viết «init» nào và mọi property mới đều có giá trị ban đầu, nó có sẵn «init» đó và Xcode không đòi gì.' }]
 });

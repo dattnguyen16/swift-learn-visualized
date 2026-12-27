@@ -73,7 +73,7 @@ print("Xin chào Swift 6")
 #else
 print("Dự án đang ở chế độ Swift 5")
 #endif`, `
-Nếu không dùng Xcode, bạn mở Terminal và gõ «swiftc -swift-version 6 main.swift -o thu && ./thu».
+Nếu không dùng Xcode, bạn mở Terminal và gõ «swiftc -swift-version 6 main.swift -o thu && ./thu». **Playground** của Xcode cũng tiện để thử vài dòng. Có điều kết quả ghi trong khoá là của dự án Command Line Tool, nên khi thấy khác, bạn hãy chạy lại trong dự án tập cho chắc.
 
 Các đoạn code trong khoá có kèm một nút bấm và hai loại nhãn:
 
@@ -139,7 +139,7 @@ Phần nào không dùng tới, bạn thay tên của nó bằng dấu gạch d�
   quiz: [
     { q: 'Tạo «let price = 35», rồi muốn tăng giá bằng «price += 5». Chuyện gì xảy ra?', a: ['Chạy bình thường', 'Lỗi biên dịch', 'Chạy tới đó thì crash'], c: 1, w: 'Swift phát hiện lỗi này ngay lúc biên dịch. Muốn tăng giá được thì phải khai báo bằng «var».' },
     { q: '«let x = 5.0» có kiểu gì?', a: ['Int', 'Float', 'Double'], c: 2, w: 'Khi bạn viết một số có phần thập phân mà không ghi kiểu, Swift chọn «Double».' },
-    { q: 'Lý do chính để viết «let» trước là gì?', a: ['Code chạy nhanh hơn hẳn', 'Người đọc biết chắc giá trị này không đổi, vì trình biên dịch bảo đảm điều đó', '«var» sắp bị bỏ khỏi ngôn ngữ'], c: 1, w: 'Càng ít giá trị thay đổi thì khi có lỗi, bạn càng ít nơi phải dò.' },
+    { q: 'Lý do chính để viết «let» trước là gì?', a: ['Người đọc biết chắc giá trị đó không đổi', 'Chương trình chạy nhanh hơn hẳn so với «var»', 'Biến tạo bằng «var» tốn thêm bộ nhớ'], c: 0, w: 'Càng ít giá trị thay đổi thì khi có lỗi, bạn càng ít nơi phải dò.' },
     { q: '«var cups = 3», dòng sau viết «cups = 2.5». Kết quả?', a: ['«cups» thành 2.5', '«cups» thành 2', 'Lỗi biên dịch'], c: 2, w: '«cups» đã là «Int» từ lúc khai báo. «var» cho bạn đổi **giá trị** chứ không cho đổi **kiểu**.' }]
 },
 {
@@ -353,8 +353,8 @@ let price = /(\d+k/`, `
   quiz: [
     { q: '«"Đá".count» bằng mấy?', a: ['2', '4', 'Tuỳ máy'], c: 0, w: '«count» đếm số chữ mà mắt nhìn thấy, không đếm số byte.' },
     { q: 'Cách nào ghép số vào chuỗi?', a: ['"Có " + 3 + " ly"', '"Có \\(3) ly"', '"Có $3 ly"'], c: 1, w: 'Cách đầu tiên bị lỗi vì dấu «+» không cộng được chuỗi với số.' },
-    { q: 'Vì sao «name[0]» bị báo lỗi?', a: ['Vì chuỗi đếm từ 1', 'Vì ký tự dài ngắn khác nhau nên không nhảy thẳng tới một vị trí được', 'Vì «name» là «let»'], c: 1, w: 'Nếu bạn chỉ cần ký tự đầu thì dùng «name.first».' },
-    { q: 'Khách gõ “ olong ” vào ô tìm kiếm mà không ra món Olong. Bạn sửa thế nào?', a: ['Bỏ khoảng trắng hai đầu và đưa cả hai bên về chữ thường rồi mới so', 'Đổi «==» thành «contains»', 'Báo khách gõ lại cho đúng'], c: 0, w: 'Khoảng trắng và chữ hoa đều được tính khi so chuỗi. Đổi sang «contains» vẫn không khớp, vì trong «"Olong"» không có đoạn chữ «" olong "» nào.' },
+    { q: 'Vì sao «name[0]» bị báo lỗi?', a: ['Vì ký tự dài ngắn khác nhau nên không nhảy thẳng tới được', 'Vì vị trí trong chuỗi được đánh số từ 1 chứ không phải từ 0', 'Vì «name» là «let» nên không lấy từng ký tự ra được'], c: 0, w: 'Nếu bạn chỉ cần ký tự đầu thì dùng «name.first».' },
+    { q: 'Khách gõ “ olong ” vào ô tìm kiếm mà không ra món Olong. Bạn sửa thế nào?', a: ['Bỏ khoảng trắng hai đầu, đổi cả hai bên về chữ thường rồi so', 'Đổi phép so «==» thành «contains» để tìm cả đoạn nằm bên trong', 'Hiện thông báo để khách tự gõ lại cho đúng tên món'], c: 0, w: 'Khoảng trắng và chữ hoa đều được tính khi so chuỗi. Đổi sang «contains» vẫn không khớp, vì trong «"Olong"» không có đoạn chữ «" olong "» nào.' },
     { q: 'Dòng nhập là «"Olong,,35"», cột giữa để trống. «split(separator: ",")» cho ra mấy phần?', a: ['3', '2', '1'], c: 1, w: '«split» bỏ các phần rỗng, nên giá 35 bị dồn lên cột thứ hai và chương trình đọc nhầm. Thêm «omittingEmptySubsequences: false» thì đủ ba phần.' }]
 },
 {
@@ -452,7 +452,7 @@ Sơ đồ có nhắc trước hai cách bạn chưa học:
     { q: '«let a: Int? = 4». «a ?? 0» có kiểu gì?', a: ['Int?', 'Int', 'Any'], c: 1, w: 'Trường hợp rỗng đã có số 0 thay vào, nên kết quả chắc chắn là một số và không còn dấu hỏi.' },
     { q: 'Khi nào «a!» làm chương trình dừng?', a: ['Khi «a» bằng 0', 'Khi «a» là «nil»', 'Khi «a» là «let»'], c: 1, w: 'Số 0 vẫn là một giá trị bình thường. Chỉ «nil» mới có nghĩa là không có gì.' },
     { q: '«var name: String?». Muốn in tên, rỗng thì in “Khách lạ”. Cách nào hợp nhất?', a: ['print(name!)', 'print(name ?? "Khách lạ")', 'print(name)'], c: 1, w: 'Khi có sẵn giá trị thay thế hợp lý thì «??» vừa ngắn vừa không thể crash. Còn «print(name)» sẽ in ra cả chữ «Optional(...)».' },
-    { q: 'App crash ở dòng «label.text = "Xong"», trong khi dòng này không có dấu «!» nào. Bạn nên xem gì trước?', a: ['«label» có được khai báo là «UILabel!» không', 'Chuỗi «"Xong"» có dấu không', 'Máy còn trống bao nhiêu bộ nhớ'], c: 0, w: 'Kiểu có dấu «!» tự lấy giá trị ra ở mọi nơi dùng tới, nên dòng gây crash trông rất bình thường. Thường là «label» chưa được nối với giao diện.' }]
+    { q: 'App crash ở dòng «label.text = "Xong"», trong khi dòng này không có dấu «!» nào. Bạn nên xem gì trước?', a: ['«label» có được khai báo là «UILabel!» không', 'Chuỗi «"Xong"» có lẫn ký tự đặc biệt nào không', 'Máy đang chạy có còn đủ bộ nhớ trống không'], c: 0, w: 'Kiểu có dấu «!» tự lấy giá trị ra ở mọi nơi dùng tới, nên dòng gây crash trông rất bình thường. Thường là «label» chưa được nối với giao diện.' }]
 },
 {
   id: 'bo-suu-tap', name: 'Array, Set và Dictionary', sum: 'Thêm, xếp, cắt và tra dữ liệu với Array, Set, Dictionary, và khi nào dùng loại nào.',
@@ -576,9 +576,9 @@ Dù chọn loại nào thì cả ba đều là **giá trị**. Gán sang một b
   quiz: [
     { q: 'Tra một khoá không có trong Dictionary thì sao?', a: ['Crash', 'Nhận «nil»', 'Nhận chuỗi rỗng'], c: 1, w: 'Array thì khác, lấy quá cuối mảng là crash.' },
     { q: 'Muốn bỏ các món trùng trong một mảng, nhanh nhất là?', a: ['Set(menu)', 'menu.removeAll()', 'menu.first'], c: 0, w: 'Đưa vào Set thì các phần tử trùng tự mất đi, nhưng thứ tự ban đầu cũng mất theo.' },
-    { q: 'Vì sao «let menu = []» bị báo lỗi?', a: ['Mảng không được rỗng', 'Swift không biết phần tử thuộc kiểu gì', 'Phải dùng «var»'], c: 1, w: 'Bạn phải ghi rõ kiểu: «let menu: [String] = []».' },
+    { q: 'Vì sao «let menu = []» bị báo lỗi?', a: ['Swift không biết phần tử thuộc kiểu gì', 'Mảng khai báo bằng «let» thì không được để rỗng', 'Mảng rỗng chỉ khai báo được bằng «var»'], c: 0, w: 'Bạn phải ghi rõ kiểu: «let menu: [String] = []».' },
     { q: 'Có 50.000 mã giảm giá đã dùng. Mỗi đơn hàng phải hỏi “mã này dùng chưa?”. Lưu bằng gì?', a: ['Array, vì có «contains»', 'Set', 'Dictionary, giá trị để trống'], c: 1, w: 'Ở đây chỉ cần biết mã có trong danh sách hay không, thứ tự không quan trọng. Set trả lời gần như tức thì, còn Array phải dò từng mã một.' },
-    { q: 'Gọi «menu.sorted()» xong rồi in «menu», thứ tự vẫn như cũ. Vì sao?', a: ['«sorted()» trả về một mảng mới, còn «menu» không đổi', 'Mảng chuỗi thì không xếp được', 'Phải gọi hai lần mới có tác dụng'], c: 0, w: 'Muốn xếp chính «menu» thì gọi «menu.sort()», và «menu» phải là «var».' }]
+    { q: 'Gọi «menu.sorted()» xong rồi in «menu», thứ tự vẫn như cũ. Vì sao?', a: ['«sorted()» trả về mảng mới, «menu» giữ nguyên', '«sorted()» chỉ xếp được mảng số, không xếp chuỗi', '«menu» là «let» nên lời gọi này không có tác dụng'], c: 0, w: 'Muốn xếp chính «menu» thì gọi «menu.sort()», và «menu» phải là «var».' }]
 },
 {
   id: 're-nhanh', name: 'Điều kiện và vòng lặp', sum: 'if trả về giá trị, for đi qua từng phần tử, và cách dừng vòng lặp giữa chừng.',
@@ -662,7 +662,7 @@ print("Hết hàng")`, frames: [
         { l: [9], s: { stock: 0, sold: 2 }, o: 'Hết hàng', n: 'Chạy tiếp sau vòng lặp.' }] }] }],
   quiz: [
     { q: 'Với «let n = 3», viết «if n { }» thì sao?', a: ['Đúng vì 3 khác 0', 'Lỗi biên dịch', 'Luôn sai'], c: 1, w: 'Điều kiện phải là «Bool», nên bạn viết hẳn ra là «if n != 0».' },
-    { q: '«continue» làm gì?', a: ['Thoát vòng lặp', 'Bỏ phần còn lại của lượt này, sang lượt sau', 'Chạy lại lượt này'], c: 1, w: 'Muốn thoát hẳn vòng lặp thì dùng «break».' },
+    { q: '«continue» làm gì?', a: ['Bỏ phần còn lại của lượt này, sang lượt sau', 'Thoát hẳn khỏi vòng lặp, chạy tiếp phía dưới', 'Quay lại chạy lượt này thêm một lần nữa'], c: 0, w: 'Muốn thoát hẳn vòng lặp thì dùng «break».' },
     { q: 'Vòng nào chạy ít nhất một lần?', a: ['while', 'repeat-while', 'for-in'], c: 1, w: 'Nó chạy phần thân trước rồi mới kiểm tra điều kiện.' },
     { q: 'Bạn in thực đơn bằng «for (i, name) in menu.enumerated()» và thấy món đầu mang số 0. Sửa thế nào?', a: ['Đổi thành «for i in 1...menu.count»', 'In «i + 1»', 'Thêm một phần tử rỗng vào đầu mảng'], c: 1, w: '«enumerated()» luôn đếm từ 0. Cách đầu tiên cũng ra số đúng, nhưng bạn phải tự lấy «menu[i - 1]», và mảng rỗng thì «1...0» crash ngay.' }]
 },
@@ -738,7 +738,7 @@ if case 1...3 = orders[2] ?? 0 {
         { l: [5, 6], s: { i: 2, got: '1...3' }, o: 'Đơn cuối nhỏ', n: '2 nằm trong khoảng từ 1 tới 3.' }] }] }],
   quiz: [
     { q: 'Chạy xong một «case» thì sao?', a: ['Chạy tiếp case dưới', 'Thoát khỏi switch', 'Lỗi nếu thiếu break'], c: 1, w: 'Nếu thật sự muốn chạy tiếp xuống dưới, bạn viết «fallthrough», nhưng rất hiếm khi cần.' },
-    { q: 'Vì sao switch trên «String» hầu như luôn cần «default»?', a: ['Vì có vô số chuỗi, không liệt kê hết được', 'Vì chuỗi so sánh chậm', 'Vì chuỗi là optional'], c: 0, w: 'Với «Bool» hay enum (chương 11), bạn liệt kê hết được các giá trị nên không cần «default».' },
+    { q: 'Vì sao switch trên «String» hầu như luôn cần «default»?', a: ['Vì có vô số chuỗi, không liệt kê hết được', 'Vì so sánh chuỗi chậm, cần có đường thoát sớm', 'Vì chuỗi có thể là «nil», phải có nhánh cho nó'], c: 0, w: 'Với «Bool» hay enum (chương 11), bạn liệt kê hết được các giá trị nên không cần «default».' },
     { q: 'Hai case cùng khớp thì chạy case nào?', a: ['Cả hai', 'Case đứng trên', 'Case cụ thể hơn'], c: 1, w: 'Swift thử từ trên xuống, vì vậy bạn nên đặt case cụ thể lên trước.' },
-    { q: 'Một «switch» trên enum có đủ mọi case. Vì sao không nên thêm «default»?', a: ['Vì «default» chạy chậm', 'Vì sau này thêm case mới, trình biên dịch sẽ không nhắc bạn xử lý', 'Vì Swift không cho phép'], c: 1, w: 'Nếu có «default», case mới sẽ lặng lẽ rơi vào đó. Không có «default» thì trình biên dịch báo lỗi ở đúng nơi bạn cần sửa.' }]
+    { q: 'Một «switch» trên enum có đủ mọi case. Vì sao không nên thêm «default»?', a: ['Vì khi thêm case mới, trình biên dịch không nhắc nữa', 'Vì «default» làm «switch» chạy chậm hơn hẳn các case', 'Vì «switch» trên enum không được phép có «default»'], c: 0, w: 'Nếu có «default», case mới sẽ lặng lẽ rơi vào đó. Không có «default» thì trình biên dịch báo lỗi ở đúng nơi bạn cần sửa.' }]
 });

@@ -36,8 +36,8 @@ Bên trong «Order», bạn chỉ cần viết «Size». Ở bên ngoài thì ph
 Bạn cũng sẽ gặp một mẹo quen thuộc là viết **enum không có case nào**, chỉ chứa «static let», để gom các hằng số lại, ví dụ «enum Config { static let maxCups = 20 }». Vì enum này không có case nên không ai lỡ tay tạo ra được một giá trị «Config».`, book('extensions', 'Extensions', 'nestedtypes', 'Nested Types')] }],
   quiz: [
     { q: 'Extension **không** thêm được gì?', a: ['Method', 'Computed property', 'Stored property'], c: 2, w: 'Kích thước của một kiểu trong bộ nhớ là cố định, nên không thêm chỗ chứa vào được.' },
-    { q: 'Vì sao đặt «enum Size» trong «struct Order»?', a: ['Chạy nhanh hơn', 'Tên gọn và nói rõ nó thuộc về Order', 'Bắt buộc với enum'], c: 1, w: 'Code ở nơi khác vẫn dùng được, chỉ cần viết «Order.Size».' },
-    { q: 'Muốn mọi «Int» nhớ thêm “đơn vị tiền” của nó. Viết extension được không?', a: ['Được, thêm «var unit = "đồng"»', 'Không, đó là stored property. Nên tạo struct «Money» chứa số và đơn vị', 'Được nếu dùng «static»'], c: 1, w: 'Muốn lưu thêm dữ liệu thì phải có một kiểu mới. Còn «static» chỉ cho một giá trị chung cho mọi «Int».' }]
+    { q: 'Vì sao đặt «enum Size» trong «struct Order»?', a: ['Để tên ngắn mà vẫn rõ là của «Order»', 'Để «Order» chạy nhanh hơn khi dùng tới size', 'Để không nơi nào khác dùng được «Size»'], c: 0, w: 'Code ở nơi khác vẫn dùng được, chỉ cần viết «Order.Size».' },
+    { q: 'Muốn mọi «Int» nhớ thêm “đơn vị tiền” của nó. Viết extension được không?', a: ['Không, nên tạo struct «Money» chứa số và đơn vị', 'Được, thêm «var unit = "đồng"» vào extension là xong', 'Được, nhưng phải ghi «static» trước «var unit»'], c: 0, w: 'Extension không thêm được stored property, nên muốn lưu thêm dữ liệu thì phải có một kiểu mới. Còn «static» chỉ cho một giá trị dùng chung cho mọi «Int».' }]
 },
 {
   id: 'protocol', name: 'Protocol', sum: 'Ghi ra những gì một kiểu phải có, để nhiều kiểu khác nhau dùng được ở cùng một nơi.',
@@ -113,8 +113,8 @@ Vì vậy bạn nên viết protocol nhỏ, mỗi protocol lo một việc, rồ
 Ngoài property và method, protocol còn đòi được cả «init» và «static». Nếu một method cần sửa chính struct đó, bạn phải ghi «mutating func» ngay trong protocol.`, book('protocols', 'Protocols')] }],
   quiz: [
     { q: 'Protocol ghi «var name: String { get }». Struct dùng «let name: String» được không?', a: ['Được', 'Không, phải là var', 'Không, phải là computed'], c: 0, w: 'Protocol chỉ yêu cầu đọc được, mà «let» thì đọc được.' },
-    { q: 'Struct không kế thừa được. Vậy muốn nhiều struct dùng được ở cùng một nơi thì làm sao?', a: ['Đổi hết sang class', 'Cho cùng tuân theo một protocol', 'Dùng Any'], c: 1, w: 'Trong Swift, đây là cách làm quen thuộc nhất.' },
-    { q: 'Qua «any Sellable» gọi được gì?', a: ['Mọi thứ của kiểu thật', 'Chỉ những gì Sellable khai báo', 'Không gì cả'], c: 1, w: 'Khi đã nằm trong hộp, kiểu thật bị che đi và Swift chỉ còn biết những gì protocol có ghi.' },
+    { q: 'Struct không kế thừa được. Vậy muốn nhiều struct dùng được ở cùng một nơi thì làm sao?', a: ['Cho chúng cùng tuân theo một protocol', 'Đổi hết sang class rồi dùng chung một lớp cha', 'Để mọi biến kiểu «Any» rồi ép kiểu khi dùng'], c: 0, w: 'Trong Swift, đây là cách làm quen thuộc nhất.' },
+    { q: 'Qua «any Sellable» gọi được gì?', a: ['Những gì «Sellable» có khai báo', 'Mọi property của kiểu thật bên trong', 'Không gọi được gì nếu chưa ép kiểu'], c: 0, w: 'Khi đã nằm trong hộp, kiểu thật bị che đi và Swift chỉ còn biết những gì protocol có ghi.' },
     { q: 'Hàm tính tiền chỉ cần «price». Tham số nên có kiểu gì?', a: ['«Drink», vì hiện giờ chỉ bán trà', 'Một protocol chỉ có «price»', '«Any», cho chắc'], c: 1, w: 'Hàm chỉ đòi đúng phần nó cần thì món nào có giá cũng dùng được. Khi viết test, bạn còn đưa vào được một món giả.' }]
 },
 {
@@ -281,9 +281,9 @@ Nếu bỏ «CustomStringConvertible» đi, «print» vẫn chạy và in ra «O
   quiz: [
     { q: 'JSON có khoá «ten_mon», struct có property «name». Bạn đặt «convertFromSnakeCase» mà «decode» vẫn báo thiếu khoá. Vì sao?', a: ['«ten_mon» được đổi thành «tenMon», không phải «name»', 'Vì JSON không dùng được tiếng Việt', 'Vì «name» phải là optional'], c: 0, w: 'Lựa chọn đó chỉ đổi kiểu viết chứ không biết dịch. Bạn viết «CodingKeys» với «case name = "ten_mon"» là khớp.' },
     { q: 'Muốn làm khoá cho Dictionary, struct cần tuân theo protocol nào?', a: ['Comparable', 'Hashable', 'Sellable'], c: 1, w: 'Thường thì bạn chỉ cần ghi tên, phần còn lại Swift tự viết.' },
-    { q: 'Vì sao «delegate» thường là «weak»?', a: ['Để chạy nhanh', 'Để tránh hai bên giữ nhau', 'Vì protocol bắt buộc'], c: 1, w: 'Quầy thường đã giữ người pha, nên chiều ngược lại không được giữ nữa.' },
-    { q: 'Struct «Order» có một property kiểu «Customer», và «Customer» chưa tuân theo protocol nào. Ghi «struct Order: Hashable» thì sao?', a: ['Chạy được, bỏ qua «customer»', 'Lỗi biên dịch, vì có một property không «Hashable»', 'Crash khi cho vào Set'], c: 1, w: 'Swift chỉ viết giúp khi **mọi** property đều đã «Hashable». Bạn ghi «Hashable» cho «Customer» trước là xong.' },
-    { q: 'App đang chạy tốt, server đổi «price» thành chuỗi «"35"». Chuyện gì xảy ra với «decode»?', a: ['«price» thành 0', 'Tự đổi thành số 35', 'Ném lỗi typeMismatch, nói rõ khoá «price»'], c: 2, w: '«decode» không đoán giúp bạn mà coi sai kiểu là lỗi. Nhờ vậy bạn biết ngay là server vừa đổi dữ liệu.' }]
+    { q: 'Vì sao «delegate» thường là «weak»?', a: ['Để hai object không giữ nhau mãi', 'Để gọi sang delegate nhanh hơn một chút', 'Vì property kiểu protocol thì phải «weak»'], c: 0, w: 'Quầy thường đã giữ người pha, nên chiều ngược lại không được giữ nữa.' },
+    { q: 'Struct «Order» có một property kiểu «Customer», và «Customer» chưa tuân theo protocol nào. Ghi «struct Order: Hashable» thì sao?', a: ['Lỗi biên dịch, vì «Customer» chưa «Hashable»', 'Chạy được, Swift chỉ bỏ qua property «customer»', 'Biên dịch được, nhưng crash khi bỏ vào «Set»'], c: 0, w: 'Swift chỉ viết giúp khi **mọi** property đều đã «Hashable». Bạn ghi «Hashable» cho «Customer» trước là xong.' },
+    { q: 'App đang chạy tốt, server đổi «price» thành chuỗi «"35"». Chuyện gì xảy ra với «decode»?', a: ['Ném lỗi và chỉ rõ khoá «price» sai kiểu', 'Tự đổi chuỗi «"35"» thành số 35 rồi chạy tiếp', 'Đặt «price» bằng 0 vì không đọc được số'], c: 0, w: '«decode» không đoán giúp bạn mà coi sai kiểu là lỗi. Nhờ vậy bạn biết ngay là server vừa đổi dữ liệu.' }]
 },
 {
   id: 'generics', name: 'Generics', sum: 'Viết một lần, dùng cho nhiều kiểu mà vẫn được kiểm tra kiểu, và cho kiểu của bạn chạy được trong for-in.',
@@ -430,11 +430,11 @@ Bạn đọc dòng «where» như một câu nói bình thường, “phần t�
         { txt: '«total(["Đào": 40].values)»', yes: true, why: '«values» của Dictionary cũng là một «Sequence», ở đây phần tử là «Int».' },
         { txt: '«total(35)»', yes: false, why: '«Int» là một số, không phải một danh sách để duyệt.' }] }] }],
   quiz: [
-    { q: 'Khác biệt giữa «Stack<Any>» và «Stack<String>»?', a: ['Không khác', 'Lấy ra từ Stack<String> biết chắc là String, không phải ép kiểu', 'Stack<Any> nhanh hơn'], c: 1, w: 'Generics giữ lại thông tin về kiểu, còn «Any» thì làm mất thông tin đó.' },
+    { q: 'Khác biệt giữa «Stack<Any>» và «Stack<String>»?', a: ['Với «Stack<String>», lấy ra là dùng được ngay', 'Với «Stack<Any>», chương trình chạy nhanh hơn', 'Không khác gì, chỉ là hai cách viết một kiểu'], c: 0, w: 'Generics giữ lại kiểu nên lấy ra là đúng một «String». Còn lấy từ «Stack<Any>» thì bạn chỉ có «Any», phải ép kiểu rồi mới dùng được.' },
     { q: '«<T: Hashable>» nghĩa là gì?', a: ['T phải là Hashable', 'T là một class tên Hashable', 'T mặc định là Hashable'], c: 0, w: 'Đây là một ràng buộc cho «T».' },
     { q: '«Int?» thật ra là gì?', a: ['Con trỏ', 'Optional<Int>', 'Any'], c: 1, w: '«Optional» là một enum generic, và «Int?» chỉ là cách viết tắt.' },
-    { q: '«func first(_ items: [Any]) -> Any» và «func first<T>(_ items: [T]) -> T». Khác nhau lớn nhất với người gọi?', a: ['Bản generic trả về đúng kiểu thật, dùng được ngay', 'Bản «Any» nhanh hơn', 'Không khác gì'], c: 0, w: 'Đưa «[String]» vào bản generic, bạn nhận về đúng một «String». Với bản «Any» thì phải tự ép kiểu lại, và ép sai là hỏng.' },
-    { q: 'Bạn viết «struct Queue» bọc một mảng đơn hàng. Muốn viết được «for order in queue» thì làm gì?', a: ['Cho «Queue» tuân theo «Sequence» và viết «makeIterator()»', 'Đổi «Queue» thành class', 'Không làm được, chỉ mảng mới dùng trong «for-in»'], c: 0, w: 'Trong «makeIterator()» bạn trả về luôn iterator của mảng bên trong. Sau đó «map», «contains» và «sorted» cũng dùng được trên «queue».' }]
+    { q: '«func first(_ items: [Any]) -> Any» và «func first<T>(_ items: [T]) -> T». Khác nhau lớn nhất với người gọi?', a: ['Bản generic trả về đúng kiểu của phần tử', 'Bản «Any» chạy nhanh hơn vì không phải xét kiểu', 'Bản «Any» nhận được nhiều loại mảng hơn'], c: 0, w: 'Đưa «[String]» vào bản generic, bạn nhận về đúng một «String». Với bản «Any» thì phải tự ép kiểu lại, và ép sai là hỏng.' },
+    { q: 'Bạn viết «struct Queue» bọc một mảng đơn hàng. Muốn viết được «for order in queue» thì làm gì?', a: ['Cho «Queue» tuân theo «Sequence»', 'Đổi «Queue» thành class kế thừa «Array»', 'Thêm subscript để lấy đơn theo vị trí'], c: 0, w: '«Sequence» chỉ đòi hàm «makeIterator()», và bạn trả về luôn iterator của mảng bên trong. Sau đó «map», «contains» và «sorted» cũng dùng được trên «queue».' }]
 },
 {
   id: 'some-any', name: 'some và any', sum: 'Giấu kiểu thật đi, hoặc đóng hộp lại để chứa được nhiều kiểu.',
@@ -479,7 +479,7 @@ Bạn nên bắt đầu với **some**, và chỉ chuyển sang **any** khi th�
         b: { q: 'Là tham số của hàm?', y: 's1', n: 'c' }, s1: { r: 'some', d: '«func sell(_ item: some Sellable)»' },
         c: { q: 'Hàm trả về kiểu khác nhau tuỳ lúc chạy?', y: 'any2', n: 's2' }, any2: { r: 'any', d: 'Nếu biết hết các khả năng thì dùng enum cũng được.' }, s2: { r: 'some', d: 'Bạn giấu được tên kiểu mà không mất gì.' } } }] }],
   quiz: [
-    { q: 'Hàm trả về «some Sellable» có trả về lúc thì Tea, lúc thì Cake được không?', a: ['Được', 'Không, phải luôn là một kiểu', 'Chỉ khi cả hai là class'], c: 1, w: 'Muốn trả về lúc kiểu này lúc kiểu khác, bạn phải dùng «any».' },
+    { q: 'Hàm trả về «some Sellable» có trả về lúc thì Tea, lúc thì Cake được không?', a: ['Không, mọi nhánh phải trả về cùng một kiểu', 'Được, miễn là cả hai đều tuân theo «Sellable»', 'Được, nếu cả «Tea» lẫn «Cake» đều là class'], c: 0, w: 'Muốn trả về lúc kiểu này lúc kiểu khác, bạn phải dùng «any».' },
     { q: 'Mảng chứa cả trà lẫn bánh viết thế nào?', a: ['[some Sellable]', '[any Sellable]', '[Sellable.Type]'], c: 1, w: 'Mỗi phần tử nằm trong một chiếc hộp riêng, nên bên trong khác kiểu nhau cũng được.' },
     { q: 'Hàm nhận một món và in giá. Mỗi lần gọi chỉ đưa vào một món cụ thể. Tham số viết sao?', a: ['some Sellable', 'any Sellable', 'Any'], c: 0, w: 'Mỗi lần gọi, trình biên dịch đã biết rõ kiểu thật nên không cần đóng hộp.' }]
 },
@@ -489,7 +489,7 @@ Bạn nên bắt đầu với **some**, và chỉ chuyển sang **any** khi th�
     { t: 'Chọn mức truy cập cho từng phần', s: 'Các mức', g: 'k', d: [`
 Nếu mọi phần trong kiểu của bạn đều mở, nơi nào trong dự án cũng có thể dùng tới. Sau này chỉ muốn đổi một chi tiết nhỏ bên trong, bạn cũng phải dò cả dự án xem có ai đang dựa vào nó không. Những phần đã giấu đi thì bạn đổi lúc nào cũng được.
 
-Swift chia ra nhiều mức, và vài mức có nhắc tới **module**. Một module là cả một app hoặc cả một thư viện, và tên bạn viết sau chữ «import» chính là tên module. Sáu mức dưới đây xếp từ kín nhất tới mở nhất:
+Bạn giấu hay mở từng phần bằng **mức truy cập** (access level), nhiều người còn gọi là quyền truy cập. Swift chia ra nhiều mức, và vài mức có nhắc tới **module**. Một module là cả một app hoặc cả một thư viện, và tên bạn viết sau chữ «import» chính là tên module. Sáu mức dưới đây xếp từ kín nhất tới mở nhất:
 
 - «private» chỉ cho dùng bên trong khai báo đó, và trong extension của nó ở cùng tệp.
 - «fileprivate» cho dùng trong cả tệp.
@@ -538,7 +538,7 @@ print(till.cash)`, frames: [
         { l: [14], s: { w: 'đọc', cash: 35 }, o: '35', n: 'Két không bao giờ có số sai.' }] }] }],
   quiz: [
     { q: 'Không ghi gì thì mức truy cập là?', a: ['private', 'internal', 'public'], c: 1, w: 'Với mức này, code dùng được ở mọi nơi trong cùng module.' },
-    { q: 'Khi nào cần «open» thay vì «public»?', a: ['Khi muốn module khác kế thừa class', 'Khi viết app', 'Khi dùng struct'], c: 0, w: '«public» cho module khác sử dụng, còn «open» cho cả kế thừa và viết lại.' },
-    { q: 'Nên bắt đầu với mức nào cho chi tiết bên trong?', a: ['private, rồi mở ra khi cần', 'public cho chắc', 'open'], c: 0, w: 'Mở thêm lúc nào cũng được, còn thu lại thì phải sửa mọi nơi đã lỡ dùng.' },
-    { q: 'Số dư bị sai và bạn cần tìm chỗ sửa nhầm. «var cash» và «private(set) var cash» khác nhau thế nào lúc này?', a: ['Không khác', 'Với «private(set)», chỉ cần xem code bên trong kiểu đó', 'Với «private(set)», chương trình chạy chậm hơn'], c: 1, w: 'Trình biên dịch bảo đảm không ai ở bên ngoài gán được, nên chỗ sửa nhầm chắc chắn nằm bên trong kiểu đó.' }]
+    { q: 'Khi nào cần «open» thay vì «public»?', a: ['Khi module khác cần kế thừa class đó', 'Khi module khác cần tạo object của class đó', 'Khi cả app lẫn test đều cần dùng class đó'], c: 0, w: '«public» cho module khác sử dụng, còn «open» cho cả kế thừa và viết lại.' },
+    { q: 'Nên bắt đầu với mức nào cho chi tiết bên trong?', a: ['«private», cần tới đâu mở tới đó', '«public», để sau này khỏi phải mở thêm', '«internal», vì đó là mức mặc định'], c: 0, w: 'Mở thêm lúc nào cũng được, còn thu lại thì phải sửa mọi nơi đã lỡ dùng.' },
+    { q: 'Số dư bị sai và bạn cần tìm chỗ sửa nhầm. «var cash» và «private(set) var cash» khác nhau thế nào lúc này?', a: ['«private(set)» thì chỉ phải xem code trong kiểu đó', 'Không khác gì, vẫn phải dò mọi nơi có dùng «cash»', '«private(set)» thì Swift chỉ ra luôn dòng gán sai số'], c: 0, w: 'Trình biên dịch bảo đảm không ai ở bên ngoài gán được, nên chỗ sửa nhầm chắc chắn nằm bên trong kiểu đó.' }]
 });

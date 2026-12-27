@@ -140,8 +140,8 @@ sell("hai")`, frames: [
   quiz: [
     { q: '«func add(topping name: String)» được gọi thế nào?', a: ['add(name: "Thạch")', 'add(topping: "Thạch")', 'add("Thạch")'], c: 1, w: 'Trong hai tên, tên đứng trước là nhãn dùng khi gọi hàm.' },
     { q: 'Dấu «&» trong «refill(&cup)» cho biết gì?', a: ['«cup» có thể bị hàm sửa', '«cup» là optional', '«cup» là hằng'], c: 0, w: 'Dấu này luôn đi cùng tham số «inout».' },
-    { q: 'Khác biệt chính giữa «guard let» và «if let»?', a: ['guard chạy nhanh hơn', 'Giá trị lấy ra bằng guard dùng được ở phần sau của hàm', 'guard không cần else'], c: 1, w: 'Ngoài ra, khối «else» của «guard» lúc nào cũng phải thoát ra ngoài.' },
-    { q: 'Hàm có «defer» đóng tệp ở dòng 5, nhưng thoát ngay ở dòng 3. Tệp có được đóng không?', a: ['Có, «defer» lúc nào cũng chạy', 'Không, vì chương trình chưa đi qua dòng «defer»', 'Lỗi biên dịch'], c: 1, w: 'Hãy đặt «defer» ngay sau dòng mở tệp, để không có đường thoát nào chen vào giữa.' },
+    { q: 'Khác biệt chính giữa «guard let» và «if let»?', a: ['Giá trị lấy bằng «guard let» dùng được tới hết hàm', '«guard let» chạy nhanh hơn vì không tạo khối mới', '«guard let» không cần viết khối «else» như «if let»'], c: 0, w: 'Ngoài ra, khối «else» của «guard» lúc nào cũng phải thoát ra ngoài.' },
+    { q: 'Hàm có «defer» đóng tệp ở dòng 5, nhưng thoát ngay ở dòng 3. Tệp có được đóng không?', a: ['Không, vì chưa chạy qua dòng «defer»', 'Có, vì «defer» luôn chạy khi thoát hàm', 'Không biên dịch được vì «defer» nằm sau «return»'], c: 0, w: 'Hãy đặt «defer» ngay sau dòng mở tệp, để không có đường thoát nào chen vào giữa.' },
     { q: 'Bạn viết hàm «save()» trả về số dòng đã lưu, và gần như không ai cần con số đó. Làm sao để nơi gọi không bị cảnh báo?', a: ['Bắt nơi gọi nào cũng viết «_ = save()»', 'Đổi hàm thành không trả về gì', 'Thêm «@discardableResult» trước «func»'], c: 2, w: 'Người cần con số vẫn lấy được, còn người không cần thì gọi «save()» là xong.' }]
 },
 {
@@ -412,5 +412,5 @@ check(report(), debug: true)`, frames: [
   quiz: [
     { q: 'Closure giữ biến «total» ở ngoài. Sau đó «total» đổi, closure đọc được giá trị nào?', a: ['Giá trị lúc tạo closure', 'Giá trị mới nhất', 'nil'], c: 1, w: 'Closure giữ chính biến đó chứ không giữ bản sao. Muốn giữ lại giá trị lúc tạo closure thì ghi thêm «[total]».' },
     { q: '«let b = a» với «a» là closure có biến đếm bên trong. Gọi «b()» thì bộ đếm của «a»?', a: ['Cũng tăng', 'Không đổi', 'Về 0'], c: 0, w: '«a» và «b» chỉ là hai cái tên của cùng một closure.' },
-    { q: 'Khi nào phải ghi «@escaping»?', a: ['Khi closure có tham số', 'Khi closure có thể được gọi sau khi hàm kết thúc', 'Khi closure trả về giá trị'], c: 1, w: 'Chẳng hạn khi hàm cất closure vào một mảng hay một property.' }]
+    { q: 'Khi nào phải ghi «@escaping»?', a: ['Khi hàm cất closure lại để gọi về sau', 'Khi closure có tham số hoặc trả về giá trị', 'Khi hàm gọi closure nhiều hơn một lần'], c: 0, w: 'Chẳng hạn khi hàm cất closure vào một mảng hay một property.' }]
 });

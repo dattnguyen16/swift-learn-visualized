@@ -218,11 +218,11 @@ Swift có ba hàm làm việc này, khác nhau ở cách chúng chạy trong b�
         start: { q: 'Chỉ có một lý do thất bại và ai cũng hiểu?', y: 'opt', n: 'b' }, opt: { r: 'Trả về optional', d: 'Ví dụ «Int("ba")», hoặc tìm trong mảng mà không thấy.' },
         b: { q: 'Thất bại nghĩa là người viết code đã gọi sai?', y: 'pre', n: 'thr' }, pre: { r: 'precondition', d: '«precondition(cups > 0)» dừng chương trình ngay để bạn đi sửa code.' }, thr: { r: 'throws', d: 'Nơi gọi biết lý do và tự quyết định phải làm gì.' } } }] }],
   quiz: [
-    { q: 'Dòng 2 trong «do» ném lỗi. Dòng 3 có chạy không?', a: ['Có', 'Không, nhảy thẳng tới catch', 'Tuỳ lỗi'], c: 1, w: 'Nếu có việc phải dọn dẹp dù lỗi hay không, bạn đặt nó trong «defer».' },
+    { q: 'Dòng 2 trong «do» ném lỗi. Dòng 3 có chạy không?', a: ['Không, nhảy thẳng tới «catch»', 'Có, chạy xong rồi mới tới «catch»', 'Có, miễn là dòng 3 không cần «try»'], c: 0, w: 'Nếu có việc phải dọn dẹp dù lỗi hay không, bạn đặt nó trong «defer».' },
     { q: '«try?» trả về gì khi hàm ném lỗi?', a: ['Chính lỗi đó', 'nil', '0'], c: 1, w: 'Bạn không còn biết lỗi gì đã xảy ra, nên chỉ dùng khi lý do không quan trọng.' },
-    { q: 'Hàm A gọi hàm B có «throws» mà không muốn tự bắt. A cần gì?', a: ['Ghi «throws» và gọi bằng «try»', 'Dùng «try!»', 'Không cần gì'], c: 0, w: 'Khi đó lỗi được chuyển tiếp lên nơi đã gọi A.' },
-    { q: 'Khách bấm Thanh toán. Hàm «pay()» có thể ném “hết tiền” hoặc “mất mạng”. Gọi bằng gì?', a: ['«try?», hỏng thì bỏ qua', '«do-catch», báo cho khách đúng lý do', '«try!», cho gọn'], c: 1, w: 'Hai lý do này cần hai cách xử lý: hết tiền thì mời khách đổi thẻ, mất mạng thì mời thử lại. Dùng «try?» thì cả hai đều thành «nil» và bạn không phân biệt được.' },
-    { q: 'App hiện “The operation couldn’t be completed. (TraSua.PayError error 1.)” cho khách. Bạn sửa ở đâu?', a: ['Cho «PayError» tuân theo «LocalizedError» và viết «errorDescription»', 'Đổi «print» thành «assert»', 'Dùng «try?» để khỏi hiện gì cả'], c: 0, w: 'Câu tiếng Anh kia là câu mặc định, dùng khi kiểu lỗi không tự viết lời báo. Số 1 là thứ tự của case trong enum, đếm từ 0.' }]
+    { q: 'Hàm A gọi hàm B có «throws» mà không muốn tự bắt. A cần gì?', a: ['Ghi «throws» và gọi B bằng «try»', 'Gọi B bằng «try!» để lỗi tự đi lên', 'Không cần gì, lỗi tự đi lên nơi gọi A'], c: 0, w: 'Khi đó lỗi được chuyển tiếp lên nơi đã gọi A.' },
+    { q: 'Khách bấm Thanh toán. Hàm «pay()» có thể ném “hết tiền” hoặc “mất mạng”. Gọi bằng gì?', a: ['«do-catch», báo cho khách đúng lý do', '«try?», nếu ra «nil» thì báo là thất bại', '«try!», vì đã bấm thanh toán thì phải xong'], c: 0, w: 'Hai lý do này cần hai cách xử lý: hết tiền thì mời khách đổi thẻ, mất mạng thì mời thử lại. Dùng «try?» thì cả hai đều thành «nil» và bạn không phân biệt được.' },
+    { q: 'App hiện “The operation couldn’t be completed. (TraSua.PayError error 1.)” cho khách. Bạn sửa ở đâu?', a: ['Cho «PayError» tuân theo «LocalizedError»', 'Đổi «try» thành «try?» ở nơi gọi hàm', 'In thẳng «error» thay cho «localizedDescription»'], c: 0, w: 'Kiểu lỗi chưa tự viết «errorDescription» thì Swift dùng câu mặc định kia, với số 1 là thứ tự của case trong enum, đếm từ 0. Còn in thẳng «error» thì ra một câu chỉ lập trình viên đọc được.' }]
 },
 {
   id: 'arc', name: 'ARC và rò rỉ bộ nhớ', sum: 'Khi nào một object bị huỷ, và vì sao có object không bao giờ bị huỷ.',
@@ -254,7 +254,7 @@ b = nil`, frames: [
         { l: [6, 7], s: { b: 1, n: 1 }, o: 'Bỏ a', n: '«a» buông ra, số đếm còn 1. Object vẫn sống.' },
         { l: [8, 9, 2], s: { n: 0 }, o: 'Bỏ b\nHuỷ thẻ', n: 'Số đếm về 0, object bị huỷ ngay và «deinit» chạy.' }] }] },
     { t: 'Hai object giữ nhau gây rò rỉ bộ nhớ', s: 'Vòng giữ nhau', g: 'v', d: [`
-Giả sử khách giữ một thẻ, còn thẻ lại giữ ngược về khách. Khi bên ngoài buông cả hai ra, mỗi object vẫn còn được object kia giữ, nên số đếm không bao giờ về 0. Tình huống này gọi là **retain cycle**, một dạng rò rỉ bộ nhớ.
+Giả sử khách giữ một thẻ, còn thẻ lại giữ ngược về khách. Khi bên ngoài buông cả hai ra, mỗi object vẫn còn được object kia giữ, nên số đếm không bao giờ về 0. Tình huống này gọi là **retain cycle**, một dạng rò rỉ bộ nhớ (memory leak).
 
 ~ Hai người cùng giữ cửa và nhường nhau đi trước. Không ai chịu đi, nên cánh cửa cứ mở mãi.
 
@@ -364,9 +364,9 @@ two = nil`, frames: [
         { l: [17, 18, 5], s: { n: 0, free: 1 }, o: 'Bỏ tiệm 2\nHuỷ Nắng', n: 'Buông là huỷ ngay.' }] }] }],
   quiz: [
     { q: 'Struct có «deinit» và số đếm không?', a: ['Có', 'Không', 'Chỉ khi có property class'], c: 1, w: 'Mỗi nơi có một bản riêng của struct nên không cần đếm xem còn ai giữ.' },
-    { q: 'Vì sao «weak var» phải là optional?', a: ['Vì object có thể bị huỷ, lúc đó nó thành nil', 'Vì nhanh hơn', 'Quy ước đặt tên'], c: 0, w: 'Swift tự đổi nó thành «nil», bạn không phải viết dòng nào. Từ Swift 6.3 còn có «weak let», dùng khi bạn không muốn ai gán nó sang object khác.' },
-    { q: '«prices.map { self.tax($0) }» có cần «[weak self]» không?', a: ['Có, luôn luôn', 'Không, closure dùng xong là bỏ', 'Chỉ trong struct'], c: 1, w: 'Closure không được cất lại ở đâu nên không thể tạo thành vòng.' },
-    { q: 'Màn hình đã đóng mà dòng «print» trong «deinit» không hiện. Nghi gì trước?', a: ['Swift chưa dọn tới', 'Có vòng giữ nhau, thường là closure giữ «self»', '«deinit» chỉ chạy khi thoát app'], c: 1, w: 'ARC huỷ object ngay khi số đếm về 0, nên không có chuyện “chưa dọn tới”. Object chưa bị huỷ nghĩa là vẫn còn ai đó giữ nó.' },
+    { q: 'Vì sao «weak var» phải là optional?', a: ['Vì nó tự thành «nil» khi object bị huỷ', 'Vì optional thì không bị tính vào số đếm', 'Vì optional đọc nhanh hơn biến bình thường'], c: 0, w: 'Swift tự đổi nó thành «nil», bạn không phải viết dòng nào. Từ Swift 6.3 còn có «weak let», dùng khi bạn không muốn ai gán nó sang object khác.' },
+    { q: '«prices.map { self.tax($0) }» có cần «[weak self]» không?', a: ['Không, vì closure dùng xong là bỏ', 'Có, vì closure nào dùng «self» cũng cần', 'Có, vì «map» cất closure lại để dùng sau'], c: 0, w: 'Closure không được cất lại ở đâu nên không thể tạo thành vòng.' },
+    { q: 'Màn hình đã đóng mà dòng «print» trong «deinit» không hiện. Nghi gì trước?', a: ['Có vòng giữ nhau, hay gặp nhất là qua closure', 'Swift chưa tới lượt dọn, đợi thêm một lúc là hiện', '«deinit» chỉ chạy lúc người dùng thoát hẳn app'], c: 0, w: 'ARC huỷ object ngay khi số đếm về 0, nên không có chuyện “chưa dọn tới”. Object chưa bị huỷ nghĩa là vẫn còn ai đó giữ nó.' },
     { q: 'Closure tải ảnh ghi «[unowned self]». Khách đóng màn hình rồi ảnh mới về. Chuyện gì xảy ra?', a: ['Closure bỏ qua, không làm gì', 'App crash', 'Màn hình tự mở lại'], c: 1, w: 'Màn hình đã bị huỷ nên «self» trỏ vào một object không còn nữa. Đổi sang «[weak self]» kèm «guard let self else { return }» thì closure chỉ việc dừng lại.' }]
 },
 {
@@ -424,6 +424,6 @@ var cups = [1, 2]
 swap(&cups[0], &cups[1])`, yes: false, why: 'Swift coi đây là sửa cả mảng hai lần. Bạn dùng «cups.swapAt(0, 1)» thay vào.' }] }] }],
   quiz: [
     { q: 'Vì sao «swap(&menu[0], &menu[1])» bị từ chối?', a: ['Vì hai phần tử khác kiểu', 'Vì mỗi lần là sửa trên cả mảng', 'Vì mảng là let'], c: 1, w: 'Muốn đổi chỗ hai phần tử, bạn dùng «swapAt» có sẵn của Array.' },
-    { q: 'Gặp lỗi overlapping accesses, thử gì trước?', a: ['Chép giá trị ra một hằng rồi dùng nó', 'Đổi sang class', 'Thêm «try»'], c: 0, w: 'Khi đã đọc xong rồi mới sửa thì hai việc không còn chồng lên nhau.' },
-    { q: 'Hai nơi cùng dùng một property của **class** thì lỗi này chỉ hiện ra lúc chạy, không hiện lúc biên dịch. Vì sao?', a: ['Vì nhiều biến có thể cùng trỏ tới một object, và chỉ lúc chạy mới biết đó có phải cùng một object không', 'Vì class chạy chậm hơn struct', 'Vì trình biên dịch bỏ qua class'], c: 0, w: 'Với biến cục bộ kiểu struct thì Swift nhìn code là biết hết, nên báo lỗi được ngay lúc biên dịch.' }]
+    { q: 'Gặp lỗi overlapping accesses, thử gì trước?', a: ['Chép giá trị ra một hằng rồi dùng hằng đó', 'Đổi struct thành class để hai nơi dùng chung', 'Thêm «try» vào trước lời gọi để bắt được lỗi'], c: 0, w: 'Khi đã đọc xong rồi mới sửa thì hai việc không còn chồng lên nhau.' },
+    { q: 'Hai nơi cùng dùng một property của **class** thì lỗi này chỉ hiện ra lúc chạy, không hiện lúc biên dịch. Vì sao?', a: ['Vì nhiều biến có thể cùng trỏ tới một object', 'Vì class chỉ được nạp lúc chương trình chạy', 'Vì trình biên dịch bỏ qua, không xét tới class'], c: 0, w: 'Chỉ lúc chạy mới biết hai biến có trỏ tới cùng một object hay không. Với biến cục bộ kiểu struct thì Swift nhìn code là biết hết, nên báo lỗi được ngay lúc biên dịch.' }]
 });
