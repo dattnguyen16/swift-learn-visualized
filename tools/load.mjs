@@ -10,7 +10,11 @@ export const WEB = 'https://swift-learn-visualized.dattnguyen16.workers.dev/';
 // các khoá theo thứ tự trên trang chủ
 export const order = () => [...fs.readFileSync(`${SITE}/index.html`, 'utf8').matchAll(/courses\/([^/]+)\/course\.js/g)].map(m => m[1]);
 
-// phần <head> sinh ra từ tên và lời tả của khoá, để thẻ <title>, lời tả và ảnh chia sẻ không lệch nhau
+// phần <head> sinh ra từ tên và lời tả của khoá, để thẻ <title>, lời tả và ảnh chia sẻ không lệch nhau.
+// Font của Google nạp kiểu media="print" để máy chủ đó có treo thì bài học vẫn mở được.
+// Đoạn <script> báo cho người học khi mạng yếu làm thiếu một tệp hoặc trình duyệt quá cũ, viết bằng cú pháp cũ để máy nào cũng chạy được. Nó phải đứng trước
+// các thẻ nạp CSS, không thì Safari và Firefox báo lỗi của CSS khi chưa có ai nghe.
+// app.js và home.js đặt window.ready sau khi vẽ xong trang.
 export function head(title, sum, dir = '') {
   const e = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), up = dir && '../../';
   return `<head>
@@ -29,8 +33,16 @@ export function head(title, sum, dir = '') {
 <link rel="canonical" href="${WEB}${dir}">
 <link rel="icon" href="${up}icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}icon.png">
+<script>
+addEventListener('error',function(e){var t=e.target;if(/^(SCRIPT|LINK)$/.test(t.tagName)&&(t.src||t.href).indexOf(location.protocol+'//'+location.host)===0)window.missing=1},true)
+addEventListener('load',function(){setTimeout(function(){
+if(window.ready&&!window.missing)return
+document.body.className='home'
+document.body.innerHTML='<main><header class="hello"><h1>'+(window.missing?'Trang tải chưa đủ</h1><p>Mạng có thể đang yếu nên thiếu mất một tệp. Bạn bấm tải lại là được':'Trình duyệt này không mở được trang</h1><p>Thường là do trình duyệt đã cũ. Bạn cập nhật trình duyệt, hoặc mở trang bằng một máy khác nhé')+', tiến độ của bạn vẫn còn nguyên.</p></header><div class="bar"><button type="button" class="next" style="padding:0 18px" onclick="location.reload()">Tải lại trang</button>${up && `<a class="prev" href="${up}index.html">Về trang chủ</a>`}</div></main>'
+},500)})
+</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400..800;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400..800;1,400&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="${up}lib/style.css">
 </head>`;
 }

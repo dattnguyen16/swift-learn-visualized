@@ -19,7 +19,7 @@
       ${now ? `<section class="group"><h2>Đang học dở</h2>${card(now, true)}</section>` : ''}
       ${groups.map(g => { const list = COURSES.filter(c => c.group === g); return `<section class="group"><h2>${esc(g)}<small>${list.length} khoá${list.length > 1 ? ', xếp theo thứ tự nên học' : ''}</small></h2><div class="shelf">${list.map(c => card(c)).join('')}</div></section>`; }).join('')}`;
   };
-  draw();
+  draw(); window.ready = 1;
   addEventListener('pageshow', e => e.persisted && draw());   // quay lại bằng nút Back thì tiến độ có thể đã đổi
   addEventListener('storage', e => e.key?.startsWith('web-') || draw());   // tab khác vừa ghi tiến độ mới
 }

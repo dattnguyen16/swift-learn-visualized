@@ -136,7 +136,28 @@ async function elder() {
   is('cặp màu nào cũng đổi được', await p.evaluate(() => ![...document.querySelectorAll('style')].some(s => /light-dark\([^)]/.test(s.textContent))));
 }
 
-const jobs = [() => walk('1440x900'), () => walk('1280x720', 1), () => walk('820x1180'), () => walk('375x740', 1, 1), () => walk('320x640', 0, 1), ...(only ? [] : [groups, elder, ...list.map(id => () => flow(id))])];
+// 5. Mạng yếu: thiếu một tệp, hoặc tệp đó không chạy được, thì trang phải báo, giữ nguyên chỗ đang học và tải lại là mở được. Máy chủ font treo thì bài vẫn mở
+async function weak() {
+  const id = IDS[0], url = `${base}courses/${id}/`, at = `#${loadCourse(id).COURSE[1].chapters[0].id}-1`, is = (what, ok) => { count++; if (!ok) bad.push(`mạng yếu: ${what}`); };
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 740 } });   // không dùng open() vì ở đây lỗi tải và lỗi JS là cố ý
+  const page = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(5000); await p.route(/fonts\.googleapis/, r => r.fulfill({ contentType: 'text/css', body: 'html{--font:1}' })); return p; };
+  const says = p => p.waitForFunction(() => document.querySelector('.bar .next')?.textContent === 'Tải lại trang' && document.querySelector('h1').textContent).then(h => h.jsonValue(), () => 'không báo gì');
+  for (const [file, js] of [['core.js'], ['part2.js'], ['style.css'], ['app.js'], ['app.js', 'throw 1']]) {
+    const p = await page(), what = js ? `${file} không chạy được` : `thiếu ${file}`, shown = () => p.waitForSelector('.pager').then(() => true, () => false);
+    await p.goto(url + at); await shown();
+    await p.route(`**/${file}`, r => js ? r.fulfill({ contentType: 'text/javascript', body: js }) : r.abort()); await p.reload();
+    const said = await says(p); is(`${what}: ${said}`, said === (js ? 'Trình duyệt này không mở được trang' : 'Trang tải chưa đủ'));
+    is(`${what} thì mất chỗ đang học`, await p.evaluate(k => JSON.parse(localStorage.getItem(k)), `${id}-vi-tri`) === at);
+    await p.unroute(`**/${file}`); await p.click('.bar .next'); is(`${what} rồi tải lại vẫn không mở được`, await shown()); await p.close();
+  }
+  const ok = await page(); await ok.goto(url); is('tải đủ mà chữ không dùng font đã tải', await ok.waitForFunction(() => +getComputedStyle(document.documentElement).getPropertyValue('--font') === 1).then(() => true, () => false)); await ok.waitForTimeout(700); is('tải đủ mà vẫn báo thiếu', await ok.locator('.pager').count() === 1);
+  const h = await page(); await h.route('**/home.js', r => r.abort()); await h.goto(base); is('trang chủ thiếu home.js mà không báo', await says(h) === 'Trang tải chưa đủ');
+  const l = await ctx.newPage(); await l.route(/fonts\.googleapis/, r => r.abort()); await l.goto(`file://${SITE}/courses/${id}/index.html`); await l.waitForTimeout(900); is('mở thẳng tệp trên máy khi không có mạng thì không vào được bài', await l.locator('.pager').count() === 1);
+  const f = await ctx.newPage(); await f.route(/fonts\.googleapis/, () => {}); await f.goto(url, { waitUntil: 'commit' }); is('máy chủ font treo thì bài không mở', await f.waitForSelector('.pager', { timeout: 5000 }).then(() => true, () => false));
+  await ctx.close();
+}
+
+const jobs = [() => walk('1440x900'), () => walk('1280x720', 1), () => walk('820x1180'), () => walk('375x740', 1, 1), () => walk('320x640', 0, 1), ...(only ? [] : [groups, elder, weak, ...list.map(id => () => flow(id))])];
 await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.shift()().catch(e => bad.push(e.message.split('\n')[0])); }));
 await browser.close(); server.close();
 if (notes.length) console.log('Lưu ý:\n  ' + [...new Set(notes)].join('\n  '));
