@@ -2425,24 +2425,24 @@ Kết quả là: 1 ổ cứng, 2 ổ cứng, 3 nơi khác, 4 nơi khác.
 import Foundation
 
 final class DiskExecutor: TaskExecutor {
-    nonisolated(unsafe) static let mark =
-        DispatchSpecificKey<Bool>()
     let queue = DispatchQueue(label: "o-cung")
-
-    init() { queue.setSpecific(key: Self.mark, value: true) }
 
     func enqueue(_ job: consuming ExecutorJob) {
         let job = UnownedJob(job)
         queue.async {
+            // đánh dấu thread trong lúc chạy job
+            let marks = Thread.current.threadDictionary
+            marks["ổ cứng"] = true
             job.runSynchronously(
                 on: self.asUnownedTaskExecutor())
+            marks["ổ cứng"] = nil
         }
     }
 }
 
 nonisolated func here() -> String {
-    let mark = DispatchQueue.getSpecific(key: DiskExecutor.mark)
-    return mark == true ? "ổ cứng" : "nơi khác"
+    let marks = Thread.current.threadDictionary
+    return marks["ổ cứng"] == nil ? "nơi khác" : "ổ cứng"
 }
 
 @concurrent func read() async { print("1.", here()) }

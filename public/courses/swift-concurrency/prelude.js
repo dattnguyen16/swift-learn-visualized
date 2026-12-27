@@ -233,9 +233,9 @@ nonisolated func longWork() async {
     while ContinuousClock.now - start < .milliseconds(300) {}
 }
 
-// làm tròn tới trăm mili giây cho dễ so
+// bỏ phần lẻ dưới 100 ms cho dễ so
 nonisolated func about(_ time: Duration) -> String {
-    "khoảng \(Int((time / .milliseconds(100)).rounded()) * 100) ms"
+    "khoảng \(Int(time / .milliseconds(100)) * 100) ms"
 }
 
 import Synchronization

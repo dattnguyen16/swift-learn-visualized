@@ -62,6 +62,7 @@ for (const id of pick.length ? pick : IDS) {
       if (!(e.t && e.lv && e.d && e.hint && e.why)) say(w, 'thiếu tên, mức, đề, gợi ý hoặc giải thích');
       if (e.sol && !e.start) say(w, 'có lời giải bằng code thì phải có đề bài bằng code');
       if (e.sol && (!(e.sol.want || e.sol.run) || !['now', 'run', 'bad', 'crash', 'hang'].some(k => e.start?.[k]))) say(w, 'chưa nói kết quả: đề bài cần run, bad… hoặc now, lời giải cần run hoặc want');
+      if (e.start?.run?.test && !e.start.now || e.sol?.run?.test && !e.sol.want) say(w, 'run là mẫu so khớp thì đề bài cần now, lời giải cần want, không thì người học thấy nguyên cái mẫu');
       html.push([w, md(e.d) + md(e.hint) + md(e.why) + [e.start, e.sol].filter(Boolean).map(renderCode).join('')]);
     });
   }
@@ -79,6 +80,7 @@ for (const id of pick.length ? pick : IDS) {
   }
   for (const s of SNIPPETS) {
     if (!LANGS[s.lang]) say(s.at || 'Đoạn code', `ngôn ngữ "${s.lang}" chưa có trong lib/langs.js`);
+    if (s.run?.test && !s.want && !s.solo) say(s.at || s.title || 'Đoạn code', 'run là mẫu so khớp thì cần want để hiện cho người học');
     if (s.alt && !INFO.alt) say(s.at || 'Đoạn code', 'có alt nhưng course.js chưa khai báo alt là môi trường nào');
   }
 

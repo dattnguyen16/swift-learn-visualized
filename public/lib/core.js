@@ -75,7 +75,8 @@ function fullCode(n) {
 }
 
 // const swift = code('swift'), rồi viết swift`...` hoặc swift({...})`...` với các tuỳ chọn:
-//   title: tên hiện trên khung        bad: lỗi phải có                 run: kết quả in ra
+//   title: tên hiện trên khung        bad: lỗi phải có                 run: kết quả in ra, hoặc mẫu /…/ khi kết quả tuỳ máy
+//   want: kết quả hiện cho người học, phải có khi run là mẫu hoặc khi đoạn code không in ra gì
 //   go: dòng gọi thử, chép kèm        alt: khác gì trong môi trường thứ hai (INFO.alt là tên môi trường đó)
 //   skip: lý do không kiểm tra được   min: bản thấp nhất của ngôn ngữ, ví dụ 6.2
 //   lib: tệp để đặt trong app (có View hay App), chỉ kiểm tra biên dịch chứ không chạy
@@ -95,7 +96,7 @@ function renderCode(n) {
   const stubs = n.solo || n.raw ? [] : stubsFor(`${n.code}\n${n.go || ''}`, n.lang), all = stubs.flatMap(s => s.names), used = all.filter(x => uses(bare(n.code, n.lang), x)), names = used.length ? used : all;
   const list = names.length > 4 ? `${names.slice(0, 3).join(', ')} và ${names.length - 3} tên khác` : names.join(', ');
   return `<figure class="code${n.bad ? ' bad' : ''}"><figcaption><span>${esc(n.title || LANGS[n.lang].name)}</span>${n.bad ? `<em>${esc(INFO.bad || 'Lỗi')}</em>` : ''}${n.log ? '' : copyButton(n)}</figcaption>
-    <pre><code>${codeLines(n)}</code></pre>${n.run && !n.solo ? `<p class="out"><b>${n.go ? 'Chạy thử' : 'In ra'}</b><span>${esc(n.run)}</span></p>` : ''}${n.alt ? `<p class="app"><b>${esc(INFO.alt)}</b><span>${inline(n.alt)}</span></p>` : ''}${stubs.length ? `<details class="stub"><summary>Sao chép đã kèm: ${list}</summary><pre><code>${codeLines({ code: stubs.map(s => s.code).join('\n\n'), lang: n.lang })}</code></pre></details>` : ''}</figure>`;
+    <pre><code>${codeLines(n)}</code></pre>${n.run && !n.solo ? `<p class="out"><b>${n.go ? 'Chạy thử' : 'In ra'}</b><span>${esc(n.want || n.run)}</span></p>` : ''}${n.alt ? `<p class="app"><b>${esc(INFO.alt)}</b><span>${inline(n.alt)}</span></p>` : ''}${stubs.length ? `<details class="stub"><summary>Sao chép đã kèm: ${list}</summary><pre><code>${codeLines({ code: stubs.map(s => s.code).join('\n\n'), lang: n.lang })}</code></pre></details>` : ''}</figure>`;
 }
 
 // «mã» → <code>, **đậm**, "- " danh sách, "~ " ví dụ đời thường (INFO.story), "! " cảnh báo, "<" HTML thô

@@ -54,7 +54,7 @@ Ba khách chấm 5, 4 và 4 sao. Đoạn code in ra «4.0», trong khi kết qu�
 let sum = 5 + 4 + 4
 let count = 3
 print(Double(sum / count))`,
-    swift({ title: 'Lời giải', run: /^4\.33/ })`
+    swift({ title: 'Lời giải', run: '4.333333333333333' })`
 let sum = 5 + 4 + 4
 let count = 3
 print(Double(sum) / Double(count))`)],
@@ -176,7 +176,7 @@ print(top[0] + top[1])`)],
 Bạn in số thứ tự của các ly từ 1 tới 12, riêng ly thứ 6 và ly thứ 12 thì in «Tặng».`,
     'Ly được tặng là ly có số thứ tự chia hết cho 6.', `
 «%» cho biết một số có chia hết hay không. Nhờ đặt «if» ở vế phải, bạn chỉ phải viết «print» một lần.`,
-    swift({ title: 'Đề bài', run: /^1\n2\n3/ })`
+    swift({ title: 'Đề bài', run: '1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12' })`
 for cup in 1...12 {
     print(cup)
 }`,

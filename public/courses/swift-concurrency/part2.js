@@ -55,7 +55,7 @@ func serve() async throws -> Bowl {
         { l: [4, 6], s: { serve: 'đang thoát scope', broth: 'nhận cờ huỷ', beef: 'kết thúc' }, n: 'Hàm thoát vì lỗi. «broth» chưa được «await» nên bị huỷ tự động.' },
         { l: [6], s: { serve: 'ném lỗi ra ngoài', broth: 'kết thúc', beef: 'kết thúc' }, n: 'Sau khi «broth» kết thúc hẳn, lỗi mới tới nơi gọi. Lúc này không còn gì chạy ngầm.' }] }] },
     { t: 'Đo xem chạy cùng lúc nhanh hơn bao nhiêu', s: 'Đo thời gian', g: 'm', d: [`
-Nhẩm trên giấy thì cách nào cũng có vẻ nhanh. Khi các việc tranh nhau một server hay một nhân CPU, kết quả thật có thể khác hẳn, nên bạn hãy đo. Swift có sẵn đồng hồ cho việc này:`, swift({ run: 'Cùng lúc: khoảng 200 ms\nLần lượt: khoảng 300 ms' })`
+Nhẩm trên giấy thì cách nào cũng có vẻ nhanh. Khi các việc tranh nhau một server hay một nhân CPU, kết quả thật có thể khác hẳn, nên bạn hãy đo. Swift có sẵn đồng hồ cho việc này:`, swift({ run: /^Cùng lúc: khoảng [23]00 ms\nLần lượt: khoảng [345]00 ms$/, want: 'Cùng lúc: khoảng 200 ms\nLần lượt: khoảng 300 ms' })`
 let clock = ContinuousClock()
 
 let together = try await clock.measure {
