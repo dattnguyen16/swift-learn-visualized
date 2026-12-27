@@ -123,9 +123,9 @@ Khi app hỏng, bạn tìm dòng giống với những gì mình đang thấy r�
         ['Hai máy đồng bộ xong thì dữ liệu nhân đôi', 'iCloud không chống trùng, phải tự gộp', 25, 'icloud-4']]),
       apple('documentation/swiftdata/swiftdataerror', 'SwiftDataError', 'documentation/xcode/testing', 'Testing')] }],
   quiz: [
-    { q: 'Vì sao mỗi test nên có container riêng?', a: ['Để chạy chậm lại', 'Để test này không ảnh hưởng test kia', 'Vì Xcode đòi'], c: 1, w: 'Tạo kho trong bộ nhớ rất nhanh, nên không có lý do gì để dùng chung.' },
-    { q: 'Mọi test đều xanh, nhưng bản cập nhật vẫn làm app của người dùng không mở được. Bộ test đang thiếu gì?', a: ['Test giao diện', 'Test mở một tệp kho lấy từ bản cũ', 'Test tốc độ'], c: 1, w: 'Test chỉ dùng kho mới tinh thì không bao giờ chạm tới phần chuyển đổi dữ liệu.' },
-    { q: 'Bạn bật SQLDebug, mở danh sách 50 khách thì thấy hơn 50 câu truy vấn. Điều đó nghĩa là gì?', a: ['Bình thường, mỗi dòng một câu', 'Mỗi dòng đang tự đọc thêm một quan hệ, nên đọc sẵn quan hệ đó', 'Kho bị hỏng'], c: 1, w: 'Vài câu đầu lấy danh sách, còn lại là mỗi dòng hỏi thêm một lần. Đọc sẵn bằng «relationshipKeyPathsForPrefetching» thì chỉ còn vài câu.' }]
+    { q: 'Vì sao mỗi test nên có container riêng?', a: ['Để các test chạy chậm lại, dễ theo dõi', 'Để test này không ảnh hưởng test kia', 'Vì Xcode không cho dùng chung container'], c: 1, w: 'Tạo kho trong bộ nhớ rất nhanh, nên không có lý do gì để dùng chung.' },
+    { q: 'Mọi test đều xanh, nhưng bản cập nhật vẫn làm app của người dùng không mở được. Bộ test đang thiếu gì?', a: ['Test bấm thử từng nút trên giao diện', 'Test mở một tệp kho lấy từ bản cũ', 'Test đo thời gian mở từng màn hình'], c: 1, w: 'Test chỉ dùng kho mới tinh thì không bao giờ chạm tới phần chuyển đổi dữ liệu.' },
+    { q: 'Bạn bật SQLDebug, mở danh sách 50 khách thì thấy hơn 50 câu truy vấn. Điều đó nghĩa là gì?', a: ['Bình thường, danh sách nào cũng mỗi dòng một câu', 'Mỗi dòng đang tự đọc thêm một quan hệ', 'Kho bị hỏng nên phải đọc lại nhiều lần'], c: 1, w: 'Vài câu đầu lấy danh sách, còn lại là mỗi dòng hỏi thêm một lần. Đọc sẵn bằng «relationshipKeyPathsForPrefetching» thì chỉ còn vài câu.' }]
 },
 {
   id: 'du-an', name: 'Làm một app hoàn chỉnh', sum: 'Sắp xếp dự án, ráp mọi phần đã học thành một app chạy được, và chuyển dần từ Core Data.',
@@ -394,9 +394,9 @@ let slips = try context.fetchCount(FetchDescriptor<Rental>())
 print("\(comics) cuốn, \(slips) phiếu")`, `
 ! «ModelContainer» cũng có «erase()» (từ iOS 18, trước đó là «deleteAllData()»), xoá sạch cả kho bằng đúng một dòng. Nhưng gọi xong thì container đó **không ghi được nữa**, lần «save()» kế tiếp là app dừng. Nếu chọn cách này, bạn phải tạo container mới rồi gắn lại vào app.`] }],
   quiz: [
-    { q: 'App SwiftUI nhỏ có nên bọc SwiftData trong một lớp riêng không?', a: ['Luôn luôn', 'Không cần, dùng «@Query» ngay trong View', 'Cấm dùng «@Query»'], c: 1, w: 'Khi nào có phần tính toán phức tạp thì bạn mới tách riêng phần đó ra.' },
-    { q: 'Muốn Core Data và SwiftData dùng chung một tệp thì cần gì?', a: ['Hai tệp riêng', 'Tên trùng nhau và bật history tracking', 'iCloud'], c: 1, w: 'Thiếu history tracking thì SwiftData chỉ mở được kho ở chế độ đọc.' },
-    { q: 'Trước khi phát hành một bản có đổi model, bước nào đáng làm nhất?', a: ['Xoá app rồi cài lại cho sạch', 'Mở tệp kho của các bản trước bằng bản mới', 'Đổi tên tệp kho'], c: 1, w: 'Đó đúng là chuyện sẽ xảy ra trên máy người dùng, còn cài lại cho sạch thì chỉ giấu lỗi đi.' }]
+    { q: 'App SwiftUI nhỏ có nên bọc SwiftData trong một lớp riêng không?', a: ['Nên, app nào cũng phải có một lớp như vậy', 'Không cần, dùng «@Query» ngay trong View', 'Nên, vì «@Query» không dùng được trong app thật'], c: 1, w: 'Khi nào có phần tính toán phức tạp thì bạn mới tách riêng phần đó ra.' },
+    { q: 'Muốn Core Data và SwiftData dùng chung một tệp thì cần gì?', a: ['Hai tệp riêng, rồi tự chép qua lại', 'Tên trùng nhau và bật history tracking', 'Bật iCloud để hai bên đồng bộ với nhau'], c: 1, w: 'Thiếu history tracking thì SwiftData chỉ mở được kho ở chế độ đọc.' },
+    { q: 'Trước khi phát hành một bản có đổi model, bước nào đáng làm nhất?', a: ['Xoá app rồi cài lại cho sạch', 'Mở thử kho của các bản trước', 'Đổi tên tệp kho để không đụng bản cũ'], c: 1, w: 'Đó đúng là chuyện sẽ xảy ra trên máy người dùng, còn cài lại cho sạch thì chỉ giấu lỗi đi.' }]
 },
 {
   id: 'tra-cuu', name: 'Tra cứu', sum: 'Mỗi phần nằm ở chương nào, cú pháp hay dùng, và nguồn của Apple.',

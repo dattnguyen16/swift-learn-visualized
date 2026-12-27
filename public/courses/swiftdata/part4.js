@@ -204,7 +204,7 @@ Hai khách có thể cùng tên Bình, nên lọc theo tên sẽ lẫn phiếu c
     { t: 'Đọc sẵn quan hệ để danh sách không giật', s: 'Đọc sẵn (prefetch)', g: 'c', d: [`
 Khi bạn đọc một khách lên, SwiftData cũng hỏi luôn khách đó có **những phiếu nào**, nhưng **chưa** lấy nội dung của phiếu. Vì vậy «an.rentals.count» không tốn thêm gì. Tới lúc bạn đọc «an.rentals[0].title», nó mới quay lại kho để lấy tờ phiếu đó. Nhờ vậy, màn hình nào chỉ cần tên khách thì không phải tải cả đống phiếu theo.
 
-Chuyện này thành vấn đề khi **mỗi dòng** của danh sách đều cần tới phần chưa đọc. Khi chạy thử với 50 khách, mỗi dòng hiện thêm tên một cuốn đang thuê, kho bị hỏi thêm đúng 50 lần. Danh sách dài hơn nữa thì cuộn sẽ thấy giật.
+Chuyện này thành vấn đề khi **mỗi dòng** của danh sách đều cần tới phần chưa đọc. Khi chạy thử với 50 khách, mỗi dòng hiện thêm tên một cuốn đang thuê, kho bị hỏi thêm đúng 50 lần. Danh sách dài hơn nữa thì cuộn sẽ thấy giật. Dân cơ sở dữ liệu gọi đây là lỗi **N+1**, tức là một câu lấy danh sách rồi thêm N câu cho N dòng.
 
 ~ Cần 50 tờ phiếu mà chạy vào kho 50 chuyến, mỗi chuyến lấy một tờ. Biết trước cần những tờ nào thì chỉ đi một chuyến là đủ.
 
@@ -234,10 +234,10 @@ Bạn chỉ đọc sẵn khi chắc chắn sẽ dùng tới, vì đọc sẵn m�
         { name: 'Hiện tên một cuốn', s: { q: 52 }, o: 'SELECT … FROM ZRENTAL WHERE Z_PK IN (?)\n… thêm 49 câu y như vậy', n: 'Mỗi dòng quay lại kho một lần để lấy phiếu của mình, nên có thêm 50 câu.' },
         { name: 'Đọc sẵn phiếu', s: { q: 3 }, o: 'SELECT … FROM ZRENTAL WHERE …', n: 'Chỉ thêm một câu, lấy hết phiếu của cả 50 khách trong một lượt.' }] }] }],
   quiz: [
-    { q: '«inverse» để làm gì?', a: ['Đảo thứ tự mảng', 'Cho biết hai thuộc tính là hai phía của cùng một quan hệ', 'Xoá cả hai bên'], c: 1, w: 'Nhờ đó khi bạn sửa một bên thì bên kia tự khớp theo.' },
-    { q: 'Bạn cần lưu ngày thuê cho mỗi lần khách thuê truyện. Làm thế nào?', a: ['Mảng ngày trong «Comic»', 'Một model ở giữa khách và truyện', 'Hai mảng chạy song song'], c: 1, w: 'Thông tin về từng lần thuê thì nên nằm trong một model riêng, mỗi lần thuê là một dòng.' },
-    { q: 'Bạn hiện các tập của bộ truyện bằng «ForEach(series.volumes)». Hôm nay đúng thứ tự, hôm sau lại lộn xộn. Vì sao?', a: ['Do «ForEach»', 'Mảng quan hệ không giữ thứ tự, phải sắp theo số tập', 'Do quên «inverse»'], c: 1, w: 'Trong lúc app chạy, mảng còn giữ thứ tự bạn thêm vào. Khi đọc lại từ kho thì không còn gì bảo đảm nữa.' },
-    { q: 'Danh sách khách hiện thêm tên những cuốn mỗi người đang thuê. Cuộn thì giật, dù mỗi khách chỉ có vài phiếu. Nguyên nhân dễ gặp nhất là gì?', a: ['Dòng nào cũng phải hỏi kho thêm một lần để đọc nội dung các phiếu', 'Thiếu «deleteRule»', 'Mảng quan hệ không có thứ tự'], c: 0, w: 'Bạn đọc sẵn phiếu trong một lượt bằng «relationshipKeyPathsForPrefetching». Nếu chỉ hiện số phiếu thì không bị như vậy, vì SwiftData đã biết khách có những phiếu nào.' }]
+    { q: '«inverse» để làm gì?', a: ['Đảo ngược thứ tự của mảng quan hệ', 'Nối hai phía của cùng một quan hệ', 'Xoá bên này thì xoá luôn bên kia'], c: 1, w: 'Nhờ đó khi bạn sửa một bên thì bên kia tự khớp theo.' },
+    { q: 'Bạn cần lưu ngày thuê cho mỗi lần khách thuê truyện. Làm thế nào?', a: ['Một mảng ngày đặt trong «Comic»', 'Một model ở giữa khách và truyện', 'Hai mảng chạy song song với nhau'], c: 1, w: 'Thông tin về từng lần thuê thì nên nằm trong một model riêng, mỗi lần thuê là một dòng.' },
+    { q: 'Bạn hiện các tập của bộ truyện bằng «ForEach(series.volumes)». Hôm nay đúng thứ tự, hôm sau lại lộn xộn. Vì sao?', a: ['«ForEach» tự xáo các dòng mỗi lần vẽ', 'Mảng quan hệ không giữ thứ tự', 'Quan hệ này thiếu «inverse»'], c: 1, w: 'Trong lúc app chạy, mảng còn giữ thứ tự bạn thêm vào. Khi đọc lại từ kho thì không còn gì bảo đảm nữa, nên bạn sắp theo số tập rồi mới hiện.' },
+    { q: 'Danh sách khách hiện thêm tên những cuốn mỗi người đang thuê. Cuộn thì giật, dù mỗi khách chỉ có vài phiếu. Nguyên nhân dễ gặp nhất là gì?', a: ['Mỗi dòng lại hỏi kho thêm một lần để đọc phiếu', 'Quan hệ thiếu «deleteRule» nên kho phải tự đoán', 'Mảng quan hệ không có thứ tự nên phải sắp lại'], c: 0, w: 'Bạn đọc sẵn phiếu trong một lượt bằng «relationshipKeyPathsForPrefetching». Nếu chỉ hiện số phiếu thì không bị như vậy, vì SwiftData đã biết khách có những phiếu nào.' }]
 },
 {
   id: 'xoa', name: 'Xoá model có quan hệ', sum: 'Khi xoá một khách, những phiếu thuê của khách đó sẽ ra sao, và làm sao để không xoá nhầm.',
@@ -358,11 +358,11 @@ print("xoá phiếu,", try left(context))`, frames: [
         { l: [17, 18], s: { c: 0, r: ['Shin'] }, o: 'xoá khách, còn 1 phiếu', n: 'Xoá khách thì không vướng gì. «.cascade» kéo theo phiếu “Conan”.' },
         { l: [19, 20], s: { c: 0, r: [] }, o: 'xoá phiếu, còn 0 phiếu', n: 'Phiếu còn lại không gắn với ai, nên giờ xoá hàng loạt được.' }] }] }],
   quiz: [
-    { q: 'Nếu không ghi «deleteRule» mà xoá khách thì phiếu sẽ ra sao?', a: ['Bị xoá theo', 'Còn, «customer» thành «nil»', 'Không xoá được khách'], c: 1, w: 'Mặc định là «.nullify».' },
-    { q: 'App bán hàng xoá một khách thì doanh thu tháng trước bỗng giảm. Vì sao?', a: ['Quan hệ khách với hoá đơn đặt «.cascade», nên hoá đơn bị xoá theo', 'Doanh thu tính sai múi giờ', 'Thiếu «#Index»'], c: 0, w: 'Hoá đơn có ý nghĩa riêng nên phải dùng «.nullify», và chép sẵn tên khách vào hoá đơn nếu cần.' },
-    { q: 'Bạn muốn cấm xoá khách còn nợ truyện. Cách nào chắc chắn nhất?', a: ['«.deny»', 'Tự kiểm tra trước khi «delete»', '«.noAction»'], c: 1, w: 'Cách này vừa chắc, vừa cho bạn biết lý do để nói với người dùng.' },
-    { q: 'Bạn đặt nhầm «.cascade» ở phía phiếu thuê: «@Relationship(deleteRule: .cascade) var customer: Customer?». Khi xoá một phiếu thì sao?', a: ['Chỉ mất phiếu đó', 'Mất luôn khách, và có thể kéo theo mọi phiếu khác của khách', 'Lỗi biên dịch'], c: 1, w: 'Luật này nghĩa là xoá bên này thì xoá luôn bên kia, nên đặt ngược chiều là mất dữ liệu.' },
-    { q: 'Nút “Xoá hết phiếu” gọi «delete(model: Rental.self)». Lúc thử với vài phiếu không gắn với khách thì chạy tốt, còn máy người dùng thì báo “Constraint trigger violation”. Vì sao?', a: ['Kho của người dùng bị hỏng', 'Phiếu của họ còn nằm trong mảng «rentals» không optional của khách', 'Thiếu «save()» trước khi xoá'], c: 1, w: 'Bạn xoá khách trước, hoặc đọc phiếu lên rồi xoá từng cái. Dữ liệu dùng để thử cũng nên có quan hệ giống dữ liệu thật.' }]
+    { q: 'Nếu không ghi «deleteRule» mà xoá khách thì phiếu sẽ ra sao?', a: ['Phiếu bị xoá theo khách luôn', 'Còn, «customer» thành «nil»', 'Khách không xoá được vì còn phiếu'], c: 1, w: 'Mặc định là «.nullify».' },
+    { q: 'App bán hàng xoá một khách thì doanh thu tháng trước bỗng giảm. Vì sao?', a: ['Quan hệ với hoá đơn đặt «.cascade» nên hoá đơn mất theo', 'Doanh thu bị tính lại theo múi giờ khác sau khi xoá', 'Bảng hoá đơn thiếu «#Index» nên cộng sót vài dòng'], c: 0, w: 'Hoá đơn có ý nghĩa riêng nên phải dùng «.nullify», và chép sẵn tên khách vào hoá đơn nếu cần.' },
+    { q: 'Bạn muốn cấm xoá khách còn nợ truyện. Cách nào chắc chắn nhất?', a: ['Đặt «.deny» cho quan hệ', 'Tự kiểm tra trước khi «delete»', 'Đặt «.noAction» cho quan hệ'], c: 1, w: 'Cách này vừa chắc, vừa cho bạn biết lý do để nói với người dùng.' },
+    { q: 'Bạn đặt nhầm «.cascade» ở phía phiếu thuê: «@Relationship(deleteRule: .cascade) var customer: Customer?». Khi xoá một phiếu thì sao?', a: ['Chỉ mất phiếu đó, khách vẫn còn nguyên', 'Khách cũng bị xoá theo phiếu đó', 'Lỗi biên dịch, vì «customer» là optional'], c: 1, w: 'Luật này nghĩa là xoá bên này thì xoá luôn bên kia, nên đặt ngược chiều là mất dữ liệu. Nếu phía khách cũng có «.cascade» thì mọi phiếu khác của khách cũng mất nốt.' },
+    { q: 'Nút “Xoá hết phiếu” gọi «delete(model: Rental.self)». Lúc thử với vài phiếu không gắn với khách thì chạy tốt, còn máy người dùng thì báo “Constraint trigger violation”. Vì sao?', a: ['Kho trên máy người dùng đã bị hỏng một phần', 'Phiếu còn nằm trong mảng «rentals» không optional', 'Thiếu một lần «save()» trước khi gọi lệnh xoá'], c: 1, w: 'Bạn xoá khách trước, hoặc đọc phiếu lên rồi xoá từng cái. Dữ liệu dùng để thử cũng nên có quan hệ giống dữ liệu thật.' }]
 },
 {
   id: 'kieu-luu', name: 'Lưu enum, struct và ảnh', sum: 'Chọn kiểu cho từng thuộc tính, để lưu được, lọc được mà tệp dữ liệu không phình to.',
@@ -544,10 +544,10 @@ Bạn đã dùng «.externalStorage» và «.codable». «@Attribute» còn vài
 
 ! «.allowsCloudEncryption» chỉ bảo vệ dữ liệu trên iCloud. Mật khẩu và token thì phải cất trong **Keychain**, vì tệp kho trên máy không được mã hoá riêng.`, apple('documentation/swiftdata/schema/attribute/option', 'Attribute.Option', 'videos/play/wwdc2026/274/', 'WWDC26: What’s new in SwiftData')] }],
   quiz: [
-    { q: 'Lưu «UIImage» vào model thế nào?', a: ['Khai báo thẳng', 'Lưu «Data», thêm «.externalStorage»', 'Không thể'], c: 1, w: '«UIImage» không theo Codable, và ảnh lớn cũng nên nằm ngoài cơ sở dữ liệu.' },
-    { q: 'Địa chỉ của khách gồm đường, quận, thành phố. Nên lưu thế nào?', a: ['Một struct Codable trong «Customer»', 'Một model «Address» riêng', 'Một chuỗi JSON'], c: 0, w: 'Địa chỉ chỉ có nghĩa cùng với khách đó. Struct được tách thành cột nên vẫn lọc theo quận được, còn chuỗi JSON thì không.' },
-    { q: 'Thuộc tính «@Attribute(.codable)» có lọc bằng «#Predicate» được không?', a: ['Có', 'Không'], c: 1, w: 'Với kho, thuộc tính này là một khối đóng kín, không nhìn vào bên trong được.' },
-    { q: 'Bản 2 đổi tên case «torn» thành «damaged». Cập nhật xong, mục “Rách bìa” của người dùng bỗng trống. Vì sao?', a: ['Enum không lọc được', 'Kho vẫn ghi chữ “torn” nên không cuốn nào khớp với «damaged»', 'Phải xoá app cài lại'], c: 1, w: 'Viết «case damaged = "torn"» thì code có tên mới mà dữ liệu cũ vẫn đọc được.' }]
+    { q: 'Lưu «UIImage» vào model thế nào?', a: ['Khai báo thẳng «var cover: UIImage»', 'Lưu «Data», thêm «.externalStorage»', 'Không lưu được, chỉ lưu được đường dẫn'], c: 1, w: '«UIImage» không theo Codable, và ảnh lớn cũng nên nằm ngoài cơ sở dữ liệu.' },
+    { q: 'Địa chỉ của khách gồm đường, quận, thành phố. Nên lưu thế nào?', a: ['Một struct Codable trong «Customer»', 'Một model «Address» nối bằng quan hệ', 'Một chuỗi JSON trong một thuộc tính'], c: 0, w: 'Địa chỉ chỉ có nghĩa cùng với khách đó. Struct được tách thành cột nên vẫn lọc theo quận được, còn chuỗi JSON thì không.' },
+    { q: 'Thuộc tính «@Attribute(.codable)» có lọc bằng «#Predicate» được không?', a: ['Có, lọc được theo từng phần bên trong', 'Không, kho chỉ thấy một khối đóng kín', 'Có, nhưng chỉ khi so bằng dấu «==»'], c: 1, w: 'SwiftData mã hoá cả giá trị thành một khối dữ liệu, nên bạn không lọc và cũng không sắp xếp theo thuộc tính này được.' },
+    { q: 'Bản 2 đổi tên case «torn» thành «damaged». Cập nhật xong, mục “Rách bìa” của người dùng bỗng trống. Vì sao?', a: ['Kho không lọc được theo enum nên trả về rỗng', 'Kho vẫn ghi chữ “torn” nên không cuốn nào khớp', 'Phải xoá app rồi cài lại thì enum mới có tác dụng'], c: 1, w: 'Viết «case damaged = "torn"» thì code có tên mới mà dữ liệu cũ vẫn đọc được.' }]
 },
 {
   id: 'duy-nhat', name: 'Chống trùng và tìm nhanh', sum: 'Để kho tự gộp dữ liệu trùng bằng .unique và #Unique, và tìm nhanh hơn bằng #Index.',
@@ -643,10 +643,10 @@ Dữ liệu có toạ độ thì cần một loại mục lục khác. Khi tìm 
         { name: 'Không có mục lục', s: { n: '10.000', c: 'red' }, n: 'Phải xem từng cuốn một.' },
         { name: 'Có #Index', s: { n: '14', c: 'sage' }, n: 'Mục lục đã xếp theo thứ tự, mỗi lần so bỏ được một nửa, nên chỉ khoảng 14 lần là tới.' }] }] }],
   quiz: [
-    { q: 'Bạn thêm một cuốn trùng mã «.unique» rồi «save()» thì sao?', a: ['Ném lỗi', 'Gộp vào cuốn cũ, giá trị mới được giữ lại', 'Giữ cả hai'], c: 1, w: 'Cách gộp này gọi là upsert.' },
-    { q: 'Mỗi lần tải lại danh sách từ server, ghi chú người dùng viết cho từng cuốn lại biến mất. Vì sao?', a: ['Server xoá ghi chú', 'Cuốn mới trùng mã ghi đè mọi thuộc tính, kể cả «note» đang trống', 'Autosave chưa kịp chạy'], c: 1, w: 'Bạn tìm cuốn cũ trước rồi chỉ sửa những thuộc tính mà server có. Chương 19 làm cách này.' },
-    { q: '«#Unique<Volume>([\\.series, \\.number])» cấm điều gì?', a: ['Hai cuốn cùng «series»', 'Hai cuốn cùng «number»', 'Hai cuốn cùng cả «series» lẫn «number»'], c: 2, w: 'Các cột trong cùng một mảng được xét chung với nhau.' },
-    { q: 'Bạn đặt «#Index» cho cả mười thuộc tính của model cho chắc. Hậu quả là gì?', a: ['Tìm gì cũng nhanh, không mất gì', 'Mỗi lần ghi phải cập nhật mười mục lục, kho to ra và lưu chậm đi', 'Lỗi biên dịch'], c: 1, w: 'Có mục lục thì đọc nhanh hơn nhưng ghi chậm đi, nên bạn chỉ đặt cho cột hay lọc hoặc hay sắp xếp.' }]
+    { q: 'Bạn thêm một cuốn trùng mã «.unique» rồi «save()» thì sao?', a: ['Lệnh «save()» ném lỗi trùng mã', 'Gộp vào cuốn cũ, lấy giá trị mới', 'Giữ cả hai cuốn, cuốn sau có mã khác'], c: 1, w: 'Cách gộp này gọi là upsert.' },
+    { q: 'Mỗi lần tải lại danh sách từ server, ghi chú người dùng viết cho từng cuốn lại biến mất. Vì sao?', a: ['Server gửi lệnh xoá ghi chú trên từng máy', 'Cuốn mới ghi đè mọi thuộc tính, kể cả «note»', 'Autosave chưa kịp ghi thì app đã tải lại'], c: 1, w: 'Cuốn tải về không có ghi chú, nên khi trùng mã, ghi chú trống đè lên ghi chú cũ. Bạn tìm cuốn cũ trước rồi chỉ sửa những thuộc tính mà server có. Chương 19 làm cách này.' },
+    { q: '«#Unique<Volume>([\\.series, \\.number])» cấm điều gì?', a: ['Hai cuốn trùng «series», dù «number» khác', 'Hai cuốn trùng «number», dù «series» khác', 'Hai cuốn trùng cả «series» lẫn «number»'], c: 2, w: 'Các cột trong cùng một mảng được xét chung với nhau.' },
+    { q: 'Bạn đặt «#Index» cho cả mười thuộc tính của model cho chắc. Hậu quả là gì?', a: ['Tìm gì cũng nhanh mà không mất gì thêm', 'Lần ghi nào cũng phải sửa mười mục lục', 'Lỗi biên dịch, vì chỉ được đặt cho năm cột'], c: 1, w: 'Có mục lục thì đọc nhanh hơn, nhưng ghi chậm đi và kho to ra, nên bạn chỉ đặt cho cột hay lọc hoặc hay sắp xếp.' }]
 },
 {
   id: 'ke-thua', name: 'Model kế thừa model', sum: 'Truyện, tạp chí và hộp trò chơi có phần chung. Khi nào thì nên dùng class cha, khi nào thì không.',
@@ -742,8 +742,8 @@ Nó đáng dùng khi bạn **vừa** hay xem chung tất cả các loại, **v�
         inh: { r: 'Kế thừa', d: 'Lấy theo cha thì ra tất cả, lấy theo con thì ra riêng. Cần iOS 26 trở lên.' },
         enu: { r: 'Một model và một enum', d: 'Thêm một thuộc tính «kind» là đủ, vừa đơn giản vừa chạy trên mọi phiên bản.' } } }] }],
   quiz: [
-    { q: '«FetchDescriptor<Item>» trả về gì khi có class con «Game»?', a: ['Chỉ «Item» thuần', 'Mọi loại, gồm cả «Game»', 'Lỗi'], c: 1, w: 'Lấy theo class cha thì nhận được mọi loại con.' },
-    { q: 'Vì sao class con phải có «@available»?', a: ['Để chạy nhanh hơn', 'Kế thừa chỉ có từ iOS 26', 'Vì nó là «final»'], c: 1, w: 'Macro bắt buộc bạn ghi rõ phiên bản.' },
-    { q: 'Hai loại hàng chỉ khác nhau một cái nhãn thì nên làm gì?', a: ['Hai class con', 'Một model có enum «kind»', 'Hai container'], c: 1, w: 'Khi không có thuộc tính riêng, kế thừa chỉ thêm rắc rối.' },
-    { q: 'Truyện và khách hàng đều có «name» và «createdAt». Cho cả hai kế thừa một model «Thing» có hợp lý không?', a: ['Có, bớt được hai dòng', 'Không. Khách không phải là một loại hàng như truyện, chỉ tình cờ trùng tên thuộc tính', 'Có, nếu là iOS 26'], c: 1, w: 'Kế thừa buộc hai model vào nhau, kể cả trong kho. Nếu chỉ chung tên thuộc tính thì một protocol là đủ.' }]
+    { q: '«FetchDescriptor<Item>» trả về gì khi có class con «Game»?', a: ['Chỉ những «Item» không thuộc loại con', 'Mọi loại, gồm cả «Game»', 'Lỗi, vì phải chọn một loại con'], c: 1, w: 'Lấy theo class cha thì nhận được mọi loại con.' },
+    { q: 'Vì sao class con phải có «@available»?', a: ['Để SwiftData đọc class con nhanh hơn', 'Kế thừa chỉ có từ iOS 26', 'Vì class con không được là «final»'], c: 1, w: 'Macro bắt buộc bạn ghi rõ phiên bản.' },
+    { q: 'Hai loại hàng chỉ khác nhau một cái nhãn thì nên làm gì?', a: ['Hai class con, mỗi loại một class', 'Một model có enum «kind»', 'Hai container, mỗi loại một kho'], c: 1, w: 'Khi không có thuộc tính riêng, kế thừa chỉ thêm rắc rối.' },
+    { q: 'Truyện và khách hàng đều có «name» và «createdAt». Cho cả hai kế thừa một model «Thing» có hợp lý không?', a: ['Có, vì đỡ phải viết lại hai thuộc tính ở cả hai bên', 'Không, hai loại chỉ tình cờ trùng tên thuộc tính', 'Có, miễn là app chỉ hỗ trợ từ iOS 26 trở lên'], c: 1, w: 'Kế thừa dành cho quan hệ “là một loại”, mà khách thì không phải một loại hàng như truyện. Nó còn buộc hai model vào nhau ngay trong kho. Nếu chỉ chung tên thuộc tính thì một protocol là đủ.' }]
 });

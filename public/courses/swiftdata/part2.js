@@ -76,10 +76,10 @@ context.delete(conan)
 try context.save()
 print(try find(id, in: context)?.title ?? "không còn")`, apple('documentation/swiftdata/fetchdescriptor', 'FetchDescriptor', 'documentation/swiftdata/filtering-and-sorting-persistent-data', 'Filtering and sorting persistent data')] }],
   quiz: [
-    { q: 'Không ghi «sortBy» thì kết quả theo thứ tự nào?', a: ['Thứ tự thêm vào', 'Bảng chữ cái', 'Không bảo đảm thứ tự nào'], c: 2, w: 'Lúc thử có thể trông vẫn đúng, nhưng khi dữ liệu nhiều lên thì thứ tự lại khác.' },
-    { q: 'Bạn «insert» một cuốn, chưa «save()», rồi «fetch» ngay trong cùng context. Có thấy cuốn đó không?', a: ['Có, vì «fetch» tính cả thay đổi chưa lưu của context đó', 'Không, phải lưu trước', 'App dừng'], c: 0, w: 'Còn context khác thì chưa thấy, vì nó chỉ biết những gì đã nằm trong kho.' },
-    { q: 'Một cuốn có thể đã bị xoá thì nên tìm theo mã bằng cách nào?', a: ['«model(for:)»', '«fetch» với điều kiện theo mã', 'Lưu lại object từ trước'], c: 1, w: '«model(for:)» vẫn trả về một object cho dòng đã mất, và hễ đọc nó là app dừng.' },
-    { q: 'Danh sách trên màn hình cứ mở app lại là đổi thứ tự, dù không ai sửa gì. Sửa ở đâu?', a: ['Gọi «save()» nhiều hơn', 'Thêm vào «sortBy» đủ tiêu chí để không còn hai cuốn nào bằng nhau', 'Chuyển sang mảng thường'], c: 1, w: 'Nếu bạn không yêu cầu thứ tự thì kho trả về theo thứ tự nào cũng được.' }]
+    { q: 'Không ghi «sortBy» thì kết quả theo thứ tự nào?', a: ['Đúng theo thứ tự lúc thêm vào', 'Theo bảng chữ cái của tên truyện', 'Không có thứ tự nào chắc chắn'], c: 2, w: 'Lúc thử có thể trông vẫn đúng, nhưng khi dữ liệu nhiều lên thì thứ tự lại khác.' },
+    { q: 'Bạn «insert» một cuốn, chưa «save()», rồi «fetch» ngay trong cùng context. Có thấy cuốn đó không?', a: ['Có, kể cả những gì context đó chưa lưu', 'Không, «fetch» chỉ đọc những gì đã nằm trên đĩa', 'Có, nhưng các thuộc tính của nó đều trống'], c: 0, w: 'Còn context khác thì chưa thấy, vì nó chỉ biết những gì đã nằm trong kho.' },
+    { q: 'Một cuốn có thể đã bị xoá thì nên tìm theo mã bằng cách nào?', a: ['Gọi «model(for:)» với mã đó', '«fetch» với điều kiện theo mã', 'Giữ sẵn object từ trước để dùng'], c: 1, w: '«model(for:)» vẫn trả về một object cho dòng đã mất, và hễ đọc nó là app dừng.' },
+    { q: 'Danh sách trên màn hình cứ mở app lại là đổi thứ tự, dù không ai sửa gì. Sửa ở đâu?', a: ['Gọi «save()» nhiều hơn để kho nhớ đúng thứ tự', 'Ghi đủ tiêu chí trong «sortBy», thêm cả tên truyện', 'Chép kết quả sang một mảng thường rồi mới đem ra hiện'], c: 1, w: 'Khi hai cuốn bằng nhau ở mọi tiêu chí, kho trả về cuốn nào trước cũng được. Thêm một tiêu chí cuối để không còn cuốn nào bằng nhau thì thứ tự mới cố định.' }]
 },
 {
   id: 'predicate', name: '#Predicate', sum: 'Viết điều kiện lọc bằng Swift, để kho lọc xong rồi mới đưa dữ liệu lên.',
@@ -254,17 +254,17 @@ print(try context.fetch(
     FetchDescriptor(predicate: both)).map(\.title))`, `
 ! Đừng dồn quá nhiều vào một biểu thức. Trình biên dịch phải đoán kiểu của cả cụm cùng lúc, nên dài quá là nó báo không kịp kiểm tra. Tách ra thành vài điều kiện nhỏ như cách thứ hai thì hết.`, apple('documentation/foundation/predicate(_:)', '#Predicate', 'videos/play/wwdc2025/291/', 'WWDC25: Inheritance and schema migration')] }],
   quiz: [
-    { q: '«#Predicate» chạy ở đâu?', a: ['Trong Swift, với từng object đã đọc lên', 'Được dịch thành SQL, và cơ sở dữ liệu lọc', 'Trên server của Apple'], c: 1, w: 'Nhờ vậy bạn không phải đọc cả kho lên bộ nhớ rồi mới lọc.' },
-    { q: 'Ô tìm kiếm dùng «$0.title.contains(text)». Người dùng gõ “conan” thì không ra cuốn “Conan”. Sửa thế nào?', a: ['Bắt người dùng gõ đúng chữ hoa', 'Đổi sang «localizedStandardContains»', 'Thêm «uppercased()» vào hai vế'], c: 1, w: 'Hàm này bỏ qua hoa thường và dấu. Còn «uppercased()» thì «#Predicate» không hỗ trợ.' },
-    { q: 'Dùng computed property của model trong «#Predicate» thì sao?', a: ['Chạy bình thường', 'Biên dịch được nhưng app dừng lúc chạy', 'Tự lưu thành cột mới'], c: 1, w: 'Trong bảng chỉ có cột cho stored property, nên không có gì để so.' },
-    { q: 'Gõ «dat viet» có tìm ra «Đất Việt» bằng «localizedStandardContains» không?', a: ['Có', 'Không, vì đ là chữ cái riêng'], c: 1, w: 'Dấu thanh và dấu mũ được bỏ qua, còn «đ» với «d» là hai chữ cái khác nhau.' },
-    { q: 'Bạn lọc phiếu đến hạn hôm nay bằng «$0.due == today», với «today» là 0 giờ hôm nay. Kết quả luôn trống. Vì sao?', a: ['«#Predicate» không so sánh được ngày', '«due» có cả giờ phút nên hiếm khi bằng đúng 0 giờ', 'Phải đổi ngày sang chuỗi trước'], c: 1, w: 'Muốn lấy trọn một ngày thì lọc theo khoảng, từ đầu ngày hôm nay tới trước đầu ngày mai.' }]
+    { q: '«#Predicate» chạy ở đâu?', a: ['Trong Swift, với từng object đã đọc lên', 'Trong cơ sở dữ liệu, dưới dạng câu SQL', 'Trên server của Apple, rồi trả kết quả về'], c: 1, w: 'Nhờ vậy bạn không phải đọc cả kho lên bộ nhớ rồi mới lọc.' },
+    { q: 'Ô tìm kiếm dùng «$0.title.contains(text)». Người dùng gõ “conan” thì không ra cuốn “Conan”. Sửa thế nào?', a: ['Nhắc người dùng gõ đúng chữ hoa chữ thường', 'Đổi sang «localizedStandardContains»', 'Thêm «uppercased()» vào cả hai vế'], c: 1, w: 'Hàm này bỏ qua hoa thường và dấu. Còn «uppercased()» thì «#Predicate» không hỗ trợ.' },
+    { q: 'Dùng computed property của model trong «#Predicate» thì sao?', a: ['Chạy bình thường như thuộc tính khác', 'Biên dịch được nhưng app dừng lúc chạy', 'SwiftData tự thêm một cột cho nó'], c: 1, w: 'Trong bảng chỉ có cột cho stored property, nên không có gì để so.' },
+    { q: 'Gõ «dat viet» có tìm ra «Đất Việt» bằng «localizedStandardContains» không?', a: ['Có, vì hàm này bỏ qua mọi loại dấu', 'Không, vì «đ» là một chữ cái riêng', 'Không, vì hàm này phân biệt hoa thường'], c: 1, w: 'Dấu thanh và dấu mũ được bỏ qua, còn «đ» với «d» là hai chữ cái khác nhau.' },
+    { q: 'Bạn lọc phiếu đến hạn hôm nay bằng «$0.due == today», với «today» là 0 giờ hôm nay. Kết quả luôn trống. Vì sao?', a: ['«#Predicate» chỉ so sánh được số, không so được ngày', '«due» có cả giờ phút nên hiếm khi bằng đúng 0 giờ', 'Phải đổi cả hai ngày sang chuỗi rồi mới so được'], c: 1, w: 'Muốn lấy trọn một ngày thì lọc theo khoảng, từ đầu ngày hôm nay tới trước đầu ngày mai.' }]
 },
 {
   id: 'vua-du', name: 'Phân trang và đếm', sum: 'Đếm, chia trang và duyệt theo lô ngay trong kho, để app vẫn nhanh khi dữ liệu nhiều lên.',
   steps: [
     { t: 'Đọc hết rồi mới lọc thì chậm', s: 'Để kho lọc và đếm', g: 'v', d: [`
-Hai đoạn dưới đây in ra cùng một con số. Nhưng đoạn đầu đọc **mọi** cuốn lên bộ nhớ rồi mới bỏ bớt, còn đoạn sau chỉ hỏi kho xem có bao nhiêu cuốn khớp. Với năm cuốn thì không thấy khác gì, còn với mười nghìn cuốn thì màn hình sẽ khựng lại.`, swift({ title: 'Đọc hết rồi mới lọc', run: '3' })`
+Hai đoạn dưới đây in ra cùng một con số. Nhưng đoạn đầu đọc **mọi** cuốn lên bộ nhớ rồi mới bỏ bớt, còn đoạn sau chỉ hỏi kho xem có bao nhiêu cuốn khớp. Với năm cuốn thì không thấy khác gì, còn với mười nghìn cuốn thì màn hình sẽ khựng lại. Phần lớn vấn đề về **hiệu năng** (performance) của app có dữ liệu bắt đầu từ đây.`, swift({ title: 'Đọc hết rồi mới lọc', run: '3' })`
 let context = try openShop(Comic.self)
 try fillShelf(context)
 let all = try context.fetch(FetchDescriptor<Comic>())
@@ -346,8 +346,8 @@ Ví dụ dùng lô hai cuốn cho dễ hình dung. Nếu bạn không ghi «batc
 
 Riêng cuốn đắt nhất hay rẻ nhất thì không phải duyệt hết. Bạn sắp theo giá rồi đặt «fetchLimit = 1», kho sẽ đưa lên đúng một cuốn.`, apple('videos/play/wwdc2026/8017/', 'WWDC26: SwiftData Group Lab', 'videos/play/wwdc2023/10196/', 'WWDC23: Dive deeper into SwiftData')] }],
   quiz: [
-    { q: 'Màn hình chính chỉ hiện “Còn 128 cuốn”, và code đang là «try context.fetch(...).count». Nên đổi thành gì?', a: ['Giữ nguyên, vì kết quả đúng', '«try context.fetchCount(...)»', 'Thêm «fetchLimit = 1»'], c: 1, w: 'Kết quả giống nhau, nhưng cách cũ phải dựng 128 object chỉ để đếm rồi bỏ đi.' },
-    { q: 'Vì sao phân trang phải có «sortBy»?', a: ['Thiếu nó thì không biên dịch được', 'Thứ tự có thể đổi giữa hai lần đọc, nên trang bị lặp hoặc sót', 'Để kho đọc nhanh hơn'], c: 1, w: '«fetchOffset» chỉ có nghĩa khi thứ tự giữ nguyên giữa các lần đọc.' },
-    { q: 'Tìm cuốn đắt nhất bằng cách nào thì nhẹ nhất?', a: ['Đọc hết rồi «max»', 'Sắp giá giảm dần, đặt «fetchLimit = 1»', 'Dùng «propertiesToFetch»'], c: 1, w: 'Kho tự sắp xếp và chỉ đưa lên đúng một cuốn.' },
-    { q: 'Nút “Xuất danh sách” đọc cả 200.000 dòng bằng một lần «fetch» rồi ghi ra tệp. Trên máy cũ, app bị hệ thống tắt giữa chừng. Bạn sửa thế nào?', a: ['Thêm «#Index»', 'Duyệt bằng «enumerate» để bộ nhớ chỉ giữ từng lô', 'Bỏ «sortBy»'], c: 1, w: 'App bị tắt vì dùng quá nhiều bộ nhớ. Mục lục giúp tìm nhanh hơn chứ không làm cho 200.000 object nhẹ đi.' }]
+    { q: 'Màn hình chính chỉ hiện “Còn 128 cuốn”, và code đang là «try context.fetch(...).count». Nên đổi thành gì?', a: ['Giữ nguyên, vì kết quả vẫn đúng', '«try context.fetchCount(...)»', 'Thêm «fetchLimit = 1» cho nhẹ'], c: 1, w: 'Kết quả giống nhau, nhưng cách cũ phải dựng 128 object chỉ để đếm rồi bỏ đi.' },
+    { q: 'Vì sao phân trang phải có «sortBy»?', a: ['Thiếu nó thì «fetchOffset» không biên dịch được', 'Thứ tự có thể đổi, nên trang sau bị lặp hoặc sót', 'Kho phải sắp xếp trước thì mới đếm được số trang'], c: 1, w: '«fetchOffset» chỉ có nghĩa khi thứ tự giữ nguyên giữa các lần đọc.' },
+    { q: 'Tìm cuốn đắt nhất bằng cách nào thì nhẹ nhất?', a: ['Đọc hết lên rồi gọi «max» trên mảng', 'Sắp giá giảm dần, đặt «fetchLimit = 1»', 'Chỉ đọc cột giá bằng «propertiesToFetch»'], c: 1, w: 'Kho tự sắp xếp và chỉ đưa lên đúng một cuốn.' },
+    { q: 'Nút “Xuất danh sách” đọc cả 200.000 dòng bằng một lần «fetch» rồi ghi ra tệp. Trên máy cũ, app bị hệ thống tắt giữa chừng. Bạn sửa thế nào?', a: ['Thêm «#Index» để kho đọc từng dòng nhanh hơn', 'Duyệt bằng «enumerate» để chỉ giữ từng lô', 'Bỏ «sortBy» để kho khỏi phải sắp xếp'], c: 1, w: 'App bị tắt vì dùng quá nhiều bộ nhớ. Mục lục giúp tìm nhanh hơn chứ không làm cho 200.000 object nhẹ đi.' }]
 });
