@@ -1,5 +1,5 @@
 // Tạo khoá mới từ khoá mẫu và thêm nó vào trang chủ.
-//   node tools/new-course.mjs <mã khoá> "<Tên khoá>" "<Nhóm>"        ví dụ: node tools/new-course.mjs git "Git từ bên trong" "Công cụ"
+//   node tools/new-course.mjs <mã khoá> "<Tên khoá>" "<Nhóm>"        ví dụ: node tools/new-course.mjs git "Git" "Công cụ"
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -15,4 +15,4 @@ for (const f of fs.readdirSync(to)) fs.writeFileSync(`${to}/${f}`, fs.readFileSy
 const html = fs.readFileSync(home, 'utf8'), end = '<script src="lib/shell.js"></script>';
 if (!html.includes(end)) stop('Không tìm thấy chỗ thêm khoá trong public/index.html');
 fs.writeFileSync(home, html.replace(end, `<script src="courses/${id}/course.js"></script>\n${end}`));
-console.log(`Đã tạo public/courses/${id}. Thay nội dung mẫu, rồi chạy: node tools/check.mjs ${id} --fix`);
+console.log(`Đã tạo public/courses/${id}. Thay nội dung mẫu, rồi chạy: node tools/covers.mjs ${id} && node tools/check.mjs ${id} --fix`);

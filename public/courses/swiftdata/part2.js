@@ -252,7 +252,7 @@ let both = #Predicate<Comic> {
 }
 print(try context.fetch(
     FetchDescriptor(predicate: both)).map(\.title))`, `
-! Đừng dồn quá nhiều vào một biểu thức. Trình biên dịch phải đoán kiểu của cả cụm cùng lúc, nên dài quá là nó báo không kịp kiểm tra. Tách ra thành vài điều kiện nhỏ như cách thứ hai thì hết.`, apple('documentation/foundation/predicate()', 'Predicate()', 'videos/play/wwdc2025/291/', 'WWDC25: Inheritance and schema migration')] }],
+! Đừng dồn quá nhiều vào một biểu thức. Trình biên dịch phải đoán kiểu của cả cụm cùng lúc, nên dài quá là nó báo không kịp kiểm tra. Tách ra thành vài điều kiện nhỏ như cách thứ hai thì hết.`, apple('documentation/foundation/predicate(_:)', '#Predicate', 'videos/play/wwdc2025/291/', 'WWDC25: Inheritance and schema migration')] }],
   quiz: [
     { q: '«#Predicate» chạy ở đâu?', a: ['Trong Swift, với từng object đã đọc lên', 'Được dịch thành SQL, và cơ sở dữ liệu lọc', 'Trên server của Apple'], c: 1, w: 'Nhờ vậy bạn không phải đọc cả kho lên bộ nhớ rồi mới lọc.' },
     { q: 'Ô tìm kiếm dùng «$0.title.contains(text)». Người dùng gõ “conan” thì không ra cuốn “Conan”. Sửa thế nào?', a: ['Bắt người dùng gõ đúng chữ hoa', 'Đổi sang «localizedStandardContains»', 'Thêm «uppercased()» vào hai vế'], c: 1, w: 'Hàm này bỏ qua hoa thường và dấu. Còn «uppercased()» thì «#Predicate» không hỗ trợ.' },

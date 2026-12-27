@@ -455,7 +455,7 @@ Bản thân LB cũng có thể hỏng, nên người ta thường chạy hai LB 
         { p: [['l>b', 'còn đó không?', 'ask']], hot: 'l', tag: { a: ['khoẻ', 'fin'], b: ['không trả lời', 'bad'], c: ['khoẻ', 'fin'] }, n: 'B sập. Health check hỏi vài lần mà không thấy trả lời.' },
         { p: [['l>c', 'khách 3', 'eth']], run: ['u-l', 'l-c'], cut: ['l-b'], dim: 'b', hot: 'c', tag: { a: ['khoẻ', 'fin'], b: ['đã rút ra', 'bad'], c: ['khoẻ', 'fin'] }, n: 'LB bỏ B khỏi danh sách. Khách 3 vào C mà không hay biết gì.' }] }] },
     { t: 'Load balancer tầng 4 và tầng 7', s: 'Tầng 4, tầng 7', g: 'k', d: [`
-Hai loại LB khác nhau ở việc **mở gói ra tới đâu**. Loại mở ít thì nhanh và chở được mọi giao thức. Loại mở nhiều thì chia khéo hơn, nhưng phải hiểu HTTP và phải giải mã TLS.`, grid('|Tầng 4|Tầng 7', [
+Hai loại LB khác nhau ở việc **mở gói ra tới đâu**. Loại mở ít thì nhanh và chở được mọi giao thức. Loại mở nhiều thì chia khéo hơn, nhưng phải hiểu HTTP và phải giải mã TLS.`, grid('Điểm so sánh|Tầng 4|Tầng 7', [
         ['Nhìn thấy', 'IP và cổng', 'Đường dẫn, header, cookie'],
         ['Làm được', 'Chuyển kết nối rất nhanh, giao thức nào cũng được', 'Chia theo URL, kết thúc TLS, thử lại, gắn WAF'],
         ['Ví dụ', 'AWS NLB, IPVS', 'AWS ALB, nginx, Envoy, Caddy']]), `

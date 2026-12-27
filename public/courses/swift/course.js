@@ -15,7 +15,7 @@ course({
 
 - «swiftc -swift-version 6 bai.swift -o bai && ./bai»
 
-Bài nào có «import Testing» là tệp test. Bạn dán nó vào thư mục «Tests» của một package (<a href="#package-1">cách tạo ở chương 32</a>) rồi gõ «swift test».
+<p>Bài nào có «import Testing» là tệp test. Bạn dán nó vào thư mục «Tests» của một package (<a href="#package-1">cách tạo ở chương 32</a>) rồi gõ «swift test».</p>
 
 Một số đề bài cố ý chưa biên dịch được, vì còn thiếu phần bạn phải viết.`,
   // mỗi lần thêm hay tách bước là một mục: số cũ của bước, câu ôn, bài tập → các số mới

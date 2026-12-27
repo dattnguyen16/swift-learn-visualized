@@ -25,10 +25,10 @@ Trong code, đầu mỗi kết nối là một **socket**. Bạn đọc và ghi 
         { txt: 'Từ «10.0.0.5:51000» tới «10.0.0.9:443». Từ «10.0.0.5:51000» tới «10.0.0.9:80».', yes: false, why: 'Khác cổng đích.' },
         { txt: 'Gói đi từ «10.0.0.5:51000» tới «10.0.0.9:443». Gói về từ «10.0.0.9:443» tới «10.0.0.5:51000».', yes: true, why: 'Đó là hai chiều của cùng một kết nối, nguồn và đích đổi chỗ cho nhau.' }] }] },
     { t: 'Khi nào dùng TCP, khi nào dùng UDP', s: 'TCP hay UDP', g: 'k', d: [`
-Đây là hai giao thức phổ biến nhất ở tầng này, và tính cách của chúng gần như trái ngược:`, grid('|TCP|UDP', [
+Đây là hai giao thức phổ biến nhất ở tầng này, và tính cách của chúng gần như trái ngược:`, grid('Điểm so sánh|TCP|UDP', [
         ['Mở kết nối', 'Có, tốn một lượt đi về', 'Không, gửi luôn'],
         ['Gói bị mất', 'Tự gửi lại', 'Ứng dụng tự lo'],
-        ['Thứ tự', 'Luôn đúng', 'Không hứa'],
+        ['Thứ tự', 'Luôn đúng', 'Không đảm bảo'],
         ['Dữ liệu', 'Một dòng byte liền mạch', 'Từng gói riêng'],
         ['Header', '20 tới 60 byte', '8 byte'],
         ['Hợp với', 'Web, tệp, cơ sở dữ liệu', 'DNS, gọi video, game, QUIC']]), `

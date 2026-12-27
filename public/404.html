@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Không có trang này | Tự học trực quan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fef4ec">
+<!-- trang này hiện ra ở mọi địa chỉ sai nên mọi đường dẫn đều tính từ gốc -->
+<base href="/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400..800;1,400&display=swap">
+<link rel="stylesheet" href="lib/style.css">
+</head>
+<body class="home">
+<noscript><p style="padding:24px">Không có trang này. <a href="/">Về trang chủ</a></p></noscript>
+<script src="lib/core.js"></script>
+<script src="lib/iso.js"></script>
+<script src="lib/shell.js"></script>
+<script>
+q$('main').innerHTML = `<header class="hello"><h1>Không có trang này</h1><p>Địa chỉ bị gõ thiếu, hoặc bài học đã được dời đi. Mọi khoá học vẫn nằm ở trang chủ, và tiến độ của bạn vẫn còn nguyên.</p></header><div class="bar"><a class="next" href="./">Về trang chủ${icon('next')}</a></div>`;
+</script>
+</body>
+</html>

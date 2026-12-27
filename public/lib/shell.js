@@ -6,9 +6,9 @@ const q$ = s => document.querySelector(s);
 
 document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#noi-dung">Tới nội dung</a>
 <header class="top">${HOME ? '' : `<button type="button" id="menu" class="ib" aria-expanded="false" aria-controls="nav" aria-label="Mục lục">${icon('menu')}</button>`}
-  <a class="brand" href="${page(HOME ? './' : '../../')}" ${HOME ? '' : `aria-label="${esc(INFO.title)}, về danh sách khoá học"`}>${LOGO}<span><b>${esc(HOME ? SITE : INFO.title)}</b><small>${HOME ? 'Khoá lập trình có hình bấm được' : SITE}</small></span></a>
+  <a class="brand" href="${page(HOME ? './' : '../../')}">${LOGO}<span><b>${esc(HOME ? SITE : INFO.title)}</b><small>${HOME ? 'Học lập trình qua hình vẽ và mô phỏng' : SITE}</small></span>${HOME ? '' : '<span class="sr">, về danh sách khoá học</span>'}</a>
   ${HOME ? '' : `<nav class="tabs" aria-label="Khu vực"></nav>
-  <div class="find" role="search">${icon('search')}<input id="find" type="search" placeholder="Tìm bài…" aria-label="Tìm bài" autocomplete="off"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd><ul class="hits" hidden></ul></div>
+  <div class="find" role="search">${icon('search')}<input id="find" type="search" placeholder="Tìm bài…" aria-label="Tìm bài" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ket-qua"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd><p class="sr" role="status"></p><ul class="hits" id="ket-qua" role="listbox" aria-label="Kết quả tìm" hidden></ul></div>
   <button type="button" id="look" class="ib" aria-label="Tìm bài">${icon('search')}</button>`}
   <button type="button" id="theme" class="ib"></button>
 </header>
@@ -18,7 +18,7 @@ q$('.skip').onclick = e => { e.preventDefault(); q$('main').focus(); };
 {
   const root = document.documentElement, night = matchMedia('(prefers-color-scheme:dark)');
   const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : night.matches;
-  const paint = () => { root.classList.toggle('dark', dark()); q$('#theme').innerHTML = icon(dark() ? 'sun' : 'moon'); q$('#theme').setAttribute('aria-label', dark() ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'); };
+  const paint = () => { root.classList.toggle('dark', dark()); q$('meta[name=theme-color]')?.setAttribute('content', dark() ? '#1a1817' : '#fef4ec'); q$('#theme').innerHTML = icon(dark() ? 'sun' : 'moon'); q$('#theme').setAttribute('aria-label', dark() ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'); };
   if (read('giao-dien', 'web')) root.dataset.theme = read('giao-dien', 'web');
   q$('#theme').onclick = () => keep('giao-dien', root.dataset.theme = dark() ? 'light' : 'dark', 'web');
   night.addEventListener('change', paint);

@@ -334,7 +334,7 @@ final class HitCounter: Sendable {
     func add() { hits.withLock { $0 += 1 } }
     var total: Int { hits.withLock { $0 } }
 }`, `
-<div class="wrap"><table class="stack"><thead><tr><th></th><th>Actor</th><th>Mutex</th></tr></thead><tbody><tr><td>Gọi từ code đồng bộ</td><td>Không</td><td>Được</td></tr><tr><td>Khi phải chờ</td><td>Tạm dừng task</td><td>Chặn thread, nên phải rất ngắn</td></tr><tr><td>Có «await» bên trong</td><td>Được</td><td>Không</td></tr><tr><td>Hợp với</td><td>Tài nguyên có hành vi async</td><td>Bộ đếm, cache nhỏ, cờ</td></tr></tbody></table></div>
+<div class="wrap"><table class="stack"><thead><tr><th>Điểm so sánh</th><th>Actor</th><th>Mutex</th></tr></thead><tbody><tr><td>Gọi từ code đồng bộ</td><td>Không</td><td>Được</td></tr><tr><td>Khi phải chờ</td><td>Tạm dừng task</td><td>Chặn thread, nên phải rất ngắn</td></tr><tr><td>Có «await» bên trong</td><td>Được</td><td>Không</td></tr><tr><td>Hợp với</td><td>Tài nguyên có hành vi async</td><td>Bộ đếm, cache nhỏ, cờ</td></tr></tbody></table></div>
 
 - Chỉ có đúng một con số hay một cờ thì «Atomic» trong cùng thư viện còn gọn hơn, ví dụ «hits.add(1, ordering: .relaxed)».
 - iOS 16 và 17 chưa có «Mutex». Ở đó bạn dùng «OSAllocatedUnfairLock» của module «os», cách viết gần như y hệt.

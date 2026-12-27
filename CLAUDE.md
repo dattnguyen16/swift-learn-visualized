@@ -6,8 +6,9 @@ Web tĩnh chứa nhiều khoá tự học lập trình bằng tiếng Việt. Ng
 public/index.html          trang chủ, mỗi khoá một thẻ <script src="courses/<mã>/course.js">
 public/lib/                khung dùng chung cho mọi khoá
 public/courses/<mã>/       một khoá học
+public/404.html            hiện ra khi địa chỉ sai (khai báo trong wrangler.jsonc)
 templates/course/          khoá mẫu, chạy được, có đủ các loại bước
-tools/                     tạo khoá và kiểm tra
+tools/                     tạo khoá, kiểm tra, vẽ ảnh chia sẻ link
 ```
 
 ## Quy trình làm một khoá mới
@@ -16,7 +17,7 @@ tools/                     tạo khoá và kiểm tra
 2. **Tra nguồn gốc** (tài liệu chính thức, đặc tả, mã nguồn), nhất là những gì đổi theo phiên bản. Ghi các nguồn chính vào chương `tra-cuu`.
 3. `node tools/new-course.mjs <mã> "<Tên khoá>" "<Nhóm>"`, rồi thay hết nội dung mẫu.
 4. Viết từng phần. Xong phần nào chạy kiểm tra phần đó, đừng dồn tới cuối.
-5. Chạy đủ ba bộ kiểm tra bên dưới, rồi tự xem ảnh chụp của từng bước (`--shot`), cả bản điện thoại và nền tối.
+5. Chạy đủ ba bộ kiểm tra bên dưới, rồi tự xem ảnh chụp của từng bước (`--shot`), cả bản điện thoại và nền tối. Vẽ ảnh chia sẻ link bằng `node tools/covers.mjs <mã>` (vẽ lại khi đổi tên, `sum` hoặc hình bìa).
 6. Thêm khoá vào bảng trong `README.md`, commit và đẩy lên nhánh đang làm. Nhánh `main` là bản đang chạy công khai, chỉ đưa lên khi người dùng đồng ý.
 
 ## Cách viết
@@ -34,7 +35,8 @@ tools/                     tạo khoá và kiểm tra
 - Mỗi khái niệm mở đầu bằng **vấn đề** nó giải quyết, rồi mới tới cú pháp. Khoá `swift-concurrency` là mẫu để so.
 - Nói **bên dưới xảy ra chuyện gì**, gọi tên hiểu nhầm hay gặp và nói thẳng vì sao sai (`! `). Có hai thứ gần giống nhau thì so sánh và cho một quy tắc chọn.
 - Khoảng một phần ba số bước có ví dụ đời thường (`~ `). Bước nào chỉ có bảng hay danh sách thì thêm một câu nói bảng đó giúp trả lời câu hỏi gì.
-- Câu ôn thiên về tình huống (“app bị thế này, vì sao?”) hơn là hỏi định nghĩa. Đáp án sai phải là thứ người mới dễ tin, `w` giải thích thêm một ý mới.
+- Câu ôn thiên về tình huống (“app bị thế này, vì sao?”) hơn là hỏi định nghĩa. Đáp án sai phải là điều người mới dễ tin, `w` giải thích thêm một ý mới.
+- Ba đáp án của một câu ôn dài gần bằng nhau và viết cùng một kiểu, không thì người học cứ chọn câu dài nhất là đúng. Đáp án đúng nói vừa đủ ý, phần giải thích để dành cho `w`. Đáp án bị xáo mỗi lần mở nên đừng viết “cả hai câu trên”.
 - Code phải chạy được trong dự án mặc định của người học, nói rõ cách tạo dự án đó ở chương 0 hoặc trong `howto`. Nếu có hai kiểu dự án phổ biến thì kiểm tra cả hai và ghi khác biệt vào `alt`.
 - Nút Sao chép đưa ra code dán vào tệp trống là chạy. Kiểu và hàm phụ đặt trong `prelude.js`, khung tự ghép đúng những gì cần.
 - Chương nào cũng có câu ôn và bài tập (từ Khởi động tới Khó), trừ chương 0 và chương tra cứu. Bài tập có gợi ý, lời giải và lý do.
@@ -54,7 +56,7 @@ node tools/check-code.mjs <mã>
 node tools/check-ui.mjs <mã> --shot <thư mục nháp>
 ```
 
-- `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, và ghi lại `size` trong `course.js`. Chạy vài giây.
+- `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, độ dài đáp án câu ôn. Thêm `--fix` thì ghi lại `size` trong `course.js` và phần `<head>` của `index.html` (tên, lời tả, ảnh chia sẻ, lấy từ `course.js`). Chạy vài giây.
 - `check-code.mjs`: chạy đúng những gì nút Sao chép đưa ra, so với `run`, `bad`, `crash`, `hang`. `--only 9` là chỉ chương 9, `--alt` là môi trường thứ hai của ngôn ngữ. Đoạn nào bị bỏ qua phải nói lại cho người dùng.
 - `check-ui.mjs`: mở mọi trang ở bốn cỡ màn hình, bấm thử mô phỏng, bắt lỗi JS và tràn ngang. `--only <mã chương>` là một chương.
 - Sửa gì trong `public/lib/` thì kiểm tra lại **mọi** khoá (bỏ mã khoá đi).
@@ -106,7 +108,7 @@ Bước: `{ t, s, g, d, v }`
 
 Đoạn code: `` python`...` `` hoặc `` python({ title, run, ... })`...` ``. Các tuỳ chọn ghi ở đầu hàm `code` trong `lib/core.js`. Đoạn nào cũng nên có `run` (kết quả in ra) hoặc `bad` (lỗi phải có) để được kiểm tra thật. Đoạn chỉ sống trong app (có `View`, `App`) thì ghi `lib: 1`: chỉ kiểm tra là biên dịch được. Nội dung là chuỗi thô, nhưng dấu `` ` `` và `${` vẫn phải viết `${'`'}` và `${'$'}{`.
 
-Bài tập: `ex(tên, EASY | MID | HARD, đề, gợi ý, giải thích, code đề, code giải)`. Bài không in ra gì (như màn hình SwiftUI) thì tả bằng chữ: `now` ở code đề, `want` ở code giải.
+Bài tập: `ex(tên, EASY | MID | HARD, đề, gợi ý, giải thích, code đề, code giải)`. Khung tự xếp từ dễ tới khó khi hiện ra. Dấu “đã làm xong” lưu theo vị trí trong tệp, nên bài mới thì thêm vào cuối chương. Bài không in ra gì (như màn hình SwiftUI) thì tả bằng chữ: `now` ở code đề, `want` ở code giải.
 
 Mô phỏng dùng chung trong `lib/viz.js`:
 

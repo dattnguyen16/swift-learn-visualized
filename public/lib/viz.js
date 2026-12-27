@@ -10,7 +10,7 @@ const pick = (attr, list) => list.map((x, i) => `<button type="button" data-${at
 const press = (el, attr, i) => el.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute('aria-pressed', +b.dataset[attr] === i));
 const bar = html => `<div class="bar">${html}</div>`;
 const NOTE = '<p class="note" aria-live="polite"></p>', STEPS = bar('<button type="button" class="back">Lùi</button><button type="button" class="go">Bước tiếp</button><span class="cnt"></span>');
-const lay = (el, c, dock) => { el.innerHTML = `<div class="scene"></div><section class="dock"><header><h3>${esc(c.title)}</h3></header>${c.hint ? `<p class="hint">${inline(c.hint)}</p>` : ''}${dock}</section>`; return $(el, '.scene'); };
+const lay = (el, c, dock) => { el.innerHTML = `<div class="scene"></div><section class="dock"><header><h2>${esc(c.title)}</h2></header>${c.hint ? `<p class="hint">${inline(c.hint)}</p>` : ''}${dock}</section>`; return $(el, '.scene'); };
 
 /* Sân khấu sống: nền vẽ lại mỗi lần, còn vật [khoá, X, Y, hình] thì trượt sang chỗ mới thay vì nhảy */
 const live = (el, vb) => {

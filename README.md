@@ -1,6 +1,6 @@
 # Tự học trực quan
 
-Các khoá tự học lập trình bằng tiếng Việt. Mỗi bước là một ý ngắn, một hình bấm được và một ví dụ chạy được. Chương nào cũng có câu ôn và bài tập kèm lời giải.
+Các khoá tự học lập trình bằng tiếng Việt. Mỗi bài nói một ý ngắn, có hình để bấm thử và code đã chạy thật. Chương nào cũng có câu ôn và bài tập kèm lời giải.
 
 Học tại: https://swift-learn-visualized.dattnguyen16.workers.dev
 
@@ -21,7 +21,7 @@ Học tại: https://swift-learn-visualized.dattnguyen16.workers.dev
 
 ## Thêm khoá mới
 
-Mở một phiên Claude Code trên repo này và nói chủ đề, ví dụ: *"Làm cho tôi khoá Git từ bên trong"*. Claude sẽ:
+Mở một phiên Claude Code trên repo này và nói chủ đề, ví dụ: *"Làm cho tôi một khoá về Git"*. Claude sẽ:
 
 1. Gửi dàn ý: các chương, cần biết gì trước, học xong làm được gì.
 2. Chờ bạn sửa và duyệt.
@@ -71,4 +71,4 @@ node tools/check-code.mjs
 node tools/check-ui.mjs
 ```
 
-Lệnh đầu kiểm tra cấu trúc và liên kết. Lệnh thứ hai biên dịch và chạy mọi đoạn code đúng như nút Sao chép đưa ra. Lệnh thứ ba mở từng trang ở bốn cỡ màn hình.
+Lệnh đầu kiểm tra cấu trúc, liên kết và câu ôn. Lệnh thứ hai biên dịch và chạy mọi đoạn code đúng như nút Sao chép đưa ra. Lệnh thứ ba mở từng trang ở bốn cỡ màn hình.

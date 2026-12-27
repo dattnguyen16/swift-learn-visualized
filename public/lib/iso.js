@@ -98,7 +98,7 @@ const belt = w => { let s = [-w / 2 + 12, w / 2 - 26].map(l => box(l, -13, 0, 14
 
 const scene = (inner, vb = '-320 -230 640 460', cls = '') => `<svg class="iso ${cls}" viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
 // biểu tượng của trang: ba phiếu xếp chồng trên một bệ
-const LOGO = `<svg viewBox="-34 -39 68 72" aria-hidden="true">${box(-29, -29, -9, 58, 58, 9, '#e08a62', { r: 8, sw: 2.2 })}${box(-20, -20, 1, 40, 40, 9, '#f2b48f', { r: 6, sw: 2.2 })}${box(-12, -12, 11, 24, 24, 13, '#fbe3d3', { r: 4, sw: 2.2 })}</svg>`;
+const LOGO = `<svg viewBox="-37 -36 74 72" aria-hidden="true">${box(-20, -20, -12, 40, 40, 10, '#e08a62', { r: 6, sw: 2.2 })}${box(-14, -14, -1, 28, 28, 10, '#f2b48f', { r: 5, sw: 2.2 })}${box(-8, -8, 10, 16, 16, 13, '#fbe3d3', { r: 3.5, sw: 2.2 })}</svg>`;
 
 /* Cảnh của từng bước, đặt tên theo <chương>-<bước>, viết trong scenes.js của mỗi khoá.
    Cảnh tĩnh trả về hình. Cảnh đi theo mô phỏng trace nhận trạng thái s và trả về [nền, các vật di chuyển [khoá, X, Y, hình]] */

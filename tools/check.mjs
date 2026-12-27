@@ -1,13 +1,22 @@
 // Kiểm tra cấu trúc và nội dung của các khoá, chạy vài giây, không cần cài gì.
 //   node tools/check.mjs                 mọi khoá
 //   node tools/check.mjs <mã khoá>       một khoá
-//   thêm --fix                           ghi lại dòng size trong course.js cho đúng số chương, bước, bài tập
+//   thêm --fix                           ghi lại dòng size trong course.js cho đúng số chương, bước, bài tập, và phần <head> của index.html
 import fs from 'node:fs';
-import { SITE, IDS, loadCourse } from './load.mjs';
+import { SITE, IDS, loadCourse, head } from './load.mjs';
 
 const args = process.argv.slice(2), fix = args.includes('--fix'), pick = args.filter(a => a[0] !== '-');
 const home = fs.readFileSync(`${SITE}/index.html`, 'utf8');
 let bad = 0;
+
+// Phần <head> của mỗi trang sinh ra từ tên và lời tả của khoá, trang nào cũng có lời nhắn khi tắt JavaScript
+function page(dir, title, sum, say) {
+  const f = `${SITE}/${dir}index.html`, src = fs.readFileSync(f, 'utf8'), want = head(title, sum, dir), now = src.match(/<head>[\s\S]*?<\/head>/)?.[0];
+  if (now !== want) { if (fix) { fs.writeFileSync(f, src.replace(now, () => want)); console.log(`Đã ghi lại phần <head> của ${dir}index.html`); } else say('index.html', 'phần <head> chưa khớp với tên và lời tả của khoá (chạy lại với --fix để tự ghi)'); }
+  if (!src.includes('<noscript>')) say('index.html', 'thiếu <noscript> cho người tắt JavaScript');
+  if (!fs.existsSync(`${SITE}/${dir}cover.jpg`)) say('cover.jpg', `thiếu ảnh hiện ra khi chia sẻ link, vẽ bằng node tools/covers.mjs ${dir.split('/')[1] || ''}`);
+}
+if (!pick.length) page('', 'Tự học trực quan', 'Các khoá tự học lập trình miễn phí bằng tiếng Việt, mỗi bài có một hình để bấm thử và code đã chạy thật.', (w, what) => { bad++; console.log(`HỎNG trang chủ, ${w}: ${what}`); });
 
 for (const id of pick.length ? pick : IDS) {
   const no = [], say = (where, what) => no.push(`${where}: ${what}`), { INFO, COURSE, EX, SCENES, VIZ, LANGS, ICON, SNIPPETS, chapters, renderBody, renderCode, md } = loadCourse(id);
@@ -20,6 +29,8 @@ for (const id of pick.length ? pick : IDS) {
   if (/MẪU:/.test(INFO.sum + INFO.need) || chapters.some(c => c.id === 'mau')) say('course.js', 'còn nội dung của khoá mẫu');
   if (INFO.icons?.length !== COURSE.length) say('course.js', `có ${COURSE.length} phần nhưng khai báo ${INFO.icons?.length || 0} biểu tượng (icons)`);
   for (const i of [...(INFO.icons || []), INFO.story?.icon].filter(Boolean)) if (!ICON[i]) say('course.js', `không có biểu tượng "${i}"`);
+
+  page(`courses/${id}/`, `${INFO.title} | Tự học trực quan`, `Khoá tự học ${INFO.title} bằng tiếng Việt. ${INFO.sum}`, say);
 
   const draw = (where, f) => { let s; try { s = f(); } catch (e) { return say(where, `hình bị lỗi: ${e.message}`); } const t = JSON.stringify(s ?? 'undefined'); if (/NaN|undefined|\[object/.test(t)) say(where, `hình có ${t.match(/NaN|undefined|\[object/)[0]}`); };
   const shot = (w, n) => { if (!fs.existsSync(`${SITE}/courses/${id}/shots/${n}.webp`)) say(w, `thiếu ảnh shots/${n}.webp, chụp bằng tools/shots.mjs`); };
@@ -76,7 +87,9 @@ for (const id of pick.length ? pick : IDS) {
       const said = text.replace(/<[^>]+>/g, '').match(/chương (\d+)/i)?.[1], c = chapters.find(c => c.id === ch);
       if (said && c && +said !== c.no) say(w, `nói "chương ${said}" nhưng liên kết tới chương ${c.no}`);
     }
-    const odd = h.replace(/<pre>[\s\S]*?<\/pre>/g, '').match(/\bundefined\b|\[object|«|»|\*\*/); if (odd && !/<code/.test(h.slice(odd.index - 40, odd.index))) say(w, `còn sót "${odd[0]}" trong chữ`);
+    const text = h.replace(/<pre>[\s\S]*?<\/pre>/g, ''), odd = text.match(/\bundefined\b|\[object|«|»|\*\*/); if (odd && !/<code/.test(text.slice(odd.index - 40, odd.index))) say(w, `còn sót "${odd[0]}" trong chữ`);
+    const tag = text.replace(/<code>.*?<\/code>/g, '').match(/&lt;\/?(a|b|i|p|ul|li|code|table|div)\b.{0,30}/); if (tag) say(w, `người học thấy nguyên thẻ "${tag[0]}…", khối có thẻ HTML phải bắt đầu bằng <p>`);
+    if (/<th>\s*<\/th>/.test(h)) say(w, 'bảng có ô tiêu đề trống, trình đọc màn hình không biết cột đó là gì');
   }
   for (const s of SNIPPETS) {
     if (!LANGS[s.lang]) say(s.at || 'Đoạn code', `ngôn ngữ "${s.lang}" chưa có trong lib/langs.js`);

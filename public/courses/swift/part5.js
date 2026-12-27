@@ -471,7 +471,7 @@ print(today.name)`],
     { t: 'Khi nào dùng some, khi nào dùng any', s: 'Chọn loại nào', g: 't', d: [`
 Bạn nên bắt đầu với **some**, và chỉ chuyển sang **any** khi thật sự cần chứa nhiều kiểu khác nhau trong cùng một biến hay một mảng.
 
-<div class="wrap"><table class="stack"><thead><tr><th></th><th>some</th><th>any</th></tr></thead><tbody><tr><td>Kiểu bên trong</td><td>Một, cố định</td><td>Đổi được lúc chạy</td></tr><tr><td>Mảng lẫn nhiều kiểu</td><td>Không</td><td>Được</td></tr><tr><td>Tốc độ</td><td>Như kiểu thật</td><td>Thêm bước mở hộp</td></tr></tbody></table></div>
+<div class="wrap"><table class="stack"><thead><tr><th>Điểm so sánh</th><th>some</th><th>any</th></tr></thead><tbody><tr><td>Kiểu bên trong</td><td>Một, cố định</td><td>Đổi được lúc chạy</td></tr><tr><td>Mảng lẫn nhiều kiểu</td><td>Không</td><td>Được</td></tr><tr><td>Tốc độ</td><td>Như kiểu thật</td><td>Thêm bước mở hộp</td></tr></tbody></table></div>
 
 ! Hai chữ này nhìn giống nhau nên rất dễ lẫn. Với «some», **người gọi** không biết tên kiểu nhưng trình biên dịch thì biết. Với «any», **cả trình biên dịch** cũng không biết, tới lúc chạy mới rõ.`, book('opaquetypes', 'Opaque and Boxed Protocol Types')],
       v: ['decide', { title: 'some hay any?', nodes: {

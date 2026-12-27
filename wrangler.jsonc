@@ -3,5 +3,6 @@
   "$schema": "https://www.unpkg.com/wrangler/config-schema.json",
   "name": "swift-learn-visualized",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  // địa chỉ sai thì hiện public/404.html
+  "assets": { "directory": "./public", "not_found_handling": "404-page" }
 }

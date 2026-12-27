@@ -162,7 +162,7 @@ let context = try openShop(Comic.self)
 let warehouse = Warehouse(modelContainer: context.container)
 try await warehouse.add("  Conan ")
 print(try context.fetch(FetchDescriptor<Comic>())[0].title)`, `
-Trong dự án dòng lệnh, từ «nonisolated» này thừa nhưng không sai.`, apple('documentation/swiftdata/modelactor', 'ModelActor', 'documentation/swiftdata/concurrency-support', 'Concurrency support')] }],
+Trong dự án dòng lệnh, từ «nonisolated» này thừa nhưng không sai.`, apple('documentation/swiftdata/modelactor', 'ModelActor', 'documentation/swiftdata/concurrencysupport', 'Concurrency support')] }],
   quiz: [
     { q: 'Cái nào gửi được sang actor khác?', a: ['Object «Comic»', '«ModelContext»', '«ModelContainer» và «PersistentIdentifier»'], c: 2, w: 'Hai kiểu này là «Sendable», còn model và context thì gắn với một nơi.' },
     { q: 'Actor nhập xong mà quên «save()» thì màn hình thấy gì?', a: ['Dữ liệu mới', 'Không có gì mới', 'Lỗi'], c: 1, w: 'Thay đổi vẫn còn nằm trong context của actor, mà context đó không tự lưu.' },

@@ -13,10 +13,11 @@ const args = process.argv.slice(2), opt = k => args.includes(k) ? args[args.inde
 const ids = args.filter((a, i) => a[0] !== '-' && !/^--/.test(args[i - 1] || '')), list = ids.length ? ids : IDS;
 if (shot) fs.mkdirSync(shot, { recursive: true });
 
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const server = http.createServer((q, r) => {
   let f = path.join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html';
-  fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(f)] || 'text/plain' }); r.end(d); });
+  // địa chỉ sai thì trả trang 404.html, giống Cloudflare
+  fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': e ? 'text/html' : TYPE[path.extname(f)] || 'text/plain' }); r.end(e ? fs.readFileSync(`${SITE}/404.html`) : d); });
 });
 await new Promise(r => server.listen(0, r));
 const base = `http://localhost:${server.address().port}/`, browser = await chromium.launch(), bad = [], notes = [];
@@ -71,10 +72,21 @@ async function flow(id) {
   await p.click('.pager .next'); is('vừa tự bỏ dấu thì Tiếp không đánh dấu lại', (await saved(`${id}-da-hoc`)).length === 0);
   await p.click('#buoc-nay'); await p.click('#again'); is('Học lại từ đầu xoá hết', (await saved(`${id}-da-hoc`)).length === 0);
   await p.click('#again'); is('khôi phục tiến độ vừa xoá', (await saved(`${id}-da-hoc`)).length === 1);
-  await p.fill('#find', loadCourse(id).chapters[1].name.toLowerCase()); is('tìm thấy bài theo tên chương', await p.locator('.hits a').count() > 0); await p.press('#find', 'Escape');
+  const ch = loadCourse(id).chapters[1], at = () => p.evaluate(() => location.hash);
+  await p.fill('#find', ch.name.toLowerCase()); is('tìm bài theo tên chương thì bài của chương đó đứng đầu', (await p.locator('.hits a').first().getAttribute('href')).startsWith(`#${ch.id}-`)); await p.press('#find', 'Escape');
+  // câu ôn (đáp án bị xáo mỗi lần mở): có tổng điểm, làm lại được, và trả lời bằng bàn phím không mất chỗ đang đứng
+  await p.evaluate(h => location.hash = h, `${ch.id}-${ch.steps.length + 1}`); await p.waitForSelector('fieldset');
+  for (const [i, q] of ch.quiz.entries()) { const b = p.locator('fieldset').nth(i).locator(`[data-a="${i ? q.c : +!q.c}"]`); await b.focus(); await p.keyboard.press('Enter'); }
+  is('câu ôn hiện tổng điểm', (await p.locator('.score').innerText()).includes(`Đúng ${ch.quiz.length - 1} trên ${ch.quiz.length} câu`)); is('trả lời xong vẫn đứng ở câu đó', await p.evaluate(() => !!document.activeElement.closest('fieldset')));
+  await p.click('.score button'); is('làm lại thì xoá câu trả lời', await p.locator('fieldset .right').count() === 0);
+  // địa chỉ có số bước không còn nữa thì về đầu chương đó
+  await p.evaluate(h => location.hash = h, `${ch.id}-99`); await p.waitForTimeout(50); is('số bước sai thì về đầu chương', await at() === `#${ch.id}-1`);
+  // điện thoại: tới được Bài tập và Tra cứu từ mục lục
+  await p.setViewportSize({ width: 390, height: 800 }); await p.click('#menu'); await p.click('.areas a'); await p.waitForTimeout(50); is('mục lục trên điện thoại mở được trang bài tập', await at() === '#bai-tap'); await p.setViewportSize({ width: 1440, height: 900 });
+  await p.evaluate(h => location.hash = h, first); await p.waitForTimeout(50);
   await p.click('#theme'); const tone = await p.evaluate(() => document.documentElement.dataset.theme);
   await p.click('.brand'); await p.waitForSelector('.course'); is('trang chủ dùng cùng giao diện sáng tối', await p.evaluate(() => document.documentElement.dataset.theme) === tone);
-  is('trang chủ hiện tiến độ', (await p.locator('.lead .total small').innerText()).startsWith('1 /')); is('khoá đang học đứng đầu', (await p.locator('.lead .next').innerText()).trim() === 'Học tiếp');
+  is('trang chủ hiện tiến độ', (await p.locator('.lead .total small').innerText()).startsWith('2 /')); is('trang chủ nói đang ở chương nào', (await p.locator('.lead .need').innerText()).includes('Đang ở chương 0.')); is('khoá đang học đứng đầu', (await p.locator('.lead .next').innerText()).trim() === 'Học tiếp');
   await p.click('.lead .next'); await p.waitForSelector('.pager'); is('Học tiếp mở đúng bước đang dở', (await saved(`${id}-vi-tri`)) === await p.evaluate(() => location.hash));
 }
 
@@ -89,6 +101,7 @@ async function groups() {
   await x.click('.pager .next'); await y.waitForFunction(num, '1 /'); await y.click('.pager .next'); await x.waitForFunction(num, '2 /');
   is('hai tab không xoá tiến độ của nhau', JSON.stringify((await y.evaluate(k => JSON.parse(localStorage.getItem(k)), `${id}-da-hoc`)).sort()) === JSON.stringify([s1, s2].sort()));
   await a.waitForSelector('.lead'); is('trang chủ tự cập nhật theo tab khác', (await a.locator('.lead .total small').innerText()).startsWith('2 /'));
+  const e = await a.context().newPage(); await e.goto(`${base}khong/co/trang-nay`); is('địa chỉ sai thì có trang báo và đường về', (await e.locator('h1').innerText()) === 'Không có trang này'); await e.click('.next'); is('từ trang báo về được trang chủ', e.url() === base);
   if (shot) { await a.screenshot({ path: `${shot}/nha-1440.png`, fullPage: true }); await a.setViewportSize({ width: 375, height: 740 }); await a.screenshot({ path: `${shot}/nha-375.png`, fullPage: true }); await x.screenshot({ path: `${shot}/khoa-1440.png` }); }
 }
 

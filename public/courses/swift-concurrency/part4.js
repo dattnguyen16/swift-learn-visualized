@@ -130,7 +130,7 @@ func readLog(_ url: URL) async throws {
 
 ! Code đặt **sau** một «for await» vô hạn sẽ không bao giờ chạy. Muốn nghe hai nguồn cùng lúc thì cho mỗi nguồn một task con, hoặc gộp lại bằng «merge» (chương 16).
 
-<div class="wrap"><table class="stack"><thead><tr><th></th><th>Một giá trị</th><th>Nhiều giá trị</th></tr></thead><tbody><tr><td>Đồng bộ</td><td>«T»</td><td>«Sequence»</td></tr><tr><td>Bất đồng bộ</td><td>«async -> T»</td><td>«AsyncSequence»</td></tr></tbody></table></div>`],
+<div class="wrap"><table class="stack"><thead><tr><th>Cách trả về</th><th>Một giá trị</th><th>Nhiều giá trị</th></tr></thead><tbody><tr><td>Đồng bộ</td><td>«T»</td><td>«Sequence»</td></tr><tr><td>Bất đồng bộ</td><td>«async -> T»</td><td>«AsyncSequence»</td></tr></tbody></table></div>`],
       v: ['timeline', { title: 'Vòng lặp nghỉ giữa các phần tử', modes: [
         { name: 'Ba giá trị rồi hết', lanes: [{ n: 'Nguồn', segs: [[1.2, 0.5, '1', 'other'], [3, 0.5, '2', 'other'], [4.8, 0.5, '3', 'other'], [6, 0.6, '', 'block']] }, { n: 'for await', segs: [[0, 1.7, 'Chờ', 'wait'], [1.7, 0.6, '1', 'run'], [2.3, 1.2, 'Chờ', 'wait'], [3.5, 0.6, '2', 'run'], [4.1, 1.2, 'Chờ', 'wait'], [5.3, 0.6, '3', 'run'], [5.9, 0.7, '', 'wait']] }, { n: 'Dòng bên dưới', segs: [[6.6, 1, 'Chạy', 'run']] }], note: 'Lúc chờ, thread rảnh để làm việc khác. Khi nguồn báo hết, vòng lặp mới dừng và code bên dưới mới chạy.' }], keys: { other: 'Nguồn phát ra một giá trị', block: 'Báo hết' } }] },
     { t: 'Tự tạo một AsyncStream', s: 'AsyncStream', g: 'm', d: [`

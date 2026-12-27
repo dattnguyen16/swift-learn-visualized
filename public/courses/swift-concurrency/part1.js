@@ -203,7 +203,7 @@ func servePho() async throws {
     { t: 'Tạm dừng task khác với chặn thread', s: 'Không chặn', g: 'k', d: [`
 Đây là ý quan trọng nhất của cả khoá học.
 
-<div class="wrap"><table class="stack"><thead><tr><th></th><th>Chặn thread</th><th>Tạm dừng task</th></tr></thead><tbody><tr><td>Ví dụ</td><td>«Thread.sleep», «semaphore.wait()»</td><td>«Task.sleep», «await fetch()»</td></tr><tr><td>Thread lúc chờ</td><td>Bị giữ, không làm được gì</td><td>Được trả lại, chạy task khác</td></tr><tr><td>Trên main thread</td><td>Giao diện đơ</td><td>Giao diện vẫn mượt</td></tr></tbody></table></div>
+<div class="wrap"><table class="stack"><thead><tr><th>Điểm so sánh</th><th>Chặn thread</th><th>Tạm dừng task</th></tr></thead><tbody><tr><td>Ví dụ</td><td>«Thread.sleep», «semaphore.wait()»</td><td>«Task.sleep», «await fetch()»</td></tr><tr><td>Thread lúc chờ</td><td>Bị giữ, không làm được gì</td><td>Được trả lại, chạy task khác</td></tr><tr><td>Trên main thread</td><td>Giao diện đơ</td><td>Giao diện vẫn mượt</td></tr></tbody></table></div>
 
 ~ Chặn là khi đầu bếp đứng ôm nồi. Tạm dừng là khi đầu bếp dán giấy nhớ “khi sôi thì cho bánh vào” lên nồi rồi đi làm món khác. Ai rảnh cũng có thể đọc giấy và làm tiếp.
 
