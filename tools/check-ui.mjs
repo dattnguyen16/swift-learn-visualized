@@ -33,6 +33,9 @@ const open = async (size, dark, touch) => {
 };
 const pagesOf = id => loadCourse(id).chapters.filter(c => !only || c.id === only).flatMap(c => Array.from({ length: c.steps.length + (c.quiz.length ? 1 : 0) + (c.ex.length ? 1 : 0) }, (_, k) => `${c.id}-${k + 1}`)).concat(only ? [] : 'bai-tap');
 
+// bố cục máy tính cao đúng bằng cửa sổ và không cuộn, nên phần thừa ra (như chữ ẩn nằm ngoài khung cuộn) có thể đẩy lệch cả trang
+const TALL = () => { const d = document.documentElement; return getComputedStyle(document.body).overflowY === 'hidden' ? d.scrollHeight - d.clientHeight : 0; };
+
 // 1. Mọi trang ở một cỡ màn hình
 async function walk(size, dark, touch) {
   const p = await open(size, dark, touch), look = async where => {
@@ -46,6 +49,7 @@ async function walk(size, dark, touch) {
       return { wide, empty, split, odd: text.match(/\bundefined\b|\bNaN\b|\[object|[«»]/)?.[0], blank: text.length < 40, scroll: stage ? stage.scrollHeight - stage.clientHeight : 0 };
     });
     if (r.wide > 1) bad.push(`${p.where}: tràn ngang ${r.wide}px`);
+    const tall = await p.evaluate(TALL); if (tall > 1) bad.push(`${p.where}: trang cao hơn cửa sổ ${tall}px`);
     if (r.empty) bad.push(`${p.where}: hình trống`);
     if (r.split) bad.push(`${p.where}: câu bị chẻ thành cột: "${r.split}"`);
     if (r.odd) bad.push(`${p.where}: có chữ "${r.odd}"`);
@@ -68,6 +72,10 @@ async function walk(size, dark, touch) {
         await new Promise(r => setTimeout(r, 10)); return most;
       });
       if (over > 1) bad.push(`${p.where}: bấm mô phỏng thì tràn ngang ${over}px`);
+      const tall = await p.evaluate(TALL); if (tall > 1) bad.push(`${p.where}: bấm mô phỏng thì trang cao hơn cửa sổ ${tall}px`);
+      // trả lời hết câu ôn, mở hết gợi ý và lời giải rồi xem lại trang
+      const more = await p.evaluate(() => { const q = [...document.querySelectorAll('.quiz fieldset')], d = [...document.querySelectorAll('main details.fold')]; q.forEach(f => f.querySelector('button').click()); d.forEach(x => { x.open = true; }); return q.length + d.length; });
+      if (more) await look(`${id}#${h}, mở hết`);
     }
   }
 }
@@ -88,7 +96,7 @@ async function flow(id) {
   // câu ôn (đáp án bị xáo mỗi lần mở): có tổng điểm, làm lại được, và trả lời bằng bàn phím không mất chỗ đang đứng
   await p.evaluate(h => location.hash = h, `${ch.id}-${ch.steps.length + 1}`); await p.waitForSelector('fieldset');
   for (const [i, q] of ch.quiz.entries()) { const b = p.locator('fieldset').nth(i).locator(`[data-a="${i ? q.c : +!q.c}"]`); await b.focus(); await p.keyboard.press('Enter'); }
-  is('câu ôn hiện tổng điểm', (await p.locator('.score').innerText()).includes(`Đúng ${ch.quiz.length - 1} trên ${ch.quiz.length} câu`)); is('trả lời xong vẫn đứng ở câu đó', await p.evaluate(() => !!document.activeElement.closest('fieldset')));
+  is('câu ôn hiện tổng điểm', (await p.locator('.score').innerText()).includes(`Đúng ${ch.quiz.length - 1} trên ${ch.quiz.length} câu`)); is('trả lời xong vẫn đứng ở câu đó', await p.evaluate(() => !!document.activeElement.closest('fieldset'))); is('trả lời xong trang không cao thêm', await p.evaluate(TALL) < 2);
   await p.click('.score button'); is('làm lại thì xoá câu trả lời', await p.locator('fieldset .right').count() === 0);
   // địa chỉ có số bước không còn nữa thì về đầu chương đó
   await p.evaluate(h => location.hash = h, `${ch.id}-99`); is('số bước sai thì về đầu chương', await at(`#${ch.id}-1`));

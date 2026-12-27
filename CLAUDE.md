@@ -58,7 +58,7 @@ node tools/check-ui.mjs <mã> --shot <thư mục nháp>
 
 - `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, độ dài đáp án câu ôn. Thêm `--fix` thì ghi lại `size` trong `course.js` và phần `<head>` của `index.html` (tên, lời tả, ảnh chia sẻ, lấy từ `course.js`). Chạy vài giây.
 - `check-code.mjs`: chạy đúng những gì nút Sao chép đưa ra, so với `run`, `bad`, `crash`, `hang`. `--only 9` là chỉ chương 9, `--alt` là môi trường thứ hai của ngôn ngữ. Đoạn nào bị bỏ qua phải nói lại cho người dùng.
-- `check-ui.mjs`: mở mọi trang ở năm cỡ màn hình, bấm thử mô phỏng, bắt lỗi JS và tràn ngang. `--only <mã chương>` là một chương. Mặc định chạy bằng Chromium, thêm `--browser webkit` là bộ máy của Safari. Máy đám mây chỉ cài sẵn Chromium, muốn có WebKit thì lấy trong image `mcr.microsoft.com/playwright`: thẻ `v1.20.0-focal` là Safari 15.4, `v1.33.0-jammy` là 16.4.
+- `check-ui.mjs`: mở mọi trang ở năm cỡ màn hình, bấm thử mô phỏng, trả lời câu ôn, mở lời giải, bắt lỗi JS, tràn ngang và trang máy tính cao hơn cửa sổ. `--only <mã chương>` là một chương. Mặc định chạy bằng Chromium, thêm `--browser webkit` là bộ máy của Safari. Máy đám mây chỉ cài sẵn Chromium, muốn có WebKit thì lấy trong image `mcr.microsoft.com/playwright`: thẻ `v1.20.0-focal` là Safari 15.4, `v1.33.0-jammy` là 16.4.
 - Sửa gì trong `public/lib/` thì kiểm tra lại **mọi** khoá (bỏ mã khoá đi).
 
 Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.
