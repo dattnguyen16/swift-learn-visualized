@@ -170,11 +170,11 @@ Cũng từ iOS 27, «.swipeActions» dùng được cả ngoài «List», miễn
         { name: 'Đang kéo', s: { r: ['▢', 'A', 'B'] }, n: 'SwiftUI tự chừa chỗ trống tại nơi sắp thả.' },
         { name: 'Thả', s: { r: ['C', 'A', 'B'] }, n: '«sources» là [C] còn «position» là «.before(A)». Bạn dựa vào đó để sửa mảng.' }] }] }],
   quiz: [
-    { q: 'Người dùng vuốt xoá xong mà dòng đó cứ hiện lại. Vì sao?', a: ['Chưa xoá trong mảng dữ liệu', 'List bị lỗi', 'Thiếu Section'], c: 0, w: 'Danh sách được vẽ theo dữ liệu, nên dữ liệu còn thì dòng vẫn còn.' },
+    { q: 'Người dùng vuốt xoá xong mà dòng đó cứ hiện lại. Vì sao?', a: ['Chưa xoá phim trong mảng dữ liệu', '«List» chỉ ẩn dòng đi vài giây', 'Các dòng chưa nằm trong «Section»'], c: 0, w: 'Danh sách được vẽ theo dữ liệu, nên dữ liệu còn thì dòng vẫn còn.' },
     { q: '«.onDelete» gắn vào đâu?', a: ['«List»', '«ForEach»', 'Từng dòng'], c: 1, w: 'Còn khi muốn tự đặt nút cho từng dòng thì bạn dùng «.swipeActions».' },
-    { q: '«ForEach» khác «List» thế nào?', a: ['«ForEach» chỉ tạo View, không cuộn', 'Giống nhau'], c: 0, w: 'Vì vậy bạn dùng được «ForEach» bên trong mọi loại View chứa, không riêng gì «List».' },
-    { q: 'Bạn đặt nền tím cho «List» mà màn hình vẫn xám. Thiếu gì?', a: ['«.listRowSeparator(.hidden)»', '«.scrollContentBackground(.hidden)»', '«.ignoresSafeArea()»'], c: 1, w: 'Nền tím vẫn nằm đó, chỉ là bị nền xám có sẵn của danh sách che mất.' },
-    { q: 'Danh sách có 300 phim và có thể có phim trùng tên. Viết «ForEach(movies, id: \\.title)» thì sao?', a: ['Không sao', 'Hai phim trùng tên bị coi là một dòng, hiện sai và nhầm state', 'Chậm hơn'], c: 1, w: 'Mã phải là duy nhất, nên bạn dùng «id» của phim chứ đừng dùng một giá trị có thể trùng.' }]
+    { q: '«ForEach» khác «List» thế nào?', a: ['«ForEach» chỉ tạo View, không cuộn', '«ForEach» dựng dòng nhanh hơn «List»', '«ForEach» chỉ dùng được trong «List»'], c: 0, w: 'Vì vậy bạn dùng được «ForEach» bên trong mọi loại View chứa, không riêng gì «List».' },
+    { q: 'Bạn đặt nền tím cho «List» mà màn hình vẫn xám. Thiếu gì?', a: ['«.listRowBackground(Color.indigo)»', '«.scrollContentBackground(.hidden)»', '«.listRowSeparator(.hidden)»'], c: 1, w: 'Nền tím vẫn nằm đó, chỉ là bị nền xám có sẵn của danh sách che mất.' },
+    { q: 'Danh sách có 300 phim và có thể có phim trùng tên. Viết «ForEach(movies, id: \\.title)» thì sao?', a: ['Vẫn đúng, chỉ là danh sách mở chậm hơn', 'Hai phim trùng tên bị coi là một dòng', 'Không biên dịch được vì «title» là «String»'], c: 1, w: 'Khi đó dòng hiện sai và nhầm cả state. Mã phải là duy nhất, nên bạn dùng «id» của phim chứ đừng dùng một giá trị có thể trùng.' }]
 },
 {
   id: 'luoi', name: 'Cuộn và lưới', sum: 'Lưới áp phích, cuộn ngang từng tấm, chỉ dựng những gì sắp hiện ra, và tải thêm khi cuộn tới cuối.',
@@ -305,11 +305,11 @@ struct ContentView: View {
         { l: [11], s: { n: '40', r: ['Đánh giá 38', 'Đánh giá 39', 'Đánh giá 40', '⟳'] }, n: 'Tới cuối lần nữa thì lại tải. Nhờ «id: reviews.count», nếu trang vừa tải quá ngắn và vòng xoay vẫn còn trên màn hình thì việc tải cũng chạy tiếp.' },
         { l: [9], s: { n: '60', r: ['Đánh giá 57', 'Đánh giá 58', 'Đánh giá 59', 'Đánh giá 60'] }, n: 'Đã đủ 60 thì điều kiện không còn đúng, vòng xoay biến mất và không ai gọi tải nữa.' }] }] }],
   quiz: [
-    { q: 'Lưới tự đổi số cột theo bề ngang thì dùng gì?', a: ['«.fixed»', '«.flexible»', '«.adaptive(minimum:)»'], c: 2, w: 'Loại cột này tự xếp nhiều cột nhất có thể trong bề ngang hiện có.' },
-    { q: '«ScrollView» có 1000 dòng kèm ảnh và mở lên thì bị khựng. Bạn làm gì?', a: ['Đổi «VStack» sang «LazyVStack»', 'Thêm «.frame»', 'Bỏ «ForEach»'], c: 0, w: 'Bản lazy chỉ dựng những dòng sắp hiện ra.' },
-    { q: 'Nút nổi ở đáy che mất dòng cuối. Dùng gì?', a: ['«ZStack»', '«.safeAreaInset(edge: .bottom)»'], c: 1, w: 'Vùng cuộn tự chừa thêm một khoảng bằng đúng chiều cao của nút.' },
-    { q: 'Bạn chép đoạn tải thêm sang dùng với «VStack» thường, và app tải liền một mạch hết mọi trang ngay lúc mở. Vì sao?', a: ['«VStack» dựng cả vòng xoay ở cuối ngay từ đầu', '«.task» không dùng được trong «VStack»', 'Máy chủ trả lời quá nhanh'], c: 0, w: 'Cách này dựa vào việc vòng xoay chỉ được dựng khi sắp hiện ra, nên phải dùng stack lazy hoặc «List».' },
-    { q: 'Trong «LazyVStack», mỗi dòng có một nút tim lưu bằng «@State». Cuộn đi xa rồi quay lại thì tim mất. Bạn sửa ở đâu?', a: ['Đổi «LazyVStack» thành «VStack»', 'Lưu tim trong dữ liệu của phim, không trong state của dòng', 'Thêm «.id(UUID())» cho dòng'], c: 1, w: 'Dòng đã cuộn đi xa có thể bị bỏ cùng state của nó. Việc yêu thích một phim vốn là dữ liệu, nên phải lưu trong dữ liệu.' }]
+    { q: 'Lưới tự đổi số cột theo bề ngang thì dùng gì?', a: ['«.fixed(110)»', '«.flexible(minimum: 110)»', '«.adaptive(minimum: 110)»'], c: 2, w: 'Loại cột này tự xếp nhiều cột nhất có thể trong bề ngang hiện có.' },
+    { q: '«ScrollView» có 1000 dòng kèm ảnh và mở lên thì bị khựng. Bạn làm gì?', a: ['Đổi «VStack» sang «LazyVStack»', 'Đặt «.frame» cố định cho mỗi dòng', 'Gộp các dòng vào một «Group»'], c: 0, w: 'Bản lazy chỉ dựng những dòng sắp hiện ra.' },
+    { q: 'Nút nổi ở đáy che mất dòng cuối. Dùng gì?', a: ['«ZStack(alignment: .bottom)»', '«.safeAreaInset(edge: .bottom)»', '«.overlay(alignment: .bottom)»'], c: 1, w: 'Vùng cuộn tự chừa thêm một khoảng bằng đúng chiều cao của nút.' },
+    { q: 'Bạn chép đoạn tải thêm sang dùng với «VStack» thường, và app tải liền một mạch hết mọi trang ngay lúc mở. Vì sao?', a: ['«VStack» dựng cả vòng xoay ngay từ đầu', '«.task» trong «VStack» chạy lại mỗi giây một lần', 'Máy chủ trả về nhiều trang một lượt'], c: 0, w: 'Cách này dựa vào việc vòng xoay chỉ được dựng khi sắp hiện ra, nên phải dùng stack lazy hoặc «List».' },
+    { q: 'Trong «LazyVStack», mỗi dòng có một nút tim lưu bằng «@State». Cuộn đi xa rồi quay lại thì tim mất. Bạn sửa thế nào?', a: ['Đánh dấu «@State» của dòng là «private»', 'Lưu tim trong dữ liệu của từng phim', 'Gắn «.id(UUID())» cho mỗi dòng phim'], c: 1, w: 'Dòng đã cuộn đi xa có thể bị bỏ cùng state của nó. Đổi sang «VStack» thì tim còn, nhưng danh sách dài sẽ mở chậm. Việc yêu thích một phim vốn là dữ liệu, nên phải lưu trong dữ liệu.' }]
 },
 {
   id: 'bo-cuc-them', name: 'Bố cục khi Stack chưa đủ', sum: 'Bảng thẳng cột, căn theo vạch tự chọn, đổi cách xếp theo chỗ rộng hẹp, đo kích thước, và tự viết một cách xếp.',
@@ -566,9 +566,9 @@ Dùng «FlowLayout» y như dùng «HStack». Nhờ viết riêng phần tính t
 Bạn chỉ nên viết «Layout» khi các cách có sẵn thật sự không làm được. Phần lớn màn hình không cần tới nó.`, apple('documentation/swiftui/custom-layout', 'Custom layout', 'documentation/swiftui/composing-custom-layouts-with-swiftui', 'Composing custom layouts with SwiftUI')] }],
   quiz: [
     { q: 'Bảng giờ chiếu có 5 hàng, 3 cột, dựng bằng «HStack» lồng trong «VStack» nên các cột so le. Cách sửa gọn nhất?', a: ['Ghi «.frame(width: 100)» cho mọi ô', 'Đổi sang «Grid» với «GridRow»', 'Thêm «Spacer» giữa các ô'], c: 1, w: '«Grid» lấy ô rộng nhất làm bề rộng của cả cột. Ghi cứng 100 thì sẽ sai khi chữ dài hơn hoặc to hơn.' },
-    { q: 'Bạn «.offset(y: -40)» cho một áp phích trong «VStack». Các View bên dưới có dời lên theo không?', a: ['Có, chúng lấp vào chỗ trống', 'Không, chỗ của áp phích vẫn được giữ'], c: 1, w: '«.offset» chỉ đổi nơi vẽ. Muốn các View khác dời theo thì phải thay đổi bố cục, như bớt «.padding» hoặc «spacing».' },
-    { q: 'Khách kéo cửa sổ iPad rộng ra, app đổi từ «VStack» sang «HStack» bằng «if», và ô ghi chú đang gõ bị xoá trắng. Bạn sửa thế nào?', a: ['Dùng «AnyLayout» để chỉ đổi cách xếp', 'Dùng «GeometryReader»', 'Không cho đổi kích thước cửa sổ'], c: 0, w: 'Hai nhánh «if» là hai View khác nhau nên state mất. «AnyLayout» giữ nguyên các View bên trong.' },
-    { q: 'Trong «ViewThatFits», bạn viết «VStack» trước rồi mới tới «HStack». Chuyện gì xảy ra trên màn hình rộng?', a: ['Tự chọn «HStack» vì rộng hơn', 'Luôn hiện «VStack», vì nó vừa ngay từ lần thử đầu'], c: 1, w: 'Nó lấy cách **đầu tiên** vừa chỗ chứ không tìm cách đẹp nhất, nên cách rộng nhất phải viết trước.' },
+    { q: 'Bạn «.offset(y: -40)» cho một áp phích trong «VStack». Các View bên dưới có dời lên theo không?', a: ['Có, chúng lấp ngay vào chỗ trống', 'Không, chỗ của áp phích vẫn được giữ', 'Có, nhưng chỉ những View chưa có «.frame»'], c: 1, w: '«.offset» chỉ đổi nơi vẽ. Muốn các View khác dời theo thì phải thay đổi bố cục, như bớt «.padding» hoặc «spacing».' },
+    { q: 'Khách kéo cửa sổ iPad rộng ra, app đổi từ «VStack» sang «HStack» bằng «if», và ô ghi chú đang gõ bị xoá trắng. Bạn sửa thế nào?', a: ['Dùng «AnyLayout» để chỉ đổi cách xếp', 'Bọc cả hai nhánh trong một «Group»', 'Dùng «GeometryReader» để đo bề rộng'], c: 0, w: 'Hai nhánh «if» là hai View khác nhau nên state mất. «AnyLayout» giữ nguyên các View bên trong.' },
+    { q: 'Trong «ViewThatFits», bạn viết «VStack» trước rồi mới tới «HStack». Chuyện gì xảy ra trên màn hình rộng?', a: ['Hiện «HStack», vì nó rộng hơn', 'Hiện «VStack», vì nó được thử trước', 'Hiện cả hai, cách này nằm trên cách kia'], c: 1, w: 'Nó lấy cách **đầu tiên** vừa chỗ chứ không tìm cách đẹp nhất, nên cách rộng nhất phải viết trước.' },
     { q: 'Muốn biết một đoạn chữ rộng bao nhiêu để kẻ vạch bên dưới, mà không làm bố cục xung quanh thay đổi, bạn dùng gì?', a: ['«GeometryReader» bọc quanh đoạn chữ', '«.onGeometryChange»', '«UIScreen.main.bounds»'], c: 1, w: 'Nó chỉ đo chứ không chiếm chỗ. Bọc bằng «GeometryReader» thì đoạn chữ bỗng chiếm hết khoảng trống được cho.' }]
 },
 {
@@ -736,11 +736,11 @@ struct ContentView: View {
         { l: [15, 16, 17, 18], s: { u: 'phim, 3', p: [] }, n: 'Tìm phim có mã 3. Nếu không có thì thoát ra, app vẫn ở màn đang xem.' },
         { l: [19], s: { u: 'phim, 3', p: ['Người Giữ Đèn'], d: 1 }, n: 'Gán «path» là màn chi tiết mở ra, y như khách tự bấm vào phim đó.' }] }] }],
   quiz: [
-    { q: 'Đang ở màn thứ ba, muốn về thẳng màn đầu thì làm thế nào?', a: ['Gọi «dismiss()» ba lần', 'Gán «path = []»'], c: 1, w: 'Chồng màn hình là một mảng, nên xoá hết mảng là về màn gốc.' },
-    { q: 'Bấm «NavigationLink(value:)» mà không có gì xảy ra. Thường do đâu?', a: ['Chưa có «navigationDestination» cho kiểu đó', 'Thiếu «@State»', 'List quá dài'], c: 0, w: 'Link chỉ mang theo giá trị, còn phải có một nơi cho biết kiểu đó mở màn hình nào.' },
-    { q: '«NavigationSplitView» trên iPhone ra sao?', a: ['Lỗi', 'Hai cột rất hẹp', 'Gập thành một chồng'], c: 2, w: 'Nhờ vậy cùng một đoạn code chạy được cho cả iPhone và iPad.' },
-    { q: 'Khách bấm link «rapphim://phim/99» mà rạp không có phim 99. App nên làm gì?', a: ['Lấy bừa một phim để mở', 'Kiểm tra mã, không tìm thấy thì ở lại màn hiện tại', 'Dùng dấu «!» để lấy phim cho gọn'], c: 1, w: 'Ai cũng tự viết được một đường link, nên bạn phải coi nó như chữ do người lạ gõ vào và kiểm tra trước khi dùng.' },
-    { q: 'Đặt vé xong, khách bấm Quay lại thì lại rơi vào màn thanh toán cũ. Bạn sửa thế nào?', a: ['Ẩn nút Quay lại ở mọi màn', 'Đặt vé xong thì gán «path» chỉ còn màn vé, bỏ các màn thanh toán', 'Dùng «dismiss» ba lần'], c: 1, w: 'Chồng màn hình là dữ liệu, nên muốn khách không quay lại màn thanh toán thì bạn gỡ các màn đó khỏi mảng.' }]
+    { q: 'Đang ở màn thứ ba, muốn về thẳng màn đầu thì làm thế nào?', a: ['Gọi «dismiss()» ba lần', 'Gán «path = []»', 'Gán «path = nil»'], c: 1, w: 'Chồng màn hình là một mảng, nên xoá hết mảng là về màn gốc.' },
+    { q: 'Bấm «NavigationLink(value:)» mà không có gì xảy ra. Thường do đâu?', a: ['Chưa có «navigationDestination» cho kiểu đó', 'Giá trị trong link chưa theo «Identifiable»', 'Link nằm trong «List» chứ không nằm trong «VStack»'], c: 0, w: 'Link chỉ mang theo giá trị, còn phải có một nơi cho biết kiểu đó mở màn hình nào.' },
+    { q: '«NavigationSplitView» trên iPhone ra sao?', a: ['Báo lỗi, vì nó chỉ dành cho iPad', 'Gập lại thành một chồng màn hình', 'Hiện hai cột rất hẹp cạnh nhau'], c: 1, w: 'Nhờ vậy cùng một đoạn code chạy được cho cả iPhone và iPad.' },
+    { q: 'Khách bấm link «rapphim://phim/99» mà rạp không có phim 99. App nên làm gì?', a: ['Mở phim đầu tiên để màn hình khỏi trống', 'Ở lại màn hiện tại nếu không tìm thấy mã', 'Dùng dấu «!» để lấy phim ra cho chắc'], c: 1, w: 'Ai cũng tự viết được một đường link, nên bạn phải coi nó như chữ do người lạ gõ vào và kiểm tra trước khi dùng.' },
+    { q: 'Đặt vé xong, khách bấm Quay lại thì lại rơi vào màn thanh toán cũ. Bạn sửa thế nào?', a: ['Ẩn nút Quay lại ở mọi màn hình trong app', 'Gán «path» chỉ còn màn vé khi đặt xong', 'Gọi «dismiss» ba lần trước khi hiện vé'], c: 1, w: 'Chồng màn hình là dữ liệu, nên muốn khách không quay lại màn thanh toán thì bạn gỡ các màn đó khỏi mảng.' }]
 },
 {
   id: 'tab-sheet', name: 'Tab, sheet và hộp thoại', sum: 'Chia app thành tab, mở một tấm trượt lên, hỏi lại trước khi xoá, và giữ nội dung đang nhập dở.',
@@ -880,11 +880,11 @@ Trên iPad còn có «.popover», một khung nhỏ chỉ vào đúng nút vừa
         cover: { r: 'fullScreenCover', d: 'Bạn phải tự làm nút đóng, vì kiểu này không vuốt xuống được.' },
         sheet: { r: 'sheet', d: 'Nếu nội dung ngắn, bạn thêm «.presentationDetents».' } } }] }],
   quiz: [
-    { q: 'Mỗi tab có một «NavigationStack» riêng để làm gì?', a: ['Bắt buộc theo cú pháp', 'Giữ vị trí riêng của từng tab', 'Chạy nhanh hơn'], c: 1, w: 'Nhờ vậy khi đổi tab rồi quay về, người dùng vẫn ở màn hình đang xem.' },
-    { q: 'Với «.sheet(item: $picked)», khi người dùng vuốt đóng thì «picked» bằng gì?', a: ['Giữ nguyên', '«nil»'], c: 1, w: 'SwiftUI ghi ngược giá trị này qua binding.' },
+    { q: 'Mỗi tab có một «NavigationStack» riêng để làm gì?', a: ['Vì «TabView» bắt buộc phải có', 'Để mỗi tab giữ vị trí của riêng nó', 'Để các tab dùng chung một tiêu đề'], c: 1, w: 'Nhờ vậy khi đổi tab rồi quay về, người dùng vẫn ở màn hình đang xem.' },
+    { q: 'Với «.sheet(item: $picked)», khi người dùng vuốt đóng thì «picked» bằng gì?', a: ['Vẫn là phim đang xem', '«nil»', 'Phim đầu tiên trong danh sách'], c: 1, w: 'SwiftUI ghi ngược giá trị này qua binding.' },
     { q: 'Màn hình chọn bộ lọc rồi bấm Áp dụng thì nên mở bằng gì?', a: ['Sheet', 'Tab', 'Alert'], c: 0, w: 'Đây là một việc riêng, làm xong rồi quay lại chỗ cũ.' },
-    { q: 'Khách đang điền dở đơn trong sheet, lỡ vuốt xuống là mất hết. Bạn thêm gì?', a: ['«.presentationDetents([.large])»', '«.interactiveDismissDisabled» khi đơn đã có dữ liệu, kèm một nút đóng có hỏi lại', 'Đổi sheet thành alert'], c: 1, w: 'Chặn vuốt mà không để lại lối ra thì khách bị kẹt, nên lúc nào cũng phải có nút đóng đi kèm.' },
-    { q: '«.sheet(isPresented: $show)» với «picked!» bên trong thỉnh thoảng crash. Cách chắc chắn hơn?', a: ['Đợi một giây rồi mới mở', 'Dùng «.sheet(item: $picked)»', 'Dùng «fullScreenCover»'], c: 1, w: 'Với «item», sheet chỉ mở khi đã có phim và đưa thẳng phim đó cho bạn, nên không còn hai biến để lệch nhau.' }]
+    { q: 'Khách đang điền dở đơn trong sheet, lỡ vuốt xuống là mất hết. Bạn thêm gì?', a: ['«.presentationDetents([.large])» để sheet cao hơn', '«.interactiveDismissDisabled» khi đơn đã có chữ', '«.alert» báo mất dữ liệu sau khi sheet đóng'], c: 1, w: 'Chặn vuốt mà không để lại lối ra thì khách bị kẹt, nên lúc nào cũng phải có nút đóng đi kèm, và nút đó hỏi lại trước khi bỏ.' },
+    { q: '«.sheet(isPresented: $show)» với «picked!» bên trong thỉnh thoảng crash. Cách chắc chắn hơn?', a: ['Đợi một giây rồi mới mở sheet', 'Dùng «.sheet(item: $picked)»', 'Đổi sang «fullScreenCover(isPresented:)»'], c: 1, w: 'Với «item», sheet chỉ mở khi đã có phim và đưa thẳng phim đó cho bạn, nên không còn hai biến để lệch nhau.' }]
 },
 {
   id: 'nhap-lieu', name: 'Nhập liệu', sum: 'Form, các kiểu ô chọn, ô chữ, bàn phím, và báo lỗi đúng lúc.',
@@ -979,7 +979,7 @@ struct ContentView: View {
         }
     }
 }`],
-      v: ['sorter', { title: 'Có nên đặt không?', ask: 'Có nên tắt tự sửa lỗi chính tả ở ô này không?', yes: 'Tắt', no: 'Để nguyên', items: [
+      v: ['sorter', { title: 'Nên tắt tự sửa lỗi ở ô nào?', ask: 'Có nên tắt tự sửa lỗi chính tả ở ô này không?', yes: 'Tắt', no: 'Để nguyên', items: [
         { txt: 'Email', yes: true, why: 'Địa chỉ email không phải từ có nghĩa, bị sửa là sai ngay.' },
         { txt: 'Lời nhắn cho rạp', yes: false, why: 'Đây là câu văn, nên sửa lỗi lại có ích.' },
         { txt: 'Mã giảm giá', yes: true, why: 'Đi kèm «.textInputAutocapitalization(.characters)» càng tốt.' }] }] },
@@ -1066,11 +1066,11 @@ struct ContentView: View {
     }
 }`, apple('documentation/swiftui/focus', 'Focus')], crop: 'top' }],
   quiz: [
-    { q: 'Làm sao hạ bàn phím bằng code?', a: ['Gán «focus = nil»', 'Gọi «dismiss()»', 'Không làm được'], c: 0, w: 'Khi không còn ô nào giữ con trỏ thì bàn phím tự hạ xuống.' },
-    { q: '«isValid» nên là gì?', a: ['«@State»', 'Computed property'], c: 1, w: 'Nó tính được từ những gì đang có trong ô nhập, nên không cần lưu riêng.' },
-    { q: '«.textContentType» để làm gì?', a: ['Chặn chữ sai', 'Giúp hệ thống gợi ý điền sẵn', 'Đổi màu chữ'], c: 1, w: 'Nó chỉ giúp gợi ý chứ không kiểm tra xem người dùng nhập đúng hay sai.' },
-    { q: 'Khách bấm vào «Picker» nhưng không mục nào được chọn, app cũng không báo lỗi. Bạn kiểm tra gì trước?', a: ['«.pickerStyle» có đúng không', 'Kiểu của «.tag» có giống kiểu của «selection» không', 'Có thiếu «Section» không'], c: 1, w: 'SwiftUI so giá trị trong «.tag» với «selection». Khác kiểu thì không bao giờ bằng nhau, nên không mục nào khớp.' },
-    { q: 'Nút Đặt vé bị khoá mà khách không hiểu vì sao. Thiếu gì?', a: ['Một alert khi mở màn hình', 'Dòng giải thích ô nào chưa đúng, hiện sau khi khách đã gõ', 'Bỏ kiểm tra đi'], c: 1, w: 'Khoá nút mà không nói lý do thì khách không biết phải làm gì. Bạn phải chỉ ra đúng ô và đúng lỗi.' }]
+    { q: 'Làm sao hạ bàn phím bằng code?', a: ['Gán «focus = nil»', 'Gọi «dismiss()»', 'Gọi «Keyboard.hide()»'], c: 0, w: 'Khi không còn ô nào giữ con trỏ thì bàn phím tự hạ xuống.' },
+    { q: '«isValid» nên là gì?', a: ['Một «@State» cập nhật khi gõ', 'Một computed property', 'Một «@Binding» từ View cha'], c: 1, w: 'Nó tính được từ những gì đang có trong ô nhập, nên không cần lưu riêng.' },
+    { q: '«.textContentType» để làm gì?', a: ['Chặn không cho gõ sai định dạng', 'Giúp hệ thống gợi ý điền sẵn', 'Đổi bàn phím cho hợp với ô đó'], c: 1, w: 'Nó chỉ giúp gợi ý chứ không kiểm tra xem người dùng nhập đúng hay sai.' },
+    { q: 'Khách bấm vào «Picker» nhưng không mục nào được chọn, app cũng không báo lỗi. Bạn kiểm tra gì trước?', a: ['«.pickerStyle» có hợp với số lựa chọn không', '«.tag» có cùng kiểu với «selection» không', '«Picker» đã nằm trong «Section» chưa'], c: 1, w: 'SwiftUI so giá trị trong «.tag» với «selection». Khác kiểu thì không bao giờ bằng nhau, nên không mục nào khớp.' },
+    { q: 'Nút Đặt vé bị khoá mà khách không hiểu vì sao. Thiếu gì?', a: ['Một alert liệt kê lỗi khi vừa mở màn', 'Dòng chữ nói rõ ô nào chưa đúng', 'Màu đỏ cho nút thay vì màu xám nhạt'], c: 1, w: 'Khoá nút mà không nói lý do thì khách không biết phải làm gì. Bạn phải chỉ ra đúng ô và đúng lỗi, và chỉ hiện sau khi khách đã gõ.' }]
 },
 {
   id: 'tim-kiem', name: 'Tìm kiếm và thanh công cụ', sum: 'Ô tìm kiếm có sẵn, nút trên thanh, chọn nhiều dòng, và nên hiện gì khi không có dữ liệu.',
@@ -1265,9 +1265,9 @@ struct ContentView: View {
 }`, `
 Màn hình trống vì những lý do khác nhau thì cũng cần những lời khác nhau. Nếu **chưa có gì**, bạn mời người dùng làm việc đầu tiên. Nếu **tìm không ra**, bạn gợi ý họ đổi từ khoá. Nếu **tải bị lỗi**, bạn đưa ra nút thử lại.`, apple('documentation/swiftui/search', 'Search', 'documentation/swiftui/toolbars', 'Toolbars')] }],
   quiz: [
-    { q: '«.searchable» có tự lọc danh sách không?', a: ['Có', 'Không, bạn lọc theo chữ nó đưa'], c: 1, w: 'Nó chỉ lo phần ô nhập, còn lọc thế nào là việc của bạn.' },
-    { q: 'Vì sao dùng «localizedStandardContains»?', a: ['Nhanh hơn', 'Bỏ qua hoa thường và dấu', 'Bắt buộc'], c: 1, w: 'Người Việt hay gõ tìm kiếm không dấu, nên so sánh kiểu này rất tiện.' },
-    { q: 'Nút Xong của một sheet nên đặt ở đâu?', a: ['«.confirmationAction»', '«.bottomBar»', 'Tự đặt bằng «HStack»'], c: 0, w: 'Bạn cho biết ý nghĩa của nút, còn vị trí và kiểu chữ thì hệ thống lo.' },
+    { q: '«.searchable» có tự lọc danh sách không?', a: ['Có, nó so chữ với mọi «Text» trong dòng', 'Không, nó chỉ đưa chữ cho bạn lọc', 'Có, miễn là dùng kèm với «List»'], c: 1, w: 'Nó chỉ lo phần ô nhập, còn lọc thế nào là việc của bạn.' },
+    { q: 'Vì sao dùng «localizedStandardContains»?', a: ['Nó tìm nhanh hơn «contains» thường', 'Nó bỏ qua hoa thường và dấu', 'Nó tự sửa lỗi chính tả khi tìm'], c: 1, w: 'Người Việt hay gõ tìm kiếm không dấu, nên so sánh kiểu này rất tiện.' },
+    { q: 'Nút Xong của một sheet nên đặt ở đâu?', a: ['«.confirmationAction»', '«.cancellationAction»', 'Tự đặt bằng «HStack»'], c: 0, w: 'Bạn cho biết ý nghĩa của nút, còn vị trí và kiểu chữ thì hệ thống lo.' },
     { q: 'Danh sách vé cần cho chọn nhiều dòng để xoá một lần. «selection» của «List» nên là gì?', a: ['«Ticket?»', '«Set<Ticket.ID>»', 'Một «Bool» cho mỗi dòng'], c: 1, w: 'Kiểu optional chỉ giữ được một dòng. «Set» giữ được nhiều mã, và «EditButton» bật chế độ đánh dấu.' },
-    { q: 'Khách gõ “trạm” rồi xoá đi, nhưng danh sách vẫn chỉ còn một phim. Lỗi ở đâu?', a: ['Code đã gán kết quả lọc đè lên mảng gốc', '«.searchable» bị hỏng', 'Thiếu «ContentUnavailableView»'], c: 0, w: 'Lọc là **tính ra** một danh sách khác, còn mảng gốc phải giữ nguyên để có cái mà quay lại.' }]
+    { q: 'Khách gõ “trạm” rồi xoá đi, nhưng danh sách vẫn chỉ còn một phim. Lỗi ở đâu?', a: ['Code đã gán kết quả lọc đè lên mảng gốc', '«.searchable» không báo khi ô bị xoá trống', 'Danh sách còn thiếu «ContentUnavailableView»'], c: 0, w: 'Lọc là **tính ra** một danh sách khác, còn mảng gốc phải giữ nguyên để có cái mà quay lại.' }]
 });

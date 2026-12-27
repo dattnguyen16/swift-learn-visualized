@@ -169,11 +169,11 @@ struct ContentView: View {
         { l: [11, 19], s: { b: 'bị khoá', a: 'xong, 200', m: 'Đã giữ ghế' }, n: 'Máy chủ trả lời ổn thì hiện lời báo.' },
         { l: [10, 16], s: { b: 'bấm được', a: 'xong, 200', m: 'Đã giữ ghế' }, n: '«defer» luôn chạy khi hàm kết thúc, kể cả khi có lỗi, nên nút không bao giờ bị khoá mãi.' }] }] }],
   quiz: [
-    { q: 'Vì sao gom trạng thái tải vào một enum?', a: ['Ngắn hơn', 'Không thể có tổ hợp vô nghĩa, và «switch» bắt xử lý đủ'], c: 1, w: 'Bạn quên trường hợp nào thì trình biên dịch báo ngay.' },
-    { q: 'Máy chủ trả về 404 thì «data(from:)» làm gì?', a: ['Ném lỗi', 'Trả về bình thường, bạn phải xem «statusCode»'], c: 1, w: 'Hàm này chỉ ném lỗi khi không nhận được câu trả lời nào.' },
-    { q: 'Mạng chậm, khách bấm Trả tiền ba lần và bị trừ tiền ba lần. Sửa ở app thế nào?', a: ['Khoá nút trong lúc đang gửi', 'Đổi «Task» thành «.task»', 'Cho nút nhỏ lại để khó bấm'], c: 0, w: 'Máy chủ cũng nên tự nhận ra yêu cầu trùng, vì app có thể bị tắt giữa chừng rồi gửi lại.' },
-    { q: 'Người dùng rời màn hình khi đang tải. Có nên hiện lỗi không?', a: ['Có', 'Không, việc bị huỷ là bình thường'], c: 1, w: 'Bạn kiểm tra «Task.isCancelled» để phân biệt trường hợp này với lỗi thật.' },
-    { q: 'Code viết «times = (try? await fetch(...)) ?? []». Khách mất mạng sẽ thấy gì?', a: ['Thông báo lỗi mạng', 'Màn trống, như thể hôm nay không có suất chiếu', 'App dừng'], c: 1, w: '«try?» đã biến lỗi thành danh sách rỗng, nên khách tưởng rạp nghỉ. App thật phải tách riêng hai trường hợp này.' }]
+    { q: 'Vì sao gom trạng thái tải vào một enum?', a: ['Để code ngắn và chạy nhanh hơn', 'Để không có tổ hợp vô nghĩa', 'Để «body» khỏi phải chạy lại'], c: 1, w: 'Màn hình không thể vừa đang tải vừa lỗi. Bạn quên trường hợp nào thì «switch» cũng báo ngay lúc biên dịch.' },
+    { q: 'Máy chủ trả về 404 thì «data(from:)» làm gì?', a: ['Ném lỗi cho «catch» xử lý', 'Trả về như bình thường', 'Tự gọi lại thêm vài lần'], c: 1, w: 'Hàm này chỉ ném lỗi khi không nhận được câu trả lời nào, nên bạn phải tự xem «statusCode».' },
+    { q: 'Mạng chậm, khách bấm Trả tiền ba lần và bị trừ tiền ba lần. Sửa ở app thế nào?', a: ['Khoá nút trong lúc đang gửi', 'Đổi «Task» trong nút thành «.task»', 'Cho nút nhỏ lại để khó bấm nhầm'], c: 0, w: 'Máy chủ cũng nên tự nhận ra yêu cầu trùng, vì app có thể bị tắt giữa chừng rồi gửi lại.' },
+    { q: 'Người dùng rời màn hình khi đang tải. Có nên hiện lỗi không?', a: ['Có, vì dữ liệu vẫn chưa về tới máy', 'Không, việc bị huỷ là bình thường', 'Có, và mời họ quay lại bấm thử lại'], c: 1, w: 'Bạn kiểm tra «Task.isCancelled» để phân biệt trường hợp này với lỗi thật.' },
+    { q: 'Code viết «times = (try? await fetch(...)) ?? []». Khách mất mạng sẽ thấy gì?', a: ['Dòng báo lỗi mạng do iOS tự hiện ra', 'Màn trống, như hôm nay không có suất', 'App dừng ngay ở dòng có «try?»'], c: 1, w: '«try?» đã biến lỗi thành danh sách rỗng, nên khách tưởng rạp nghỉ. App thật phải tách riêng hai trường hợp này.' }]
 },
 {
   id: 'he-thong', name: 'Chia sẻ, chọn ảnh, bản đồ và trang web', sum: 'Những màn hình iOS đã làm sẵn, bạn chỉ cần vài dòng là đưa được vào app.',
@@ -324,10 +324,10 @@ struct ContentView: View {
         { l: [15, 16], s: { f: 'ghe.txt', q: 1, t: 'A2, A3' }, n: 'Có quyền rồi thì đọc như mọi tệp khác.' },
         { l: [14], s: { f: 'ghe.txt', q: 0, t: 'A2, A3' }, n: 'Đoạn code kết thúc, «defer» trả quyền lại cho hệ thống.' }] }] }],
   quiz: [
-    { q: 'App xin quyền xem cả thư viện chỉ để đổi ảnh đại diện, và nhiều khách bấm từ chối. Sửa thế nào?', a: ['Dùng «PhotosPicker», không phải xin quyền', 'Hỏi lại mỗi lần mở app', 'Bắt khách bật quyền trong Cài đặt'], c: 0, w: 'App chỉ nhận đúng tấm khách chọn, nên hệ thống không cần hỏi gì thêm.' },
-    { q: 'Khách chọn ảnh xong, app đứng yên vài giây rồi ảnh mới hiện. Vì sao?', a: ['Ảnh gốc còn ở iCloud nên phải tải về', '«PhotosPicker» bị lỗi', 'Thiếu quyền xem ảnh'], c: 0, w: 'Khoảng chờ này bạn không tránh được, nên hãy hiện vòng xoay để khách biết app đang làm việc.' },
-    { q: 'Trong app có link tới một bài báo của trang khác. Nên mở bằng gì?', a: ['«WebView», để khách không rời app', '«Link»'], c: 1, w: 'Trong trình duyệt, khách có nút quay lại, thấy rõ địa chỉ và dùng được tài khoản đã đăng nhập. «WebView» hợp với nội dung của chính bạn.' },
-    { q: 'Trên máy thật, «fileImporter» trả về đúng đường dẫn mà đọc tệp lại thất bại. Thiếu gì?', a: ['«import UniformTypeIdentifiers»', '«startAccessingSecurityScopedResource()»', 'Quyền xem ảnh'], c: 1, w: 'Tệp nằm ngoài thư mục của app, nên phải mượn quyền trước khi đọc.' }]
+    { q: 'App xin quyền xem cả thư viện chỉ để đổi ảnh đại diện, và nhiều khách bấm từ chối. Sửa thế nào?', a: ['Dùng «PhotosPicker», khỏi phải xin quyền', 'Hỏi lại quyền đó mỗi lần khách mở app', 'Bắt khách vào Cài đặt để bật quyền'], c: 0, w: 'App chỉ nhận đúng tấm khách chọn, nên hệ thống không cần hỏi gì thêm.' },
+    { q: 'Khách chọn ảnh xong, app đứng yên vài giây rồi ảnh mới hiện. Vì sao?', a: ['Ảnh gốc còn ở iCloud, phải tải về', 'App chưa được cấp quyền xem ảnh', 'Màn chọn ảnh vẫn đang mở ở phía sau'], c: 0, w: 'Khoảng chờ này bạn không tránh được, nên hãy hiện vòng xoay để khách biết app đang làm việc.' },
+    { q: 'Trong app có link tới một bài báo của trang khác. Nên mở bằng gì?', a: ['«WebView», để khách ở lại trong app', '«Link», để khách mở bằng trình duyệt', '«fileImporter», để tải trang về máy'], c: 1, w: 'Trong trình duyệt, khách có nút quay lại, thấy rõ địa chỉ và dùng được tài khoản đã đăng nhập. «WebView» hợp với nội dung của chính bạn.' },
+    { q: 'Trên máy thật, «fileImporter» trả về đúng đường dẫn mà đọc tệp lại thất bại. Thiếu gì?', a: ['«import UniformTypeIdentifiers»', '«startAccessingSecurityScopedResource()»', '«requestWhenInUseAuthorization()»'], c: 1, w: 'Tệp nằm ngoài thư mục của app, nên phải mượn quyền trước khi đọc.' }]
 },
 {
   id: 'tro-nang', name: 'Trợ năng và nhiều ngôn ngữ', sum: 'Chữ to, nền tối, VoiceOver và nhiều ngôn ngữ, phần lớn đã có sẵn cho bạn.',
@@ -470,7 +470,7 @@ Việc nào đang nằm sau một cử chỉ, như vuốt để xoá, thì bạn
         { name: 'Đã sửa', s: { r: ['Chấm điểm, 3 trên 5 sao'], x: 0 }, n: 'Chỉ còn một phần tử. VoiceOver đọc thêm lời nhắc là vuốt lên hoặc xuống để điều chỉnh.' },
         { name: 'Vuốt lên', s: { r: ['4 trên 5 sao'], x: 0 }, n: '«.accessibilityAdjustableAction» chạy, số sao tăng lên và giá trị mới được đọc ra.' }] }] },
     { t: 'Kiểm tra nền tối và độ tương phản', s: 'Nền tối', g: 'm', d: [`
-Khi dùng màu theo vai trò, nền tối thường đúng ngay. Nếu có lỗi thì đa số là do chỉ **một nửa** bị ghi cứng, chẳng hạn chữ «.black» nằm trên một nền tự đổi màu.
+Khi dùng màu theo vai trò, nền tối (dark mode) thường đúng ngay. Nếu có lỗi thì đa số là do chỉ **một nửa** bị ghi cứng, chẳng hạn chữ «.black» nằm trên một nền tự đổi màu.
 
 Bạn cũng đừng chỉ dùng màu để phân biệt. Ghế trống màu xanh lá, ghế đã bán màu đỏ thì với nhiều người mù màu trông gần như nhau, nên hãy thêm hình hoặc chữ.
 
@@ -514,9 +514,9 @@ struct ContentView: View {
   quiz: [
     { q: 'Nút mở danh sách vé chỉ có biểu tượng «ticket». Người dùng VoiceOver cần thêm gì?', a: ['«.accessibilityLabel("Vé của tôi")»', 'Một biểu tượng to hơn', 'Không cần gì, vì biểu tượng đã có sẵn lời đọc'], c: 0, w: 'Lời đọc có sẵn không biết nút của bạn làm gì. Trên iOS 27, «ticket» được đọc là “Trailer”, còn «trash» chỉ là “Xóa” mà không nói xoá gì.' },
     { q: 'Bạn tự vẽ một nút tăng giảm số vé. VoiceOver đọc được số nhưng không đổi được. Thiếu gì?', a: ['«.accessibilityLabel»', '«.accessibilityAdjustableAction»', '«.accessibilityHidden(true)»'], c: 1, w: 'Có nó thì vuốt lên xuống là đổi được số. Nếu dùng luôn «Stepper» có sẵn, bạn không phải khai báo gì cả.' },
-    { q: 'Vì sao không nên đặt «.frame(height: 44)» cho một dòng chữ?', a: ['Vì trông xấu', 'Vì chữ to lên thì bị cắt'], c: 1, w: 'Bạn dùng «minHeight» để dòng chữ vẫn cao thêm được khi cần.' },
-    { q: 'Ghế trống và ghế đã bán chỉ khác màu. Vấn đề là gì?', a: ['Người mù màu không phân biệt được', 'Không có vấn đề'], c: 0, w: 'Bạn nên thêm một dấu hiệu khác, như gạch chéo, biểu tượng hoặc chữ.' },
-    { q: 'Màn hình đã đẹp trên máy bạn. Trước khi phát hành, nên kiểm tra thêm ba điều nào?', a: ['Chữ rất to, nền tối, và bật VoiceOver đi qua một lượt', 'Ba màu nhấn khác nhau', 'Ba phiên bản Xcode'], c: 0, w: 'Ba điều này bắt được phần lớn những lỗi khiến người dùng thật không dùng được app.' }]
+    { q: 'Vì sao không nên đặt «.frame(height: 44)» cho một dòng chữ?', a: ['Vì 44 điểm là quá cao với một dòng', 'Vì khi chữ to lên thì nó bị cắt', 'Vì chữ sẽ nằm lệch khỏi giữa khung'], c: 1, w: 'Bạn dùng «minHeight» để dòng chữ vẫn cao thêm được khi cần.' },
+    { q: 'Ghế trống và ghế đã bán chỉ khác màu. Vấn đề là gì?', a: ['Người mù màu khó phân biệt được', 'Nền tối làm hai màu này mất hẳn', 'VoiceOver đọc sai tên của hai màu'], c: 0, w: 'Bạn nên thêm một dấu hiệu khác, như gạch chéo, biểu tượng hoặc chữ.' },
+    { q: 'Màn hình đã đẹp trên máy bạn. Trước khi phát hành, nên kiểm tra thêm ba điều nào?', a: ['Chữ rất to, nền tối và VoiceOver', 'Màu nhấn, phông chữ và biểu tượng', 'Tên app, hình app và màn mở đầu'], c: 0, w: 'Ba điều này bắt được phần lớn những lỗi khiến người dùng thật không dùng được app.' }]
 },
 {
   id: 'hieu-nang', name: 'Giữ cho app chạy mượt', sum: 'body nào chạy lại, vì sao nó chạy lại, và cách để nó đỡ việc.',
@@ -557,10 +557,10 @@ Bạn cứ đo trước rồi hẵng sửa. Đa số app bị chậm vì **một
         { name: 'body nhẹ', note: 'Khung hình nào cũng xong sớm, nên màn hình 60 khung mỗi giây chạy mượt.', lanes: [{ n: 'Khung 1', segs: [[0, 4, 'body', 'run'], [4, 3, 'vẽ', 'other']] }, { n: 'Khung 2', segs: [[16.7, 4, 'body', 'run'], [20.7, 3, 'vẽ', 'other']] }] },
         { name: 'body nặng', note: 'Sắp xếp một mảng lớn ngay trong «body» làm lỡ mất một khung hình, và người dùng thấy khựng.', lanes: [{ n: 'Khung 1', segs: [[0, 22, 'sắp xếp trong body', 'block'], [22, 3, 'vẽ', 'other']] }, { n: 'Khung 2', segs: [[16.7, 5.3, 'lỡ', 'wait'], [25, 4, 'body', 'run']] }] }] }] }],
   quiz: [
-    { q: 'Đồng hồ đếm từng giây làm cả màn hình chạy lại. Sửa thế nào?', a: ['Tách nhãn đồng hồ thành View riêng tự đọc thời gian', 'Đếm hai giây một lần', 'Dùng «AnyView»'], c: 0, w: 'Khi chỉ nhãn nhỏ đó đọc thời gian thì mỗi giây cũng chỉ mình nó chạy lại.' },
-    { q: 'Bạn muốn biết điều gì đã làm «body» chạy lại thì dùng gì?', a: ['Đoán', '«Self._printChanges()» hoặc Instruments'], c: 1, w: '«_printChanges» in ra tên property vừa đổi, còn Instruments đo xem mất bao nhiêu thời gian.' },
-    { q: 'Vì sao tránh «.id(UUID())»?', a: ['Mỗi lần vẽ là một View mới, mất state và dựng lại hết', 'Vì UUID dài'], c: 0, w: 'Danh tính đổi thì SwiftUI bỏ View cũ và làm lại mọi thứ từ đầu.' },
-    { q: 'Danh sách cuộn bị khựng. Việc đầu tiên bạn nên làm là gì?', a: ['Đổi hết sang UIKit', 'Đo bằng Instruments xem «body» nào lâu', 'Bọc mọi View trong «AnyView»'], c: 1, w: 'Nguyên nhân thường chỉ nằm ở một chỗ, như sắp xếp mảng hay ảnh quá lớn. Tìm ra rồi hẵng sửa.' }]
+    { q: 'Đồng hồ đếm từng giây làm cả màn hình chạy lại. Sửa thế nào?', a: ['Tách đồng hồ ra thành một View riêng', 'Cho đồng hồ đếm hai giây một lần cho nhẹ', 'Bọc cả màn hình trong «AnyView»'], c: 0, w: 'Khi chỉ View nhỏ đó đọc thời gian thì mỗi giây cũng chỉ mình nó chạy lại.' },
+    { q: 'Bạn muốn biết điều gì đã làm «body» chạy lại thì dùng gì?', a: ['«print(body)» ở đầu «body»', '«Self._printChanges()» ở đầu «body»', '«dump(self)» trong «.onAppear»'], c: 1, w: 'Nó in ra tên property vừa đổi. Còn muốn biết mất bao nhiêu thời gian thì bạn đo bằng Instruments.' },
+    { q: 'Vì sao tránh «.id(UUID())»?', a: ['Vì mỗi lần vẽ là một View mới', 'Vì hai «UUID» có thể trùng nhau', 'Vì «UUID» dài nên so sánh chậm'], c: 0, w: 'Danh tính đổi thì SwiftUI bỏ View cũ, mất luôn state của nó, rồi dựng lại mọi thứ từ đầu.' },
+    { q: 'Danh sách cuộn bị khựng. Việc đầu tiên bạn nên làm là gì?', a: ['Viết lại cả danh sách bằng UIKit', 'Dùng Instruments để đo trước', 'Bọc mọi dòng trong «AnyView» cho nhẹ'], c: 1, w: 'Nguyên nhân thường chỉ nằm ở một chỗ, như sắp xếp mảng hay ảnh quá lớn. Tìm ra rồi hẵng sửa.' }]
 },
 {
   id: 'uikit', name: 'Dùng chung với UIKit', sum: 'Dùng lại một View hay cả một màn hình của UIKit, và đặt SwiftUI vào trong app cũ.',
@@ -694,10 +694,10 @@ Trước khi bọc, bạn xem SwiftUI đã có sẵn chưa. Bản đồ, chọn 
         pure: { r: 'SwiftUI', d: 'Không cần bọc gì.' },
         wrap: { r: 'UIViewRepresentable', d: 'Chỉ bọc đúng một View, phần còn lại vẫn viết bằng SwiftUI.' } } }] }],
   quiz: [
-    { q: 'Bạn nên làm gì trong «updateUIView»?', a: ['Tạo UIView mới', 'Đưa dữ liệu mới vào UIView đang có'], c: 1, w: 'UIView chỉ được tạo một lần, trong «makeUIView».' },
-    { q: 'Coordinator để làm gì?', a: ['Nhận delegate của UIKit rồi báo về SwiftUI', 'Sắp xếp bố cục'], c: 0, w: 'Delegate của UIKit phải là class, mà View của SwiftUI lại là struct.' },
-    { q: 'Bạn đưa một màn SwiftUI vào app UIKit cũ bằng gì?', a: ['«UIViewRepresentable»', '«UIHostingController»'], c: 1, w: '«UIViewRepresentable» thì dùng cho chiều ngược lại, đưa UIKit vào SwiftUI.' },
-    { q: 'Mỗi lần gõ một chữ, View bọc UIKit lại chớp và mất con trỏ. Bạn nghi điều gì trước?', a: ['«makeUIView» chậm', 'Đang tạo UIView mới trong «updateUIView»', 'Thiếu «@State»'], c: 1, w: '«updateUIView» chạy mỗi khi dữ liệu đổi, nên ở đó bạn chỉ sửa UIView đang có chứ đừng tạo cái mới.' }]
+    { q: 'Bạn nên làm gì trong «updateUIView»?', a: ['Tạo một UIView mới với dữ liệu mới', 'Đưa dữ liệu mới vào UIView đang có', 'Gỡ UIView cũ ra khỏi màn hình'], c: 1, w: 'UIView chỉ được tạo một lần, trong «makeUIView».' },
+    { q: 'Coordinator để làm gì?', a: ['Nhận tin từ UIKit rồi báo về SwiftUI', 'Sắp xếp bố cục cho UIView bên trong', 'Giữ cho UIView không bị tạo lại lần nữa'], c: 0, w: 'Delegate của UIKit phải là class, mà View của SwiftUI lại là struct.' },
+    { q: 'Bạn đưa một màn SwiftUI vào app UIKit cũ bằng gì?', a: ['«UIViewRepresentable»', '«UIHostingController»', '«UIViewControllerRepresentable»'], c: 1, w: '«UIViewRepresentable» thì dùng cho chiều ngược lại, đưa UIKit vào SwiftUI.' },
+    { q: 'Mỗi lần gõ một chữ, View bọc UIKit lại chớp và mất con trỏ. Bạn nghi điều gì trước?', a: ['«makeUIView» chạy lâu nên ô chữ bị chớp', '«updateUIView» đang tạo UIView mới', 'Ô chữ chưa được gắn «@State»'], c: 1, w: '«updateUIView» chạy mỗi khi dữ liệu đổi, nên ở đó bạn chỉ sửa UIView đang có chứ đừng tạo cái mới.' }]
 },
 {
   id: 'kiem-thu', name: 'Preview và kiểm thử', sum: 'Xem nhiều trạng thái cùng lúc, và kiểm tra phần xử lý bằng test.',
@@ -815,10 +815,10 @@ Mã này không ai nghe thấy, kể cả người dùng VoiceOver. Đừng nh�
         { name: 'Preview', s: { k: 1 }, n: 'Bạn nhìn bằng mắt từng trạng thái, sửa tới đâu thấy tới đó.' },
         { name: 'UI test', s: { k: 2 }, n: 'Loại này chậm nên viết ít, chỉ cho những luồng quan trọng.' }] }] }],
   quiz: [
-    { q: 'Trong preview, bạn cần một binding thật để bấm thử. Dùng gì?', a: ['«@Previewable @State»', '«@Binding»', '«let»'], c: 0, w: 'Còn «.constant(true)» thì giá trị đứng yên, bấm không đổi được.' },
-    { q: 'Quy tắc “tối đa 2 ghế” nên nằm ở đâu để dễ thử?', a: ['Trong «body»', 'Trong một struct hoặc class riêng'], c: 1, w: 'Khi đó bạn kiểm tra được nó mà không cần mở màn hình nào.' },
-    { q: 'Vì sao không viết UI test cho mọi thứ?', a: ['Chậm và dễ gãy', 'Xcode không cho'], c: 0, w: 'Vì vậy bạn chỉ viết cho vài luồng quan trọng nhất.' },
-    { q: 'Hàm tính giảm giá đang nằm trong «body» của màn thanh toán. Muốn viết test cho nó thì phải làm gì trước?', a: ['Viết UI test bấm qua hết các màn', 'Chuyển hàm đó sang một struct riêng', 'Thêm «#Preview»'], c: 1, w: 'Khi đã ra khỏi View, bạn thử được cả trăm trường hợp trong chưa đầy một giây.' }]
+    { q: 'Trong preview, bạn cần một binding thật để bấm thử. Dùng gì?', a: ['«@Previewable @State»', '«Binding.constant(true)»', '«@Binding» trong «#Preview»'], c: 0, w: 'Còn «.constant(true)» thì giá trị đứng yên, bấm không đổi được.' },
+    { q: 'Quy tắc “tối đa 2 ghế” nên nằm ở đâu để dễ thử?', a: ['Ngay trong «body» của màn chọn ghế', 'Trong một struct hoặc class riêng', 'Trong «.onChange» của danh sách ghế'], c: 1, w: 'Khi đó bạn kiểm tra được nó mà không cần mở màn hình nào.' },
+    { q: 'Vì sao không viết UI test cho mọi thứ?', a: ['Vì loại test này chậm và dễ hỏng', 'Vì nó chỉ chạy được trên máy thật', 'Vì Xcode giới hạn số lượng UI test'], c: 0, w: 'Vì vậy bạn chỉ viết cho vài luồng quan trọng nhất.' },
+    { q: 'Hàm tính giảm giá đang nằm trong «body» của màn thanh toán. Muốn viết test cho nó thì phải làm gì trước?', a: ['Viết UI test bấm qua hết các màn', 'Chuyển hàm đó sang một struct riêng', 'Thêm «#Preview» cho từng mức giảm giá'], c: 1, w: 'Khi đã ra khỏi View, bạn thử được cả trăm trường hợp trong chưa đầy một giây.' }]
 },
 {
   id: 'du-an', name: 'Làm app rạp phim', sum: 'Ghép mọi thứ đã học thành một app nhỏ, chạy được từ đầu tới cuối.',
@@ -1058,10 +1058,10 @@ struct ContentView: View {
         ['Bình thường', '.large', 'Hai mươi ghế nằm gọn trong sheet.'],
         ['Lớn nhất', '.accessibility5', 'Hàng A bị thanh tiêu đề che, vài tên ghế bị ngắt làm hai dòng, còn hàng D bị cắt mất phần dưới.']]) }],
   quiz: [
-    { q: 'Vì sao ghế đang chọn không nằm trong «Box»?', a: ['Chưa giữ vé thì chỉ màn đó quan tâm', '«Box» không chứa được'], c: 0, w: 'State nên nằm ở nơi thấp nhất mà vẫn đủ dùng.' },
-    { q: 'Giữ vé ở tab Phim thì tab Vé tự cập nhật. Nhờ đâu?', a: ['Gọi hàm tải lại', 'Cả hai đọc cùng một «Box» trong environment'], c: 1, w: 'Dữ liệu chỉ có một nguồn, và cả hai nơi cùng đọc từ đó.' },
-    { q: 'Tắt hẳn app rồi mở lại thì mọi vé biến mất. Sửa ở đâu?', a: ['Ở «Box», cho nó đọc và ghi vé xuống máy', 'Ở từng màn hình có hiện vé', 'Đổi «@State» thành «@Binding»'], c: 0, w: '«Box» chỉ nằm trong bộ nhớ nên mất theo app. Các màn hình không biết vé được lưu ở đâu, vì vậy chúng gần như không phải sửa.' },
-    { q: '«SeatSheet» nhận «onHold» thay vì tự gọi «box.hold(...)». Làm vậy được gì?', a: ['Chạy nhanh hơn', 'Màn chọn ghế không cần biết vé được lưu ở đâu, nên dùng lại và xem trước dễ hơn', 'Bắt buộc phải vậy'], c: 1, w: 'Nó chỉ báo “khách chọn những ghế này”, còn làm gì tiếp là do nơi mở nó quyết định.' }]
+    { q: 'Vì sao ghế đang chọn không nằm trong «Box»?', a: ['Vì mới chỉ màn chọn ghế cần tới nó', 'Vì «Box» không chứa được kiểu «Set»', 'Vì «Box» chỉ giữ được tối đa hai vé'], c: 0, w: 'State nên nằm ở nơi thấp nhất mà vẫn đủ dùng.' },
+    { q: 'Giữ vé ở tab Phim thì tab Vé tự cập nhật. Nhờ đâu?', a: ['Tab Vé gọi hàm tải lại mỗi khi mở', 'Cả hai tab đọc cùng một «Box»', 'Hai tab gửi thông báo cho nhau'], c: 1, w: '«Box» nằm trong environment. Dữ liệu chỉ có một nguồn, và cả hai nơi cùng đọc từ đó.' },
+    { q: 'Tắt hẳn app rồi mở lại thì mọi vé biến mất. Sửa ở đâu?', a: ['Ở «Box», cho nó đọc và ghi vé xuống máy', 'Ở từng màn hình có hiện danh sách vé', 'Ở «@State», đổi nó thành «@Binding»'], c: 0, w: '«Box» chỉ nằm trong bộ nhớ nên mất theo app. Các màn hình không biết vé được lưu ở đâu, vì vậy chúng gần như không phải sửa.' },
+    { q: '«SeatSheet» nhận «onHold» thay vì tự gọi «box.hold(...)». Làm vậy được gì?', a: ['Sheet đóng lại nhanh hơn sau khi bấm', 'Sheet không cần biết vé được lưu ở đâu', 'Sheet tự giữ được ghế khi bị vuốt đóng'], c: 1, w: 'Nó chỉ báo “khách chọn những ghế này”, còn làm gì tiếp là do nơi mở nó quyết định. Nhờ vậy bạn dùng lại và xem trước nó dễ hơn.' }]
 },
 {
   id: 'tra-cuu', name: 'Tra cứu', sum: 'Bảng tra nhanh, những lỗi thường gặp, và nguồn để đọc thêm.',

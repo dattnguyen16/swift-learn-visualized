@@ -83,10 +83,10 @@ Trong những dự án viết bằng Xcode cũ hơn, bạn sẽ gặp dòng «_c
         { name: 'Lần đầu', s: { p: '2', k: '2' }, n: 'State nhận 2 làm giá trị ban đầu.' },
         { name: 'Cha gửi 4', s: { p: '4', k: '2' }, n: 'View vẫn là View cũ nên state giữ nguyên 2. Rất nhiều người hiểu nhầm chỗ này.' }] }] }],
   quiz: [
-    { q: '«@State» lưu giá trị ở đâu?', a: ['Trong struct', 'Ở chỗ SwiftUI giữ riêng, ngoài struct', 'Trên đĩa'], c: 1, w: 'Vì nằm ngoài struct nên View có tạo lại thì giá trị vẫn còn. Nhưng khi tắt app thì nó mất.' },
-    { q: 'Có danh sách ghế và cần số ghế. Nên làm gì?', a: ['Thêm một «@State» cho số ghế', 'Dùng «seats.count»'], c: 1, w: 'Số ghế đã tính được từ danh sách, lưu thêm một nơi nữa chỉ tạo cơ hội để hai số lệch nhau.' },
-    { q: 'View cha truyền giá trị mới vào «init» thì «@State» trong View con ra sao?', a: ['Đổi theo', 'Giữ nguyên giá trị cũ'], c: 1, w: 'Giá trị ban đầu chỉ được dùng một lần, lúc View xuất hiện.' },
-    { q: 'Màn sửa hồ sơ nhận «name» từ View cha và chép vào «@State». Khi cha tải xong tên mới từ mạng, ô nhập vẫn hiện tên cũ. Vì sao?', a: ['Vì mạng chậm', 'Vì state chỉ nhận giá trị ban đầu một lần', 'Vì quên «private»'], c: 1, w: 'State đã có giá trị từ lần đầu nên không nhận thêm nữa. Muốn theo cha thì bạn dùng «@Binding», hoặc chỉ mở màn hình này khi đã có dữ liệu.' }]
+    { q: '«@State» lưu giá trị ở đâu?', a: ['Ngay bên trong struct của View', 'Ở vùng SwiftUI giữ riêng', 'Trong một tệp trên máy'], c: 1, w: 'Vì nằm ngoài struct nên View có tạo lại thì giá trị vẫn còn. Nhưng khi tắt app thì nó mất.' },
+    { q: 'Có danh sách ghế và cần số ghế. Nên làm gì?', a: ['Thêm một «@State» để giữ số ghế', 'Đọc thẳng «seats.count»', 'Cập nhật số ghế trong «.onChange»'], c: 1, w: 'Số ghế đã tính được từ danh sách, lưu thêm một nơi nữa chỉ tạo cơ hội để hai số lệch nhau.' },
+    { q: 'View cha truyền giá trị mới vào «init» thì «@State» trong View con ra sao?', a: ['Đổi theo giá trị mới ngay', 'Giữ nguyên giá trị đang có', 'Trở về giá trị rỗng ban đầu'], c: 1, w: 'Giá trị ban đầu chỉ được dùng một lần, lúc View xuất hiện.' },
+    { q: 'Màn sửa hồ sơ nhận «name» từ View cha và chép vào «@State». Khi cha tải xong tên mới từ mạng, ô nhập vẫn hiện tên cũ. Vì sao?', a: ['Vì mạng chậm nên tên mới chưa về tới', 'Vì state chỉ nhận giá trị ban đầu một lần', 'Vì state chưa được đánh dấu «private»'], c: 1, w: 'State đã có giá trị từ lần đầu nên không nhận thêm nữa. Muốn theo cha thì bạn dùng «@Binding», hoặc chỉ mở màn hình này khi đã có dữ liệu.' }]
 },
 {
   id: 'binding', name: '@Binding', sum: 'Cho View con sửa được giá trị của cha mà không phải giữ một bản sao.',
@@ -210,11 +210,11 @@ Dữ liệu thật vẫn chỉ có một, là «picked». Binding này không c�
 
 ! Phần ghi chỉ nên **ghi giá trị**. Nếu còn muốn lưu xuống máy hay gọi máy chủ khi khách đổi ghế, bạn để dành cho «.onChange» ở chương 11, vì chẳng ai nghĩ tới việc tìm những dòng đó trong một binding.`, apple('documentation/swiftui/binding', 'Binding')] }],
   quiz: [
-    { q: 'Vì sao «TextField» cần «$name» chứ không phải «name»?', a: ['Vì cú pháp bắt buộc như vậy', 'Vì nó phải ghi ngược chữ người dùng gõ'], c: 1, w: 'Binding vừa đọc được vừa ghi được vào giá trị gốc.' },
-    { q: 'Khai báo «@Binding» có cần giá trị ban đầu không?', a: ['Có', 'Không, giá trị là của nơi khác'], c: 1, w: 'View con chỉ giữ đường dây dẫn tới giá trị, còn giá trị thật nằm ở View cha.' },
+    { q: 'Vì sao «TextField» cần «$name» chứ không phải «name»?', a: ['Vì «$» đổi «name» sang dạng chữ hiện ra được', 'Vì nó phải ghi lại những chữ người dùng gõ', 'Vì «name» nằm ngoài nên ô chữ không đọc được'], c: 1, w: 'Binding vừa đọc được vừa ghi được vào giá trị gốc.' },
+    { q: 'Khai báo «@Binding» có cần giá trị ban đầu không?', a: ['Có, vì biến nào cũng phải có giá trị', 'Không, vì giá trị nằm ở View khác', 'Không, vì nó tự lấy giá trị rỗng'], c: 1, w: 'View con chỉ giữ đường dây dẫn tới giá trị, còn giá trị thật nằm ở View cha.' },
     { q: 'View con chỉ hiện tên phim thì dùng gì?', a: ['«@Binding var»', '«@State var»', '«let»'], c: 2, w: 'Đã không sửa gì thì «let» là đủ.' },
-    { q: 'Phim yêu thích nằm trong một «Set» các mã phim, còn «Toggle» cần «Binding<Bool>». Làm thế nào?', a: ['Thêm một «@State» kiểu «Bool» cho mỗi phim', 'Viết «Binding(get:set:)» đọc và sửa cái «Set» đó', 'Đổi «Toggle» thành «Text»'], c: 1, w: 'Thêm biến «Bool» là có hai nơi cùng nói về một chuyện. Binding tự viết thì không cất gì, nên không có gì để lệch.' },
-    { q: 'Màn chọn ghế và thanh tổng tiền là hai View nằm cạnh nhau, và cả hai đều cần danh sách ghế đã chọn. Bạn đặt «@State» ở đâu?', a: ['Trong màn chọn ghế', 'Mỗi View một «@State»', 'Trong View cha chứa cả hai'], c: 2, w: 'View cha là nơi thấp nhất bao trùm cả hai. Từ đó, màn chọn ghế nhận «@Binding», còn thanh tổng tiền chỉ cần «let».' }]
+    { q: 'Phim yêu thích nằm trong một «Set» các mã phim, còn «Toggle» cần «Binding<Bool>». Làm thế nào?', a: ['Thêm một biến «Bool» cho mỗi phim trong app', 'Viết «Binding(get:set:)» dựa trên cái «Set» đó', 'Đổi «Set» thành mảng để lấy được dấu «$»'], c: 1, w: 'Thêm biến «Bool» là có hai nơi cùng nói về một chuyện. Binding tự viết thì không cất gì, nên không có gì để lệch.' },
+    { q: 'Màn chọn ghế và thanh tổng tiền là hai View nằm cạnh nhau, và cả hai đều cần danh sách ghế đã chọn. Bạn đặt «@State» ở đâu?', a: ['Trong màn chọn ghế, nơi ghế được bấm', 'Trong View cha chứa cả hai', 'Ở cả hai, mỗi View giữ một «@State»'], c: 1, w: 'View cha là nơi thấp nhất bao trùm cả hai. Từ đó, màn chọn ghế nhận «@Binding», còn thanh tổng tiền chỉ cần «let».' }]
 },
 {
   id: 'observable', name: '@Observable', sum: 'Gom dữ liệu vào một class dùng chung, và chỉ vẽ lại nơi thật sự đọc nó.',
@@ -300,16 +300,16 @@ Thuộc tính nào không cần theo dõi thì bạn thêm «@ObservationIgnored
         { txt: 'Danh sách phim tải từ mạng, có trạng thái đang tải và lỗi', yes: true, why: 'Có phần xử lý đi kèm, và tách ra thì dễ kiểm thử hơn.' },
         { txt: 'Một phim để hiện chi tiết', yes: false, why: 'Truyền struct bằng «let».' }] }] }],
   quiz: [
-    { q: 'View tạo ra một object «@Observable» thì giữ nó bằng gì?', a: ['«@State private var»', '«@Binding»', '«let» thường'], c: 0, w: 'Nếu dùng «let», mỗi lần View được tạo lại bạn sẽ có một object mới.' },
-    { q: 'Class có 10 thuộc tính, «body» chỉ đọc 1. Khi nào nó chạy lại?', a: ['Khi bất kỳ cái nào đổi', 'Chỉ khi thuộc tính đã đọc đổi'], c: 1, w: 'Đây là điểm «@Observable» hơn «ObservableObject».' },
+    { q: 'View tạo ra một object «@Observable» thì giữ nó bằng gì?', a: ['«@State private var»', '«@Binding private var»', '«private let»'], c: 0, w: 'Nếu dùng «let», mỗi lần View được tạo lại bạn sẽ có một object mới.' },
+    { q: 'Class có 10 thuộc tính, «body» chỉ đọc 1. Khi nào nó chạy lại?', a: ['Khi bất kỳ thuộc tính nào đổi', 'Khi đúng thuộc tính đó đổi', 'Khi cả 10 thuộc tính đều đổi'], c: 1, w: 'Đây là điểm «@Observable» hơn «ObservableObject».' },
     { q: 'View nhận «var cart: Cart» và cần dùng «$cart.note». Bạn sửa thế nào?', a: ['Thêm «@Bindable»', 'Thêm «@State»', 'Thêm «@Published»'], c: 0, w: 'Object này do nơi khác giữ, nên không dùng «@State» được.' },
-    { q: 'Nếu trong View bạn viết «let cart = Cart()» thay vì «@State private var cart = Cart()» thì sao?', a: ['Không khác gì', 'Mỗi lần View được tạo lại là một giỏ mới, vé đã chọn mất', 'Lỗi biên dịch'], c: 1, w: 'Khi struct được tạo lại, thuộc tính thường cũng được tạo lại theo. «@State» thì giữ object ở ngoài struct.' }]
+    { q: 'Nếu trong View bạn viết «let cart = Cart()» thay vì «@State private var cart = Cart()» thì sao?', a: ['Không khác gì, vì «Cart» là một class', 'View được tạo lại thì có giỏ mới', 'Không biên dịch được vì thiếu «private»'], c: 1, w: 'Khi struct được tạo lại, thuộc tính thường cũng được tạo lại theo, nên vé đã chọn mất hết. «@State» thì giữ object ở ngoài struct.' }]
 },
 {
   id: 'environment', name: 'Environment', sum: 'Đưa dữ liệu xuống những View nằm sâu mà không phải chuyền qua từng lớp.',
   steps: [
     { t: 'Đọc thông tin chung từ environment', s: 'Environment', g: 'k', d: [`
-Giả sử app có 6 lớp màn hình lồng nhau, và một nút ở lớp cuối cần biết đang ở chế độ sáng hay tối. Chuyền thông tin đó qua cả 6 lớp, trong khi 5 lớp giữa chẳng dùng tới, thì rất phí công.
+Giả sử app có 6 lớp màn hình lồng nhau, và một nút ở lớp cuối cần biết máy đang ở nền sáng hay nền tối (dark mode). Chuyền thông tin đó qua cả 6 lớp, trong khi 5 lớp giữa chẳng dùng tới, thì rất phí công.
 
 **Environment** là một bộ giá trị mà View nào ở bên trong cũng đọc được mà không cần ai chuyền tay, như chế độ sáng tối, cỡ chữ, ngôn ngữ. View cha đặt giá trị cho **cả nhánh bên dưới** bằng «.environment(…)».
 
@@ -451,10 +451,10 @@ Hàm «reduce» dùng khi có **nhiều** View con cùng gửi. Nó gộp các g
 
 ! Nếu View nhận chỉ nằm ngay trên View gửi thì đừng dùng cách này. Một «@Binding» hoặc một closure truyền xuống ngắn hơn nhiều, và người đọc code thấy ngay dữ liệu đi đường nào.`, apple('documentation/swiftui/environment', 'Environment', 'documentation/swiftui/preferences', 'Preferences')] }],
   quiz: [
-    { q: 'Bạn quên gắn «.environment(cart)» thì chuyện gì xảy ra?', a: ['Lỗi biên dịch', 'App dừng khi View đó hiện ra', '«cart» là nil'], c: 1, w: 'Trình biên dịch không kiểm tra được chuyện này, nên tốt nhất là gắn ở nơi cao nhất của app.' },
-    { q: 'Đặt «.environment» lên một View thì ai nhận được?', a: ['Cả app', 'View đó và mọi thứ bên trong', 'View cha'], c: 1, w: 'Giá trị trong environment chỉ truyền xuống dưới, không đi ngược lên cha.' },
-    { q: 'View con nằm ngay bên dưới cần tên phim. Bạn nên truyền kiểu gì?', a: ['Tham số thường', 'Environment'], c: 0, w: 'Chỉ cách nhau một lớp thì truyền thẳng qua tham số là rõ nhất.' },
-    { q: 'Bạn đã đặt «.environment(cart)» lên màn chính, nhưng mở một màn khác bằng Preview thì vẫn crash. Vì sao?', a: ['Preview không hỗ trợ class', 'Preview mở thẳng View đó, không đi qua màn chính nên không có giỏ', 'Phải thêm «@Bindable»'], c: 1, w: 'Mỗi Preview là một cây View riêng, nên bạn phải gắn «.environment(Cart())» ngay trong «#Preview».' }]
+    { q: 'Bạn quên gắn «.environment(cart)» thì chuyện gì xảy ra?', a: ['Trình biên dịch báo lỗi ngay', 'App dừng khi View đó hiện ra', '«cart» tự thành một giỏ trống'], c: 1, w: 'Trình biên dịch không kiểm tra được chuyện này, nên tốt nhất là gắn ở nơi cao nhất của app.' },
+    { q: 'Đặt «.environment» lên một View thì ai nhận được?', a: ['Mọi View có trong app', 'View đó và các View bên trong', 'View cha và các View bên cạnh'], c: 1, w: 'Giá trị trong environment chỉ truyền xuống dưới, không đi ngược lên cha.' },
+    { q: 'View con nằm ngay bên dưới cần tên phim. Bạn nên truyền kiểu gì?', a: ['Truyền thẳng qua tham số', 'Đặt vào environment ở gốc app', 'Cất vào «@AppStorage» rồi đọc ra'], c: 0, w: 'Chỉ cách nhau một lớp thì truyền thẳng qua tham số là rõ nhất.' },
+    { q: 'Bạn đã đặt «.environment(cart)» lên màn chính, nhưng mở một màn khác bằng Preview thì vẫn crash. Vì sao?', a: ['Preview không chạy được với class', 'Preview mở thẳng View, không qua màn chính', 'Giỏ phải được đánh dấu «@Bindable» trước'], c: 1, w: 'Mỗi Preview là một cây View riêng, nên bạn phải gắn «.environment(Cart())» ngay trong «#Preview».' }]
 },
 {
   id: 'danh-tinh', name: 'Danh tính của View', sum: 'SwiftUI nhận ra View cũ bằng cách nào, và vì sao đôi khi trạng thái tự mất.',
@@ -539,10 +539,10 @@ Ngược lại, khi muốn một View **làm lại từ đầu**, bạn chỉ c�
         { name: 'Mã là vị trí', s: { r: ['B', 'C ♥'], x: 1 }, n: 'Tim thuộc về “dòng số 2”. Xoá A thì dòng số 2 lại là C, nên tim nằm sai phim.' },
         { name: 'Mã là phim', s: { r: ['B ♥', 'C'], x: 0 }, n: 'Tim đi theo mã của phim B nên vẫn nằm đúng chỗ.' }] }] }],
   quiz: [
-    { q: 'Khi nào «@State» của một View bị làm lại từ đầu?', a: ['Mỗi khi cha vẽ lại', 'Khi danh tính của View đổi', 'Không bao giờ'], c: 1, w: 'Danh tính đổi khi bạn đổi «.id», khi «if» chuyển sang nhánh khác, hoặc khi View biến mất rồi hiện lại.' },
-    { q: '«ForEach(movies.indices, id: \\.self)» nguy hiểm khi nào?', a: ['Danh sách có thêm, xoá, đổi chỗ', 'Danh sách dài', 'Không bao giờ'], c: 0, w: 'Khi các phần tử đổi chỗ, vị trí vẫn đứng yên chứ không đi theo dữ liệu.' },
-    { q: 'Cách nào gọn nhất để xoá trắng cả một form?', a: ['Gán lại từng state', 'Đổi «.id» của form'], c: 1, w: 'Danh tính mới nghĩa là View mới, nên mọi state bên trong trở về ban đầu.' },
-    { q: 'Màn hồ sơ đang mở cho An và đang gõ dở. Bạn đổi sang Bình mà chữ của An vẫn còn trong ô. Cách sửa nào gọn nhất?', a: ['Gắn «.id(user.id)» lên form', 'Đổi «@State» thành «let»', 'Gọi lại «body»'], c: 0, w: 'Form vẫn ở cùng vị trí nên SwiftUI coi là form cũ. Khi mã đổi, nó hiểu đây là một form khác và làm lại từ đầu.' }]
+    { q: 'Khi nào «@State» của một View bị làm lại từ đầu?', a: ['Mỗi khi View cha vẽ lại', 'Khi danh tính của View đổi', 'Mỗi khi «body» của View chạy lại'], c: 1, w: 'Danh tính đổi khi bạn đổi «.id», khi «if» chuyển sang nhánh khác, hoặc khi View biến mất rồi hiện lại.' },
+    { q: '«ForEach(movies.indices, id: \\.self)» nguy hiểm khi nào?', a: ['Khi danh sách có thêm, xoá, đổi chỗ', 'Khi danh sách dài hơn một trăm dòng', 'Khi trong danh sách có phim trùng tên'], c: 0, w: 'Khi các phần tử đổi chỗ, vị trí vẫn đứng yên chứ không đi theo dữ liệu.' },
+    { q: 'Cách nào gọn nhất để xoá trắng cả một form?', a: ['Gán lại từng state về giá trị rỗng', 'Đổi «.id» gắn trên form', 'Gọi lại «body» của form bằng tay'], c: 1, w: 'Danh tính mới nghĩa là View mới, nên mọi state bên trong trở về ban đầu.' },
+    { q: 'Màn hồ sơ đang mở cho An và đang gõ dở. Bạn đổi sang Bình mà chữ của An vẫn còn trong ô. Cách sửa nào gọn nhất?', a: ['Gắn «.id(user.id)» lên form', 'Đổi «@State» thành «let»', 'Gọi lại «body» sau khi đổi người'], c: 0, w: 'Form vẫn ở cùng vị trí nên SwiftUI coi là form cũ. Khi mã đổi, nó hiểu đây là một form khác và làm lại từ đầu.' }]
 },
 {
   id: 'vong-doi', name: 'Vòng đời của màn hình', sum: 'Chạy việc khi màn hình hiện ra, khi giá trị đổi, và huỷ việc khi người dùng rời đi.',
@@ -614,10 +614,10 @@ struct ContentView: View {
         { txt: 'Khoá máy rồi mở lại', yes: false, why: 'Màn hình vẫn còn đó, nên muốn biết thì phải dùng «scenePhase».' },
         { txt: 'Giá trị trong task(id:) đổi', yes: true, why: 'Việc cũ bị huỷ, việc mới chạy.' }] }] }],
   quiz: [
-    { q: 'Người dùng rời màn hình khi «.task» đang tải thì sao?', a: ['Việc vẫn chạy tới cùng', 'Việc bị huỷ', 'App dừng'], c: 1, w: '«.task» sống và kết thúc cùng với View.' },
-    { q: 'Ô tìm kiếm gọi máy chủ theo chữ đang gõ. Nên dùng gì?', a: ['«.task(id: text)»', '«.onAppear»', 'Gọi trong «body»'], c: 0, w: 'Mỗi khi người dùng gõ thêm chữ, việc tìm cũ tự bị huỷ.' },
-    { q: 'Tổng tiền phải đổi theo số vé. Bạn dùng gì?', a: ['«.onChange» rồi gán vào state', 'Computed property'], c: 1, w: 'Ở đây chỉ cần một phép tính, không cần phản ứng với thay đổi nào cả.' },
-    { q: 'Mỗi lần quay lại từ màn chi tiết, danh sách lại chớp vòng xoay và tải lại từ đầu. Vì sao?', a: ['«.task» chạy lại khi màn danh sách hiện ra lần nữa', 'Vì «List» quên dữ liệu', 'Vì «@State» bị xoá'], c: 0, w: 'State vẫn còn nguyên. Bạn thêm «guard movies.isEmpty else { return }» ở đầu việc tải là hết chớp.' }]
+    { q: 'Người dùng rời màn hình khi «.task» đang tải thì sao?', a: ['Việc vẫn chạy tới cùng ở nền', 'Việc đó bị huỷ theo màn hình', 'Việc tạm dừng, quay lại thì chạy tiếp'], c: 1, w: '«.task» sống và kết thúc cùng với View.' },
+    { q: 'Ô tìm kiếm gọi máy chủ theo chữ đang gõ. Nên dùng gì?', a: ['«.task(id: text)»', '«.onAppear(perform:)»', 'Gọi trong «body»'], c: 0, w: 'Mỗi khi người dùng gõ thêm chữ, việc tìm cũ tự bị huỷ.' },
+    { q: 'Tổng tiền phải đổi theo số vé. Bạn dùng gì?', a: ['«.onChange» rồi gán vào state', 'Một computed property', '«.task(id:)» rồi tính lại tổng'], c: 1, w: 'Ở đây chỉ cần một phép tính, không cần phản ứng với thay đổi nào cả.' },
+    { q: 'Mỗi lần quay lại từ màn chi tiết, danh sách lại chớp vòng xoay và tải lại từ đầu. Vì sao?', a: ['Vì «.task» chạy lại mỗi lần màn hiện ra', 'Vì «List» bỏ hết dữ liệu khi bị màn khác che', 'Vì «@State» bị xoá khi mở màn chi tiết'], c: 0, w: 'State vẫn còn nguyên. Bạn thêm «guard movies.isEmpty else { return }» ở đầu việc tải là hết chớp.' }]
 },
 {
   id: 'app', name: 'App và những gì được nhớ lại', sum: 'Tệp có @main, dữ liệu chung cho cả app, và lựa chọn vẫn còn khi mở lại.',
@@ -767,8 +767,8 @@ Trước khi viết app delegate, bạn xem SwiftUI đã có sẵn cách làm ch
         { txt: 'Mở đúng phim khi khách bấm một đường link', yes: false, why: 'Đã có «.onOpenURL».' },
         { txt: 'Tạo giỏ vé dùng chung', yes: false, why: 'Bạn giữ nó bằng «@State» trong «App».' }] }] }],
   quiz: [
-    { q: 'Trên iPad, khách thêm vé ở cửa sổ này mà cửa sổ kia vẫn hiện giỏ trống. Sửa ở đâu?', a: ['Thêm «@Bindable»', 'Chuyển «@State» giữ giỏ từ «ContentView» lên «App»', 'Đổi giỏ thành struct'], c: 1, w: 'Mỗi cửa sổ có một «ContentView» với bộ state riêng. Chỉ «App» mới có đúng một bản cho cả app.' },
+    { q: 'Trên iPad, khách thêm vé ở cửa sổ này mà cửa sổ kia vẫn hiện giỏ trống. Bạn sửa thế nào?', a: ['Thêm «@Bindable» vào giỏ ở mỗi cửa sổ', 'Chuyển giỏ từ «ContentView» lên «App»', 'Đổi «Cart» từ class sang struct'], c: 1, w: 'Mỗi cửa sổ có một «ContentView» với bộ state riêng. Chỉ «App» mới có đúng một bản cho cả app.' },
     { q: 'Khách chọn cỡ chữ to trong app và muốn lần sau mở lên vẫn vậy. Cất ở đâu?', a: ['«@State»', '«@SceneStorage»', '«@AppStorage»'], c: 2, w: 'Đây là một lựa chọn nhỏ của người dùng, phải còn cả khi app đã bị tắt hẳn.' },
-    { q: 'Mã đăng nhập nhận từ máy chủ có nên để trong «@AppStorage» không?', a: ['Có, vì nó nhỏ', 'Không, phải để trong Keychain'], c: 1, w: '«UserDefaults» không dành cho dữ liệu bí mật. Keychain được mã hoá và gắn với khoá máy.' },
-    { q: 'Khách gạt bỏ app khỏi màn đa nhiệm rồi mở lại, tab đang xem không được nhớ dù đã dùng «@SceneStorage». Có phải lỗi không?', a: ['Phải, vì nó luôn được lưu', 'Không, khách đã đóng hẳn cửa sổ đó'], c: 1, w: 'Giá trị sống theo cửa sổ. Nếu muốn nhớ cả trong trường hợp này thì bạn dùng «@AppStorage».' }]
+    { q: 'Mã đăng nhập nhận từ máy chủ có nên để trong «@AppStorage» không?', a: ['Có, vì nó chỉ là một chuỗi nhỏ', 'Không, phải để trong Keychain', 'Không, phải để trong «@State»'], c: 1, w: '«UserDefaults» không dành cho dữ liệu bí mật. Keychain được mã hoá và gắn với khoá máy.' },
+    { q: 'Khách gạt bỏ app khỏi màn đa nhiệm rồi mở lại, tab đang xem không được nhớ dù đã dùng «@SceneStorage». Có phải lỗi không?', a: ['Phải, vì giá trị này luôn được lưu', 'Không, khách đã đóng hẳn cửa sổ đó', 'Phải, nó chỉ mất khi khách xoá app'], c: 1, w: 'Giá trị sống theo cửa sổ. Nếu muốn nhớ cả trong trường hợp này thì bạn dùng «@AppStorage».' }]
 });

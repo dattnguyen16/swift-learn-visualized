@@ -154,11 +154,11 @@ Chỉ phần nằm trong «TimelineView» chạy lại mỗi giây, còn cả m�
 
 ! Đừng tạo một «Timer» rồi tự cộng thêm từng giây. App xuống nền là «Timer» ngừng, nên lúc khách quay lại, đồng hồ chạy chậm mất đúng khoảng thời gian họ vắng mặt. Hãy nhớ **mốc thời gian** rồi trừ ra như trên, lúc nào cũng đúng.`, apple('documentation/swiftui/animations', 'Animations', 'documentation/swiftui/timelineview', 'TimelineView')] }],
   quiz: [
-    { q: 'Vì sao lò xo hợp với giao diện hơn đường cong thời gian?', a: ['Nảy cho vui', 'Đổi hướng giữa chừng vẫn mượt vì giữ vận tốc', 'Tốn ít pin'], c: 1, w: 'Người dùng hay bấm tiếp ngay khi chuyển động trước còn chưa xong.' },
-    { q: 'Bạn chỉ muốn một chữ số chuyển động, phần còn lại đứng yên. Dùng gì?', a: ['«withAnimation»', '«.animation(_:value:)» trên chữ đó'], c: 1, w: 'Nó chỉ tác động lên đúng View được gắn.' },
-    { q: 'Muốn chuyển động thì bạn phải làm gì?', a: ['Vẽ từng khung hình', 'Đổi dữ liệu và nói nó diễn ra thế nào'], c: 1, w: 'Phần ở giữa đã có SwiftUI tự điền.' },
-    { q: 'Đồng hồ giữ ghế dùng «Timer» trừ dần từng giây. Khách sang app ngân hàng 2 phút rồi quay lại, đồng hồ vẫn còn gần nguyên. Sửa thế nào?', a: ['Cho «Timer» chạy nhanh hơn', 'Lưu mốc bắt đầu, lấy giờ hiện tại trừ đi', 'Giữ màn hình luôn sáng'], c: 1, w: 'App ở nền thì «Timer» không chạy, còn giờ của hệ thống thì vẫn trôi. «Text(timerInterval:)» và «TimelineView» đều tính theo mốc giờ.' },
-    { q: 'Đổi «.id» của áp phích bên trong «withAnimation». Áp phích có lớn dần từ nhỏ sang to không?', a: ['Có, luôn mượt', 'Không, đó là hai View khác nhau, nên cái cũ mờ đi và cái mới hiện ra', 'Lỗi biên dịch'], c: 1, w: 'Muốn nối trạng thái đầu với trạng thái cuối thì hai bên phải là **cùng một View**, tức là cùng danh tính (chương 10).' }]
+    { q: 'Vì sao lò xo hợp với giao diện hơn đường cong thời gian?', a: ['Nó nảy nên trông vui mắt hơn', 'Đổi hướng giữa chừng vẫn mượt', 'Nó luôn chạy xong nhanh hơn'], c: 1, w: 'Lò xo giữ lại vận tốc đang có. Điều này đáng giá vì người dùng hay bấm tiếp ngay khi chuyển động trước còn chưa xong.' },
+    { q: 'Bạn chỉ muốn một chữ số chuyển động, phần còn lại đứng yên. Dùng gì?', a: ['«withAnimation» quanh dòng đổi số', '«.animation(_:value:)» trên chữ đó', '«.transition(.opacity)» trên chữ đó'], c: 1, w: 'Nó chỉ tác động lên đúng View được gắn.' },
+    { q: 'Muốn chuyển động thì bạn phải làm gì?', a: ['Vẽ từng khung hình ở giữa cho SwiftUI', 'Đổi dữ liệu và nói nó diễn ra thế nào', 'Đặt hẹn giờ để dời View đi từng chút'], c: 1, w: 'Phần ở giữa đã có SwiftUI tự điền.' },
+    { q: 'Đồng hồ giữ ghế dùng «Timer» trừ dần từng giây. Khách sang app ngân hàng 2 phút rồi quay lại, đồng hồ vẫn còn gần nguyên. Sửa thế nào?', a: ['Cho «Timer» chạy nhanh gấp đôi để bù lại', 'Lưu mốc bắt đầu rồi lấy giờ hiện tại trừ đi', 'Chặn không cho màn hình tắt trong 5 phút'], c: 1, w: 'App ở nền thì «Timer» không chạy, còn giờ của hệ thống thì vẫn trôi. «Text(timerInterval:)» và «TimelineView» đều tính theo mốc giờ.' },
+    { q: 'Đổi «.id» của áp phích bên trong «withAnimation». Áp phích có lớn dần từ nhỏ sang to không?', a: ['Có, vì nó nằm trong «withAnimation»', 'Không, vì đó là hai View khác nhau', 'Có, nếu bạn gắn thêm «.animation» nữa'], c: 1, w: 'Áp phích cũ mờ đi và áp phích mới hiện ra. Muốn nối trạng thái đầu với trạng thái cuối thì hai bên phải là **cùng một View**, tức là cùng danh tính (chương 10).' }]
 },
 {
   id: 'chuyen-canh', name: 'Chuyển cảnh', sum: 'Khi một View xuất hiện, biến mất, bay từ chỗ này sang chỗ khác, hoặc chuyển động qua nhiều mốc.',
@@ -311,9 +311,9 @@ Bạn chọn theo cách mình hình dung chuyển động. Kể được thành 
         { name: '0,24', s: { x: -8 }, n: 'Sang trái lần nữa nhưng ngắn hơn, nên trông như đang tắt dần.' },
         { name: '0,54', s: { x: 0 }, n: 'Mốc cuối dùng lò xo nên dòng chữ về giữa rất êm.' }] }] }],
   quiz: [
-    { q: '«.transition» chạy khi nào?', a: ['Khi màu đổi', 'Khi View xuất hiện hoặc biến mất', 'Luôn luôn'], c: 1, w: 'Ngoài ra, thay đổi đó còn phải nằm trong một animation.' },
-    { q: 'Đã có «.transition» mà View vẫn hiện đột ngột. Thiếu gì?', a: ['«withAnimation» quanh chỗ đổi', '«@Namespace»', '«Spacer»'], c: 0, w: 'Transition chỉ mô tả cách vào ra, phải có animation thì nó mới diễn ra theo thời gian.' },
-    { q: 'Để áp phích trong lưới phóng to thành màn chi tiết, bạn cần cặp nào?', a: ['«matchedTransitionSource» và «navigationTransition»', '«onAppear» và «onDisappear»'], c: 0, w: 'Hai bên phải dùng cùng một mã và cùng một «@Namespace».' },
+    { q: '«.transition» chạy khi nào?', a: ['Khi màu hoặc kích thước của View đổi', 'Khi View hiện ra hoặc biến mất', 'Khi «body» của View chạy lại'], c: 1, w: 'Ngoài ra, thay đổi đó còn phải nằm trong một animation.' },
+    { q: 'Đã có «.transition» mà View vẫn hiện đột ngột. Thiếu gì?', a: ['«withAnimation» ở dòng đổi dữ liệu', '«@Namespace» dùng chung cho hai View', '«.id» riêng cho View sắp hiện ra'], c: 0, w: 'Transition chỉ mô tả cách vào ra, phải có animation thì nó mới diễn ra theo thời gian.' },
+    { q: 'Để áp phích trong lưới phóng to thành màn chi tiết, bạn cần cặp nào?', a: ['«matchedTransitionSource» và «navigationTransition»', '«matchedGeometryEffect» và «navigationDestination»', '«phaseAnimator» và «navigationTransition»'], c: 0, w: 'Hai bên phải dùng cùng một mã và cùng một «@Namespace».' },
     { q: 'Người dùng bật Giảm chuyển động trong Cài đặt. App nên làm gì với cảnh vé bay khắp màn hình?', a: ['Giữ nguyên cho đẹp', 'Thay bằng mờ dần', 'Tắt hết, không báo gì'], c: 1, w: 'Người dùng vẫn cần biết có gì vừa đổi, chỉ là đừng dùng chuyển động lớn làm họ chóng mặt.' }]
 },
 {
@@ -446,11 +446,11 @@ struct Seat: Codable, Transferable {
 
 Riêng việc kéo để **đổi thứ tự** trong cùng một danh sách thì không cần tới cách này, bạn dùng «.onMove» hoặc «.reorderable» ở chương 13.`, apple('documentation/swiftui/gestures', 'Gestures', 'documentation/swiftui/drag-and-drop', 'Drag and drop')] }],
   quiz: [
-    { q: 'Vừa nhấc tay thì View nhảy về chỗ cũ. Vì sao?', a: ['Dùng «@GestureState» mà chưa lưu lại ở «.onEnded»', 'Lỗi hệ thống'], c: 0, w: '«@GestureState» luôn tự trở về giá trị ban đầu khi thao tác kết thúc.' },
-    { q: 'Dòng có «Spacer» ở giữa, bấm vào khoảng trống thì không có gì xảy ra. Bạn thêm gì?', a: ['«.background»', '«.contentShape(.rect)»', '«.frame»'], c: 1, w: 'Nó cho biết vùng nào được tính là bấm trúng.' },
+    { q: 'Bạn giữ quãng kéo bằng «@GestureState», và vừa nhấc tay thì View nhảy về chỗ cũ. Vì sao?', a: ['Chưa lưu quãng kéo lại ở «.onEnded»', 'Thiếu «withAnimation» quanh lúc kéo', '«DragGesture» chỉ kéo được một lần'], c: 0, w: '«@GestureState» luôn tự trở về giá trị ban đầu khi thao tác kết thúc, nên quãng đã kéo phải được lưu sang nơi khác.' },
+    { q: 'Dòng có «Spacer» ở giữa, bấm vào khoảng trống thì không có gì xảy ra. Bạn thêm gì?', a: ['«.frame(maxWidth: .infinity)»', '«.contentShape(.rect)»', '«.padding(.horizontal, 20)»'], c: 1, w: 'Nó cho biết vùng nào được tính là bấm trúng.' },
     { q: 'View cha và View con cùng có «.onTapGesture». Chạm vào con thì cử chỉ nào chạy?', a: ['Cha', 'Con', 'Cả hai'], c: 1, w: 'Mặc định, cử chỉ ở bên trong được ưu tiên.' },
-    { q: 'Bạn viết «.draggable(ticket)» với một struct «Ticket» tự tạo và bị báo lỗi biên dịch. Thiếu gì?', a: ['«Ticket» chưa theo «Transferable»', 'Thiếu «DragGesture»', '«Ticket» phải là class'], c: 0, w: 'Dữ liệu có thể đi sang app khác, nên kiểu của bạn phải cho biết nó được gói lại thành dạng nào.' },
-    { q: 'Áp phích kéo được, nhưng lần kéo thứ hai nó nhảy về giữa rồi mới chạy theo tay. Vì sao?', a: ['Chưa cộng quãng đường cũ vào vị trí đã lưu', 'Thiếu «.contentShape»', 'Do «List» giành cử chỉ'], c: 0, w: 'Lần kéo mới lại đếm quãng đường từ 0, nên bạn phải cộng thêm vị trí đã lưu ở «.onEnded».' }]
+    { q: 'Bạn viết «.draggable(ticket)» với một struct «Ticket» tự tạo và bị báo lỗi biên dịch. Thiếu gì?', a: ['«Ticket» chưa theo «Transferable»', '«Ticket» chưa theo «Identifiable»', '«Ticket» đang là struct, phải là class'], c: 0, w: 'Dữ liệu có thể đi sang app khác, nên kiểu của bạn phải cho biết nó được gói lại thành dạng nào.' },
+    { q: 'Áp phích kéo được, nhưng lần kéo thứ hai nó nhảy về giữa rồi mới chạy theo tay. Vì sao?', a: ['Chưa cộng quãng kéo cũ vào vị trí mới', 'Thiếu «.contentShape» nên kéo bị lệch', '«List» giành mất cử chỉ ở lần thứ hai'], c: 0, w: 'Lần kéo mới lại đếm quãng đường từ 0, nên bạn phải cộng thêm vị trí đã lưu ở «.onEnded».' }]
 },
 {
   id: 've', name: 'Vẽ và biểu đồ', sum: 'Hình có sẵn, màu chuyển và bóng, hình tự vẽ biết chuyển động, Canvas, biểu đồ, và xuất View thành ảnh.',
@@ -671,11 +671,11 @@ Phần có viền đỏ là một tấm ảnh thật, bạn lưu lại hay chia 
 
 ! «ImageRenderer» chỉ vẽ được chữ, hình và những View ghép từ chúng. Trang web, video và phần lớn View của UIKit thì chỉ ra một hình giữ chỗ.`, apple('documentation/swiftui/drawing-and-graphics', 'Drawing and graphics', 'documentation/charts', 'Swift Charts', 'documentation/swiftui/imagerenderer', 'ImageRenderer')] }],
   quiz: [
-    { q: 'Bạn vẽ vòng tròn tiến độ 70% bằng cách nào?', a: ['«.trim(from: 0, to: 0.7)»', '«.frame(width: 70)»', '«.opacity(0.7)»'], c: 0, w: '«.trim» chỉ giữ lại 70% đường viền.' },
-    { q: 'Vẽ 500 chấm chuyển động, không cần chạm. Dùng gì?', a: ['500 «Circle»', '«Canvas»'], c: 1, w: 'Vẽ tất cả lên một mặt giấy thì nhẹ hơn nhiều so với hàng trăm View.' },
-    { q: 'Khi nào «Canvas» không hợp?', a: ['Khi mỗi phần tử cần bấm và cần VoiceOver', 'Khi có nhiều màu'], c: 0, w: 'Để bấm được và để VoiceOver đọc được thì mỗi phần tử phải là một View thật.' },
-    { q: 'Tấm thẻ có «.shadow» rồi tới «.clipShape», mà không thấy bóng đâu. Vì sao?', a: ['Màu bóng quá nhạt', 'Bóng nằm ngoài hình nên bị cắt mất, phải đổi thứ tự', '«.shadow» chỉ dùng được cho chữ'], c: 1, w: 'Modifier sau tác động lên tất cả những gì đứng trước nó, và cái bóng cũng nằm trong số đó.' },
-    { q: 'Sơ đồ rạp có 60 ghế, khách bấm vào ghế để chọn. Dùng gì?', a: ['«Canvas», vì nhẹ', 'Lưới các «Button»', 'Một tấm ảnh'], c: 1, w: '60 nút không phải là nhiều với SwiftUI. Bù lại bạn có sẵn phần chạm, trạng thái nhấn và VoiceOver.' }]
+    { q: 'Bạn vẽ vòng tròn tiến độ 70% bằng cách nào?', a: ['«.trim(from: 0, to: 0.7)»', '«.scaleEffect(x: 0.7, y: 1)»', '«.stroke(lineWidth: 70)»'], c: 0, w: '«.trim» chỉ giữ lại 70% đường viền.' },
+    { q: 'Vẽ 500 chấm chuyển động, không cần chạm. Dùng gì?', a: ['500 «Circle» trong «ZStack»', 'Một «Canvas» vẽ hết', '«ForEach» trong «LazyVGrid»'], c: 1, w: 'Vẽ tất cả lên một mặt giấy thì nhẹ hơn nhiều so với hàng trăm View.' },
+    { q: 'Khi nào «Canvas» không hợp?', a: ['Khi từng phần tử cần bấm được', 'Khi hình có nhiều màu khác nhau', 'Khi phải vẽ hàng trăm phần tử'], c: 0, w: 'Để bấm được và để VoiceOver đọc được thì mỗi phần tử phải là một View thật.' },
+    { q: 'Tấm thẻ có «.shadow» rồi tới «.clipShape», mà không thấy bóng đâu. Vì sao?', a: ['Bóng quá nhạt so với màu nền', 'Bóng nằm ngoài hình nên bị cắt', '«.shadow» chỉ dùng được cho chữ'], c: 1, w: 'Modifier sau tác động lên tất cả những gì đứng trước nó, và cái bóng cũng nằm trong số đó. Bạn cắt trước rồi mới đổ bóng.' },
+    { q: 'Sơ đồ rạp có 60 ghế, khách bấm vào ghế để chọn. Dùng gì?', a: ['Một «Canvas», vì nó nhẹ', 'Một lưới «Button»', 'Một tấm ảnh chụp sơ đồ'], c: 1, w: '60 nút không phải là nhiều với SwiftUI. Bù lại bạn có sẵn phần chạm, trạng thái nhấn và VoiceOver.' }]
 },
 {
   id: 'phong-cach', name: 'Kiểu dáng riêng cho app', sum: 'Gói kiểu dáng lại để dùng nhiều nơi, viết View nhận nội dung từ ngoài, và Liquid Glass của iOS 26.',
@@ -839,7 +839,7 @@ Khi một nút kính mở ra thành ba nút, bạn đặt «.glassEffectID» cho
   quiz: [
     { q: 'Bạn muốn đổi dáng mọi nút trong app mà vẫn giữ cách bấm. Dùng gì?', a: ['«ButtonStyle»', '«.onTapGesture»', 'Viết View mới thay «Button»'], c: 0, w: 'Kiểu này tách vẻ ngoài của nút ra khỏi việc bấm.' },
     { q: 'Chữ phụ nên dùng màu gì?', a: ['«.gray»', '«.secondary»', '«Color(white: 0.5)»'], c: 1, w: 'Màu này tự hợp với nền sáng, nền tối và cả chế độ tương phản cao.' },
-    { q: 'Có nên phủ «.glassEffect» lên từng dòng của danh sách không?', a: ['Nên', 'Không, kính dành cho lớp nút nổi'], c: 1, w: 'Kính chỉ có tác dụng khi nội dung nằm bên dưới nó vẫn rõ.' },
-    { q: 'Mọi màn hình đều cần cùng một khung có tiêu đề, còn bên trong mỗi nơi một khác. Bạn viết gì?', a: ['Một «ViewModifier» cho mỗi màn hình', 'Một View có thuộc tính «@ViewBuilder let content»', 'Chép đoạn code sang từng màn hình'], c: 1, w: 'View chứa nhận nội dung từ người gọi, nên khung chỉ viết một lần mà bên trong đặt gì cũng được.' },
-    { q: 'Bạn viết hàm «func bigButton() -> some View» vẽ một nút cam bằng «Text» và «.onTapGesture». Cách này thua «ButtonStyle» ở đâu?', a: ['Không thua gì', 'Mất hiệu ứng nhấn, trạng thái khoá và VoiceOver', 'Chạy chậm hơn'], c: 1, w: '«ButtonStyle» chỉ thay vẻ ngoài, còn bên dưới vẫn là một «Button» đúng nghĩa.' }]
+    { q: 'Có nên phủ «.glassEffect» lên từng dòng của danh sách không?', a: ['Nên, vì danh sách trông hiện đại hơn', 'Không, kính dành cho lớp nút nổi', 'Không, kính chỉ dùng được cho thanh tab'], c: 1, w: 'Kính chỉ có tác dụng khi nội dung nằm bên dưới nó vẫn rõ.' },
+    { q: 'Mọi màn hình đều cần cùng một khung có tiêu đề, còn bên trong mỗi nơi một khác. Bạn viết gì?', a: ['Một «ViewModifier» cho mỗi màn hình', 'Một View nhận nội dung qua «@ViewBuilder»', 'Một «ButtonStyle» dùng chung cho cả app'], c: 1, w: 'View chứa nhận nội dung từ người gọi, nên khung chỉ viết một lần mà bên trong đặt gì cũng được.' },
+    { q: 'Bạn viết hàm «func bigButton() -> some View» vẽ một nút cam bằng «Text» và «.onTapGesture». Cách này thua «ButtonStyle» ở đâu?', a: ['Không thua gì, chỉ khác cách viết', 'Nút không có hiệu ứng khi nhấn', 'Nút không đổi màu được theo nền tối'], c: 1, w: 'VoiceOver cũng không biết đó là một nút. «ButtonStyle» chỉ thay vẻ ngoài, còn bên dưới vẫn là một «Button» đúng nghĩa.' }]
 });

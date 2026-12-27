@@ -135,9 +135,9 @@ SwiftUI gọi «body» **bất cứ lúc nào, bao nhiêu lần cũng được**
         { txt: 'Tăng một biến đếm rồi hiện nó ra', yes: false, why: 'Đổi dữ liệu trong lúc vẽ thì phải vẽ lại, rồi lại đổi tiếp, không bao giờ dừng.' }] }] }],
   quiz: [
     { q: 'View trong SwiftUI là gì?', a: ['Một object nằm sẵn trên màn hình', 'Một struct tả giao diện', 'Một tệp giao diện kéo thả'], c: 1, w: 'View chỉ là bản mô tả, tạo ra rồi bỏ đi đều rất rẻ.' },
-    { q: 'Dữ liệu đổi thì ai sửa màn hình?', a: ['Bạn tìm nhãn rồi gán chữ mới', 'SwiftUI đọc lại «body» và sửa phần khác đi'], c: 1, w: 'Bạn chỉ tả màn hình ứng với dữ liệu, còn sửa chỗ nào là việc của SwiftUI.' },
-    { q: 'Vì sao không tải dữ liệu trong «body»?', a: ['Swift không cho phép', '«body» có thể chạy lại rất nhiều lần'], c: 1, w: 'SwiftUI quyết định gọi «body» lúc nào và mấy lần, nên bạn có thể vô tình tải đi tải lại.' },
-    { q: 'Bạn muốn đổi chữ trên nút sau khi khách đặt xong thì làm thế nào?', a: ['Tìm cái nút rồi gán chữ mới cho nó', 'Đổi dữ liệu mà «body» dùng để chọn chữ', 'Gọi «body» lại bằng tay'], c: 1, w: 'Trong SwiftUI bạn không cầm được “cái nút” để sửa. Bạn đổi dữ liệu, và bản mô tả mới sẽ có chữ mới.' }]
+    { q: 'Dữ liệu đổi thì ai sửa màn hình?', a: ['Bạn tìm nhãn rồi gán chữ mới vào', 'SwiftUI chạy «body» rồi sửa phần khác đi', 'iOS vẽ lại cả màn hình ở mỗi khung hình'], c: 1, w: 'Bạn chỉ tả màn hình ứng với dữ liệu, còn sửa chỗ nào là việc của SwiftUI.' },
+    { q: 'Vì sao không tải dữ liệu trong «body»?', a: ['Swift không cho gọi mạng trong «body»', '«body» có thể chạy lại rất nhiều lần', '«body» chạy ở luồng riêng nên không có mạng'], c: 1, w: 'SwiftUI quyết định gọi «body» lúc nào và mấy lần, nên bạn có thể vô tình tải đi tải lại.' },
+    { q: 'Bạn muốn đổi chữ trên nút sau khi khách đặt xong thì làm thế nào?', a: ['Tìm cái nút rồi gán chữ mới cho nó', 'Đổi dữ liệu mà «body» dùng để chọn chữ', 'Đổi chữ xong thì tự gọi lại «body»'], c: 1, w: 'Trong SwiftUI bạn không cầm được “cái nút” để sửa. Bạn đổi dữ liệu, và bản mô tả mới sẽ có chữ mới.' }]
 },
 {
   id: 'modifier', name: 'Modifier', sum: 'Thêm cỡ chữ, màu, khoảng đệm cho một View, và vì sao thứ tự thêm lại quan trọng.',
@@ -208,8 +208,8 @@ struct ContentView: View {
 <p>Viết <code>if soldOut { Text(…) } else { Text(…) }</code> thì SwiftUI coi đó là <b>hai View khác nhau</b>. Đổi qua lại thì View cũ mờ đi, View mới hiện ra, và dữ liệu nằm trong View cũ cũng mất theo. Lý do nằm ở <a href="#danh-tinh-1">chương 10</a>.</p>`, apple('documentation/swiftui/configuring-views', 'Configuring views')] }],
   quiz: [
     { q: '«Text("A").background(.red).padding()» thì nền đỏ phủ tới đâu?', a: ['Chỉ sát chữ', 'Cả phần đệm', 'Cả màn hình'], c: 0, w: 'Nền được gắn khi chưa có phần đệm, nên nó chỉ phủ vừa tới chữ.' },
-    { q: 'Gắn «.font(.title)» lên «VStack» thì chuyện gì xảy ra?', a: ['Lỗi', 'Mọi chữ bên trong dùng cỡ đó, trừ chữ nào tự đặt riêng', 'Chỉ chữ đầu tiên đổi'], c: 1, w: 'Cỡ chữ truyền xuống qua environment, nhưng View con nào tự đặt riêng thì dùng cỡ của nó.' },
-    { q: 'Modifier có sửa View cũ không?', a: ['Có', 'Không, nó trả về một View mới bọc ngoài'], c: 1, w: 'Mỗi modifier bọc thêm một lớp mới, và đó là lý do thứ tự lại quan trọng.' },
+    { q: 'Gắn «.font(.title)» lên «VStack» thì chuyện gì xảy ra?', a: ['Không đổi gì, vì «VStack» không có chữ', 'Các chữ bên trong dùng cỡ đó', 'Chỉ dòng chữ đầu tiên đổi cỡ'], c: 1, w: 'Cỡ chữ truyền xuống qua environment, nhưng View con nào tự đặt riêng thì dùng cỡ của nó.' },
+    { q: 'Modifier có sửa View cũ không?', a: ['Có, nó đổi thẳng các thuộc tính của View', 'Không, nó trả về một View mới bọc ngoài', 'Không, nó chép View cũ rồi vẽ đè lên trên'], c: 1, w: 'Mỗi modifier bọc thêm một lớp mới, và đó là lý do thứ tự lại quan trọng.' },
     { q: 'Bạn muốn nút có nền vàng rộng hơn chữ 16 điểm mỗi bên. Thứ tự nào đúng?', a: ['«.background(.yellow).padding()»', '«.padding().background(.yellow)»', 'Thứ tự nào cũng được'], c: 1, w: 'Nền phủ những gì đứng trước nó, nên phải thêm phần đệm trước thì nền mới phủ cả phần đệm.' }]
 },
 {
@@ -329,10 +329,10 @@ struct ContentView: View {
         ['Không ưu tiên', '', 'Hai chữ đều dài quá một nửa, nên mỗi chữ được một nửa và cả hai bị cắt.'],
         ['Ưu tiên phòng', '\n                .layoutPriority(1)', 'Phòng được lấy đủ chỗ trước, tên phim nhận phần còn lại.']]) }],
   quiz: [
-    { q: 'Ai quyết định kích thước cuối cùng của một View?', a: ['Cha ép xuống', 'Chính nó, dựa trên đề nghị của cha', 'Màn hình'], c: 1, w: 'View cha chỉ đề nghị một kích thước, rồi đặt View con vào vị trí.' },
-    { q: 'Bạn đã dùng «VStack(alignment: .leading)» mà chữ vẫn nằm giữa màn hình. Vì sao?', a: ['Stack chỉ rộng bằng con rộng nhất, và cả stack được đặt giữa', 'Lỗi của SwiftUI', 'Phải dùng HStack'], c: 0, w: 'Muốn stack rộng ra cả màn hình, bạn dùng «.frame(maxWidth: .infinity)», sẽ học ở chương sau.' },
-    { q: 'Trong «ZStack», View nào nằm trên cùng?', a: ['Viết đầu tiên', 'Viết cuối cùng'], c: 1, w: 'View nào viết sau thì chồng lên trên View viết trước.' },
-    { q: '«Color.red» đặt một mình trong «body» thì chiếm bao nhiêu?', a: ['Không hiện, vì chưa có «.frame»', 'Hết chỗ được đề nghị', 'Một ô vuông nhỏ'], c: 1, w: 'Màu không có kích thước riêng nên lấy hết những gì View cha đề nghị. Muốn nó nhỏ lại, bạn đề nghị một khung nhỏ bằng «.frame».' }]
+    { q: 'Ai quyết định kích thước cuối cùng của một View?', a: ['View cha, con phải nhận đúng cỡ được giao', 'Chính nó, dựa trên đề nghị của cha', 'Màn hình, chia đều cho mọi View'], c: 1, w: 'View cha chỉ đề nghị một kích thước, rồi đặt View con vào vị trí.' },
+    { q: 'Bạn đã dùng «VStack(alignment: .leading)» mà chữ vẫn nằm giữa màn hình. Vì sao?', a: ['Cả stack chỉ rộng bằng chữ rồi nằm giữa', '«.leading» chỉ có tác dụng trong «HStack»', 'Chữ còn thiếu «.multilineTextAlignment»'], c: 0, w: 'Stack chỉ rộng bằng View con rộng nhất, và cả stack được đặt vào giữa. Muốn nó rộng ra cả màn hình, bạn dùng «.frame(maxWidth: .infinity)», sẽ học ở chương sau.' },
+    { q: 'Trong «ZStack», View nào nằm trên cùng?', a: ['View được viết đầu tiên', 'View được viết sau cùng', 'View có kích thước nhỏ nhất'], c: 1, w: 'View nào viết sau thì chồng lên trên View viết trước.' },
+    { q: '«Color.red» đặt một mình trong «body» thì chiếm bao nhiêu?', a: ['Không hiện, vì chưa có «.frame»', 'Hết chỗ được đề nghị', 'Một ô vuông nhỏ ở giữa'], c: 1, w: 'Màu không có kích thước riêng nên lấy hết những gì View cha đề nghị. Muốn nó nhỏ lại, bạn đề nghị một khung nhỏ bằng «.frame».' }]
 },
 {
   id: 'khung', name: 'Khung và vùng an toàn', sum: 'frame, overlay, background, và phần màn hình bị camera che mất.',
@@ -437,10 +437,10 @@ struct ContentView: View {
 
 ! Trên mạng có nhiều bài dùng «GeometryReader» cho việc này. Nó cũng cho biết kích thước, nhưng **chiếm hết chỗ được đề nghị** nên dễ làm hỏng bố cục xung quanh. Chương 15 có cách đo gọn hơn.`, apple('documentation/swiftui/layout-adjustments', 'Layout adjustments')] }],
   quiz: [
-    { q: '«Text("A").frame(width: 200)» làm gì?', a: ['Phóng chữ rộng 200', 'Đặt chữ vào một khung rộng 200, chữ giữ nguyên'], c: 1, w: 'Bạn tô nền sau «.frame» thì sẽ nhìn thấy cái khung đó.' },
-    { q: 'Gắn nhãn “Mới” lên góc áp phích thì dùng gì?', a: ['«.overlay(alignment:)»', 'Một «HStack»', '«Spacer»'], c: 0, w: 'Nhãn bám theo áp phích mà không làm áp phích to ra.' },
-    { q: 'Muốn nền phủ cả màn hình thì đặt «.ignoresSafeArea()» ở đâu?', a: ['Ở riêng phần nền', 'Ở cả màn hình'], c: 0, w: 'Phần nội dung vẫn phải nằm trong vùng an toàn, nếu không sẽ bị camera che mất.' },
-    { q: 'Bạn muốn hai nút cạnh nhau, mỗi nút rộng đúng nửa màn hình trên mọi máy. Cách nào đúng?', a: ['«.frame(width: 195)» cho mỗi nút', '«.frame(maxWidth: .infinity)» cho nhãn của mỗi nút, đặt trong «HStack»', 'Thêm «Spacer()» ở giữa'], c: 1, w: 'Khi hai View con cùng muốn giãn hết cỡ, «HStack» chia đều chỗ cho chúng. Còn ghi 195 thì chỉ đúng với một cỡ máy.' }]
+    { q: '«Text("A").frame(width: 200)» làm gì?', a: ['Phóng chữ to lên cho rộng đủ 200 điểm', 'Đặt chữ vào một khung rộng 200 điểm', 'Thêm lề 200 điểm ở hai bên chữ'], c: 1, w: 'Chữ vẫn giữ nguyên cỡ. Bạn tô nền sau «.frame» thì sẽ nhìn thấy cái khung đó.' },
+    { q: 'Gắn nhãn “Mới” lên góc áp phích thì dùng gì?', a: ['«.overlay(alignment:)»', '«HStack(alignment: .top)»', '«.frame(alignment: .top)»'], c: 0, w: 'Nhãn bám theo áp phích mà không làm áp phích to ra.' },
+    { q: 'Muốn nền phủ cả màn hình thì đặt «.ignoresSafeArea()» ở đâu?', a: ['Gắn vào riêng phần nền', 'Gắn vào cả màn hình', 'Gắn vào từng dòng chữ'], c: 0, w: 'Phần nội dung vẫn phải nằm trong vùng an toàn, nếu không sẽ bị camera che mất.' },
+    { q: 'Hai nút nằm cạnh nhau trong một «HStack», và mỗi nút phải rộng đúng một nửa trên mọi máy. Bạn gắn gì vào nhãn của mỗi nút?', a: ['«.frame(width: 195)»', '«.frame(maxWidth: .infinity)»', '«.padding(.horizontal, 90)»'], c: 1, w: 'Khi hai View con cùng muốn giãn hết cỡ, «HStack» chia đều chỗ cho chúng. Còn ghi 195 thì chỉ đúng với một cỡ máy.' }]
 },
 {
   id: 'chu-anh', name: 'Chữ, ảnh và nút', sum: 'Cỡ chữ lớn theo ý người dùng, biểu tượng có sẵn, ảnh từ mạng, và nút bấm.',
@@ -565,8 +565,8 @@ Nói cách khác, bạn khai báo **ý nghĩa** của nút, còn **vẻ ngoài**
 
 ! Khi cần một nút có dáng riêng, bạn đặt khung và nền **vào trong** phần nhãn, theo kiểu «Button { … } label: { Text("Đặt vé").padding().background(.orange) }». Nếu gắn chúng ra ngoài nút, nền trông vẫn to nhưng phải bấm trúng chữ mới ăn.`, apple('documentation/swiftui/asyncimage', 'AsyncImage', 'documentation/swiftui/view-styles', 'View styles')] }],
   quiz: [
-    { q: 'Vì sao nên dùng «.font(.body)» thay vì «.font(.system(size: 17))»?', a: ['Chữ đẹp hơn', 'Tự lớn theo cỡ chữ người dùng chọn', 'Chạy nhanh hơn'], c: 1, w: 'Có rất nhiều người dùng để chữ to hơn mặc định.' },
-    { q: 'Ảnh to tràn cả màn hình dù đã «.frame(width: 100)». Thiếu gì?', a: ['«.resizable()»', '«.padding()»', '«Spacer()»'], c: 0, w: 'Thiếu «.resizable()» thì ảnh giữ kích thước gốc, còn khung chỉ bao quanh nó.' },
-    { q: 'Gắn «.onTapGesture» lên «Text» để làm nút có gì dở?', a: ['Không bấm được', 'Không có hiệu ứng nhấn, VoiceOver không biết là nút'], c: 1, w: 'Cả hai phần này «Button» đã lo sẵn cho bạn.' },
-    { q: 'Người dùng chỉnh cỡ chữ lớn nhất, và nhãn “Còn 3 ghế” bị cắt. Nên sửa thế nào?', a: ['Đổi sang cỡ chữ cố định', 'Cho chữ được xuống dòng, hoặc chuyển từ xếp ngang sang xếp dọc', 'Thu nhỏ mọi chữ khác'], c: 1, w: 'Người dùng chọn chữ lớn vì họ cần đọc được, nên bố cục phải nhường chỗ cho chữ chứ không phải ngược lại. Chương 15 có cách để màn hình tự đổi cách xếp khi thiếu chỗ.' }]
+    { q: 'Vì sao nên dùng «.font(.body)» thay vì «.font(.system(size: 17))»?', a: ['Chữ nét hơn trên màn hình nhiều điểm ảnh', 'Chữ lớn theo cỡ mà người dùng đã chọn', 'Chữ hiện ra nhanh hơn khi danh sách dài'], c: 1, w: 'Có rất nhiều người dùng để chữ to hơn mặc định.' },
+    { q: 'Ảnh to tràn cả màn hình dù đã «.frame(width: 100)». Thiếu gì?', a: ['«.resizable()»', '«.scaledToFit()»', '«.fixedSize()»'], c: 0, w: 'Thiếu «.resizable()» thì ảnh giữ kích thước gốc, còn khung chỉ bao quanh nó. «.scaledToFit()» cũng chỉ có tác dụng khi ảnh đã co giãn được.' },
+    { q: 'Gắn «.onTapGesture» lên «Text» để làm nút có gì dở?', a: ['Bấm vào chữ thì không có gì xảy ra', 'VoiceOver không biết đó là một nút', 'Chữ tự đổi sang màu xanh như đường link'], c: 1, w: 'Nó cũng không có hiệu ứng khi nhấn. Cả hai phần này «Button» đã lo sẵn cho bạn.' },
+    { q: 'Người dùng chỉnh cỡ chữ lớn nhất, và nhãn “Còn 3 ghế” bị cắt. Nên sửa thế nào?', a: ['Đổi nhãn này sang một cỡ chữ cố định', 'Cho chữ xuống dòng, hoặc xếp dọc lại', 'Thu nhỏ mọi chữ khác để nhường chỗ cho nó'], c: 1, w: 'Người dùng chọn chữ lớn vì họ cần đọc được, nên bố cục phải nhường chỗ cho chữ chứ không phải ngược lại. Chương 15 có cách để màn hình tự đổi cách xếp khi thiếu chỗ.' }]
 });
