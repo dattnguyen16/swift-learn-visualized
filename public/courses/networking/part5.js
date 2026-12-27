@@ -129,11 +129,11 @@ DoH bảo vệ đoạn đường từ bạn tới resolver, còn DNSSEC bảo v�
         { name: 'DNSSEC', s: { a: 0, b: 1 }, n: 'Câu trả lời có chữ ký nên resolver phát hiện được giả mạo, nhưng ai cũng đọc được.' },
         { name: 'Cả hai', s: { a: 1, b: 1 }, n: 'Bạn có cả riêng tư lẫn chống giả mạo.' }] }] }],
   quiz: [
-    { q: 'Bạn mở thử «shop.tiembanh.example» rồi mới nhớ ra là chưa tạo bản ghi. Tạo xong được mười phút, máy bạn vẫn báo NXDOMAIN, còn đồng nghiệp ở mạng khác thì vào được. Vì sao?', a: ['Bản ghi vừa tạo bị sai', 'Resolver của bạn còn nhớ câu trả lời “không có tên này”', 'Mạng của bạn bị chặn'], c: 1, w: 'Resolver của đồng nghiệp chưa hỏi tên này lần nào, nên nhận ngay bản mới. Của bạn thì phải đợi bản cũ hết hạn.' },
+    { q: 'Bạn mở thử «shop.tiembanh.example» rồi mới nhớ ra là chưa tạo bản ghi. Tạo xong được mười phút, máy bạn vẫn báo NXDOMAIN, còn đồng nghiệp ở mạng khác thì vào được. Vì sao?', a: ['Bản ghi vừa tạo bị sai nên chỉ chạy ở vài nơi', 'Resolver của bạn còn nhớ câu “không có”', 'Mạng của bạn chặn tên miền vừa tạo'], c: 1, w: 'Resolver của đồng nghiệp chưa hỏi tên này lần nào, nên nhận ngay bản mới. Của bạn thì phải đợi bản cũ hết hạn.' },
     { q: 'Tuần sau bạn chuyển máy chủ. Hôm nay nên làm gì với DNS?', a: ['Nâng TTL', 'Hạ TTL', 'Xoá bản ghi A'], c: 1, w: 'Nhờ vậy các bản nhớ cũ hết hạn nhanh khi bạn đổi IP.' },
-    { q: '«dig» đã trả về IP mới, vậy mà app trên máy bạn vẫn tới IP cũ dù bạn đã xoá cache. Còn phải xem ở đâu?', a: ['Tệp hosts trên máy bạn', 'Root server', 'Bản ghi MX'], c: 0, w: 'App đọc tệp hosts trước khi hỏi DNS, còn «dig» thì không. Rất có thể ai đó đã ghi một dòng vào đó để thử rồi quên xoá.' },
-    { q: 'DoH giúp gì?', a: ['Che câu hỏi DNS khỏi người cùng mạng', 'Chứng minh câu trả lời là thật', 'Tăng TTL'], c: 0, w: 'Chứng minh câu trả lời là thật thì phải nhờ DNSSEC.' },
-    { q: 'Bạn vừa sửa bản ghi A. Trên máy bạn đã ra trang mới, nhưng khách vẫn thấy trang cũ. Nên làm gì?', a: ['Sửa lại bản ghi lần nữa', 'Hỏi thẳng máy chủ authoritative để chắc bản ghi đã đúng, rồi đợi hết TTL cũ', 'Khởi động lại web server'], c: 1, w: 'Resolver của khách còn nhớ địa chỉ cũ, và không ai ép nó quên được. Đó là lý do phải hạ TTL từ trước.' }]
+    { q: '«dig» đã trả về IP mới, vậy mà app trên máy bạn vẫn tới IP cũ dù bạn đã xoá cache. Còn phải xem ở đâu?', a: ['Tệp hosts nằm trên máy bạn', 'Cache của root server', 'Bản ghi MX của tên miền'], c: 0, w: 'App đọc tệp hosts trước khi hỏi DNS, còn «dig» thì không. Rất có thể ai đó đã ghi một dòng vào đó để thử rồi quên xoá.' },
+    { q: 'DoH giúp gì?', a: ['Che câu hỏi DNS khỏi người cùng mạng', 'Chứng minh câu trả lời DNS là thật', 'Giúp máy nhớ câu trả lời được lâu hơn'], c: 0, w: 'Chứng minh câu trả lời là thật thì phải nhờ DNSSEC.' },
+    { q: 'Bạn vừa sửa bản ghi A. Trên máy bạn đã ra trang mới, nhưng khách vẫn thấy trang cũ. Nên làm gì?', a: ['Xoá bản ghi rồi tạo lại thêm lần nữa', 'Chờ bản nhớ cũ ở resolver hết hạn', 'Khởi động lại web server cho mau đổi'], c: 1, w: 'Resolver của khách còn nhớ địa chỉ cũ, và không ai ép nó quên được. Trong lúc chờ, bạn hỏi thẳng máy chủ authoritative để chắc là bản ghi đã đúng. Lần sau nhớ hạ TTL từ trước.' }]
 },
 {
   id: 'http', name: 'HTTP', sum: 'Hỏi và đáp bằng chữ, với method, mã trạng thái, header, và ba phiên bản.',
@@ -285,10 +285,10 @@ Khi app điện thoại đang tắt thì không giữ được kênh nào cả, 
         grpc: { r: 'gRPC', d: 'Bạn khai báo hàm trong tệp .proto rồi sinh code cho nhiều ngôn ngữ.' },
         http: { r: 'HTTP và JSON', d: 'Cách này đơn giản và công cụ nào cũng đọc được, nên bạn hãy bắt đầu từ đây.' } } }] }],
   quiz: [
-    { q: 'API chạy tốt với «curl» và app điện thoại, nhưng trang web của bạn báo lỗi CORS. Phải sửa ở đâu?', a: ['Trong JavaScript của trang', 'Ở server, trả thêm header cho phép trang của bạn', 'Trong cài đặt trình duyệt của người dùng'], c: 1, w: 'Chỉ trình duyệt giữ luật này nên «curl» và app không gặp. Trang nào được đọc thì phải do server nói.' },
-    { q: 'Người dùng thấy 504. Nên xem gì trước?', a: ['Trình duyệt của họ', 'Backend có trả lời quá chậm không', 'Tên miền'], c: 1, w: 'Máy đứng trước chờ backend quá lâu nên bỏ cuộc.' },
-    { q: '401 và 403 khác nhau thế nào?', a: ['Giống nhau', '401 là chưa biết bạn là ai, 403 là biết nhưng không cho', '401 là lỗi server'], c: 1, w: 'Gặp 401 thì bạn đăng nhập lại, còn gặp 403 thì phải xin quyền.' },
-    { q: 'Server trả 304. Nội dung lấy ở đâu?', a: ['Trong câu trả lời', 'Từ cache của trình duyệt', 'Không có nội dung'], c: 1, w: '304 nghĩa là bản bạn đang giữ vẫn còn đúng.' },
+    { q: 'API chạy tốt với «curl» và app điện thoại, nhưng trang web của bạn báo lỗi CORS. Phải sửa ở đâu?', a: ['Ở JavaScript của trang, thêm «no-cors»', 'Ở server, trả thêm header cho phép', 'Ở trình duyệt của từng người dùng'], c: 1, w: 'Chỉ trình duyệt giữ luật này nên «curl» và app không gặp. Trang nào được đọc thì phải do server nói.' },
+    { q: 'Người dùng thấy 504. Nên xem gì trước?', a: ['Trình duyệt của họ có quá cũ không', 'Backend có trả lời quá chậm không', 'Tên miền có trỏ đúng địa chỉ không'], c: 1, w: 'Máy đứng trước chờ backend quá lâu nên bỏ cuộc.' },
+    { q: '401 và 403 khác nhau thế nào?', a: ['401 là lỗi ở server, 403 là lỗi ở khách', '401 là chưa đăng nhập, 403 là thiếu quyền', '401 là sai đường dẫn, 403 là dùng sai method'], c: 1, w: 'Gặp 401 thì bạn đăng nhập lại, còn gặp 403 thì phải xin quyền.' },
+    { q: 'Server trả 304. Nội dung lấy ở đâu?', a: ['Trong phần thân câu trả lời', 'Từ cache của trình duyệt', 'Ở địa chỉ mới mà server dẫn tới'], c: 1, w: '304 nghĩa là bản bạn đang giữ vẫn còn đúng.' },
     { q: 'Chuyển từ HTTP/1.1 lên HTTP/2, code API của bạn phải đổi gì?', a: ['Gần như không gì cả', 'Đổi mọi mã trạng thái', 'Bỏ hết header'], c: 0, w: 'Ý nghĩa của các câu hỏi và trả lời vẫn giữ nguyên, chỉ cách chở là khác đi.' }]
 },
 {
@@ -380,11 +380,11 @@ Khi hai bên đã có sẵn khoá chung thì không cần tới chữ ký. Họ 
         { txt: 'Khách kiểm tra chữ ký của tiệm.', yes: false, why: 'Ai cũng kiểm tra được, vì ai cũng có khoá công khai.' },
         { txt: 'Bạn dán một khoá vào trang GitHub khi cài SSH.', yes: false, why: 'Đó là tệp có đuôi «.pub». Tệp còn lại không bao giờ được rời máy bạn.' }] }] }],
   quiz: [
-    { q: 'Mã hoá đối xứng yếu ở điểm nào?', a: ['Chậm', 'Khó đưa khoá cho nhau an toàn', 'Chỉ dùng được một lần'], c: 1, w: 'Cũng vì vậy mới cần tới Diffie–Hellman.' },
-    { q: 'Kẻ nghe lén thấy gì trong Diffie–Hellman?', a: ['Khoá chung', 'Hai số công khai, không đủ để tính ra khoá', 'Số bí mật của khách'], c: 1, w: 'Muốn có khoá thì phải tính ngược, mà việc đó quá khó.' },
-    { q: 'Muốn chứng minh một tệp do bạn phát hành thì dùng gì?', a: ['Hash', 'Chữ ký bằng khoá riêng', 'Khoá đối xứng'], c: 1, w: 'Hash thì ai cũng tính được, còn chữ ký thì chỉ bạn tạo được.' },
-    { q: 'Forward secrecy nghĩa là gì?', a: ['Lộ khoá server về sau không làm lộ dữ liệu cũ', 'Không ai lấy được khoá server', 'Khoá không bao giờ đổi'], c: 0, w: 'Mỗi kết nối có một khoá riêng, dùng xong thì bỏ.' },
-    { q: 'Trang tải phần mềm ghi SHA-256 ngay cạnh nút tải. Kẻ xấu chiếm được trang đó thì hash còn bảo vệ bạn không?', a: ['Còn, vì không ai làm giả được hash', 'Không, họ đổi luôn cả tệp lẫn số hash', 'Còn, nếu tệp nhỏ'], c: 1, w: 'Hash chỉ cho biết tệp khớp với con số kia. Muốn biết con số đó là **của ai** thì cần chữ ký, vì kẻ xấu không có khoá riêng.' }]
+    { q: 'Mã hoá đối xứng yếu ở điểm nào?', a: ['Chạy chậm khi dữ liệu lớn', 'Khó trao khoá một cách an toàn', 'Mỗi khoá chỉ dùng được một lần'], c: 1, w: 'Cũng vì vậy mới cần tới Diffie–Hellman.' },
+    { q: 'Kẻ nghe lén thấy gì trong Diffie–Hellman?', a: ['Khoá chung mà hai bên vừa tính ra', 'Chỉ hai số công khai của hai bên', 'Cả hai số bí mật mà hai bên đã chọn'], c: 1, w: 'Muốn có khoá thì phải tính ngược từ hai số đó, mà việc này quá khó.' },
+    { q: 'Muốn chứng minh một tệp do bạn phát hành thì dùng gì?', a: ['Hash của tệp ghi cạnh nút tải', 'Chữ ký bằng khoá riêng', 'Khoá đối xứng gửi cho mọi người'], c: 1, w: 'Hash thì ai cũng tính được, còn chữ ký thì chỉ bạn tạo được.' },
+    { q: 'Forward secrecy nghĩa là gì?', a: ['Lộ khoá server về sau không lộ dữ liệu cũ', 'Không ai có thể lấy được khoá riêng của server', 'Khoá được giữ nguyên qua mọi kết nối'], c: 0, w: 'Mỗi kết nối có một khoá riêng, dùng xong thì bỏ.' },
+    { q: 'Trang tải phần mềm ghi SHA-256 ngay cạnh nút tải. Kẻ xấu chiếm được trang đó thì hash còn bảo vệ bạn không?', a: ['Còn, vì không ai làm giả được hash', 'Không, họ đổi luôn cả tệp lẫn hash', 'Còn, miễn là tệp không quá lớn'], c: 1, w: 'Hash chỉ cho biết tệp khớp với con số kia. Muốn biết con số đó là **của ai** thì cần chữ ký, vì kẻ xấu không có khoá riêng.' }]
 },
 {
   id: 'tls', name: 'TLS và chứng chỉ', sum: 'Chữ S trong HTTPS: đúng người, không ai đọc được, không ai sửa được.',
@@ -406,7 +406,7 @@ Bản hiện hành là **RFC 9846** (tháng 7/2026), thay cho RFC 8446. Tên v�
 
 ~ Bạn tin một cuốn hộ chiếu vì tin cơ quan cấp nó, không phải vì quen người cầm.
 
-Máy bạn cài sẵn khoảng trăm **root CA**. Root không ký trực tiếp cho trang web mà ký cho **intermediate**, rồi intermediate mới ký cho trang. Trình duyệt lần ngược chuỗi đó cho tới khi gặp một root mà nó biết.
+Máy bạn cài sẵn hơn một trăm **root CA**. Root không ký trực tiếp cho trang web mà ký cho **intermediate**, rồi intermediate mới ký cho trang. Trình duyệt lần ngược chuỗi đó cho tới khi gặp một root mà nó biết.
 
 Trước khi cấp, CA bắt bạn chứng minh mình điều khiển tên miền, chẳng hạn bằng cách đặt một tệp hoặc một bản ghi DNS. **Let's Encrypt** cấp chứng chỉ tự động mà không lấy tiền. Muốn được trình duyệt tin, chứng chỉ còn phải được ghi vào một sổ công khai gọi là **Certificate Transparency**. Nhờ sổ này mà chủ tên miền phát hiện được khi có ai xin chứng chỉ trùng tên mình.
 
@@ -495,10 +495,10 @@ Rồi so lỗi gặp phải với bảng này:`, grid('Lỗi|Nguyên nhân|Sửa
         name: { r: 'Sai tên', d: 'Tên bạn gõ không nằm trong SAN, hoặc server đưa nhầm chứng chỉ của trang khác.' } } }] }],
   quiz: [
     { q: 'TLS 1.3 thêm bao nhiêu lượt đi về trước khi gửi yêu cầu?', a: ['1', '2', '3'], c: 0, w: 'Client gửi sẵn phần khoá của mình ngay trong lời chào.' },
-    { q: 'Trình duyệt mở được trang, nhưng curl báo lỗi chứng chỉ. Bạn nghi điều gì?', a: ['Server thiếu intermediate', 'curl quá cũ', 'DNS sai'], c: 0, w: 'Trình duyệt biết tự tìm intermediate, còn curl thì không.' },
-    { q: 'Với HTTPS, nhà mạng vẫn thường thấy gì?', a: ['Mật khẩu', 'IP và tên miền bạn ghé (nếu chưa có ECH)', 'Nội dung trang'], c: 1, w: 'Tên miền nằm trong phần SNI của Client Hello.' },
-    { q: 'Vì sao phải tự động gia hạn chứng chỉ?', a: ['Vì đắt', 'Vì thời hạn tối đa đang rút dần xuống 47 ngày', 'Vì luật bắt'], c: 1, w: 'Làm bằng tay thì chắc chắn có ngày quên.' },
-    { q: 'Khách nhận tin nhắn dẫn tới «tiembanh-khuyenmai.example», có HTTPS đàng hoàng. Vậy đã an toàn chưa?', a: ['An toàn, vì có chứng chỉ', 'Chưa chắc. Chứng chỉ chỉ xác nhận tên miền đó, không xác nhận đó là tiệm bánh', 'Không, vì HTTPS bị phá rồi'], c: 1, w: 'Ai mua tên miền cũng xin được chứng chỉ cho nó. Bạn phải nhìn kỹ **tên miền** chứ không phải ổ khoá.' }]
+    { q: 'Trình duyệt mở được trang, nhưng curl báo lỗi chứng chỉ. Bạn nghi điều gì?', a: ['Server quên gửi intermediate', 'Bản curl này không hỗ trợ HTTPS', 'DNS trả về sai địa chỉ'], c: 0, w: 'Trình duyệt biết tự tìm intermediate, còn curl thì không.' },
+    { q: 'Với HTTPS, nhà mạng vẫn thường thấy gì?', a: ['Mật khẩu bạn gõ vào trang', 'Tên miền và IP bạn ghé', 'Nội dung trang bạn đang xem'], c: 1, w: 'Tên miền nằm trong phần SNI của Client Hello, trừ khi trang đã dùng ECH.' },
+    { q: 'Vì sao phải tự động gia hạn chứng chỉ?', a: ['Vì chứng chỉ gia hạn bằng tay rất đắt', 'Vì thời hạn của nó ngày càng ngắn', 'Vì pháp luật bắt buộc phải tự động'], c: 1, w: 'Tới năm 2029, thời hạn tối đa chỉ còn 47 ngày. Làm bằng tay thì chắc chắn có ngày quên.' },
+    { q: 'Khách nhận tin nhắn dẫn tới «tiembanh-khuyenmai.example», có HTTPS đàng hoàng. Vậy đã an toàn chưa?', a: ['An toàn, vì trang đã có chứng chỉ', 'Chưa chắc, ai cũng mua được tên đó', 'Không, vì HTTPS đã bị phá từ lâu rồi'], c: 1, w: 'Chứng chỉ chỉ xác nhận đúng tên miền, không xác nhận đó là tiệm bánh. Bạn phải nhìn kỹ **tên miền** chứ không phải ổ khoá.' }]
 },
 {
   id: 'mo-trang-web', name: 'Mở một trang web', sum: 'Ghép mọi chương trước lại, rồi đo xem trang chậm ở đâu.',
@@ -557,8 +557,8 @@ Trong code, lỗi phổ biến nhất là **mở kết nối mới cho mỗi yê
     { q: 'curl báo tcp 0,060 và tls 0,110. Bắt tay TLS mất bao lâu?', a: ['110 ms', '50 ms', '170 ms'], c: 1, w: 'Các số này cộng dồn nên bạn phải lấy số sau trừ số trước.' },
     { q: 'Lần đầu mở trang HTTPS qua TCP, ít nhất mấy lượt đi về trước khi có HTML (không tính DNS)?', a: ['1', '3', '6'], c: 1, w: 'Bắt tay TCP mất một lượt, TLS một lượt, còn yêu cầu và trả lời thêm một lượt.' },
     { q: 'Người dùng ở xa thấy chậm, người ở gần thấy nhanh. Nên làm gì?', a: ['Tối ưu câu truy vấn', 'Dùng CDN', 'Tăng RAM server'], c: 1, w: 'Nguyên nhân là RTT, nên phải rút ngắn khoảng cách.' },
-    { q: 'Trang đầu tiên mở mất 900 ms, còn bấm sang trang thứ hai cùng web chỉ mất 250 ms. Phần lớn thời gian tiết kiệm được nhờ đâu?', a: ['Server nhớ ra bạn', 'Không phải hỏi DNS, bắt tay TCP và TLS lại, thêm tệp CSS đã có trong cache', 'Trang thứ hai luôn nhẹ hơn'], c: 1, w: 'Kết nối vẫn còn mở nên chỉ tốn một lượt đi về cho HTTP. Vì vậy lần đầu và lần sau là hai con số khác nhau, bạn cần xem cả hai.' },
-    { q: 'curl cho thấy dns 5 ms, tcp 220 ms, tls 225 ms, server 260 ms. Nên cải thiện phần nào trước?', a: ['Tối ưu câu truy vấn', 'Đưa nội dung lại gần người dùng', 'Nén ảnh'], c: 1, w: '«tcp» bằng một RTT, tức 220 ms. Phần «server» đã gồm một RTT, nên server chỉ xử lý khoảng 40 ms. Vấn đề nằm ở khoảng cách.' }]
+    { q: 'Trang đầu tiên mở mất 900 ms, còn bấm sang trang thứ hai cùng web chỉ mất 250 ms. Phần lớn thời gian tiết kiệm được nhờ đâu?', a: ['Server đã nhớ ra bạn nên trả lời sớm', 'Khỏi phải hỏi DNS và bắt tay lại', 'Trang thứ hai lúc nào cũng nhẹ hơn'], c: 1, w: 'Kết nối vẫn còn mở nên chỉ tốn một lượt đi về cho HTTP, còn tệp CSS thì đã có trong cache. Vì vậy lần đầu và lần sau là hai con số khác nhau, bạn cần xem cả hai.' },
+    { q: 'curl cho thấy dns 5 ms, tcp 220 ms, tls 225 ms, server 260 ms. Nên cải thiện phần nào trước?', a: ['Sửa câu truy vấn cho nhanh hơn', 'Đưa nội dung lại gần người dùng', 'Nén ảnh để trang tải về nhẹ hơn'], c: 1, w: '«tcp» bằng một RTT, tức 220 ms. Phần «server» đã gồm một RTT, nên server chỉ xử lý khoảng 40 ms. Vấn đề nằm ở khoảng cách.' }]
 },
 {
   id: 'giao-thuc-khac', name: 'Email, SSH và gọi video', sum: 'Gửi thư, vào máy ở xa, gọi video và xem phim.',
@@ -727,9 +727,9 @@ Phim và cuộc gọi khác nhau ở một điểm là có **chờ được** ha
         { name: 'Chỉ có 1080p', lanes: [{ n: 'Tải về', segs: [[0, .75, '1', 'other'], [.75, 1.5, '2', 'other'], [2.25, 4, '3', 'other'], [6.25, 1, '4', 'other']] }, { n: 'Màn hình', segs: [[.75, 1.2, '1', 'wait'], [1.95, .3, '', 'block'], [2.25, 1.2, '2', 'wait'], [3.45, 2.8, 'đứng', 'block'], [6.25, 1.2, '3', 'wait'], [7.45, 1.2, '4', 'wait']] }], note: 'Đoạn 3 rơi đúng lúc mạng còn 1,5 Mbps nên tải mất 20 giây, và màn hình đứng 14 giây.' },
         { name: 'Tự đổi chất lượng', lanes: [{ n: 'Tải về', segs: [[0, .75, '1', 'other'], [.75, .84, '2', 'run'], [1.59, .64, '3', 'run'], [2.23, .56, '4', 'run']] }, { n: 'Màn hình', segs: [[.75, 1.2, '1', 'wait'], [1.95, 1.2, '2', 'wait'], [3.15, 1.2, '3', 'wait'], [4.35, 1.2, '4', 'wait']] }], note: 'Đoạn 3 được thay bằng bản 360p nên vẫn về kịp. Hình mờ đi vài giây nhưng không dừng lại.' }] }] }],
   quiz: [
-    { q: 'App của bạn tự gửi email xác nhận, và khách dùng Gmail toàn thấy nó trong thư rác. Xem gì trước?', a: ['Bản ghi SPF, DKIM và DMARC của tên miền', 'Bản ghi A của trang web', 'Tốc độ của server'], c: 0, w: 'Không có các bản ghi này thì Gmail không biết thư có đúng do bạn gửi hay không. Bạn xem kết quả từng mục trong phần “Hiện thư gốc” của Gmail.' },
-    { q: 'Hôm nay bạn SSH vào server quen thuộc thì bị báo khoá của máy đã đổi. Nên làm gì?', a: ['Xoá dòng cũ trong «known_hosts» rồi vào tiếp', 'Hỏi xem máy có vừa được cài lại không, chưa rõ thì chưa vào', 'Đổi sang dùng mật khẩu'], c: 1, w: 'Nếu có người đứng giữa thì vào bằng mật khẩu còn tệ hơn, vì bạn trao luôn mật khẩu cho họ. Khoá riêng thì ít ra không bị lộ.' },
+    { q: 'App của bạn tự gửi email xác nhận, và khách dùng Gmail toàn thấy nó trong thư rác. Xem gì trước?', a: ['Ba bản ghi SPF, DKIM và DMARC', 'Bản ghi A và AAAA của trang web', 'Tốc độ và cấu hình của server'], c: 0, w: 'Không có các bản ghi này thì Gmail không biết thư có đúng do bạn gửi hay không. Bạn xem kết quả từng mục trong phần “Hiện thư gốc” của Gmail.' },
+    { q: 'Hôm nay bạn SSH vào server quen thuộc thì bị báo khoá của máy đã đổi. Nên làm gì?', a: ['Xoá dòng cũ trong «known_hosts» rồi vào tiếp', 'Hỏi xem máy có vừa được cài lại không', 'Đổi sang đăng nhập bằng mật khẩu cho chắc'], c: 1, w: 'Chưa rõ thì chưa vào. Nếu có người đứng giữa thì vào bằng mật khẩu còn tệ hơn, vì bạn trao luôn mật khẩu cho họ. Khoá riêng thì ít ra không bị lộ.' },
     { q: 'Database nằm trong mạng nội bộ, và bạn cần xem dữ liệu từ laptop trong nửa tiếng. Cách nào hợp hơn?', a: ['Mở cổng 5432 ra Internet rồi đóng lại sau', 'Dùng «ssh -L» qua một máy trong mạng đó', 'Cho database nghe ở 0.0.0.0'], c: 1, w: 'Các chương trình quét cổng chạy suốt ngày đêm, nên một cổng database vừa mở ra là có thể bị tìm thấy ngay.' },
     { q: 'Ghép nhật ký của hai server lại thì thấy câu trả lời có trước câu hỏi hai giây. Bạn nghi gì trước?', a: ['Mạng gửi gói đi ngược thời gian', 'Đồng hồ hai máy lệch nhau', 'Một server bị quá tải'], c: 1, w: 'Kiểm tra xem máy nào đã tắt đồng bộ NTP. Trên Linux có lệnh «timedatectl» cho biết điều này.' },
-    { q: 'App gọi video chạy tốt khi thử ở nhà, nhưng một số khách trong mạng công ty không bao giờ thấy hình. Rất có thể còn thiếu gì?', a: ['Màn hình lớn hơn', 'Server TURN để chuyển tiếp', 'Bản ghi MX'], c: 1, w: 'Mạng công ty hay chặn UDP hoặc dùng NAT khó. TURN nhận được cả kết nối TCP ở cổng 443 nên hầu như lúc nào cũng qua được.' }]
+    { q: 'App gọi video chạy tốt khi thử ở nhà, nhưng một số khách trong mạng công ty không bao giờ thấy hình. Rất có thể còn thiếu gì?', a: ['Một camera có độ phân giải cao hơn', 'Server TURN để chuyển tiếp cuộc gọi', 'Bản ghi MX cho tên miền của app'], c: 1, w: 'Mạng công ty hay chặn UDP hoặc dùng NAT khó. TURN nhận được cả kết nối TCP ở cổng 443 nên hầu như lúc nào cũng qua được.' }]
 });

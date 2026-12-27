@@ -154,11 +154,11 @@ Những việc TCP vẫn làm giúp thì giờ bạn phải tự lo:
         [0, -2, '1: 182 độ', 'data', 'Gói này rơi dọc đường. Không ai báo lại, nên lò nướng cũng không hay biết.', [['Số mới nhất', '180']]],
         [0, 1, '2: 185 độ', 'data', 'Máy chủ thấy số thứ tự nhảy từ 0 lên 2 nên biết mình lỡ một số. Nó dùng luôn số mới, không cần đòi lại số cũ.', [['Số mới nhất', '185', 1]]]] }] }],
   quiz: [
-    { q: 'Vì sao một server phục vụ được nghìn khách trên cùng cổng 443?', a: ['Mỗi khách được chuyển sang cổng khác', 'Kết nối được nhận ra bằng cả năm giá trị', 'Mỗi khách phải xếp hàng'], c: 1, w: 'IP nguồn hoặc cổng nguồn của mỗi khách đều khác nhau.' },
+    { q: 'Vì sao một server phục vụ được nghìn khách trên cùng cổng 443?', a: ['Mỗi khách được chuyển sang một cổng khác', 'Kết nối được nhận ra bằng cả năm giá trị', 'Khách xếp hàng, xong người này tới người kia'], c: 1, w: 'IP nguồn hoặc cổng nguồn của mỗi khách đều khác nhau.' },
     { q: 'Bạn chạy server trên laptop. Trình duyệt trên chính laptop đó mở được, còn điện thoại trong cùng Wi-Fi thì báo từ chối. Bạn nghi gì trước?', a: ['Router Wi-Fi chặn điện thoại', 'Server đang nghe ở 127.0.0.1', 'Điện thoại chưa có địa chỉ IP'], c: 1, w: 'Nếu «ss -tln» hiện 127.0.0.1 thì chỉ chính máy đó gọi được. Cho server nghe ở 0.0.0.0 thì máy khác trong mạng mới vào được.' },
-    { q: 'Bạn gọi «sendall» hai lần trên TCP. Bên kia gọi «recv» một lần thì nhận được gì?', a: ['Đúng tin thứ nhất', 'Có thể cả hai dính liền, hoặc chỉ một phần', 'Lỗi'], c: 1, w: 'TCP là một dòng byte, không giữ ranh giới giữa các lần gửi.' },
-    { q: '«ConnectionRefusedError» cho biết gì?', a: ['Máy kia không tồn tại', 'Máy kia có trả lời, nhưng không ai nghe ở cổng đó', 'Sai mật khẩu'], c: 1, w: 'Phải có máy trả lời thì mới có lời từ chối.' },
-    { q: 'Server nhận đơn bằng «recv(1024)». Chạy thử trên máy bạn thì đúng, nhưng lên mạng thật thỉnh thoảng đơn bị cụt. Vì sao?', a: ['1024 quá lớn', 'Một đơn có thể tới thành nhiều mẩu, «recv» trả về mẩu đầu tiên', 'TCP làm mất dữ liệu'], c: 1, w: 'Trên cùng một máy, dữ liệu gần như luôn tới một cục nên lỗi bị giấu đi. Bạn phải đọc tiếp cho tới dấu hết đơn hoặc tới khi đủ độ dài.' }]
+    { q: 'Bạn gọi «sendall» hai lần trên TCP. Bên kia gọi «recv» một lần thì nhận được gì?', a: ['Đúng tin thứ nhất, không hơn không kém', 'Có khi cả hai tin, có khi chỉ một phần', 'Lỗi, vì phải gọi «recv» đủ hai lần'], c: 1, w: 'TCP là một dòng byte, không giữ ranh giới giữa các lần gửi.' },
+    { q: '«ConnectionRefusedError» cho biết gì?', a: ['Máy kia không tồn tại hoặc đã tắt', 'Không ai nghe ở cổng đó của máy kia', 'Tên đăng nhập hoặc mật khẩu bị sai'], c: 1, w: 'Phải có máy trả lời thì mới có lời từ chối.' },
+    { q: 'Server nhận đơn bằng «recv(1024)». Chạy thử trên máy bạn thì đúng, nhưng lên mạng thật thỉnh thoảng đơn bị cụt. Vì sao?', a: ['Bộ đệm 1024 byte quá lớn nên bị cắt bớt', '«recv» chỉ trả về mẩu vừa tới của đơn', 'TCP làm mất dữ liệu khi đường truyền xấu'], c: 1, w: 'Một đơn có thể tới thành nhiều mẩu. Trên cùng một máy, dữ liệu gần như luôn tới một cục nên lỗi bị giấu đi. Bạn phải đọc tiếp cho tới dấu hết đơn hoặc tới khi đủ độ dài.' }]
 },
 {
   id: 'ket-noi-tcp', name: 'Vòng đời kết nối TCP', sum: 'Mở, dùng, đóng một kết nối, và những trạng thái bạn sẽ gặp khi gỡ lỗi.',
@@ -187,7 +187,7 @@ Các **cờ** cho biết gói này dùng để làm gì:
         ['Checksum', 16, '0x91b2', 'Kiểm lỗi cả header lẫn dữ liệu.', 'plain'],
         ['Urgent pointer', 16, '0', 'Gần như không ai dùng nữa.', 'plain']] }] },
     { t: 'Mở kết nối bằng bắt tay ba bước', s: 'Bắt tay', g: 'c', d: [`
-Trước khi gửi dữ liệu, hai bên trao đổi **số thứ tự ban đầu** của mình. Việc này cần ba gói, và client phải chờ đúng **một lượt đi về** (1 RTT) mới gửi được dữ liệu.
+Trước khi gửi dữ liệu, hai bên trao đổi **số thứ tự ban đầu** của mình. Việc này cần ba gói nên có tên tiếng Anh là **three-way handshake**, và client phải chờ đúng **một lượt đi về** (1 RTT) mới gửi được dữ liệu.
 
 Hai gói thì không đủ, vì **mỗi bên** đều phải chắc rằng bên kia đã nghe được số của mình, mà server chỉ chắc khi nhận được gói thứ ba.
 
@@ -298,10 +298,10 @@ wait
 sudo ip netns del lab`, from(rfcs(9293, 'TCP'), links('https://man7.org/linux/man-pages/man8/ss.8.html', 'ss(8)'))] }],
   quiz: [
     { q: 'Bắt tay TCP làm client chờ bao lâu trước khi gửi được dữ liệu?', a: ['0,5 RTT', '1 RTT', '3 RTT'], c: 1, w: 'SYN đi, SYN-ACK về, rồi dữ liệu đi cùng lúc với ACK.' },
-    { q: '«Connection timed out» khác «refused» thế nào?', a: ['Không khác', 'Timed out là không nhận được gì cả', 'Timed out là sai mật khẩu'], c: 1, w: 'Với refused, bạn nhận được RST trả lời. Với timed out thì chỉ có im lặng.' },
-    { q: 'Server của bạn có số kết nối CLOSE-WAIT tăng mãi. Lỗi ở đâu?', a: ['Mạng chậm', 'Code quên đóng socket', 'DNS'], c: 1, w: 'Khách đã đóng rồi, kết nối chỉ còn chờ chương trình của bạn gọi close.' },
-    { q: 'App giữ sẵn kết nối tới database. Cứ sau giờ nghỉ trưa, câu truy vấn đầu tiên treo rất lâu rồi báo lỗi, chạy lại thì được. Nên làm gì?', a: ['Tăng RAM cho database', 'Đều đặn gửi một gói nhỏ, hoặc kiểm tra kết nối trước khi dùng', 'Đổi sang UDP'], c: 1, w: 'Thiết bị ở giữa đã xoá kết nối vì nó im quá lâu. Thư viện quản lý kết nối nào cũng có tuỳ chọn để ping, hoặc bỏ những kết nối quá cũ.' },
-    { q: 'App gọi API báo «Connection refused» ngay lập tức. Đồng nghiệp bảo “chắc firewall chặn”. Đúng không?', a: ['Đúng, firewall luôn trả lời như vậy', 'Ít khả năng. Có trả lời ngay tức là tới được máy, hãy xem chương trình có đang nghe đúng cổng không', 'Đúng, vì mạng chậm'], c: 1, w: 'Firewall thường âm thầm bỏ gói, nên triệu chứng là chờ mãi rồi hết giờ. Cũng có firewall chủ động từ chối, nhưng bạn nên xem chương trình trước.' }]
+    { q: '«Connection timed out» khác «refused» thế nào?', a: ['Hai lỗi là một, chỉ khác cách ghi', 'Timed out là không nhận được gì cả', 'Timed out là sai tên hoặc mật khẩu'], c: 1, w: 'Với refused, bạn nhận được RST trả lời. Với timed out thì chỉ có im lặng.' },
+    { q: 'Server của bạn có số kết nối CLOSE-WAIT tăng mãi. Lỗi ở đâu?', a: ['Mạng chậm nên gói cuối tới trễ', 'Code trên server quên đóng socket', 'Khách không chịu đóng kết nối'], c: 1, w: 'Khách đã đóng rồi, kết nối chỉ còn chờ chương trình của bạn gọi close.' },
+    { q: 'App giữ sẵn kết nối tới database. Cứ sau giờ nghỉ trưa, câu truy vấn đầu tiên treo rất lâu rồi báo lỗi, chạy lại thì được. Nên làm gì?', a: ['Tăng RAM cho máy chạy database', 'Đều đặn gửi một gói nhỏ để giữ chỗ', 'Đổi sang UDP để khỏi phải mở kết nối'], c: 1, w: 'Thiết bị ở giữa đã xoá kết nối vì nó im quá lâu. Thư viện quản lý kết nối nào cũng có tuỳ chọn để ping, hoặc để kiểm tra kết nối trước khi dùng.' },
+    { q: 'App gọi API báo «Connection refused» ngay lập tức. Đồng nghiệp bảo “chắc firewall chặn”. Đúng không?', a: ['Đúng, firewall luôn trả lời như vậy', 'Ít khả năng, vì đã có máy trả lời ngay', 'Đúng, vì mạng nội bộ nào cũng có firewall'], c: 1, w: 'Firewall thường âm thầm bỏ gói, nên triệu chứng là chờ mãi rồi hết giờ. Cũng có firewall chủ động từ chối, nhưng trước hết bạn nên xem chương trình có đang nghe đúng cổng không.' }]
 },
 {
   id: 'tin-cay', name: 'TCP chống mất gói thế nào', sum: 'Đánh số từng byte, xác nhận đã nhận, và gửi lại đúng lúc.',
@@ -431,11 +431,11 @@ Cách tốt nhất là **gom cả yêu cầu vào một lần gửi**, vì vừa
           [0, 1, '“2 bánh su”', 'data', 'Cả yêu cầu nằm trong một gói.', [['Đã mất', '0 ms']]],
           [1, 0, 'ok, kèm ACK', 'safe', 'Tiệm trả lời luôn, ACK đi kèm trong gói đó. Đây đúng là điều mà delayed ACK mong đợi.', [['Đã mất', 'dưới 1 ms', 1]]]] }] }] }],
   quiz: [
-    { q: 'ACK 3001 nghĩa là gì?', a: ['Đã nhận byte 3001', 'Đã nhận đủ mọi byte trước 3001', 'Cần gửi 3001 byte'], c: 1, w: 'Số trong ACK là số của byte kế tiếp mà bên nhận đang chờ.' },
-    { q: 'Gói tới lộn thứ tự thì ứng dụng thấy gì?', a: ['Dữ liệu lộn', 'Vẫn đúng thứ tự, có thể trễ một chút', 'Báo lỗi'], c: 1, w: 'TCP giữ dữ liệu lại cho tới khi lấp đủ chỗ trống rồi mới giao cho ứng dụng.' },
-    { q: 'Vì sao mất gói cuối thường chậm hơn mất gói ở giữa?', a: ['Gói cuối to hơn', 'Không có gói sau để tạo ACK trùng', 'Vì TIME-WAIT'], c: 1, w: 'Không có ACK trùng nên bên gửi phải đợi tới khi hết giờ chờ.' },
-    { q: 'Giao thức tự viết của bạn chạy trên TCP. Hai máy nằm cạnh nhau mà lượt hỏi đáp nào cũng mất khoảng 40 ms. Bạn nghi gì trước?', a: ['Dây mạng quá dài', 'Mỗi yêu cầu bị gửi làm hai phần nhỏ, nên Nagle và delayed ACK chờ nhau', 'Cửa sổ nhận quá bé'], c: 1, w: 'Con số 40 ms rất đặc trưng. Bạn gom cả yêu cầu vào một lần gửi, hoặc bật TCP_NODELAY.' },
-    { q: 'Server đang gửi báo cáo cho app, nhưng app treo ở một việc khác và không đọc socket. Phía server thấy gì?', a: ['Dữ liệu bị mất dần', 'Gửi được một lúc rồi đứng, vì window của app về 0', 'Kết nối bị RST ngay'], c: 1, w: 'Điều khiển luồng đang làm đúng việc của nó. Server đứng lại không phải do mạng mà do bên kia không đọc.' }]
+    { q: 'ACK 3001 nghĩa là gì?', a: ['Đã nhận xong gói thứ 3001', 'Đã có đủ mọi byte trước 3001', 'Xin gửi tiếp 3001 byte nữa'], c: 1, w: 'Số trong ACK là số của byte kế tiếp mà bên nhận đang chờ.' },
+    { q: 'Gói tới lộn thứ tự thì ứng dụng thấy gì?', a: ['Dữ liệu lộn xộn, phải tự xếp lại', 'Vẫn đúng thứ tự, có thể trễ chút', 'Báo lỗi, phải mở lại kết nối'], c: 1, w: 'TCP giữ dữ liệu lại cho tới khi lấp đủ chỗ trống rồi mới giao cho ứng dụng.' },
+    { q: 'Vì sao mất gói cuối thường chậm hơn mất gói ở giữa?', a: ['Vì gói cuối thường to hơn các gói khác', 'Vì phía sau không còn gói nào để báo', 'Vì kết nối phải chờ hết TIME-WAIT'], c: 1, w: 'Không có gói sau thì không có ACK trùng, nên bên gửi phải đợi tới khi hết giờ chờ.' },
+    { q: 'Giao thức tự viết của bạn chạy trên TCP. Hai máy nằm cạnh nhau mà lượt hỏi đáp nào cũng mất khoảng 40 ms. Bạn nghi gì trước?', a: ['Dây mạng giữa hai máy dài quá', 'Nagle và delayed ACK đang chờ nhau', 'Cửa sổ nhận quá bé nên phải gửi dần'], c: 1, w: 'Con số 40 ms rất đặc trưng, thường do mỗi yêu cầu bị gửi làm hai phần nhỏ. Bạn gom cả yêu cầu vào một lần gửi, hoặc bật TCP_NODELAY.' },
+    { q: 'Server đang gửi báo cáo cho app, nhưng app treo ở một việc khác và không đọc socket. Phía server thấy gì?', a: ['Dữ liệu gửi sau cứ bị mất dần đi', 'Gửi được một lúc rồi đứng hẳn lại', 'Kết nối bị RST ngay lập tức'], c: 1, w: 'Window của app về 0 nên điều khiển luồng bắt server dừng. Server đứng lại không phải do mạng mà do bên kia không đọc.' }]
 },
 {
   id: 'tac-nghen', name: 'Điều khiển tắc nghẽn', sum: 'Không ai cho TCP biết mạng nhanh bao nhiêu, nên nó phải tự dò.',
@@ -534,11 +534,11 @@ Dòng «gso_max_segs 1» bảo Linux gửi từng gói nhỏ. Mặc định, nó
 
 Muốn thử với app của mình trên máy ảo, bạn thay «v1» bằng tên card thật và bỏ phần «ip netns exec tiem». Xong việc thì nhớ trả lại bình thường bằng «sudo tc qdisc del dev <card> root».`, from(rfcs(5681, 'điều khiển tắc nghẽn', 6928, 'bắt đầu với 10 gói', 9438, 'CUBIC', 8290, 'fq_codel'), links('https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/', 'BBR, bản nháp IETF'))] }],
   quiz: [
-    { q: 'Điều khiển luồng và điều khiển tắc nghẽn khác nhau thế nào?', a: ['Một cái bảo vệ máy nhận, một cái bảo vệ mạng', 'Giống nhau', 'Một cái cho UDP'], c: 0, w: 'rwnd là do bên nhận báo, còn cwnd là do bên gửi tự ước lượng.' },
+    { q: 'Điều khiển luồng và điều khiển tắc nghẽn khác nhau thế nào?', a: ['Một bên lo cho máy nhận, một bên lo cho mạng', 'Một bên dùng cho TCP, một bên dùng cho UDP', 'Chỉ khác tên, cả hai đều làm chậm bên gửi'], c: 0, w: 'rwnd là do bên nhận báo, còn cwnd là do bên gửi tự ước lượng.' },
     { q: 'Đường 1 Gbps, RTT 20 ms. Cần bao nhiêu dữ liệu đang bay?', a: ['250 KB', '2,5 MB', '20 MB'], c: 1, w: '1.000.000.000 / 8 × 0,02 = 2.500.000 byte.' },
     { q: 'Trong slow start, cwnd thay đổi thế nào?', a: ['Cộng 1 mỗi giây', 'Gấp đôi mỗi RTT', 'Giữ nguyên'], c: 1, w: 'Tên là “slow” nhưng thật ra nó tăng rất nhanh.' },
-    { q: 'Ping tăng vọt mỗi khi có người tải tệp. Bạn nghi điều gì?', a: ['Hàng đợi ở router quá dài', 'DNS', 'Địa chỉ IP trùng'], c: 0, w: 'Hiện tượng này gọi là bufferbloat.' },
-    { q: 'Tải một tệp 20 KB từ server ở xa. Vì sao đo ra tốc độ thấp hơn nhiều so với tải tệp 2 GB?', a: ['Server ưu tiên tệp lớn', 'Tệp nhỏ tải xong khi slow start còn chưa kịp tăng tốc', 'Tệp nhỏ bị nén'], c: 1, w: 'Kết nối mới nào cũng bắt đầu với khoảng 10 gói. Vì vậy dùng lại một kết nối đã tăng tốc sẵn có lợi hơn mở kết nối mới.' }]
+    { q: 'Ping tăng vọt mỗi khi có người tải tệp. Bạn nghi điều gì?', a: ['Hàng đợi ở router nhà quá dài', 'DNS server trả lời chậm đi', 'Hai máy trùng địa chỉ IP'], c: 0, w: 'Hiện tượng này gọi là bufferbloat.' },
+    { q: 'Tải một tệp 20 KB từ server ở xa. Vì sao đo ra tốc độ thấp hơn nhiều so với tải tệp 2 GB?', a: ['Server ưu tiên băng thông cho tệp lớn', 'Tệp tải xong khi chưa kịp tăng tốc', 'Tệp nhỏ phải nén rồi mới gửi đi được'], c: 1, w: 'Kết nối mới nào cũng bắt đầu với khoảng 10 gói rồi mới tăng dần. Vì vậy dùng lại một kết nối đã tăng tốc sẵn có lợi hơn mở kết nối mới.' }]
 },
 {
   id: 'quic', name: 'QUIC', sum: 'Giao thức vận chuyển đời mới, chạy trên UDP và là nền của HTTP/3.',
@@ -602,8 +602,8 @@ Khi làm việc với QUIC, bạn sẽ gặp mấy điều sau:
         { txt: 'Có thể tắt mã hoá của QUIC để gỡ lỗi.', yes: false, why: 'TLS 1.3 là phần bắt buộc, QUIC không có bản không mã hoá.' },
         { txt: 'Đổi từ Wi-Fi sang 5G, kết nối QUIC có thể giữ nguyên.', yes: true, why: 'Nhờ Connection ID.' }] }] }],
   quiz: [
-    { q: 'QUIC tiết kiệm được gì so với TCP cộng TLS 1.3?', a: ['Băng thông', 'Một lượt đi về khi mở kết nối', 'Địa chỉ IP'], c: 1, w: 'QUIC mở kết nối và bắt tay mã hoá trong cùng một lượt.' },
-    { q: 'Mất một gói của ảnh A trên HTTP/3. Ảnh B thế nào?', a: ['Cũng phải chờ', 'Vẫn hiện bình thường', 'Phải tải lại'], c: 1, w: 'Mỗi luồng có thứ tự riêng nên không phải chờ nhau.' },
-    { q: 'App đặt bánh muốn nhanh nên gửi luôn đơn hàng bằng 0-RTT. Có gì không ổn?', a: ['Đơn hàng dài quá, 0-RTT không chở nổi', 'Kẻ xấu có thể phát lại gói đó, và tiệm nhận thành hai đơn', 'Đơn hàng đi mà không được mã hoá'], c: 1, w: 'Dữ liệu 0-RTT vẫn được mã hoá nên không ai đọc được, nhưng ai chép lại nguyên gói thì gửi lại được. Vì vậy chỉ nên dùng nó để xem trang, còn đặt hàng thì chờ thêm một lượt.' },
-    { q: 'Mạng công ty chỉ mở TCP 443. Người dùng vào trang có hỗ trợ HTTP/3 thì sao?', a: ['Không vào được', 'Vào được bằng HTTP/2, không thấy khác gì ngoài chậm hơn chút', 'Trình duyệt báo lỗi chứng chỉ'], c: 1, w: 'HTTP/3 luôn chỉ là phần thêm và có đường lui về TCP, nên bạn bật nó mà không sợ mất khách.' }]
+    { q: 'QUIC tiết kiệm được gì so với TCP cộng TLS 1.3?', a: ['Một nửa băng thông khi tải tệp', 'Một lượt đi về mỗi khi mở kết nối', 'Một địa chỉ IP cho mỗi máy'], c: 1, w: 'QUIC mở kết nối và bắt tay mã hoá trong cùng một lượt.' },
+    { q: 'Mất một gói của ảnh A trên HTTP/3. Ảnh B thế nào?', a: ['Phải chờ tới khi A xong', 'Vẫn hiện bình thường', 'Phải tải lại từ đầu'], c: 1, w: 'Mỗi luồng có thứ tự riêng nên không phải chờ nhau.' },
+    { q: 'App đặt bánh muốn nhanh nên gửi luôn đơn hàng bằng 0-RTT. Có gì không ổn?', a: ['Đơn hàng dài quá, 0-RTT không chở nổi', 'Kẻ xấu phát lại được, tiệm nhận hai đơn', 'Đơn hàng đi trên mạng mà không được mã hoá'], c: 1, w: 'Dữ liệu 0-RTT vẫn được mã hoá nên không ai đọc được, nhưng ai chép lại nguyên gói thì gửi lại được. Vì vậy chỉ nên dùng nó để xem trang, còn đặt hàng thì chờ thêm một lượt.' },
+    { q: 'Mạng công ty chỉ mở TCP 443. Người dùng vào trang có hỗ trợ HTTP/3 thì sao?', a: ['Không vào được, vì HTTP/3 cần UDP', 'Vẫn vào được, trình duyệt dùng HTTP/2', 'Vào được, nhưng bị báo lỗi chứng chỉ'], c: 1, w: 'HTTP/3 luôn chỉ là phần thêm và có đường lui về TCP, nên bạn bật nó mà không sợ mất khách.' }]
 });

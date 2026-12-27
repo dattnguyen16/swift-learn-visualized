@@ -68,11 +68,11 @@ print("kiểu", names[kind])`, frames: [
         { l: [8], s: { cut: 3, on: 1 }, o: 'từ   a4:83:e7:9b:01:22', n: 'Sáu byte tiếp là MAC nguồn.' },
         { l: [6, 9], s: { cut: 3, on: 2 }, o: 'kiểu IPv4', n: '«0800» nghĩa là phần còn lại là một gói IPv4. Byte tiếp theo là «45», bắt đầu bằng 4, đúng là phiên bản 4.' }] }] }],
   quiz: [
-    { q: 'Frame bị hỏng dọc đường thì Ethernet làm gì?', a: ['Gửi lại', 'Tự sửa bằng FCS', 'Bỏ đi, không báo ai'], c: 2, w: 'FCS chỉ giúp phát hiện lỗi, còn gửi lại là việc của tầng trên như TCP.' },
-    { q: 'Địa chỉ «ff:ff:ff:ff:ff:ff» dùng để làm gì?', a: ['Gửi cho router', 'Gửi cho mọi máy trong mạng cục bộ', 'Gửi cho chính mình'], c: 1, w: 'Đó là địa chỉ broadcast, máy nào trong mạng cục bộ cũng nhận.' },
-    { q: 'Web server ở nước ngoài có biết MAC của máy bạn không?', a: ['Có, trong header', 'Không, router đầu tiên đã thay lớp Ethernet'], c: 1, w: 'Địa chỉ MAC chỉ được dùng trong một mạng cục bộ.' },
+    { q: 'Frame bị hỏng dọc đường thì Ethernet làm gì?', a: ['Xin máy kia gửi lại', 'Tự sửa lại nhờ FCS', 'Bỏ đi, không báo ai'], c: 2, w: 'FCS chỉ giúp phát hiện lỗi, còn gửi lại là việc của tầng trên như TCP.' },
+    { q: 'Địa chỉ «ff:ff:ff:ff:ff:ff» dùng để làm gì?', a: ['Gửi cho router để ra Internet', 'Gửi cho mọi máy trong mạng cục bộ', 'Gửi ngược lại cho chính mình'], c: 1, w: 'Đó là địa chỉ broadcast, máy nào trong mạng cục bộ cũng nhận.' },
+    { q: 'Web server ở nước ngoài có biết MAC của máy bạn không?', a: ['Có, vì nó nằm trong header của mọi gói', 'Không, router đầu tiên đã thay nó', 'Có, nếu web server dùng HTTPS'], c: 1, w: 'Địa chỉ MAC chỉ được dùng trong một mạng cục bộ.' },
     { q: 'EtherType là «0x0806». Bên trong là gì?', a: ['IPv4', 'IPv6', 'ARP'], c: 2, w: 'Đây là giao thức giúp tìm MAC từ IP, bạn sẽ học ở chương 7.' },
-    { q: 'Cửa hàng đếm khách quen bằng MAC của điện thoại. Mấy năm nay số “khách mới” tăng vọt. Vì sao?', a: ['Điện thoại đời mới dùng MAC ngẫu nhiên', 'Hết địa chỉ MAC nên hãng phải dùng lại', 'Router đổi MAC của khách'], c: 0, w: 'Vẫn là điện thoại đó nhưng hiện ra với địa chỉ khác. Mục đích chính là không cho ai nhận ra người dùng qua card mạng.' }]
+    { q: 'Cửa hàng đếm khách quen bằng MAC của điện thoại. Mấy năm nay số “khách mới” tăng vọt. Vì sao?', a: ['Điện thoại đời mới dùng MAC ngẫu nhiên', 'Hết địa chỉ MAC nên hãng phải dùng lại', 'Router đổi MAC của khách mỗi lần vào'], c: 0, w: 'Vẫn là điện thoại đó nhưng hiện ra với địa chỉ khác. Mục đích chính là không cho ai nhận ra người dùng qua card mạng.' }]
 },
 {
   id: 'switch', name: 'Switch', sum: 'Switch tự học máy nào nằm ở cổng nào mà không cần ai cấu hình.',
@@ -125,9 +125,9 @@ Vì switch chỉ gửi ra đúng cổng, nên khi mở Wireshark ở máy C, b�
         { name: 'A gửi cho C', frames: [{ p: [['c', 'packet', 'ip']], hot: 'a s r t c', run: ['a-s', 's-r', 'r-t', 't-c'], n: 'C nằm ở miền broadcast khác nên phải đi qua router bằng địa chỉ IP.', kv: [['Nhận được', 'máy C, qua router']] }] }] }] }],
   quiz: [
     { q: 'Switch học từ ô nào của frame?', a: ['MAC đích', 'MAC nguồn', 'IP nguồn'], c: 1, w: 'Frame đi vào từ cổng 3 có MAC nguồn X thì chắc chắn X nằm phía cổng 3.' },
-    { q: 'Switch chưa biết MAC đích thì làm gì?', a: ['Bỏ frame', 'Hỏi router', 'Gửi ra mọi cổng trừ cổng vừa nhận'], c: 2, w: 'Khi máy đích trả lời, switch cũng học được nó nằm ở cổng nào.' },
+    { q: 'Switch chưa biết MAC đích thì làm gì?', a: ['Bỏ frame vì không biết gửi đâu', 'Hỏi router xem máy đó ở cổng nào', 'Gửi ra mọi cổng, trừ cổng vừa nhận'], c: 2, w: 'Khi máy đích trả lời, switch cũng học được nó nằm ở cổng nào.' },
     { q: 'Thiết bị nào chặn broadcast?', a: ['Hub', 'Switch thường', 'Router'], c: 2, w: 'Broadcast không đi qua được router, nên mỗi cổng router là một miền broadcast riêng.' },
-    { q: 'Bạn mở Wireshark trên laptop cắm chung switch để xem máy tính tiền gửi gì, nhưng chỉ thấy broadcast. Vì sao?', a: ['Wireshark hỏng', 'Switch đã học máy tính tiền ở cổng nào, nên không gửi sang cổng của laptop', 'Máy tính tiền không gửi gì'], c: 1, w: 'Muốn xem, bạn bắt gói ngay trên máy đó, hoặc nhờ switch chép lưu lượng sang một cổng khác (port mirroring).' }]
+    { q: 'Bạn mở Wireshark trên laptop cắm chung switch để xem máy tính tiền gửi gì, nhưng chỉ thấy broadcast. Vì sao?', a: ['Máy tính tiền đã mã hoá mọi gói nó gửi', 'Switch không gửi gói đó sang cổng laptop', 'Wireshark chỉ đọc được broadcast trên dây'], c: 1, w: 'Switch đã học máy tính tiền nằm ở cổng nào nên chỉ gửi ra đúng cổng đó. Muốn xem, bạn bắt gói ngay trên máy đó, hoặc nhờ switch chép lưu lượng sang một cổng khác (port mirroring).' }]
 },
 {
   id: 'arp', name: 'ARP và gateway', sum: 'Đã biết IP rồi thì làm sao tìm ra MAC để gửi frame.',
@@ -195,10 +195,10 @@ Trên máy thật, bạn xem bảng ARP bằng «arp -a» (macOS, Windows) hoặ
 
 ! ARP tin bất kỳ ai trả lời mà không kiểm tra gì, nên kẻ xấu trong cùng mạng có thể nhận bừa mình là router. Chương 30 sẽ nói về kiểu tấn công này.`, from(rfcs(826, 'ARP'))] }],
   quiz: [
-    { q: 'Máy A gửi gói tới server ở mạng khác. MAC đích của frame là của ai?', a: ['Server', 'Default gateway', 'Switch'], c: 1, w: 'IP đích vẫn là của server, còn MAC đích là của router đứng ở cửa ra.' },
-    { q: 'Vì sao câu hỏi ARP phải gửi broadcast?', a: ['Để cho nhanh', 'Vì chưa biết MAC của máy cần hỏi', 'Vì switch yêu cầu'], c: 1, w: 'Chưa biết phải gửi riêng cho ai nên đành hỏi cả mạng.' },
+    { q: 'Máy A gửi gói tới server ở mạng khác. MAC đích của frame là của ai?', a: ['Server cần tới', 'Default gateway', 'Switch đang cắm'], c: 1, w: 'IP đích vẫn là của server, còn MAC đích là của router đứng ở cửa ra.' },
+    { q: 'Vì sao câu hỏi ARP phải gửi broadcast?', a: ['Để câu hỏi tới nơi nhanh hơn', 'Vì chưa biết MAC của máy cần hỏi', 'Vì switch chỉ nhận broadcast'], c: 1, w: 'Chưa biết phải gửi riêng cho ai nên đành hỏi cả mạng.' },
     { q: 'Bảng ARP ghi lại điều gì?', a: ['Tên miền và IP', 'MAC và số cổng switch', 'IP và MAC'], c: 2, w: 'MAC với số cổng nằm trong bảng của switch, còn tên miền với IP là việc của DNS.' },
-    { q: 'Tiệm thay router mới và vẫn đặt IP 192.168.1.1. Vài máy mất Internet một lúc rồi tự hết. Vì sao?', a: ['Router mới khởi động chậm', 'Bảng ARP của chúng còn ghi MAC của router cũ', 'IP bị trùng'], c: 1, w: 'IP giống nhau nhưng card khác nên MAC khác. Khi mục cũ hết hạn, máy hỏi lại và nhận được MAC đúng.' }]
+    { q: 'Tiệm thay router mới và vẫn đặt IP 192.168.1.1. Vài máy mất Internet một lúc rồi tự hết. Vì sao?', a: ['Router mới cần vài phút để khởi động xong', 'Bảng ARP còn ghi MAC của router cũ', 'Hai router bị trùng địa chỉ IP với nhau'], c: 1, w: 'IP giống nhau nhưng card khác nên MAC khác. Khi mục cũ hết hạn, máy hỏi lại và nhận được MAC đúng. Nếu do router khởi động chậm thì mọi máy phải cùng mất mạng.' }]
 },
 {
   id: 'vlan', name: 'VLAN và vòng lặp', sum: 'Chia một switch thành nhiều mạng, và tránh để frame chạy vòng mãi.',
@@ -278,11 +278,11 @@ Loại switch quản lý được thường bật sẵn STP. Còn switch rẻ ti
           { p: [['t', 'bản sao', 'eth'], ['u', 'bản sao', 'eth']], cut: ['u-t'], hot: 't u', run: ['a-s', 's-t', 's-u'], n: 'Broadcast tới mỗi switch đúng một lần rồi dừng.' },
           { p: [['u>t', 'frame', 'eth']], cut: ['s-t'], run: ['s-u', 'u-t'], hot: 'u', n: 'Dây 1–2 đứt, STP mở đường dự phòng 3–2 và mạng chạy tiếp.' }] }] }] }],
   quiz: [
-    { q: 'Hai máy khác VLAN cắm chung switch. Muốn nói chuyện thì cần gì?', a: ['Không cần gì', 'Router hoặc switch tầng 3', 'Đổi địa chỉ MAC'], c: 1, w: 'Khác VLAN tức là khác mạng, nên phải có thiết bị định tuyến.' },
+    { q: 'Hai máy khác VLAN cắm chung switch. Muốn nói chuyện thì cần gì?', a: ['Không cần gì, vì chung một switch', 'Router hoặc switch tầng 3', 'Đặt cho hai máy cùng một địa chỉ MAC'], c: 1, w: 'Khác VLAN tức là khác mạng, nên phải có thiết bị định tuyến.' },
     { q: 'Thẻ 802.1Q xuất hiện ở đâu?', a: ['Trên dây nối máy tính với switch', 'Trên cổng trunk', 'Trong header IP'], c: 1, w: 'Cổng access gỡ thẻ ra trước khi giao frame cho máy.' },
-    { q: 'Vì sao vòng lặp ở tầng 2 nguy hiểm hơn ở tầng 3?', a: ['Vì tầng 2 nhanh hơn', 'Vì frame không có bộ đếm để tự bị bỏ', 'Vì switch không có điện dự phòng'], c: 1, w: 'Gói IP mang theo một bộ đếm tên là TTL (chương 12), đi vòng mãi thì nó về 0 và gói bị bỏ. Frame không có bộ đếm nào như vậy.' },
-    { q: 'Bạn muốn dùng cả hai dây cùng lúc giữa hai switch thì làm thế nào?', a: ['Tắt STP', 'Gộp bằng LACP', 'Không thể'], c: 1, w: 'LACP làm hai dây trông như một nên không tạo ra vòng.' },
-    { q: 'Máy in mới cắm vào switch, đèn sáng, IP đặt đúng dải của nhân viên, mà không máy nào của nhân viên in được. Bạn kiểm tra gì trước?', a: ['Thay dây mạng', 'Cổng của máy in đang thuộc VLAN nào', 'Cấu hình DNS'], c: 1, w: 'Cắm chung switch không có nghĩa là chung mạng. Khi cổng nằm sai VLAN, ngay cả câu hỏi ARP cũng không tới được máy in.' }]
+    { q: 'Vì sao vòng lặp ở tầng 2 nguy hiểm hơn ở tầng 3?', a: ['Vì tầng 2 chạy nhanh hơn tầng 3', 'Vì frame không có bộ đếm để tự mất', 'Vì switch không ghi nhớ được MAC nào'], c: 1, w: 'Gói IP mang theo một bộ đếm tên là TTL (chương 12), đi vòng mãi thì nó về 0 và gói bị bỏ. Frame không có bộ đếm nào như vậy.' },
+    { q: 'Bạn muốn dùng cả hai dây cùng lúc giữa hai switch thì làm thế nào?', a: ['Tắt STP trên cả hai switch', 'Gộp hai dây bằng LACP', 'Không được, STP luôn tắt một dây'], c: 1, w: 'LACP làm hai dây trông như một nên không tạo ra vòng.' },
+    { q: 'Máy in mới cắm vào switch, đèn sáng, IP đặt đúng dải của nhân viên, mà không máy nào của nhân viên in được. Bạn kiểm tra gì trước?', a: ['Dây mạng của máy in có hỏng không', 'Cổng của máy in thuộc VLAN nào', 'DNS có trỏ đúng tên máy in không'], c: 1, w: 'Cắm chung switch không có nghĩa là chung mạng. Khi cổng nằm sai VLAN, ngay cả câu hỏi ARP cũng không tới được máy in.' }]
 },
 {
   id: 'wifi', name: 'Wi-Fi', sum: 'Mọi máy dùng chung một khoảng không nên phải nhường nhau.',
@@ -365,9 +365,9 @@ Bộ phát thứ hai nên nối về router bằng **dây**. Loại **mesh** n�
         { name: 'Thêm bộ phát, có dây', s: { k: 1 }, n: 'Điện thoại nối với bộ phát ngay trên đầu, phần còn lại đi bằng dây nên được **400 Mbps**.' },
         { name: 'Mesh', s: { k: 2 }, n: 'Gói bay từ điện thoại lên bộ phát tầng hai, rồi lại bay xuống bộ phát tầng một. Dùng chung một băng cho cả hai chặng thì tốc độ còn khoảng **một nửa**.' }] }] }],
   quiz: [
-    { q: 'Vì sao Wi-Fi chậm khi đông người dù sóng vẫn mạnh?', a: ['Router bị nóng', 'Mọi máy chung một kênh, mỗi lúc chỉ một máy phát', 'Mật khẩu bị lộ'], c: 1, w: 'Sóng mạnh không có nghĩa là kênh đang rảnh.' },
-    { q: 'Ở 2,4 GHz nên chọn kênh nào?', a: ['Bất kỳ', '1, 6 hoặc 11', '3, 5 hoặc 8'], c: 1, w: 'Chỉ có bộ ba này là không chồng lên nhau.' },
+    { q: 'Vì sao Wi-Fi chậm khi đông người dù sóng vẫn mạnh?', a: ['Bộ phát nóng lên nên tự giảm tốc độ', 'Mỗi lúc chỉ có một máy được phát sóng', 'Nhiều máy dùng chung một mật khẩu'], c: 1, w: 'Mọi máy chung một kênh nên phải chờ nhau. Sóng mạnh không có nghĩa là kênh đang rảnh.' },
+    { q: 'Ở 2,4 GHz nên chọn kênh nào?', a: ['Kênh nào cũng được', '1, 6 hoặc 11', '3, 5 hoặc 8'], c: 1, w: 'Chỉ có bộ ba này là không chồng lên nhau.' },
     { q: 'Băng nào xuyên tường tốt nhất?', a: ['2,4 GHz', '5 GHz', '6 GHz'], c: 0, w: 'Tần số càng thấp thì sóng càng đi xa, nhưng băng hẹp hơn và chậm hơn.' },
-    { q: 'Quán đông, Wi-Fi chậm. Chủ quán đặt thêm một bộ phát cùng kênh ngay cạnh bộ cũ. Kết quả?', a: ['Nhanh gấp đôi', 'Gần như không khá hơn, vì vẫn chung một kênh', 'Mỗi khách được hai kết nối'], c: 1, w: 'Cái thiếu là thời gian phát trên kênh chứ không phải số bộ phát. Phải đặt bộ mới ở kênh khác thì mới có thêm chỗ.' },
-    { q: 'Bạn mua thêm một router Wi-Fi, cắm vào sau hộp của nhà mạng. Điện thoại vào Wi-Fi mới thì lướt web được nhưng không in được nữa. Vì sao?', a: ['Router mới dựng một mạng riêng, còn máy in nằm ở mạng cũ', 'Hai Wi-Fi trùng kênh', 'Máy in không hỗ trợ Wi-Fi mới'], c: 0, w: 'Chuyển router mới sang chế độ access point thì nó chỉ phát sóng cho mạng cũ, và điện thoại lại thấy máy in.' }]
+    { q: 'Quán đông, Wi-Fi chậm. Chủ quán đặt thêm một bộ phát cùng kênh ngay cạnh bộ cũ. Kết quả?', a: ['Nhanh gấp đôi, vì có hai bộ phát', 'Gần như không khá hơn', 'Mỗi khách được hai kết nối'], c: 1, w: 'Cái thiếu là thời gian phát trên kênh chứ không phải số bộ phát. Phải đặt bộ mới ở kênh khác thì mới có thêm chỗ.' },
+    { q: 'Bạn mua thêm một router Wi-Fi, cắm vào sau hộp của nhà mạng. Điện thoại vào Wi-Fi mới thì lướt web được nhưng không in được nữa. Vì sao?', a: ['Máy in nằm ở mạng khác với điện thoại', 'Hai Wi-Fi trùng kênh nên cản trở nhau', 'Máy in không hỗ trợ đời Wi-Fi mới'], c: 0, w: 'Router mới dựng một mạng riêng, còn máy in vẫn ở mạng cũ. Chuyển router mới sang chế độ access point thì nó chỉ phát sóng cho mạng cũ, và điện thoại lại thấy máy in.' }]
 });

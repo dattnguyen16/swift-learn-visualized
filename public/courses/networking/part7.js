@@ -131,11 +131,11 @@ Trên macOS, bạn cài bằng «brew install mtr» và chạy kèm «sudo». Wi
         { name: 'Nhà mạng nghẽn', frames: [{ p: [['r>i', '', 'bad']], hot: 'i w', run: ['a-r', 'r-i', 'i-w'], tag: { r: ['1: 2 ms', 'fin'], i: ['2: 180 ms', 'bad'], w: ['3: 205 ms', 'bad'] }, n: 'Trễ nhảy từ 2 lên 180 ms ở chặng 2 rồi giữ tới cuối. Đoạn chậm là đường **từ router nhà tới nhà mạng**.', kv: [['Đoạn chậm', 'router nhà → nhà mạng', 1]] }] },
         { name: 'Wi-Fi yếu', frames: [{ p: [['a>r', '', 'bad']], hot: 'r i w', run: ['a-r', 'r-i', 'i-w'], tag: { r: ['1: 95 ms, mất 8%', 'bad'], i: ['2: 99 ms, mất 8%', 'bad'], w: ['3: 125 ms, mất 8%', 'bad'] }, n: 'Ngay chặng đầu đã chậm và mất gói, các chặng sau chỉ gánh theo. Đoạn chậm là **Wi-Fi**, bạn cắm dây rồi đo lại cho chắc.', kv: [['Đoạn chậm', 'laptop → router nhà', 1]] }] }] }] }],
   quiz: [
-    { q: 'Mọi máy trong tiệm đều mất mạng. Bạn xem gì trước?', a: ['Trình duyệt của một máy', 'Phần dùng chung: router, DNS, nhà mạng', 'Cáp của một máy'], c: 1, w: 'Khi mọi máy cùng lỗi thì nguyên nhân nằm ở phần dùng chung.' },
-    { q: '«dig» ra địa chỉ, «nc» tới cổng 443 bị refused. Tầng nào hỏng?', a: ['Wi-Fi', 'DNS', 'Ứng dụng trên server'], c: 2, w: 'Mạng và DNS đều chạy, chỉ là không có ai nghe ở cổng đó.' },
-    { q: 'Ping 1.1.1.1 không được nhưng web vẫn mở. Điều đó nghĩa là gì?', a: ['Mạng chặn ping', 'Máy hỏng', 'DNS hỏng'], c: 0, w: 'Bạn đừng kết luận chỉ dựa vào ping.' },
-    { q: 'Mạng chậm, bạn đổi DNS, thay dây và khởi động lại router cùng một lúc thì hết chậm. Hôm sau lại chậm như cũ. Lần này nên làm khác đi thế nào?', a: ['Làm lại đúng ba việc đó', 'Mỗi lần chỉ đổi một việc rồi đo lại', 'Mua router mới'], c: 1, w: 'Đổi ba việc cùng lúc thì bạn không biết việc nào có tác dụng, nên lần sau vẫn phải đoán lại từ đầu.' },
-    { q: 'Trang công ty vừa chuyển máy chủ. Chỉ máy của Minh không vào được, còn các trang khác vẫn mở. «dig» trên máy Minh ra IP mới, nhưng «curl -v» lại nối tới IP cũ. Bạn nghi điều gì?', a: ['Nhà mạng chặn Minh', 'Tệp hosts trên máy Minh còn ghi IP cũ', 'Chứng chỉ hết hạn'], c: 1, w: '«dig» hỏi thẳng server DNS nên không nhìn tệp hosts, còn «curl» và trình duyệt thì có. Hai lệnh cho kết quả khác nhau là một manh mối rất tốt.' }]
+    { q: 'Mọi máy trong tiệm đều mất mạng. Bạn xem gì trước?', a: ['Trình duyệt của một máy bất kỳ', 'Router và đường ra Internet', 'Dây cáp của một máy bất kỳ'], c: 1, w: 'Khi mọi máy cùng lỗi thì nguyên nhân nằm ở phần dùng chung, như router, DNS hay nhà mạng.' },
+    { q: '«dig» ra địa chỉ, «nc» tới cổng 443 bị refused. Tầng nào hỏng?', a: ['Wi-Fi ở phía máy bạn', 'DNS của tên miền đó', 'Ứng dụng trên server'], c: 2, w: 'Mạng và DNS đều chạy, chỉ là không có ai nghe ở cổng đó.' },
+    { q: 'Ping 1.1.1.1 không được nhưng web vẫn mở. Điều đó nghĩa là gì?', a: ['Mạng chặn ping', 'Máy bị hỏng card', 'DNS không chạy'], c: 0, w: 'Bạn đừng kết luận chỉ dựa vào ping.' },
+    { q: 'Mạng chậm, bạn đổi DNS, thay dây và khởi động lại router cùng một lúc thì hết chậm. Hôm sau lại chậm như cũ. Lần này nên làm khác đi thế nào?', a: ['Làm lại đúng ba việc của hôm qua', 'Mỗi lần chỉ đổi một việc rồi đo lại', 'Mua một router mới và đắt hơn'], c: 1, w: 'Đổi ba việc cùng lúc thì bạn không biết việc nào có tác dụng, nên lần sau vẫn phải đoán lại từ đầu.' },
+    { q: 'Trang công ty vừa chuyển máy chủ. Chỉ máy của Minh không vào được, còn các trang khác vẫn mở. «dig» trên máy Minh ra IP mới, nhưng «curl -v» lại nối tới IP cũ. Bạn nghi điều gì?', a: ['Nhà mạng đang chặn riêng máy của Minh', 'Tệp hosts trên máy Minh ghi IP cũ', 'Chứng chỉ của trang vừa hết hạn'], c: 1, w: '«dig» hỏi thẳng server DNS nên không nhìn tệp hosts, còn «curl» và trình duyệt thì có. Hai lệnh cho kết quả khác nhau là một manh mối rất tốt.' }]
 },
 {
   id: 'trieu-chung', name: 'Từ triệu chứng tới nguyên nhân', sum: 'Đọc báo lỗi, bắt gói làm bằng chứng, và tìm nguyên nhân cho bảy ca.',
@@ -239,11 +239,11 @@ try "mất route"
 sudo ip netns del cli; sudo ip netns del srv`, `
 Muốn luyện thêm, bạn nhờ một người bạn gây một lỗi bất kỳ rồi giấu đi, còn bạn tìm trong năm phút. Có hai kiểu khó hơn để thử là đặt sai subnet mask, và thêm trễ bằng «tc qdisc add dev c0 root netem delay 300ms loss 10%».`, from(links('https://www.wireshark.org/docs/dfref/', 'Wireshark: danh sách bộ lọc', 'https://www.tcpdump.org/manpages/pcap-filter.7.html', 'tcpdump: cú pháp lọc'))] }],
   quiz: [
-    { q: '«Connection refused» cho biết chắc điều gì?', a: ['Có gói từ phía kia quay về', 'Máy đích đã tắt', 'DNS hỏng'], c: 0, w: 'Phải có RST (hoặc ICMP từ chối) thì máy mới báo lỗi ngay được.' },
+    { q: '«Connection refused» cho biết chắc điều gì?', a: ['Có gói từ phía kia quay về', 'Máy đích đã tắt từ trước', 'DNS không tìm ra tên miền'], c: 0, w: 'Phải có RST (hoặc ICMP từ chối) thì máy mới báo lỗi ngay được.' },
     { q: 'Trang nhỏ mở được, còn tệp lớn thì treo. Bạn nghi điều gì?', a: ['DNS', 'MTU', 'Chứng chỉ'], c: 1, w: 'Khi MTU sai, chỉ những gói lớn mới bị ảnh hưởng.' },
-    { q: 'Muốn chứng minh gói mất giữa đường thì làm gì?', a: ['Ping nhiều hơn', 'Bắt gói ở cả hai đầu rồi so', 'Khởi động lại router'], c: 1, w: 'Gói có ở đầu này mà không có ở đầu kia chính là bằng chứng.' },
-    { q: 'Dịch vụ chạy tốt khi gọi từ trong máy, còn gọi từ ngoài thì bị refused. Khả năng nào cao nhất?', a: ['Chỉ nghe ở 127.0.0.1', 'Sai DNS', 'Hết hạn chứng chỉ'], c: 0, w: 'Bạn kiểm tra bằng «ss -tln».' },
-    { q: 'Tối nào từ 8 tới 10 giờ mạng cũng chậm, cắm dây thẳng vào router vẫn chậm, sáng ra lại nhanh. Bạn làm gì trước?', a: ['Mua router Wi-Fi mới', 'Chạy «mtr» đúng lúc đang chậm để xem trễ tăng từ chặng nào', 'Đổi DNS sang 1.1.1.1'], c: 1, w: 'Cắm dây mà vẫn chậm nên không phải do Wi-Fi. Chậm theo giờ là dấu hiệu nghẽn, và phải đo đúng lúc đang nghẽn thì mới có bằng chứng gửi nhà mạng.' }]
+    { q: 'Muốn chứng minh gói mất giữa đường thì làm gì?', a: ['Ping thật nhiều lần rồi đếm', 'Bắt gói ở cả hai đầu rồi đem so', 'Khởi động lại router rồi thử'], c: 1, w: 'Gói có ở đầu này mà không có ở đầu kia chính là bằng chứng.' },
+    { q: 'Dịch vụ chạy tốt khi gọi từ trong máy, còn gọi từ ngoài thì bị refused. Khả năng nào cao nhất?', a: ['Nó chỉ nghe ở 127.0.0.1', 'Tên miền chưa có bản ghi', 'Chứng chỉ đã hết hạn'], c: 0, w: 'Bạn kiểm tra bằng «ss -tln».' },
+    { q: 'Tối nào từ 8 tới 10 giờ mạng cũng chậm, cắm dây thẳng vào router vẫn chậm, sáng ra lại nhanh. Bạn làm gì trước?', a: ['Mua một router Wi-Fi đời mới hơn', 'Chạy «mtr» đúng lúc đang chậm', 'Đổi DNS sang 1.1.1.1 cho nhanh'], c: 1, w: 'Nhờ đó bạn biết trễ tăng từ chặng nào. Cắm dây mà vẫn chậm nên không phải do Wi-Fi. Chậm theo giờ là dấu hiệu nghẽn, và phải đo đúng lúc đang nghẽn thì mới có bằng chứng gửi nhà mạng.' }]
 },
 {
   id: 'du-an', name: 'Bốn dự án', sum: 'Làm một dự án thật thì nhớ lâu hơn đọc lại cả khoá.',
@@ -458,10 +458,10 @@ Bạn dựng đúng sơ đồ ở chương 33, **toàn bộ bằng Terraform**, 
         { p: [['u', 'cổng 5432', 'bad']], hot: 'd', n: 'Bạn gõ thẳng vào cơ sở dữ liệu thì không có đường, đúng như mong muốn.' },
         { dim: 'l a b d', cut: ['u-l'], n: 'Chạy «terraform destroy» là dọn sạch, không tốn thêm tiền.' }] }] }],
   quiz: [
-    { q: 'Vì sao resolver phải kiểm tra mã câu hỏi trong gói trả lời?', a: ['Để nhanh hơn', 'Để kẻ khác khó chen câu trả lời giả', 'Vì TCP bắt buộc'], c: 1, w: 'UDP không có kết nối nên ai cũng gửi được tới cổng đó.' },
-    { q: 'Vì sao phải giải mã «%2f» trước khi kiểm tra đường dẫn?', a: ['Cho đẹp', 'Nếu không, «../» giấu trong mã sẽ lọt qua', 'Vì trình duyệt yêu cầu'], c: 1, w: 'Bạn luôn kiểm tra trên dạng cuối cùng sẽ dùng.' },
-    { q: 'Sau một buổi làm lab trên cloud, bạn nên làm gì?', a: ['Đóng trình duyệt', '«terraform destroy»', 'Không cần gì'], c: 1, w: 'NAT gateway và load balancer vẫn tính tiền cả khi không ai dùng.' },
-    { q: 'Dự án 3 đã xong, ping thông hết. Vì sao vẫn phải rút thử đường nối chính?', a: ['Để đo tốc độ đường phụ', 'Vì đường dự phòng chưa từng dùng thì chưa chắc chạy được', 'Vì OSPF cần khởi động lại'], c: 1, w: 'Cũng như bản sao lưu chưa khôi phục thử, một đường dự phòng chưa từng chuyển thử thì bạn chỉ có thể hy vọng là nó chạy.' }]
+    { q: 'Vì sao resolver phải kiểm tra mã câu hỏi trong gói trả lời?', a: ['Để khỏi phải hỏi lại lần thứ hai', 'Để khó bị chen câu trả lời giả', 'Để biết gói đi qua bao nhiêu chặng'], c: 1, w: 'UDP không có kết nối nên ai cũng gửi được tới cổng đó.' },
+    { q: 'Vì sao phải giải mã «%2f» trước khi kiểm tra đường dẫn?', a: ['Để đường dẫn trông gọn và dễ đọc hơn', 'Để «../» giấu trong mã không lọt qua', 'Vì trình duyệt yêu cầu server làm vậy'], c: 1, w: 'Bạn luôn kiểm tra trên dạng cuối cùng sẽ dùng.' },
+    { q: 'Sau một buổi làm lab trên cloud, bạn nên làm gì?', a: ['Đóng trình duyệt lại là đủ', 'Chạy «terraform destroy»', 'Không cần làm gì thêm'], c: 1, w: 'NAT gateway và load balancer vẫn tính tiền cả khi không ai dùng.' },
+    { q: 'Dự án 3 đã xong, ping thông hết. Vì sao vẫn phải rút thử đường nối chính?', a: ['Để đo xem đường phụ có nhanh không', 'Để biết chắc đường dự phòng có chạy', 'Để OSPF được khởi động lại từ đầu'], c: 1, w: 'Cũng như bản sao lưu chưa khôi phục thử, một đường dự phòng chưa từng chuyển thử thì bạn chỉ có thể hy vọng là nó chạy.' }]
 },
 {
   id: 'tra-cuu', name: 'Tra cứu', sum: 'Lệnh, cổng, con số và nguồn để mở lại khi cần.',
