@@ -89,7 +89,7 @@ VIZ.fields = (el, c) => {
 /* Tám công tắc của một byte */
 VIZ.bits = (el, c) => {
   let v = c.start ?? 192, goal = null, score = 0;
-  const V = [128, 64, 32, 16, 8, 4, 2, 1], paint = live(lay(el, c, `<div class="bits">${V.map((n, i) => `<button type="button" data-b="${i}" aria-label="Bit ${n}"><small>${n}</small><b></b></button>`).join('')}</div>` + NOTE + '<div class="facts"></div>' + bar('<button type="button" class="go">Ra đề cho tôi</button><span class="cnt"></span>')), '-306 -166 612 330');
+  const V = [128, 64, 32, 16, 8, 4, 2, 1], paint = live(lay(el, c, `<div class="bits">${V.map((n, i) => `<button type="button" data-b="${i}"><small><span class="sr">Bit </span>${n}</small> <b></b></button>`).join('')}</div>` + NOTE + '<div class="facts"></div>' + bar('<button type="button" class="go">Ra đề cho tôi</button><span class="cnt"></span>')), '-306 -166 612 330');
   const draw = () => {
     const on_ = V.map(n => !!(v & n));
     paint(pads(pad(0, 10, 470, 96, 'Một byte', V.map((n, i) => at(-196 + i * 56, 0, 0, box(-19, -19, 0, 38, 38, on_[i] ? 44 : 8, on_[i] ? C.coral : C.stone) + word('L', 0, 19, on_[i] ? 15 : 0, on_[i] ? '1' : '', 17) + `<g transform="translate(0 ${on_[i] ? -62 : -26})">${txt(n, 13, { c: 'var(--soft)' })}</g>`)).join(''))));

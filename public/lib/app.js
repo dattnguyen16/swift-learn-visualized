@@ -69,7 +69,7 @@ const learnCard = x => `<details class="card learn" open><summary>${icon('target
 function pager(x) {
   const { c } = x, i = ALL.indexOf(x), prev = ALL[i - 1], next = ALL[i + 1];
   return `<nav class="pager" aria-label="Các bước">${icon('doc')}<div class="where">Chương ${c.no} trên ${CH.length - 1}<b>${esc(c.name)}</b></div><div class="steps">${ALL.filter(y => y.c === c).map(y => { const s = c.steps[y.k - 1];
-    return `<a href="${link(y)}" ${y === x ? 'aria-current="step"' : ''} title="${esc(titleOf(y))}" aria-label="${s ? `${y.k} ${esc(s.s)}: ` : ''}${esc(titleOf(y))}"><b>${s ? y.k : icon(isEx(y) ? 'pen' : 'ask')}</b><span>${esc(s?.s || titleOf(y))}</span></a>`; }).join('')}</div>
+    return `<a href="${link(y)}" ${y === x ? 'aria-current="step"' : ''} title="${esc(titleOf(y))}" aria-label="${s ? `${y.k} ${esc(s.s)}: ` : ''}${esc(titleOf(y))}"><b>${s ? y.k : icon(isEx(y) ? 'pen' : 'ask')}</b> <span>${esc(s?.s || titleOf(y))}</span></a>`; }).join('')}</div>
     <a class="prev" ${prev ? `href="${link(prev)}"` : 'role="link" aria-disabled="true"'} aria-label="Trước">${icon('back')}<span>Trước</span></a><a class="next" href="${next ? link(next) : '#bai-tap'}">${!next ? 'Bài tập' : next.c === c ? 'Tiếp' : '<span class="lg">Chương sau</span><span class="sm">Tiếp</span>'}${icon('next')}</a></nav>`;
 }
 
@@ -82,7 +82,7 @@ function drawLesson(x) {
     const kind = s ? s.g || 'k' : 'q', name = s ? s.t : 'Bạn nhớ được bao nhiêu?';
     main.innerHTML = `<section class="stage">${heading(c, k, name)}<div class="sim" style="display:contents"></div></section>
       <div class="side"><section class="card step"><header><span>${s ? `Bước ${k}<span class="of"> trên ${c.steps.length}</span>` : `${c.quiz.length} câu hỏi`}</span><label class="tick-l"><input type="checkbox" class="ck" id="buoc-nay">Đã học</label><span class="kind ${kind === 'q' ? 't' : kind}">${s ? KIND[kind] : 'Ôn tập'}</span></header>
-      <h2>${esc(name)}</h2>${s ? `<div class="text">${renderBody(s.d)}</div>` : `<div class="quiz">${c.quiz.map((q, a) => `<fieldset data-q="${a}"><legend>${a + 1}. ${inline(q.q)}</legend>${shuffle(q.a.map((t, b) => `<button type="button" data-a="${b}">${inline(t)}</button>`)).join('')}<p aria-live="polite"></p></fieldset>`).join('')}<div class="score" aria-live="polite"></div></div>`}</section>${learnCard(x)}</div>${pager(x)}`;
+      <h2>${esc(name)}</h2>${s ? `<div class="text">${renderBody(s.d)}</div>` : `<div class="quiz">${c.quiz.map((q, a) => `<fieldset data-q="${a}"><legend>${a + 1}. ${inline(q.q)}</legend>${shuffle(q.a.map((t, b) => `<button type="button" data-a="${b}"><span>${inline(t)}</span></button>`)).join('')}<p aria-live="polite"></p></fieldset>`).join('')}<div class="score" aria-live="polite"></div></div>`}</section>${learnCard(x)}</div>${pager(x)}`;
     const sim = main.querySelector('.sim');
     if (s) (s.v ? VIZ[s.v[0]](sim, { key: `${c.id}-${k}`, ...s.v[1] }) : sim.innerHTML = `<div class="scene">${SCENES[`${c.id}-${k}`]()}</div>`);
     else {

@@ -40,10 +40,13 @@ async function walk(size, dark, touch) {
     const r = await p.evaluate(() => {
       const wide = document.documentElement.scrollWidth - innerWidth, main = document.querySelector('main'), text = main.innerText, stage = document.querySelector('.stage');
       const empty = [...document.querySelectorAll('.scene')].some(s => { const b = s.querySelector('svg')?.getBBox(); return !b || b.width < 50; });
-      return { wide, empty, odd: text.match(/\bundefined\b|\bNaN\b|\[object|[«»]/)?.[0], blank: text.length < 40, scroll: stage ? stage.scrollHeight - stage.clientHeight : 0 };
+      // chữ trần nằm cạnh <code>, <b> trong khối flex thì mỗi mảnh thành một cột riêng, phải bọc cả câu trong một thẻ
+      const split = [...main.querySelectorAll('code,b,strong,a')].map(e => e.parentElement).find(e => /flex|grid/.test(getComputedStyle(e).display) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))?.textContent.trim().slice(0, 40);
+      return { wide, empty, split, odd: text.match(/\bundefined\b|\bNaN\b|\[object|[«»]/)?.[0], blank: text.length < 40, scroll: stage ? stage.scrollHeight - stage.clientHeight : 0 };
     });
     if (r.wide > 1) bad.push(`${p.where}: tràn ngang ${r.wide}px`);
     if (r.empty) bad.push(`${p.where}: hình trống`);
+    if (r.split) bad.push(`${p.where}: câu bị chẻ thành cột: "${r.split}"`);
     if (r.odd) bad.push(`${p.where}: có chữ "${r.odd}"`);
     if (r.blank) bad.push(`${p.where}: trang gần như trống`);
     if (r.scroll > 80) notes.push(`${p.where}: phần giữa phải cuộn thêm ${r.scroll}px`);
