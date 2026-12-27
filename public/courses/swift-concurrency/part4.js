@@ -195,8 +195,8 @@ for note in ["thêm trứng", "bỏ hành", "ít cay"] {
   quiz: [
     { q: 'Bạn theo dõi vị trí để vẽ một chấm trên bản đồ. Chính sách đệm nào hợp nhất?', a: ['.unbounded', '.bufferingNewest(1)', '.bufferingOldest(1)'], c: 1, w: 'Vị trí cũ không còn ý nghĩa, chỉ cần vị trí mới nhất.' },
     { q: 'Quên gọi finish() thì sao?', a: ['for await chờ mãi, trừ khi task bị huỷ', 'Stream tự đóng khi continuation được giải phóng', 'Stream tự đóng khi bộ đệm trống'], c: 0, w: 'Vòng lặp không tự biết là đã hết giá trị, kể cả khi continuation không còn ai giữ.' },
-    { q: 'Mỗi lần bấm nút, app tạo một Task để gửi lời dặn xuống bếp. Bấm “thêm trứng” rồi “bỏ hành”, có lúc bếp nhận ngược. Sửa thế nào?', a: ['Cho task sau độ ưu tiên thấp hơn', 'Bỏ mọi lời dặn vào một AsyncStream, để một task đọc ra', 'Chờ 0,1 giây trước khi gửi lời dặn thứ hai'], c: 1, w: 'Độ ưu tiên chỉ là gợi ý, còn chờ một chút thì chỉ làm lỗi hiếm đi. Một task đọc một stream mới giữ đúng thứ tự.' },
-    { q: 'Đã đóng màn hình bản đồ mà biểu tượng định vị trên iPhone vẫn sáng. Stream bọc GPS thiếu gì?', a: ['onTermination để tắt GPS khi không ai nghe nữa', 'finish() sau mỗi lần yield', 'bufferingNewest(1) để bỏ vị trí cũ'], c: 0, w: 'Khi vòng for dừng hoặc task bị huỷ, stream gọi onTermination. Đó là lúc tắt GPS, gỡ delegate hay đóng kết nối.' }]
+    { q: 'Mỗi lần bấm nút, app tạo một Task để gửi lời dặn xuống bếp. Bấm “thêm trứng” rồi “bỏ hành”, có lúc bếp nhận ngược. Sửa thế nào?', a: ['Cho task tạo sau một độ ưu tiên thấp hơn task trước', 'Bỏ lời dặn vào một AsyncStream cho một task đọc', 'Chờ 0,1 giây rồi mới gửi lời dặn thứ hai xuống bếp'], c: 1, w: 'Độ ưu tiên chỉ là gợi ý, còn chờ một chút thì chỉ làm lỗi hiếm đi. Một task đọc một stream mới giữ đúng thứ tự.' },
+    { q: 'Đã đóng màn hình bản đồ mà biểu tượng định vị trên iPhone vẫn sáng. Stream bọc GPS thiếu gì?', a: ['onTermination để tắt GPS', 'finish() sau mỗi lần yield', 'bufferingNewest(1) để bỏ vị trí cũ'], c: 0, w: 'Khi vòng for dừng hoặc task bị huỷ, stream gọi onTermination. Đó là lúc tắt GPS, gỡ delegate hay đóng kết nối.' }]
 },
 {
   id: 'cau-noi', name: 'NotificationCenter và Combine', sum: 'Đưa thông báo, publisher và dữ liệu theo trang về cùng một vòng for await.',
@@ -375,8 +375,8 @@ actor OrderBoard {
       v: ['cast', { title: 'Đơn này tới tay ai?' }] }],
   quiz: [
     { q: 'Vòng for await đọc subject.values và đang nấu đơn 1. PassthroughSubject phát đơn 2. Chuyện gì xảy ra với đơn 2?', a: ['Được nấu ngay khi xong đơn 1', 'Mất, không có lỗi nào báo', 'App crash'], c: 1, w: '.values chỉ xin từng giá trị một. Nếu thêm .buffer trước .values thì đơn 2 mới được giữ lại.' },
-    { q: 'Hai vòng for cùng đọc một AsyncStream phát ra 1, 2, 3, 4. Mỗi vòng nhận được gì?', a: ['Đủ cả bốn số', 'Một phần, vì hai vòng chia nhau bốn số', 'Không gì cả, vì lỗi biên dịch'], c: 1, w: 'Mỗi phần tử chỉ được giao một lần. Muốn ai cũng nhận đủ thì cho mỗi người nghe một stream, hoặc dùng share().' },
-    { q: 'Màn hình tính tiền phải cập nhật mỗi khi giá hoặc số lượng đổi. Bạn dùng gì?', a: ['merge', 'zip', 'combineLatest'], c: 2, w: 'zip chờ đủ cặp nên khi chỉ giá đổi thì chưa ra gì. Còn merge ra từng giá trị rời, không kèm giá trị của bên kia.' }]
+    { q: 'Hai vòng for cùng đọc một AsyncStream phát ra 1, 2, 3, 4. Mỗi vòng nhận được gì?', a: ['Đủ cả bốn số, theo đúng thứ tự', 'Một phần, vì hai vòng chia nhau bốn số', 'Không gì cả, vì lỗi biên dịch'], c: 1, w: 'Mỗi phần tử chỉ được giao một lần. Muốn ai cũng nhận đủ thì cho mỗi người nghe một stream, hoặc dùng share().' },
+    { q: 'Màn hình tính tiền phải cập nhật mỗi khi giá hoặc số lượng đổi. Bạn dùng gì?', a: ['Dùng merge để gộp hai nguồn', 'Dùng zip để ghép từng cặp một', 'Dùng combineLatest'], c: 2, w: 'zip chờ đủ cặp nên khi chỉ giá đổi thì chưa ra gì. Còn merge ra từng giá trị rời, không kèm giá trị của bên kia.' }]
 },
 {
   id: 'swiftui', name: 'Dùng trong SwiftUI và UIKit', sum: 'Tải dữ liệu theo vòng đời màn hình, tìm kiếm khi đang gõ, và những đoạn code chạy ngoài main thread.',
@@ -452,7 +452,9 @@ struct SearchView: View {
         }
     }
 }`, `
-Nhờ vậy bạn tránh được hai lỗi hay gặp ở ô tìm kiếm, là gửi quá nhiều request và để kết quả cũ về muộn đè lên kết quả mới. Ở ngoài SwiftUI, gói AsyncAlgorithms có sẵn «debounce(for:)» (chương 16).`],
+Nhờ vậy bạn tránh được hai lỗi hay gặp ở ô tìm kiếm, là gửi quá nhiều request và để kết quả cũ về muộn đè lên kết quả mới. Ở ngoài SwiftUI, gói AsyncAlgorithms có sẵn «debounce(for:)» (chương 16).
+
+Debounce đợi người dùng dừng hẳn rồi mới chạy. Với dữ liệu tới liên tục không nghỉ, như vị trí khi đang chạy xe, bạn cần **throttle**, tức là mỗi khoảng thời gian chỉ lấy một giá trị. Cách gọn nhất là đọc một stream có «bufferingNewest(1)» (chương 15), và ngủ một nhịp ở cuối mỗi vòng lặp. Giá trị tới trong lúc ngủ thì bỏ qua, chỉ giữ cái mới nhất.`],
       v: ['debounce', { title: 'Mỗi phím bấm huỷ task trước', hint: 'Mô phỏng chờ 600 ms để bạn kịp nhìn.' }] },
     { t: 'Closure nào của SwiftUI chạy ngoài main thread', s: 'Ngoài main thread', g: 'v', d: [`
 Hầu hết code trong «View» chạy trên main thread, kể cả «.task», «.refreshable» và action của «Button». Nhưng để cuộn và chạy animation cho mượt, SwiftUI có thể gọi vài đoạn code của bạn **từ thread khác**:
@@ -524,6 +526,6 @@ final class PhotoCell: UICollectionViewCell {
   quiz: [
     { q: 'Người dùng rời màn hình khi .task đang tải. Chuyện gì xảy ra?', a: ['Task bị huỷ', 'Task chạy tiếp', 'App crash'], c: 0, w: '.task gắn với vòng đời view. URLSession nghe thấy huỷ và dừng request.' },
     { q: 'Trong .task(id: query), dòng nào tạo ra hiệu ứng debounce?', a: ['api.search, vì nó tự gộp các request', 'Task.sleep, vì nó ném lỗi khi bị huỷ', '.searchable, vì nó đợi gõ xong mới báo'], c: 1, w: 'Phím mới huỷ task cũ khi nó còn đang ngủ, nên request không bao giờ được gửi.' },
-    { q: 'Trong visualEffect, bạn đọc thẳng một @State và bị báo “can not be referenced from a Sendable closure”. Sửa thế nào?', a: ['Bọc closure trong Task { @MainActor in }', 'Ghi [tên biến] ở đầu closure để đem theo một bản sao', 'Đổi @State thành @Binding'], c: 1, w: 'Closure đó có thể chạy ở thread khác, và phải trả lời ngay chứ không chờ được. Nó chỉ cần giá trị nên một bản sao là đủ.' },
+    { q: 'Trong visualEffect, bạn đọc thẳng một @State và bị báo “can not be referenced from a Sendable closure”. Sửa thế nào?', a: ['Bọc closure trong Task { @MainActor in }', 'Ghi [tên biến] ở đầu closure để chép giá trị', 'Đổi @State thành @Binding ở view con'], c: 1, w: 'Closure đó có thể chạy ở thread khác, và phải trả lời ngay chứ không chờ được. Nó chỉ cần giá trị nên một bản sao là đủ.' },
     { q: 'Danh sách ảnh viết bằng UIKit, cuộn nhanh thì có ô hiện nhầm ảnh của món khác. Vì sao?', a: ['Ô được dùng lại mà lượt tải của món cũ chưa bị huỷ', 'UIImageView không cập nhật được từ một Task', 'URLSession trả ảnh về sai thứ tự nên phải tải lần lượt'], c: 0, w: 'Bạn giữ task trong ô rồi huỷ nó ở prepareForReuse(). SwiftUI thì có .task(id:) lo việc này.' }]
 });

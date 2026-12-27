@@ -103,9 +103,9 @@ Cả khoá dùng ba ký hiệu:
 
 Khi gặp một câu lỗi chưa hiểu, bạn cứ tra bảng câu lỗi ở chương 19, không cần đợi học tới đó.`] }],
   quiz: [
-    { q: 'Câu nào đúng về thread và task?', a: ['Mỗi task có riêng một thread cho tới khi xong', 'Task là công việc, thread là nơi chạy; một thread lần lượt chạy nhiều task', 'Task là tên mới của thread trong Swift 6'], c: 1, w: 'Nhờ vậy app có thể có hàng nghìn task mà chỉ cần vài thread.' },
+    { q: 'Câu nào đúng về thread và task?', a: ['Mỗi task giữ riêng một thread cho tới khi xong', 'Một thread lần lượt chạy được nhiều task', 'Task là tên mới của thread, có từ Swift 6'], c: 1, w: 'Task là công việc, còn thread là nơi chạy. Nhờ vậy app có hàng nghìn task mà chỉ cần vài thread.' },
     { q: 'App đứng hình khi bạn vuốt màn hình. Thread nào đang bận?', a: ['Main thread', 'Một thread bất kỳ trong pool', 'Tất cả các thread'], c: 0, w: 'Chỉ main thread vẽ giao diện và nhận cú chạm, nên khi nó bận việc khác thì màn hình đứng yên.' },
-    { q: 'Bạn dán một đoạn có nhãn “Lỗi ở Swift 6” mà nó vẫn biên dịch được. Bạn nên xem lại gì trước?', a: ['Swift Language Version của dự án', 'Phiên bản macOS', 'Đã có import Foundation chưa'], c: 0, w: 'Ở Swift 5, phần lớn lỗi concurrency chỉ là cảnh báo hoặc không hiện. Bạn chạy lại đoạn kiểm tra ở bước 4.' }]
+    { q: 'Bạn dán một đoạn có nhãn “Lỗi ở Swift 6” mà nó vẫn biên dịch được. Bạn nên xem lại gì trước?', a: ['Swift Language Version của dự án', 'Phiên bản macOS đang cài trên máy', 'Dòng import Foundation ở đầu tệp'], c: 0, w: 'Ở Swift 5, phần lớn lỗi concurrency chỉ là cảnh báo hoặc không hiện. Bạn chạy lại đoạn kiểm tra ở bước 4.' }]
 },
 {
   id: 'vi-sao', name: 'Vì sao cần concurrency', sum: 'Chờ đợi, làm xen kẽ và làm song song khác nhau thế nào.',
@@ -166,7 +166,7 @@ func makeBowl() async throws -> Bowl {
   quiz: [
     { q: 'App đang chờ 5 request mạng. Có cần 5 thread để chờ không?', a: ['Có, mỗi request phải giữ một thread tới khi xong', 'Không, chờ I/O không cần thread nào đứng đợi', 'Có, nếu muốn cả 5 request chạy cùng lúc'], c: 1, w: 'Hệ điều hành theo dõi socket và báo khi có dữ liệu. Chỉ khi có việc để tính thì mới cần tới thread.' },
     { q: 'Nén 4 video trên máy nhiều nhân. Điều gì làm tổng thời gian giảm rõ nhất?', a: ['Parallelism', 'Chỉ cần concurrency trên một thread', 'Thêm nhiều await'], c: 0, w: 'Nén video dùng hết CPU, không có thời gian chờ để tận dụng, nên phải chạy trên nhiều nhân.' },
-    { q: 'Điện thoại chỉ có 2 nhân, mà tải 10 ảnh cùng lúc vẫn nhanh hơn hẳn tải lần lượt. Điều gì làm nó nhanh hơn?', a: ['Hệ điều hành tự bật thêm nhân khi có nhiều việc', 'Mười lượt chờ server trùng lên nhau, mà chờ thì không cần nhân CPU nào', 'Mỗi nhân tải được 5 ảnh một lúc'], c: 1, w: 'Tải một ảnh gần như toàn là chờ. Còn nén 10 video trên máy đó thì chỉ nhanh lên được khoảng hai lần, vì chỉ có 2 nhân để tính.' }]
+    { q: 'Điện thoại chỉ có 2 nhân, mà tải 10 ảnh cùng lúc vẫn nhanh hơn hẳn tải lần lượt. Điều gì làm nó nhanh hơn?', a: ['Hệ điều hành tự bật thêm nhân khi có nhiều việc', 'Mười lượt chờ server diễn ra cùng lúc', 'Mỗi nhân tải được 5 ảnh trong cùng một lúc'], c: 1, w: 'Tải một ảnh gần như toàn là chờ, mà chờ thì không cần nhân CPU nào. Còn nén 10 video trên máy đó thì chỉ nhanh lên được khoảng hai lần, vì chỉ có 2 nhân để tính.' }]
 },
 {
   id: 'async-await', name: 'async và await', sum: 'Hàm có thể tạm dừng, và vì sao tạm dừng khác với chặn.',
@@ -309,6 +309,6 @@ func countWords(in pages: [String]) async -> Int {
 Nếu buộc phải gọi API chặn (thư viện C, driver cũ), hãy để nó chạy trên một «DispatchQueue» riêng rồi nối về bằng continuation (chương 14).`] }],
   quiz: [
     { q: 'Máy 8 nhân, app tạo 1000 task tải ảnh. Pool chung có khoảng bao nhiêu thread?', a: ['Khoảng 1000', 'Khoảng 8', 'Chỉ 1'], c: 1, w: 'Số thread phụ thuộc vào số nhân, không phụ thuộc vào số task.' },
-    { q: 'Vì sao semaphore.wait() trong hàm async nguy hiểm?', a: ['Nó tạo thêm thread mới mỗi lần wait, làm tốn bộ nhớ', 'Nó giữ thread, nên task sẽ gọi signal có thể không được chạy', 'Nó chỉ hoạt động đúng khi gọi trên main thread'], c: 1, w: 'Nếu mọi thread đều đang wait thì không còn thread nào để chạy task sẽ gọi signal, và app bị deadlock.' },
+    { q: 'Vì sao semaphore.wait() trong hàm async nguy hiểm?', a: ['Nó tạo thêm một thread mới mỗi lần wait, làm tốn bộ nhớ', 'Nó giữ luôn thread mà task gọi signal đang cần', 'Nó chỉ hoạt động đúng khi được gọi trên main thread'], c: 1, w: 'Nếu mọi thread đều đang wait thì không còn thread nào để chạy task sẽ gọi signal, và app bị deadlock.' },
     { q: 'Bốn hàm async cùng đếm chữ trong hàng nghìn tệp đã nạp sẵn, không có await nào bên trong. Trong lúc đó ảnh tải xong mà mãi không hiện. Sửa nhanh nhất thế nào?', a: ['Thêm await Task.yield() sau mỗi vài chục tệp', 'Gọi Thread.sleep để CPU nghỉ giữa chừng', 'Đổi bốn hàm đó thành hàm thường'], c: 0, w: 'Bốn hàm giữ gần hết thread của pool nên task khác không chen vào được. Task.yield() tạo điểm dừng để runtime xen việc khác vào. Thread.sleep thì ngược lại, vẫn giữ thread mà chẳng làm gì.' }]
 });
