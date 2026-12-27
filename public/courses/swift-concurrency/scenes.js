@@ -2,7 +2,7 @@
 const mood = v => /lỗi|huỷ|-1|crash|nền/.test(v) ? 'bad' : /tạm dừng|chờ|rảnh|chưa|trống|mode 5|bận/.test(v) ? 'idle' : /xong|kết thúc|có |mode 6|ready|được/.test(v) ? 'fin' : 'act';
 
 /* Chương 0 và bảng thuật ngữ: toàn cảnh khoá học, cũng là hình bìa ở trang chủ */
-SCENES['bat-dau-1'] = SCENES['tra-cuu-2'] = INFO.cover;
+SCENES['bat-dau-1'] = SCENES['tra-cuu-3'] = INFO.cover;
 
 /* Dự án tập: màn hình Terminal và ba thiết lập */
 SCENES['bat-dau-4'] = () => { const sw = (y, a, b) => at(0, y, 0, box(-62, -15, 0, 124, 30, 8, '#fff8f2', { r: 5 }) + word('T', -52, 4, 8, a, 11, { a: 'start', w: 66 }) + at(38, 0, 8, box(-19, -8, 0, 38, 16, 4, a === 'No' ? C.stone : C.sage, { r: 7 }) + at(a === 'No' ? -10 : 10, 0, 4, cyl(0, 0, 0, 6, 4, '#ffffff')))) + word('T', 0, y + 28, 0, b, 11, { c: '#6b4d3d', w: 126 });
@@ -209,8 +209,25 @@ SCENES['executor-2'] = () => { const A = [-196, -78], B = [-186, 96], Q = [8, -4
     pad(...P_, 138, 118, 'actor Printer', yard(126, 106, at(-14, -10, 0, zoom(.86, tower('waiting', 1)))), { lawn, R: 1 })) +
     tag(-176, -164, 'await printBill()', { c: 'act' }) + tag(-196, 14, 'pageDone()', { c: 'amber' }) + tag(200, -34, 'lần lượt từng việc', { c: 'fin' }), '-306 -196 612 404'); };
 
+/* Ba cách làm quen thuộc của GCD, mỗi cách nối sang cách viết mới */
+SCENES['tra-cuu-2'] = () => { const A = [-142, -62], B = [142, 66], Y = [-50, 0, 50], face = (list, c) => list.map((t, i) => at(0, Y[i], 0, key(t, Array.isArray(c) ? c[i] : c, 146, 38))).join('');
+  return scene(pads(
+    pad(...A, 172, 160, 'GCD', face(['main.async', 'serial queue', 'DispatchGroup'], C.stone)),
+    pad(...B, 172, 160, 'Swift Concurrency', face(['@MainActor', 'actor', 'async let'], [C.peach, C.sage, C.amber]), { hot: 1 })) +
+    Y.map((y, i) => arc(spot(A, 62, y), spot(B, -62, y), { cls: 'hot', up: 54 - i * 8 })).join('') +
+    tag(-190, 108, 'bạn tự nhớ xếp hàng', { c: 'idle' }) + tag(196, -96, 'trình biên dịch nhắc', { c: 'fin' }), '-306 -196 612 410'); };
+
+/* Ô ảnh hỏi loader trước, thiếu mới tải, hỏng thì thử lại */
+SCENES['du-an-3'] = () => { const A = [-192, -76], L = [24, -58], R = [182, 56], N = [-44, 122];
+  return scene(rod(A, L, { run: 2.4 }) + rod(L, R, { run: 2.8 }) + rod(R, N, { run: 2.8 }) + pads(
+    pad(...A, 140, 120, 'DishPhoto', at(-34, -18, 0, frame(C.peach)) + at(4, 4, 0, frame(C.amber)) + at(42, 26, 0, frame(C.sage))),
+    pad(...L, 164, 124, 'ImageLoader', yard(152, 112, at(-36, -8, 0, crate('phở', C.peach)) + at(16, 12, 0, crate('bún', C.amber)) + at(58, -24, 0, ghost(crate('', C.cream), .4))), { lawn, R: 1 }),
+    pad(...R, 130, 110, 'withRetry', at(-2, 0, 0, zoom(.95, bell()))),
+    pad(...N, 176, 104, 'fetchImage', at(0, -4, 0, mon([['GET pho.jpg', '#f0b391'], 'hết giờ…', ['GET pho.jpg', '#f0b391'], '200 OK'], 128, 78)))) +
+    tag(-190, -170, 'ô ảnh xin một URL') + tag(66, -158, 'có rồi thì trả luôn', { c: 'fin' }) + tag(196, 152, 'hỏng thì chờ rồi gọi lại', { c: 'amber' }), '-306 -196 612 410'); };
+
 /* Bậc thang phiên bản */
-SCENES['tra-cuu-3'] = () => scene(pads(pad(0, 30, 404, 124, 'Phiên bản Swift', [['5.5', 'async/await', C.stone, card()], ['5.9', 'discarding', C.cream, ghost(card(), .5)], ['6.0', 'mode 6', C.amber, zoom(1.1, lock(0, C.coral))], ['6.2', '@concurrent', C.peach, zoom(.62, stove())], ['6.4', 'shield', C.coral, flag()]].map(([v, t, c, o], i) => { const h = 34 + i * 18; return at(-152 + i * 76, 0, 0, box(-37, -42, 0, 74, 84, h, c, { r: 4 }) + word('L', 0, 42, h - 18, v, 17) + word('L', 0, 42, h - 31, t, 10.8, { w: 68 }) + at(-6, -8, h, o)); }).join(''))), '-306 -210 612 420');
+SCENES['tra-cuu-4'] = () => scene(pads(pad(0, 30, 404, 124, 'Phiên bản Swift', [['5.5', 'async/await', C.stone, card()], ['5.9', 'discarding', C.cream, ghost(card(), .5)], ['6.0', 'mode 6', C.amber, zoom(1.1, lock(0, C.coral))], ['6.2', '@concurrent', C.peach, zoom(.62, stove())], ['6.4', 'shield', C.coral, flag()]].map(([v, t, c, o], i) => { const h = 34 + i * 18; return at(-152 + i * 76, 0, 0, box(-37, -42, 0, 74, 84, h, c, { r: 4 }) + word('L', 0, 42, h - 18, v, 17) + word('L', 0, 42, h - 31, t, 10.8, { w: 68 }) + at(-6, -8, h, o)); }).join(''))), '-306 -210 612 420');
 
 /* ---- Cảnh đi theo code: s là trạng thái ở khung đang xem, h(tên) cho biết giá trị đó vừa đổi ---- */
 

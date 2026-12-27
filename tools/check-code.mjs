@@ -17,7 +17,7 @@ const exec = ([cmd, ...rest], limit = 60000) => new Promise(done => {
   const p = spawn(cmd, rest, { timeout: limit, env: { ...process.env, NO_COLOR: '1' } }); let out = '', err = '';
   p.stdout.on('data', d => out += d); p.stderr.on('data', d => err += d);
   p.on('error', e => done({ ok: false, out, log: e.message, missing: true }));
-  p.on('close', (code, signal) => done({ ok: code === 0, stopped: signal === 'SIGTERM', out, log: out + err }));
+  p.on('close', (code, signal) => done({ ok: code === 0, stopped: signal === 'SIGTERM', signal, out, log: out + err }));
 });
 const older = (a, b) => { const [x, y] = [a, b].map(v => String(v).split('.').map(Number)); return (x[0] - y[0] || (x[1] || 0) - (y[1] || 0)) < 0; };
 const versions = {};
@@ -42,7 +42,7 @@ async function run(s, fullCode, dir) {
   if (s.lib) return { warn, no: '' };
   const x = await exec(r.run, s.hang ? 4000 : 60000), got = x.out.trim();
   if (s.bad) return { warn, no: x.ok ? 'chạy được, trong khi bài nói là lỗi' : has(x.log) ? '' : 'lỗi khác với bài nói\n' + x.log };
-  const right = s.hang ? x.stopped && (s.hang === 1 || x.log.includes(s.hang)) : s.crash ? !x.ok && !x.stopped && x.log.includes(s.crash)
+  const right = s.hang ? x.stopped && (s.hang === 1 || x.log.includes(s.hang)) : s.crash ? !x.ok && !x.stopped && (s.crash === 1 ? !!x.signal : x.log.includes(s.crash))
     : x.ok && ('run' in s ? s.run.test ? s.run.test(got) : got === s.run : got !== '') && got.startsWith(s.said || '');
   return { warn, no: right ? '' : `in ra: ${x.log || '(không có gì)'}` };
 }

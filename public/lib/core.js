@@ -81,7 +81,7 @@ function fullCode(n) {
 //   lib: tệp để đặt trong app (có View hay App), chỉ kiểm tra biên dịch chứ không chạy
 //   shot: 1 là chụp màn hình đoạn này trên simulator, View chính phải tên ContentView (tools/shots.mjs)
 //   solo, raw: chép y nguyên, không kèm gì
-//   hang: phải treo                   crash: phải dừng đột ngột, nhật ký có dòng này
+//   hang: phải treo                   crash: phải dừng đột ngột, nhật ký có dòng này (1: dừng vì lý do gì cũng được)
 //   real: lý do phải chạy trên máy đủ tính năng, ví dụ cần Internet (xem tools/check-code.mjs)
 //   log: nhật ký chứ không phải code, nên không tô màu và không có nút Sao chép
 const code = lang => (a, ...rest) => Array.isArray(a) ? makeSnippet(String.raw(a, ...rest), { lang }) : (s, ...v) => makeSnippet(String.raw(s, ...v), { lang, ...a });

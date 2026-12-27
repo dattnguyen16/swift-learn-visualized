@@ -389,7 +389,70 @@ func uploadAll(_ ids: [Int], limit: Int = 2) async {
 
 // ---- Khung chạy thử ----
 await uploadAll([1, 2, 3, 4, 5, 6])
-print("Cao nhất \(await meter.peak) lượt cùng lúc")`)],
+print("Cao nhất \(await meter.peak) lượt cùng lúc")`),
+  ex('Hết một món mà hỏng cả đơn', MID, `
+Khách gọi bốn món, trong đó chè đã hết. Hiện giờ cả đơn hỏng theo. Sửa «check(_:)» để đơn vẫn nhận ba món kia và báo đúng **tên** món đã hết.`,
+    '«nextResult()» chỉ cho biết có lỗi chứ không cho biết lỗi của món nào. Hãy để mỗi task con tự bắt lỗi của mình, rồi trả về cả tên món lẫn kết quả.',
+    'Lỗi không ra khỏi task con nữa nên group không huỷ ai. Tên món phải đi cùng kết quả, vì bản thân lỗi «SoldOut» không nói món nào hết. Các món về theo thứ tự hoàn thành, nên khi có nhiều món hết, «sorted()» giữ cho danh sách không đổi chỗ sau mỗi lần chạy.',
+    swift({ solo: 1, run: 'Cả đơn hỏng', title: 'Đề bài' })`
+struct SoldOut: Error {}
+
+// kho báo lỗi nếu món đã hết
+func reserve(_ dish: String) async throws {
+    try await Task.sleep(for: .milliseconds(100))
+    if dish == "Chè" { throw SoldOut() }
+}
+
+func check(_ dishes: [String]) async throws -> String {
+    try await withThrowingTaskGroup(of: String.self) { group in
+        for dish in dishes {
+            group.addTask {
+                try await reserve(dish)
+                return dish
+            }
+        }
+        var ok = 0
+        for try await _ in group { ok += 1 }
+        return "Nhận \(ok) món"
+    }
+}
+
+do {
+    print(try await check(["Phở", "Bún", "Chè", "Trà"]))
+} catch {
+    print("Cả đơn hỏng")
+}`,
+    swift({ solo: 1, run: 'Nhận 3 món, hết ["Chè"]', title: 'Lời giải' })`
+struct SoldOut: Error {}
+
+// kho báo lỗi nếu món đã hết
+func reserve(_ dish: String) async throws {
+    try await Task.sleep(for: .milliseconds(100))
+    if dish == "Chè" { throw SoldOut() }
+}
+
+func check(_ dishes: [String]) async -> String {
+    await withTaskGroup(of: (String, Bool).self) { group in
+        for dish in dishes {
+            group.addTask {
+                do {
+                    try await reserve(dish)
+                    return (dish, true)
+                } catch {
+                    return (dish, false)
+                }
+            }
+        }
+        var ok = 0
+        var missing: [String] = []
+        for await (dish, found) in group {
+            if found { ok += 1 } else { missing.append(dish) }
+        }
+        return "Nhận \(ok) món, hết \(missing.sorted())"
+    }
+}
+
+print(await check(["Phở", "Bún", "Chè", "Trà"]))`)],
 
 'task': [
   ex('Đoán thứ tự in ra', EASY, `
@@ -435,7 +498,44 @@ do {
     print("Đã lưu")
 } catch {
     print("Lưu thất bại:", error)
-}`)],
+}`),
+  ex('Dòng log lạc mất mã đơn', MID, `
+Mọi dòng log của đơn 42 đều phải có số 42, vậy mà dòng “gửi hoá đơn” lại ghi là đơn 0. Vì sao? Sửa cho đúng mà không thêm tham số vào hàm nào.`,
+    'Hoá đơn được gửi trong một task khác. Task đó được tạo bằng cách nào, và nó mang theo những gì từ nơi tạo ra nó?',
+    '«Task.detached» không nhận gì từ nơi tạo ra nó, kể cả task-local, nên «Trace.orderID» trở về giá trị mặc định là 0. «Task { }» thì chép lại các giá trị đó ngay lúc được tạo. Nếu thật sự cần «detached», bạn đọc mã đơn ra một «let» trước, rồi gọi lại «withValue» ở bên trong.',
+    swift({ solo: 1, run: 'đơn 42: nấu xong\nđơn 0: gửi hoá đơn', title: 'Đề bài' })`
+enum Trace {
+    @TaskLocal static var orderID = 0
+}
+
+func log(_ message: String) async {
+    print("đơn \(Trace.orderID): \(message)")
+}
+
+func finish() async {
+    await log("nấu xong")
+    let bill = Task.detached { await log("gửi hoá đơn") }
+    await bill.value
+}
+
+await Trace.$orderID.withValue(42) { await finish() }`,
+    swift({ solo: 1, run: 'đơn 42: nấu xong\nđơn 42: gửi hoá đơn', title: 'Lời giải' })`
+enum Trace {
+    @TaskLocal static var orderID = 0
+}
+
+func log(_ message: String) async {
+    print("đơn \(Trace.orderID): \(message)")
+}
+
+func finish() async {
+    await log("nấu xong")
+    // Task { } chép lại task-local lúc được tạo
+    let bill = Task { await log("gửi hoá đơn") }
+    await bill.value
+}
+
+await Trace.$orderID.withValue(42) { await finish() }`)],
 
 'cancellation': [
   ex('Huỷ mà không chịu dừng', MID, `
@@ -512,7 +612,56 @@ func fastest() async throws -> String {
 let start = ContinuousClock.now
 print("Trả lời từ", try await fastest())
 let seconds = (ContinuousClock.now - start) / .seconds(1)
-print("Mất \(Int(seconds)) giây")`)],
+print("Mất \(Int(seconds)) giây")`),
+  ex('Khách về mà bàn vẫn bị giữ', MID, `
+Khách đứng dậy giữa chừng nên task phục vụ bị huỷ. Hàm «serve(_:)» có gọi «release(_:)» để trả bàn, vậy mà bàn vẫn bị giữ. Vì sao? Sửa «serve(_:)», và để nguyên «release(_:)».`,
+    'Lúc gọi «release(_:)», cờ huỷ của task đang bật hay tắt? «Task.sleep» bên trong nó làm gì khi thấy cờ đó?',
+    'Cờ huỷ đã bật thì không tắt được, nên «Task.sleep» trong «release» ném lỗi ngay và lời gọi lên server không bao giờ được gửi. Một «Task» mới có cờ riêng, còn nằm trong một task con thì vẫn bị huỷ theo. App chỉ chạy từ iOS 27 trở lên thì dùng «withTaskCancellationShield» còn gọn hơn.',
+    swift({ solo: 1, run: 'Bàn 7 vẫn bị giữ', title: 'Đề bài' })`
+// báo lên server là bàn đã trống
+func release(_ table: Int) async {
+    do {
+        try await Task.sleep(for: .milliseconds(50))
+        print("Đã trả bàn \(table)")
+    } catch {
+        print("Bàn \(table) vẫn bị giữ")
+    }
+}
+
+func serve(_ table: Int) async {
+    // khách ngồi ăn
+    try? await Task.sleep(for: .seconds(5))
+    await release(table)
+}
+
+// ---- Khung chạy thử: khách về sau 100 ms ----
+let visit = Task { await serve(7) }
+try await Task.sleep(for: .milliseconds(100))
+visit.cancel()
+await visit.value`,
+    swift({ solo: 1, run: 'Đã trả bàn 7', title: 'Lời giải' })`
+// báo lên server là bàn đã trống
+func release(_ table: Int) async {
+    do {
+        try await Task.sleep(for: .milliseconds(50))
+        print("Đã trả bàn \(table)")
+    } catch {
+        print("Bàn \(table) vẫn bị giữ")
+    }
+}
+
+func serve(_ table: Int) async {
+    // khách ngồi ăn
+    try? await Task.sleep(for: .seconds(5))
+    // task mới không mang theo cờ huỷ
+    await Task { await release(table) }.value
+}
+
+// ---- Khung chạy thử: khách về sau 100 ms ----
+let visit = Task { await serve(7) }
+try await Task.sleep(for: .milliseconds(100))
+visit.cancel()
+await visit.value`)],
 
 'data-race': [
   ex('Cộng tiền không cần khoá', EASY, `
@@ -1057,7 +1206,7 @@ print(screen.text)`),
 Đoạn này biên dịch được nhưng thỉnh thoảng crash lúc đóng màn hình, và khung chạy thử dựng lại đúng tình huống đó. Vì sao crash? Bạn sửa cho hết, không dùng «assumeIsolated» hay «nonisolated(unsafe)».`,
     'Ai là người buông «screen» sau cùng, và người đó đang ở thread nào?',
     '«assumeIsolated» chỉ là một lời cam kết của bạn. Khi task nền buông tay sau cùng, «deinit» chạy ngay trên thread nền, cam kết đó sai và app dừng. Còn «isolated deinit» thật sự đưa việc dọn về MainActor rồi mới chạy. Nếu app còn chạy trên máy cũ hơn iOS 18.4 thì viết hàm «close()» và gọi nó lúc màn hình biến mất.',
-    swift({ solo: 1, min: 6.2, crash: 'crashed', title: 'Đề bài: crash lúc chạy' })`
+    swift({ solo: 1, min: 6.2, crash: 1, title: 'Đề bài: crash lúc chạy' })`
 class Speaker {
     func stop() { print("Đã tắt nhạc") }
 }
@@ -1230,6 +1379,101 @@ do {
     print(try await price(of: "bún"))
 } catch {
     print("Lỗi:", error)
+}`),
+  ex('Huỷ xong thì treo', HARD, `
+«waitForBell(_:)» chờ khách bấm chuông. Khi task bị huỷ, nó đã gọi «stop()» đúng như chương này dạy, vậy mà task vẫn treo. Bạn tìm nguyên nhân rồi sửa để nơi gọi nhận được «CancellationError».`,
+    'Sau «stop()», ai sẽ gọi «resume»? Bạn phải tự làm việc đó, nhưng chuông có thể kêu đúng lúc bạn huỷ, mà mỗi continuation chỉ được «resume» một lần.',
+    '«Download» trong bài gọi lại cả khi bị huỷ, còn «Bell» thì im luôn, nên phải có người khác «resume». Cất continuation vào «Mutex» rồi **lấy hẳn ra** trước khi dùng thì ai tới trước mới lấy được. Người tới sau thấy «nil» nên không làm gì, nhờ vậy không bao giờ có hai lần «resume».',
+    swift({ solo: 1, hang: 'leaked its continuation', title: 'Đề bài: chương trình này treo' })`
+import Synchronization
+
+// Thư viện cũ, không sửa được.
+// stop() xong là nó im luôn, không gọi lại.
+nonisolated final class Bell: Sendable {
+    typealias Ring = @Sendable () -> Void
+    private let onRing = Mutex<Ring?>(nil)
+
+    func wait(_ ring: @escaping Ring) {
+        onRing.withLock { $0 = ring }
+    }
+    func stop() { onRing.withLock { $0 = nil } }
+}
+
+func waitForBell(_ bell: Bell) async throws {
+    try await withTaskCancellationHandler {
+        try await withCheckedThrowingContinuation { next in
+            bell.wait { next.resume() }
+        }
+    } onCancel: {
+        bell.stop()
+    }
+}
+
+// ---- Khung chạy thử: huỷ sau 100 ms ----
+let bell = Bell()
+let task = Task { try await waitForBell(bell) }
+try await Task.sleep(for: .milliseconds(100))
+task.cancel()
+do {
+    try await task.value
+    print("Có chuông")
+} catch {
+    print("Đã thôi chờ")
+}`,
+    swift({ solo: 1, run: 'Đã thôi chờ', title: 'Lời giải' })`
+import Synchronization
+
+// Thư viện cũ, không sửa được.
+// stop() xong là nó im luôn, không gọi lại.
+nonisolated final class Bell: Sendable {
+    typealias Ring = @Sendable () -> Void
+    private let onRing = Mutex<Ring?>(nil)
+
+    func wait(_ ring: @escaping Ring) {
+        onRing.withLock { $0 = ring }
+    }
+    func stop() { onRing.withLock { $0 = nil } }
+}
+
+typealias Next = CheckedContinuation<Void, Error>
+
+func waitForBell(_ bell: Bell) async throws {
+    let slot = Mutex<Next?>(nil)
+
+    // lấy hẳn ra, nên chỉ một người lấy được
+    let take: @Sendable () -> Next? = {
+        slot.withLock { next in
+            defer { next = nil }
+            return next
+        }
+    }
+
+    try await withTaskCancellationHandler {
+        try await withCheckedThrowingContinuation { next in
+            slot.withLock { $0 = next }
+            bell.wait { take()?.resume() }
+            // lệnh huỷ tới trước khi kịp cất
+            if Task.isCancelled {
+                bell.stop()
+                take()?.resume(throwing: CancellationError())
+            }
+        }
+    } onCancel: {
+        bell.stop()
+        take()?.resume(throwing: CancellationError())
+    }
+}
+
+// ---- Khung chạy thử: huỷ sau 100 ms ----
+let bell = Bell()
+let task = Task { try await waitForBell(bell) }
+try await Task.sleep(for: .milliseconds(100))
+task.cancel()
+do {
+    try await task.value
+    print("Có chuông")
+} catch {
+    print("Đã thôi chờ")
 }`)],
 
 'async-stream': [
@@ -1343,7 +1587,84 @@ func listen(to ticker: Ticker) async {
 let ticker = Ticker()
 await listen(to: ticker)
 try await Task.sleep(for: .milliseconds(100))
-print("Còn chạy:", ticker.isRunning)`)],
+print("Còn chạy:", ticker.isRunning)`),
+  ex('Tin nhắn tới quán lộn thứ tự', MID, `
+Khách nhắn ba tin liên tiếp, nhưng quán nhận tin ngắn trước, tin dài sau. Sửa «ChatBox» để quán luôn nhận đúng thứ tự gửi. «send(_:)» vẫn phải là hàm đồng bộ, vì nút bấm gọi nó.`,
+    'Mỗi tin đang có một task riêng nên tin nào gửi nhanh thì tới trước. Nếu chỉ một task lo việc gửi thì các tin nằm chờ ở đâu?',
+    '«yield» không phải chờ nên «send(_:)» vẫn đồng bộ. Các tin nằm trong stream theo thứ tự được bỏ vào, còn task duy nhất ở đầu kia gửi xong một tin mới lấy tin kế tiếp. «finish()» trong «deinit» để vòng «for» kết thúc khi màn hình chat đóng lại, nếu không task đó chờ mãi.',
+    swift({ solo: 1, run: 'à, bỏ hành\nmột tô chay\nhai tô phở bò', title: 'Đề bài' })`
+actor Shop {
+    private(set) var inbox: [String] = []
+    func receive(_ text: String) { inbox.append(text) }
+}
+
+// tin càng dài thì gửi càng lâu
+func upload(_ text: String, to shop: Shop) async {
+    let time = Duration.milliseconds(text.count * 40)
+    try? await Task.sleep(for: time)
+    await shop.receive(text)
+}
+
+final class ChatBox {
+    private let shop: Shop
+
+    init(shop: Shop) { self.shop = shop }
+
+    func send(_ text: String) {
+        Task { [shop] in await upload(text, to: shop) }
+    }
+}
+
+// ---- Khung chạy thử: khách bấm gửi ba lần ----
+let shop = Shop()
+let box = ChatBox(shop: shop)
+box.send("hai tô phở bò")
+box.send("một tô chay")
+box.send("à, bỏ hành")
+try await Task.sleep(for: .seconds(2))
+for text in await shop.inbox { print(text) }`,
+    swift({ solo: 1, run: 'hai tô phở bò\nmột tô chay\nà, bỏ hành', title: 'Lời giải' })`
+actor Shop {
+    private(set) var inbox: [String] = []
+    func receive(_ text: String) { inbox.append(text) }
+}
+
+// tin càng dài thì gửi càng lâu
+func upload(_ text: String, to shop: Shop) async {
+    let time = Duration.milliseconds(text.count * 40)
+    try? await Task.sleep(for: time)
+    await shop.receive(text)
+}
+
+final class ChatBox {
+    private let outbox: AsyncStream<String>.Continuation
+
+    init(shop: Shop) {
+        let (texts, outbox) = AsyncStream.makeStream(
+            of: String.self
+        )
+        self.outbox = outbox
+        Task {
+            // gửi xong tin này mới tới tin sau
+            for await text in texts {
+                await upload(text, to: shop)
+            }
+        }
+    }
+
+    func send(_ text: String) { outbox.yield(text) }
+
+    deinit { outbox.finish() }
+}
+
+// ---- Khung chạy thử: khách bấm gửi ba lần ----
+let shop = Shop()
+let box = ChatBox(shop: shop)
+box.send("hai tô phở bò")
+box.send("một tô chay")
+box.send("à, bỏ hành")
+try await Task.sleep(for: .seconds(2))
+for text in await shop.inbox { print(text) }`)],
 
 'cau-noi': [
   ex('Đếm ngược mở cửa', MID, `
@@ -1627,7 +1948,54 @@ func fetchDishes() async -> [String] { ["Phở", "Bún", "Nem"] }
 
 let model = MenuModel()
 await model.refresh()   // test đọc như code thường
-print("Có \(model.dishes.count) món")`)],
+print("Có \(model.dishes.count) món")`),
+  ex('Test phải đợi sáu giây', MID, `
+Kho hay bận máy nên «callStore» gọi lại tối đa ba lần, lần đầu chờ 2 giây, lần sau chờ 4 giây. Test của nó vì thế mất 6 giây. Sửa hàm để test xong ngay mà vẫn kiểm tra được tổng thời gian chờ.`,
+    'Hàm đang gọi thẳng «Task.sleep» nên test không can thiệp được. Bạn cho nó nhận đồng hồ từ bên ngoài, như ở bước 5.',
+    'Tham số «clock» có sẵn giá trị mặc định nên những nơi đang gọi «callStore» không phải sửa gì. Test đưa «FakeClock» vào thì «sleep» trả về ngay, còn kim đồng hồ cho biết hàm đã hẹn chờ tổng cộng bao lâu. Mai mốt ai đổi 2 và 4 thành con số khác thì test này báo ngay.',
+    swift({ solo: 1, run: 'Test mất 6 giây', title: 'Đề bài' })`
+func callStore(
+    _ call: () async throws -> String
+) async throws -> String {
+    for wait in [2, 4] {
+        if let answer = try? await call() { return answer }
+        try await Task.sleep(for: .seconds(wait))
+    }
+    return try await call()
+}
+
+// ---- Khung chạy thử: kho không bao giờ nghe máy ----
+struct NoAnswer: Error {}
+
+let start = ContinuousClock.now
+_ = try? await callStore { throw NoAnswer() }
+let took = (ContinuousClock.now - start) / .seconds(1)
+print("Test mất \(Int(took)) giây")`,
+    swift({ run: 'Test mất 0 giây\nHàm đã hẹn chờ 6 giây', title: 'Lời giải' })`
+func callStore(
+    clock: any Clock<Duration> = ContinuousClock(),
+    _ call: () async throws -> String
+) async throws -> String {
+    for wait in [2, 4] {
+        if let answer = try? await call() { return answer }
+        try await clock.sleep(for: .seconds(wait))
+    }
+    return try await call()
+}
+
+// ---- Khung chạy thử: kho không bao giờ nghe máy ----
+struct NoAnswer: Error {}
+let clock = FakeClock()
+
+let start = ContinuousClock.now
+_ = try? await callStore(clock: clock) {
+    throw NoAnswer()
+}
+let took = (ContinuousClock.now - start) / .seconds(1)
+print("Test mất \(Int(took)) giây")
+
+let waited = clock.now.offset / .seconds(1)
+print("Hàm đã hẹn chờ \(Int(waited)) giây")`)],
 
 'doc-loi': [
   ex('Ba lỗi, rồi thêm một', MID, `
@@ -1968,7 +2336,7 @@ print("Xong")`),
   ex('Huỷ khi không còn ai chờ', HARD, `
 Hai ô ảnh cùng chờ một lượt tải. Một ô bị huỷ thì vẫn tải tiếp, còn **cả hai** bị huỷ thì phải dừng tải. Hiện giờ lượt tải không bao giờ dừng, bạn hãy hoàn thiện «SharedDownload».`,
     'Bạn đếm số người đang chờ. «onCancel» không phải «async» nên không gọi thẳng vào actor được, vì vậy phải tạo một «Task» nhỏ để gọi.',
-    'Bước 2 đã nhắc trước tới bài này. Lời giải còn hai giới hạn: lượt tải đã dừng thì không tải lại được, và người bị huỷ vẫn phải đợi tới khi lượt tải kết thúc. Muốn họ rời đi ngay, bạn phải tự giữ continuation cho từng người chờ. Bạn thử làm nếu còn hứng nhé!',
+    'Bước 3 đã nhắc trước tới bài này. Lời giải còn hai giới hạn: lượt tải đã dừng thì không tải lại được, và người bị huỷ vẫn phải đợi tới khi lượt tải kết thúc. Muốn họ rời đi ngay, bạn phải tự giữ continuation cho từng người chờ. Bạn thử làm nếu còn hứng nhé!',
     swift({ solo: 1, run: 'Huỷ một: xong\nHuỷ cả hai: xong', title: 'Đề bài' })`
 actor SharedDownload {
     private var task: Task<String, Never>?
@@ -2099,7 +2467,7 @@ Sửa «Printer» để mọi hàm của nó chạy trên hàng đợi của má
 Actor hỏi «unownedExecutor» mỗi khi có việc, nên chỉ cần trỏ nó vào hàng đợi của máy in là cả «printBill» lẫn mọi hàm viết sau này đều chạy đúng chỗ.
 
 Bản crash có dòng «_dispatch_assert_queue_fail», đúng dấu hiệu “sai hàng đợi” đã gặp ở chương 19.`,
-    swift({ solo: 1, crash: 'crashed', title: 'Đề bài: crash lúc chạy' })`
+    swift({ solo: 1, crash: 1, title: 'Đề bài: crash lúc chạy' })`
 import Dispatch
 
 // Thư viện cũ: gọi sai hàng đợi là dừng app

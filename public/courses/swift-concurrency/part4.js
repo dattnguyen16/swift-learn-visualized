@@ -9,12 +9,13 @@ import UserNotifications
 // bản callback: kết quả nằm trong closure
 func askOld() {
     let center = UNUserNotificationCenter.current()
-    center.requestAuthorization(options: .alert) { ok, _ in
+    center.requestAuthorization(options: .alert) {
+        ok, _ in
         print("Được phép:", ok)
     }
 }
 
-// bản async: kết quả là giá trị trả về, lỗi thì throws
+// bản async: hàm trả thẳng kết quả về
 func askNew() async throws {
     let center = UNUserNotificationCenter.current()
     let ok = try await center.requestAuthorization(
@@ -82,8 +83,11 @@ func download() async throws -> String {
     let job = Mutex<Download?>(nil)
 
     return try await withTaskCancellationHandler {
-        try await withCheckedThrowingContinuation { next in
-            let item = Download { next.resume(with: $0) }
+        try await withCheckedThrowingContinuation {
+            next in
+            let item = Download {
+                next.resume(with: $0)
+            }
             job.withLock { $0 = item }
             item.start()
             // lệnh huỷ tới trước khi kịp cất item
@@ -152,12 +156,16 @@ func locations() -> AsyncStream<Location> {
       v: ['stream', { title: 'Khi bên đẩy nhanh hơn bên nhận' }] },
     { t: 'Xử lý từng việc theo đúng thứ tự gửi', s: 'Đúng thứ tự', g: 'm', d: [`
 Khách dặn “thêm trứng” rồi dặn tiếp “bỏ hành”. Nếu mỗi lần như vậy bạn tạo một «Task» để báo xuống bếp thì không có gì bảo đảm lời dặn trước tới trước (chương 9). Cách chắc chắn là chỉ để **một** task nhận việc, còn những nơi khác bỏ việc vào stream:`, swift({ run: 'Bếp nhận: thêm trứng\nBếp nhận: bỏ hành' })`
-// lời dặn bỏ vào qua line, bếp lấy ra từ notes
-let (notes, line) = AsyncStream.makeStream(of: String.self)
+// bỏ vào qua line, lấy ra từ notes
+let (notes, line) = AsyncStream.makeStream(
+    of: String.self
+)
 
-// một task duy nhất, xong việc này mới tới việc kia
+// một task duy nhất, làm lần lượt
 let kitchen = Task {
-    for await note in notes { await tell(note) }
+    for await note in notes {
+        await tell(note)
+    }
 }
 
 line.yield("thêm trứng")
@@ -415,7 +423,7 @@ struct MenuView: View {
 
 Kiểu «View» thuộc MainActor, nên khi gọi hàm «@MainActor» từ «body» và «.task» thì không phải chuyển sang nơi khác.
 
-Các đoạn SwiftUI và UIKit trong chương này cần một dự án **App**. Bạn bấm Sao chép, dán vào một file mới rồi hiện view đó trong Preview.`],
+Các đoạn SwiftUI và UIKit trong chương này cần một dự án **App**. Bạn bấm Sao chép rồi dán vào một file mới. View SwiftUI thì xem ngay được trong Preview.`],
       v: ['timeline', { title: 'Mở màn hình rồi thoát ra sớm', modes: [
         { name: '.task', lanes: [{ n: 'Màn hình', segs: [[0, 3, 'Đang hiện', 'run']] }, { n: 'load()', segs: [[0, 3, 'Đang tải', 'other'], [3, 0.4, '', 'block']] }], note: 'Khi view biến mất, task bị huỷ theo và request dừng ngay.' },
         { name: 'onAppear + Task', lanes: [{ n: 'Màn hình', segs: [[0, 3, 'Đang hiện', 'run']] }, { n: 'load()', segs: [[0, 6, 'Vẫn tải, không ai xem', 'other']] }], note: 'Task không biết view đã biến mất nên tốn mạng, tốn pin và giữ model trong bộ nhớ.' }], keys: { run: 'Màn hình', other: 'Đang tải', block: 'Bị huỷ' } }] },
@@ -465,10 +473,8 @@ struct HotLabel: View {
             .visualEffect { [pulse] content, _ in
                 content.blur(radius: pulse ? 4 : 0)
             }
-            .onAppear {
-                withAnimation(.easeInOut.repeatForever()) {
-                    pulse = true
-                }
+            .onTapGesture {
+                withAnimation { pulse.toggle() }
             }
     }
 }`, `
@@ -477,7 +483,7 @@ struct HotLabel: View {
 - Muốn biết một closure thuộc loại nào thì xem khai báo của nó. Có chữ «@Sendable» là nó có thể chạy ngoài main thread.
 
 ~ Người dựng rạp làm việc ngoài sân, không chạy vào quầy hỏi từng con số được. Bạn ghi sẵn kích thước ra giấy rồi đưa cho họ mang theo.`],
-      v: ['sorter', { title: 'Đoạn này chạy ở đâu?', ask: 'SwiftUI có thể gọi nó ngoài main thread không?', yes: 'Main thread', no: 'Có thể ở thread khác', items: [
+      v: ['sorter', { title: 'Đoạn này chạy ở đâu?', ask: 'Đoạn code này luôn chạy trên main thread, hay SwiftUI có thể gọi nó từ thread khác?', yes: 'Luôn ở main', no: 'Có thể khác', items: [
         { code: '.task {\n    await model.load()\n}', yes: true, why: 'Closure của «.task» thừa hưởng MainActor từ «body», nên gọi model thoải mái.' },
         { code: '.visualEffect { content, proxy in\n    content.offset(y: proxy.size.height / 2)\n}', yes: false, why: 'Hiệu ứng được tính lại ở từng khung hình khi cuộn, nên SwiftUI có thể làm việc đó ở thread khác.' },
         { code: 'Button("Gọi món") {\n    model.order()\n}', yes: true, why: 'Action của nút bấm luôn chạy trên main thread.' },
@@ -495,8 +501,9 @@ final class PhotoCell: UICollectionViewCell {
         loading = Task {
             let data = try? await fetchImage(url)
             // ảnh về đúng lúc vừa bị huỷ thì bỏ
-            guard let data, !Task.isCancelled else { return }
-            photo.image = UIImage(data: data)
+            if let data, !Task.isCancelled {
+                photo.image = UIImage(data: data)
+            }
         }
     }
 

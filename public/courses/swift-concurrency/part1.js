@@ -101,7 +101,7 @@ Cả khoá dùng ba ký hiệu:
 - Nhãn **Lỗi ở Swift 6** nghĩa là đoạn đó cố ý sai. Ở Swift 5, nó chỉ bị cảnh báo hoặc không báo gì.
 - Nhãn **Trong app mới** cho biết đoạn đó sẽ khác thế nào trong dự án **app** tạo từ Xcode 26 trở đi. Ở đó Default Actor Isolation là «MainActor», nên code không ghi gì sẽ chạy trên main thread (chương 12).
 
-Khi gặp một câu lỗi chưa hiểu, bạn cứ tra sổ tay ở chương 19, không cần đợi học tới đó.`] }],
+Khi gặp một câu lỗi chưa hiểu, bạn cứ tra bảng câu lỗi ở chương 19, không cần đợi học tới đó.`] }],
   quiz: [
     { q: 'Câu nào đúng về thread và task?', a: ['Mỗi task có riêng một thread cho tới khi xong', 'Task là công việc, thread là nơi chạy; một thread lần lượt chạy nhiều task', 'Task là tên mới của thread trong Swift 6'], c: 1, w: 'Nhờ vậy app có thể có hàng nghìn task mà chỉ cần vài thread.' },
     { q: 'App đứng hình khi bạn vuốt màn hình. Thread nào đang bận?', a: ['Main thread', 'Một thread bất kỳ trong pool', 'Tất cả các thread'], c: 0, w: 'Chỉ main thread vẽ giao diện và nhận cú chạm, nên khi nó bận việc khác thì màn hình đứng yên.' },

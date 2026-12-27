@@ -3,7 +3,7 @@ course({
   id: 'swift-concurrency',        // trùng tên thư mục, cũng là tiền tố khi lưu tiến độ nên đừng đổi
   title: 'Swift Concurrency',
   group: 'iOS Development',        // nhóm trên trang chủ, viết giống hệt nhau thì vào chung một nhóm
-  sum: 'Từ async/await tới Swift 6: chạy nhiều việc cùng lúc mà trình biên dịch vẫn bắt lỗi giúp bạn.',
+  sum: 'Cho app làm nhiều việc cùng lúc mà không đơ, từ async/await, actor tới Swift 6. Học xong, bạn đọc được câu lỗi dài của trình biên dịch và biết nên sửa ở đâu.',
   need: 'Đã viết Swift cơ bản',
   lang: 'swift',
   bad: 'Lỗi ở Swift 6',                                 // nhãn trên đoạn code cố ý sai
@@ -19,8 +19,9 @@ course({
 Có dòng **Khung chạy thử** thì phần bên dưới nó chỉ để gọi hàm của bạn và đo kết quả, không cần đọc hay sửa. Bài có «import Synchronization» cần macOS 15 trở lên.`,
   moved: [{ 'async-await': [[1], [2], [3, 4], [5]], 'async-let': [[1], [2], [4]], 'task-group': [[1], [2], [3], [4, 5], [6]], task: [[1], [2], [3, 4, 5], [6]],
     actor: [[1], [2], [3, 4, 5], [6]], 'main-actor': [[1], [2, 3], [4]], sendable: [[1], [2], [3, 4], [5]], 'ke-thua': [[1], [2], [3, 4], [5], [6], [7]],
-    continuation: [[2], [4]], 'async-stream': [[1], [2], [4]], swiftui: [[1], [2], [5]] }],
-  size: { chapters: 23, steps: 89, sims: 66, ex: 48, learn: 112 },
+    continuation: [[2], [4]], 'async-stream': [[1], [2], [4]], swiftui: [[1], [2], [5]],
+    migration: [[1], [2], [3], [4], [6]], 'du-an': [[1], [2, 3], [4]], executor: [[1], [2], [3], [4, 5], [6]], 'tra-cuu': [[1], [3], [4]] }],
+  size: { chapters: 23, steps: 93, sims: 68, ex: 54, learn: 116 },
   cover: () => { const A = [-200, -66], B = [0, -152], D = [198, -66], E = [-152, 112], F = [152, 112], M = [0, 6];
   return scene([[A, 3.1], [B, 2.3], [D, 2.9], [E, 3.4], [F, 2.6]].map(([a, t]) => rod(M, a, { run: t })).join('') + pads(
     pad(...B, 116, 100, 'Thread pool', at(-27, 0, 0, zoom(.8, chip('1'))) + at(27, 0, 0, zoom(.8, chip('2')))),

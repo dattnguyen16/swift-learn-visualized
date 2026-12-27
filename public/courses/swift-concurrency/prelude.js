@@ -238,6 +238,60 @@ nonisolated func about(_ time: Duration) -> String {
     "khoảng \(Int((time / .milliseconds(100)).rounded()) * 100) ms"
 }
 
+import Synchronization
+final class FakeClock: Clock {
+    struct Instant: InstantProtocol {
+        var offset = Duration.zero
+        func advanced(by step: Duration) -> Self { Self(offset: offset + step) }
+        func duration(to other: Self) -> Duration { other.offset - offset }
+        static func < (a: Self, b: Self) -> Bool { a.offset < b.offset }
+    }
+    private let time = Mutex(Instant())
+    var now: Instant { time.withLock { $0 } }
+    var minimumResolution: Duration { .zero }
+    func sleep(until deadline: Instant, tolerance: Duration?) async throws {
+        try Task.checkCancellation()
+        time.withLock { $0 = max($0, deadline) }
+    }
+}
+
+func withRetry<T: Sendable>(attempts: Int = 3, _ work: @Sendable () async throws -> T) async throws -> T {
+    for attempt in 1..<attempts {
+        do { return try await work() } catch {
+            try Task.checkCancellation()
+            try await Task.sleep(for: .seconds(1 << attempt))
+        }
+    }
+    return try await work()
+}
+
+actor ImageLoader {
+    typealias Fetch = @Sendable (URL) async throws -> Data
+    private enum Entry { case loading(Task<Data, Error>), ready(Data) }
+    private var entries: [URL: Entry] = [:]
+    private let fetch: Fetch
+    private(set) var downloads = 0
+    init(fetch: @escaping Fetch) { self.fetch = fetch }
+    func image(at url: URL) async throws -> Data {
+        switch entries[url] {
+        case .ready(let data): return data
+        case .loading(let task): return try await task.value
+        case nil: break
+        }
+        downloads += 1
+        let task = Task { [fetch] in try await fetch(url) }
+        entries[url] = .loading(task)
+        do {
+            let data = try await task.value
+            entries[url] = .ready(data)
+            return data
+        } catch {
+            entries[url] = nil
+            throw error
+        }
+    }
+}
+
 nonisolated func runSteps(_ count: Int, _ tick: () -> Void) async {
     for _ in 0..<count { tick() }
 }
