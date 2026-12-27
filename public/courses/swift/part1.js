@@ -352,7 +352,7 @@ let price = /(\d+k/`, `
         { name: 'Olong', s: { p: '/Olong/', m: [0] }, n: 'Chữ bình thường trong mẫu thì khớp với đúng chữ đó. Trường hợp này dùng «contains("Olong")» còn gọn hơn.' }] }] }],
   quiz: [
     { q: '«"Đá".count» bằng mấy?', a: ['2', '4', 'Tuỳ máy'], c: 0, w: '«count» đếm số chữ mà mắt nhìn thấy, không đếm số byte.' },
-    { q: 'Cách nào ghép số vào chuỗi?', a: ['"Có " + 3 + " ly"', '"Có \\(3) ly"', '"Có $3 ly"'], c: 1, w: 'Cách đầu tiên bị lỗi vì dấu «+» không cộng được chuỗi với số.' },
+    { q: 'Cách nào ghép số vào chuỗi?', a: ['"Có " + 3 + " ly"', '"Có \\(3) ly"', '"Có $3 ly"'], c: 1, w: 'Dấu «+» không cộng được chuỗi với số nên viết như vậy là lỗi biên dịch. Còn «$3» thì Swift in ra y nguyên.' },
     { q: 'Vì sao «name[0]» bị báo lỗi?', a: ['Vì ký tự dài ngắn khác nhau nên không nhảy thẳng tới được', 'Vì vị trí trong chuỗi được đánh số từ 1 chứ không phải từ 0', 'Vì «name» là «let» nên không lấy từng ký tự ra được'], c: 0, w: 'Nếu bạn chỉ cần ký tự đầu thì dùng «name.first».' },
     { q: 'Khách gõ “ olong ” vào ô tìm kiếm mà không ra món Olong. Bạn sửa thế nào?', a: ['Bỏ khoảng trắng hai đầu, đổi cả hai bên về chữ thường rồi so', 'Đổi phép so «==» thành «contains» để tìm cả đoạn nằm bên trong', 'Hiện thông báo để khách tự gõ lại cho đúng tên món'], c: 0, w: 'Khoảng trắng và chữ hoa đều được tính khi so chuỗi. Đổi sang «contains» vẫn không khớp, vì trong «"Olong"» không có đoạn chữ «" olong "» nào.' },
     { q: 'Dòng nhập là «"Olong,,35"», cột giữa để trống. «split(separator: ",")» cho ra mấy phần?', a: ['3', '2', '1'], c: 1, w: '«split» bỏ các phần rỗng, nên giá 35 bị dồn lên cột thứ hai và chương trình đọc nhầm. Thêm «omittingEmptySubsequences: false» thì đủ ba phần.' }]
@@ -664,7 +664,7 @@ print("Hết hàng")`, frames: [
     { q: 'Với «let n = 3», viết «if n { }» thì sao?', a: ['Đúng vì 3 khác 0', 'Lỗi biên dịch', 'Luôn sai'], c: 1, w: 'Điều kiện phải là «Bool», nên bạn viết hẳn ra là «if n != 0».' },
     { q: '«continue» làm gì?', a: ['Bỏ phần còn lại của lượt này, sang lượt sau', 'Thoát hẳn khỏi vòng lặp, chạy tiếp phía dưới', 'Quay lại chạy lượt này thêm một lần nữa'], c: 0, w: 'Muốn thoát hẳn vòng lặp thì dùng «break».' },
     { q: 'Vòng nào chạy ít nhất một lần?', a: ['while', 'repeat-while', 'for-in'], c: 1, w: 'Nó chạy phần thân trước rồi mới kiểm tra điều kiện.' },
-    { q: 'Bạn in thực đơn bằng «for (i, name) in menu.enumerated()» và thấy món đầu mang số 0. Sửa thế nào?', a: ['Đổi thành «for i in 1...menu.count»', 'In «i + 1»', 'Thêm một phần tử rỗng vào đầu mảng'], c: 1, w: '«enumerated()» luôn đếm từ 0. Cách đầu tiên cũng ra số đúng, nhưng bạn phải tự lấy «menu[i - 1]», và mảng rỗng thì «1...0» crash ngay.' }]
+    { q: 'Bạn in thực đơn bằng «for (i, name) in menu.enumerated()» và thấy món đầu mang số 0. Sửa thế nào?', a: ['Đổi thành «for i in 1...menu.count»', 'In «i + 1»', 'Thêm một phần tử rỗng vào đầu mảng'], c: 1, w: '«enumerated()» luôn đếm từ 0. Vòng «1...menu.count» cũng ra số đúng, nhưng bạn phải tự lấy «menu[i - 1]», và mảng rỗng thì «1...0» crash ngay.' }]
 },
 {
   id: 'switch', name: 'switch và pattern', sum: 'Xét đủ mọi trường hợp, và so khớp theo hình dạng của dữ liệu.',

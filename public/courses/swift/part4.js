@@ -363,7 +363,7 @@ two = nil`, frames: [
         { l: [15, 16, 8], s: { n: 1, f: 'weak self' }, n: 'Lần này closure không được tính vào số đếm.' },
         { l: [17, 18, 5], s: { n: 0, free: 1 }, o: 'Bỏ tiệm 2\nHuỷ Nắng', n: 'Buông là huỷ ngay.' }] }] }],
   quiz: [
-    { q: 'Struct có «deinit» và số đếm không?', a: ['Có', 'Không', 'Chỉ khi có property class'], c: 1, w: 'Mỗi nơi có một bản riêng của struct nên không cần đếm xem còn ai giữ.' },
+    { q: 'Struct bình thường có «deinit» và số đếm không?', a: ['Có', 'Không', 'Chỉ khi có property class'], c: 1, w: 'Mỗi nơi có một bản riêng của struct nên không cần đếm xem còn ai giữ.' },
     { q: 'Vì sao «weak var» phải là optional?', a: ['Vì nó tự thành «nil» khi object bị huỷ', 'Vì optional thì không bị tính vào số đếm', 'Vì optional đọc nhanh hơn biến bình thường'], c: 0, w: 'Swift tự đổi nó thành «nil», bạn không phải viết dòng nào. Từ Swift 6.3 còn có «weak let», dùng khi bạn không muốn ai gán nó sang object khác.' },
     { q: '«prices.map { self.tax($0) }» có cần «[weak self]» không?', a: ['Không, vì closure dùng xong là bỏ', 'Có, vì closure nào dùng «self» cũng cần', 'Có, vì «map» cất closure lại để dùng sau'], c: 0, w: 'Closure không được cất lại ở đâu nên không thể tạo thành vòng.' },
     { q: 'Màn hình đã đóng mà dòng «print» trong «deinit» không hiện. Nghi gì trước?', a: ['Có vòng giữ nhau, hay gặp nhất là qua closure', 'Swift chưa tới lượt dọn, đợi thêm một lúc là hiện', '«deinit» chỉ chạy lúc người dùng thoát hẳn app'], c: 0, w: 'ARC huỷ object ngay khi số đếm về 0, nên không có chuyện “chưa dọn tới”. Object chưa bị huỷ nghĩa là vẫn còn ai đó giữ nó.' },

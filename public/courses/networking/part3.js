@@ -221,7 +221,7 @@ sudo ip netns exec khach traceroute -n -q 1 10.2.0.2 \
 for n in khach rt web; do sudo ip netns del $n; done`, `
 Trong lab, dòng «ip_forward=1» biến một máy Linux bình thường thành router, vì nó cho phép máy chuyển những gói không phải của mình.`, from(rfcs(791, 'IPv4', 792, 'ICMP', 1191, 'dò MTU'))] }],
   quiz: [
-    { q: '«traceroute» biết tên từng router nhờ đâu?', a: ['Nhà mạng cung cấp danh sách', 'Router báo lại mỗi khi TTL về 0', 'DNS có ghi sẵn cả đường đi'], c: 1, w: 'Khi TTL tăng dần, lần lượt từng router trên đường phải lên tiếng.' },
+    { q: '«traceroute» tìm ra từng router trên đường nhờ đâu?', a: ['Nhà mạng cung cấp danh sách', 'Router báo lại mỗi khi TTL về 0', 'DNS có ghi sẵn cả đường đi'], c: 1, w: 'Khi TTL tăng dần, lần lượt từng router trên đường phải lên tiếng.' },
     { q: 'Ping được nhưng trang lớn cứ treo, nhất là khi bật VPN. Bạn nghi gì trước?', a: ['DNS', 'MTU', 'Mật khẩu Wi-Fi'], c: 1, w: 'Gói nhỏ lọt qua được, còn gói to thì không.' },
     { q: 'Vì sao không nên chặn toàn bộ ICMP?', a: ['Vì nó mang dữ liệu của người dùng', 'Vì hỏng việc dò MTU', 'Vì trái luật'], c: 1, w: 'Khi thông báo ICMP không về được, máy gửi không biết là phải giảm cỡ gói.' },
     { q: 'Ô Protocol trong header IP bằng 17. Bên trong gói là gì?', a: ['TCP', 'UDP', 'ICMP'], c: 1, w: 'Ba số hay gặp là 1 cho ICMP, 6 cho TCP và 17 cho UDP.' },

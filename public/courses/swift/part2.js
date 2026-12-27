@@ -142,7 +142,7 @@ sell("hai")`, frames: [
     { q: 'Dấu «&» trong «refill(&cup)» cho biết gì?', a: ['«cup» có thể bị hàm sửa', '«cup» là optional', '«cup» là hằng'], c: 0, w: 'Dấu này luôn đi cùng tham số «inout».' },
     { q: 'Khác biệt chính giữa «guard let» và «if let»?', a: ['Giá trị lấy bằng «guard let» dùng được tới hết hàm', '«guard let» chạy nhanh hơn vì không tạo khối mới', '«guard let» không cần viết khối «else» như «if let»'], c: 0, w: 'Ngoài ra, khối «else» của «guard» lúc nào cũng phải thoát ra ngoài.' },
     { q: 'Hàm có «defer» đóng tệp ở dòng 5, nhưng thoát ngay ở dòng 3. Tệp có được đóng không?', a: ['Không, vì chưa chạy qua dòng «defer»', 'Có, vì «defer» luôn chạy khi thoát hàm', 'Không biên dịch được vì «defer» nằm sau «return»'], c: 0, w: 'Hãy đặt «defer» ngay sau dòng mở tệp, để không có đường thoát nào chen vào giữa.' },
-    { q: 'Bạn viết hàm «save()» trả về số dòng đã lưu, và gần như không ai cần con số đó. Làm sao để nơi gọi không bị cảnh báo?', a: ['Bắt nơi gọi nào cũng viết «_ = save()»', 'Đổi hàm thành không trả về gì', 'Thêm «@discardableResult» trước «func»'], c: 2, w: 'Người cần con số vẫn lấy được, còn người không cần thì gọi «save()» là xong.' }]
+    { q: 'Bạn viết hàm «save()» trả về số dòng đã lưu, và gần như không ai cần con số đó. Làm sao để viết mỗi «save()» cũng không bị cảnh báo, mà ai cần số vẫn lấy được?', a: ['Bắt nơi gọi nào cũng viết «_ = save()»', 'Đổi hàm thành không trả về gì', 'Thêm «@discardableResult» trước «func»'], c: 2, w: 'Dấu này báo trước rằng bỏ qua kết quả cũng không sao, nên Swift không nhắc nữa.' }]
 },
 {
   id: 'closure', name: 'Closure', sum: 'Truyền một đoạn code vào hàm khác, viết nó cho gọn, và dùng nó để đổi, lọc, xếp, gom dữ liệu.',
@@ -300,7 +300,7 @@ serve("Dâu", done: { print($0) }) { print("Hết") }`, yes: true, why: 'Bạn �
     { q: 'Kiểu nào nhận hai «Int» và trả về «Bool»?', a: ['(Int, Int) -> Bool', 'Int, Int: Bool', 'Bool(Int, Int)'], c: 0, w: 'Các tham số nằm trong ngoặc, rồi tới mũi tên và kiểu trả về.' },
     { q: 'Muốn đổi mảng tên món thành mảng độ dài tên, dùng gì?', a: ['filter', 'map', 'reduce'], c: 1, w: 'Mỗi phần tử cho ra một phần tử mới: «names.map { $0.count }».' },
     { q: '«$1» trong closure là gì?', a: ['Tham số đầu tiên', 'Tham số thứ hai', 'Giá 1 đô'], c: 1, w: 'Swift đếm từ 0, nên «$0» là tham số đầu tiên và «$1» là tham số thứ hai.' },
-    { q: 'Muốn biết trong đơn có món nào hết hàng hay không, cách nào hợp nhất?', a: ['«items.filter { $0.stock == 0 }.count > 0»', '«items.contains { $0.stock == 0 }»', '«items.map { $0.stock == 0 }»'], c: 1, w: '«contains» dừng ngay khi gặp món đầu tiên hết hàng. Cách thứ nhất cũng ra kết quả đúng, nhưng phải đi hết mảng và tạo thêm một mảng tạm.' },
+    { q: 'Muốn biết trong đơn có món nào hết hàng hay không, cách nào hợp nhất?', a: ['«items.filter { $0.stock == 0 }.count > 0»', '«items.contains { $0.stock == 0 }»', '«items.map { $0.stock == 0 }»'], c: 1, w: '«contains» dừng ngay khi gặp món đầu tiên hết hàng. Đếm bằng «filter» cũng ra kết quả đúng, nhưng phải đi hết mảng và tạo thêm một mảng tạm.' },
     { q: '«Dictionary(grouping: orders) { $0.guest }» cho ra kiểu gì, nếu «orders» là «[Order]» và «guest» là «String»?', a: ['«[String: Order]»', '«[String: [Order]]»', '«[Order: String]»'], c: 1, w: 'Một khách có thể có nhiều đơn, nên mỗi khoá đi với một mảng.' }]
 },
 {

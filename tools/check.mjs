@@ -53,6 +53,8 @@ for (const id of pick.length ? pick : IDS) {
       // Đáp án đúng dài hẳn hơn hai câu kia thì người học đoán được mà không cần hiểu
       const [me, ...rest] = [q.a[q.c], ...q.a.filter((_, j) => j !== q.c)].map(x => x.replace(/[«»*]/g, '').length), most = Math.max(...rest), least = Math.min(...rest);
       if (me > 25 && me > most * 1.6) say(at, `câu ôn ${i + 1}: đáp án đúng dài ${me} chữ, câu sai dài nhất chỉ ${most}. Rút gọn lại, phần giải thích để vào w`);
+      const spot = `${q.q} ${q.w}`.match(/(?:cách|câu|đáp án|lựa chọn|phương án) (?:đầu tiên|đầu|thứ nhất|thứ hai|thứ ba|cuối cùng|cuối|trên|dưới)(?!\p{L})/iu)?.[0];
+      if (spot) say(at, `câu ôn ${i + 1} viết "${spot}", mà đáp án bị xáo mỗi lần mở. Gọi thẳng tên đáp án đó`);
       asked.all++; asked.long += me > most; asked.short += me < least;
     });
     c.steps.forEach((s, k) => {

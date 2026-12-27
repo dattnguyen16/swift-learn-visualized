@@ -36,7 +36,7 @@ tools/                     tạo khoá, kiểm tra, vẽ ảnh chia sẻ link
 - Nói **bên dưới xảy ra chuyện gì**, gọi tên hiểu nhầm hay gặp và nói thẳng vì sao sai (`! `). Có hai thứ gần giống nhau thì so sánh và cho một quy tắc chọn.
 - Khoảng một phần ba số bước có ví dụ đời thường (`~ `). Bước nào chỉ có bảng hay danh sách thì thêm một câu nói bảng đó giúp trả lời câu hỏi gì.
 - Câu ôn thiên về tình huống (“app bị thế này, vì sao?”) hơn là hỏi định nghĩa. Đáp án sai phải là điều người mới dễ tin, `w` giải thích thêm một ý mới.
-- Ba đáp án của một câu ôn dài gần bằng nhau và viết cùng một kiểu, không thì người học cứ chọn câu dài nhất là đúng. Đáp án đúng nói vừa đủ ý, phần giải thích để dành cho `w`. Đáp án bị xáo mỗi lần mở nên đừng viết “cả hai câu trên”.
+- Ba đáp án của một câu ôn dài gần bằng nhau và viết cùng một kiểu, không thì người học cứ chọn câu dài nhất là đúng. Đáp án đúng nói vừa đủ ý, phần giải thích để dành cho `w`. Đáp án bị xáo mỗi lần mở nên đừng viết “cả hai câu trên” hay “cách đầu tiên”, mà gọi thẳng tên đáp án đó. Code trong câu hỏi, đáp án và `w` cũng đặt trong `«»`.
 - Code phải chạy được trong dự án mặc định của người học, nói rõ cách tạo dự án đó ở chương 0 hoặc trong `howto`. Nếu có hai kiểu dự án phổ biến thì kiểm tra cả hai và ghi khác biệt vào `alt`.
 - Nút Sao chép đưa ra code dán vào tệp trống là chạy. Kiểu và hàm phụ đặt trong `prelude.js`, khung tự ghép đúng những gì cần.
 - Chương nào cũng có câu ôn và bài tập (từ Khởi động tới Khó), trừ chương 0 và chương tra cứu. Bài tập có gợi ý, lời giải và lý do.
@@ -58,7 +58,7 @@ node tools/check-ui.mjs <mã> --shot <thư mục nháp>
 
 - `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, độ dài đáp án câu ôn. Thêm `--fix` thì ghi lại `size` trong `course.js` và phần `<head>` của `index.html` (tên, lời tả, ảnh chia sẻ, lấy từ `course.js`). Chạy vài giây.
 - `check-code.mjs`: chạy đúng những gì nút Sao chép đưa ra, so với `run`, `bad`, `crash`, `hang`. `--only 9` là chỉ chương 9, `--alt` là môi trường thứ hai của ngôn ngữ. Đoạn nào bị bỏ qua phải nói lại cho người dùng.
-- `check-ui.mjs`: mở mọi trang ở bốn cỡ màn hình, bấm thử mô phỏng, bắt lỗi JS và tràn ngang. `--only <mã chương>` là một chương.
+- `check-ui.mjs`: mở mọi trang ở năm cỡ màn hình, bấm thử mô phỏng, bắt lỗi JS và tràn ngang. `--only <mã chương>` là một chương.
 - Sửa gì trong `public/lib/` thì kiểm tra lại **mọi** khoá (bỏ mã khoá đi).
 
 Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.

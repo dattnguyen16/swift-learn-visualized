@@ -185,9 +185,9 @@ final class FakeClock: Clock {
         { name: 'Đồng hồ thật', lanes: [{ n: 'remind()', segs: [[0, 15, 'Ngủ 15 phút', 'wait'], [15, 1, '', 'run']] }, { n: 'Test', segs: [[0, 16, 'Đợi theo', 'wait'], [16, 1, '', 'other']] }], note: 'Test đúng nhưng mất **15 phút**. Có thêm mười test như vậy thì không ai muốn chạy nữa.' }], keys: { run: 'Hàm đang chạy', other: 'So kết quả' } }] }],
   quiz: [
     { q: 'Dùng trình biên dịch Swift 6 có buộc phải sửa hết lỗi concurrency ngay không?', a: ['Có, trình biên dịch mới luôn báo lỗi', 'Không, vẫn chọn được language mode 5', 'Có, trừ các module viết bằng Objective-C'], c: 1, w: 'Chỉ language mode 6 mới biến cảnh báo thành lỗi, và bạn chọn được mode cho từng module.' },
-    { q: 'Nên bắt đầu chuyển từ module nào?', a: ['Module App ở trên cùng', 'Module ít phụ thuộc nhất', 'Module có nhiều cảnh báo nhất'], c: 1, w: 'Khi kiểu dữ liệu ở đáy đã Sendable, các tầng trên bớt lỗi theo.' },
-    { q: 'App đã lên mode 6 và biên dịch sạch lỗi. Mở màn hình nghe nhạc, tới lúc hết bài thì crash. Vì sao?', a: ['Thư viện cũ gọi closure của MainActor từ thread khác', 'Thư viện viết ở mode 5 không chạy được trong app mode 6', 'Closure thiếu [weak self]'], c: 0, w: 'Thư viện cũ không ghi closure sẽ bị gọi ở đâu nên trình biên dịch cho qua, tới lúc chạy Swift mới phát hiện. Bạn sửa bằng @Sendable và Task { @MainActor in }.' },
-    { q: 'Một test chờ Task.sleep 1 giây rồi mới so kết quả. Máy bạn luôn đạt, máy build chung thì lúc đạt lúc hỏng. Sửa thế nào?', a: ['Tăng thời gian chờ lên 5 giây cho chắc', 'Cho hàm thành async rồi await nó trong test', 'Cho test tự chạy lại ba lần khi hỏng'], c: 1, w: 'Máy chậm thì chờ bao nhiêu giây cũng có lúc thiếu. Khi await đúng việc cần chờ, test chạy tiếp ngay lúc việc đó xong.' }]
+    { q: 'Nên bắt đầu chuyển từ module nào?', a: ['Module App ở trên cùng', 'Module ít phụ thuộc nhất', 'Module có nhiều cảnh báo nhất'], c: 1, w: 'Khi kiểu dữ liệu ở đáy đã «Sendable», các tầng trên bớt lỗi theo.' },
+    { q: 'App đã lên mode 6 và biên dịch sạch lỗi. Mở màn hình nghe nhạc, tới lúc hết bài thì crash. Vì sao?', a: ['Thư viện cũ gọi closure của MainActor từ thread khác', 'Thư viện viết ở mode 5 không chạy được trong app mode 6', 'Closure thiếu «[weak self]»'], c: 0, w: 'Thư viện cũ không ghi closure sẽ bị gọi ở đâu nên trình biên dịch cho qua, tới lúc chạy Swift mới phát hiện. Bạn sửa bằng «@Sendable» và «Task { @MainActor in }».' },
+    { q: 'Một test chờ «Task.sleep» 1 giây rồi mới so kết quả. Máy bạn luôn đạt, máy build chung thì lúc đạt lúc hỏng. Sửa thế nào?', a: ['Tăng thời gian chờ lên 5 giây cho chắc', 'Cho hàm thành async rồi «await» nó trong test', 'Cho test tự chạy lại ba lần khi hỏng'], c: 1, w: 'Máy chậm thì chờ bao nhiêu giây cũng có lúc thiếu. Khi «await» đúng việc cần chờ, test chạy tiếp ngay lúc việc đó xong.' }]
 },
 {
   id: 'doc-loi', name: 'Đọc lỗi và debug', sum: 'Đọc một câu lỗi dài, tìm nguyên nhân app treo, và đọc một bản crash.',
@@ -363,8 +363,8 @@ Thread 4 Crashed:
         { l: [8, 9], s: { at: '3' }, n: 'Dòng đầu tiên là **code của bạn**: closure trong «listen(to:)». Nó nằm trong một lớp «@MainActor» nên được hiểu là thuộc MainActor.' },
         { l: [10], s: { at: '4' }, n: 'Dòng ngay dưới là **ai đã gọi**: thư viện cũ, từ thread nền của nó. Ghi «@Sendable» cho closure rồi mở «Task { @MainActor in … }» bên trong, như chương 18.' }] }] }],
   quiz: [
-    { q: 'Lỗi “sending cart risks causing data races” muốn nói gì?', a: ['cart phải được khai báo bằng let thay vì var', 'cart đã gửi sang vùng khác mà nơi gửi vẫn dùng', 'Lời gọi hàm gửi cart còn thiếu chữ await'], c: 1, w: 'Bạn bỏ chỗ dùng lại phía sau, hoặc đổi Cart thành struct để mỗi bên có một bản.' },
-    { q: 'Màn hình vẫn cuộn mượt nhưng vòng xoay không bao giờ tắt. Console có dòng “leaked its continuation”. Nguyên nhân là gì?', a: ['Main thread đang bị chặn', 'Một nhánh quên gọi resume', 'Thread pool đã hết thread'], c: 1, w: 'Nếu main thread bị chặn thì đã không cuộn được. Ở đây task đang chờ một lần resume không bao giờ tới.' },
+    { q: 'Lỗi “sending cart risks causing data races” muốn nói gì?', a: ['«cart» phải được khai báo bằng «let» thay vì «var»', '«cart» đã gửi sang vùng khác mà nơi gửi vẫn dùng', 'Lời gọi hàm gửi «cart» còn thiếu chữ «await»'], c: 1, w: 'Bạn bỏ chỗ dùng lại phía sau, hoặc đổi «Cart» thành struct để mỗi bên có một bản.' },
+    { q: 'Màn hình vẫn cuộn mượt nhưng vòng xoay không bao giờ tắt. Console có dòng “leaked its continuation”. Nguyên nhân là gì?', a: ['Main thread đang bị chặn', 'Một nhánh quên gọi «resume»', 'Thread pool đã hết thread'], c: 1, w: 'Nếu main thread bị chặn thì đã không cuộn được. Ở đây task đang chờ một lần «resume» không bao giờ tới.' },
     { q: 'Bạn mở một bản crash dài. Dòng nào chỉ ra chỗ cần mở ra xem?', a: ['Dòng số 0 ở trên cùng của bản crash', 'Dòng đầu tiên là hàm bạn viết', 'Dòng cuối cùng, nơi chương trình bắt đầu'], c: 1, w: 'Các dòng phía trên là của hệ thống, cho biết vì sao app dừng. Dòng ngay dưới cho biết ai đã gọi.' }]
 },
 {
@@ -398,8 +398,8 @@ Bạn có thể dùng danh sách này để soát lại code của mình:
         { code: 'func load() async throws {\n    isLoading = true\n    defer { isLoading = false }\n    dishes = try await api.menu(of: 1)\n}', yes: true, why: '«defer» chạy ở mọi lối ra, kể cả khi lỗi hay bị huỷ, nên vòng xoay lúc nào cũng tắt.' },
         { code: 'func textChanged(_ text: String) {\n    Task { await draft.save(text) }\n}', yes: false, why: 'Gõ nhanh thì bản lưu trước có thể chạy sau và **đè lên** bản mới. Bạn bỏ từng bản vào một «AsyncStream» để một task lưu lần lượt (chương 15).' }] }] }],
   quiz: [
-    { q: 'Cách nào tốt nhất để hàm save() async báo lỗi cho nơi gọi?', a: ['Bọc trong Task { } rồi in lỗi ra console', 'Khai báo async throws và await trực tiếp', 'Dùng Task.detached rồi bỏ qua giá trị trả về'], c: 1, w: 'Khi giữ nguyên cấu trúc, lỗi và lệnh huỷ tự đi đúng đường.' },
-    { q: 'Người dùng rời màn hình, app hiện “Không tải được dữ liệu”. Nguyên nhân hay gặp nhất?', a: ['Task bị huỷ và catch coi việc huỷ là lỗi', 'Server trả dữ liệu về chậm hơn thời hạn', 'MainActor bị chặn lúc màn hình đóng lại'], c: 0, w: 'Bạn cần tách CancellationError và URLError.cancelled ra khỏi các lỗi thật.' }]
+    { q: 'Cách nào tốt nhất để hàm «save()» async báo lỗi cho nơi gọi?', a: ['Bọc trong «Task { }» rồi in lỗi ra console', 'Khai báo «async throws» và «await» trực tiếp', 'Dùng «Task.detached» rồi bỏ qua giá trị trả về'], c: 1, w: 'Khi giữ nguyên cấu trúc, lỗi và lệnh huỷ tự đi đúng đường.' },
+    { q: 'Người dùng rời màn hình, app hiện “Không tải được dữ liệu”. Nguyên nhân hay gặp nhất?', a: ['Task bị huỷ và «catch» coi việc huỷ là lỗi', 'Server trả dữ liệu về chậm hơn thời hạn', 'MainActor bị chặn lúc màn hình đóng lại'], c: 0, w: 'Bạn cần tách «CancellationError» và «URLError.cancelled» ra khỏi các lỗi thật.' }]
 },
 {
   id: 'du-an', name: 'Dự án: bộ tải ảnh', sum: 'Viết một bộ tải ảnh có cache, biết thử lại khi mạng lỗi, rồi dùng nó trong SwiftUI.',
@@ -537,9 +537,9 @@ struct DishPhoto: View {
 
 ! «Task { }» trong loader là unstructured, nên một ô ảnh bị huỷ **không** huỷ lượt tải. Ở đây như vậy là đúng ý, vì ô khác có thể đang đi nhờ. Muốn huỷ khi **không còn ai** chờ thì phải đếm số người chờ, và đó là bài tập cuối của chương.`] }],
   quiz: [
-    { q: 'Vì sao lưu Task vào từ điển trước khi await?', a: ['Để lời gọi tới sau thấy mà dùng chung', 'Để tránh data race khi ghi vào từ điển', 'Để task không bị huỷ giữa chừng khi ô ảnh cuộn đi'], c: 0, w: 'Actor đã chặn data race rồi. Việc này chặn race condition do reentrancy.' },
-    { q: 'Ô ảnh 1 và 2 cùng chờ một lượt tải, rồi ô 1 bị huỷ. Lượt tải đó ra sao?', a: ['Vẫn chạy tiếp cho ô 2', 'Bị huỷ, ô 2 nhận lỗi', 'Bị huỷ rồi tự tải lại cho ô 2'], c: 0, w: 'Lượt tải nằm trong Task { } không có cấu trúc, nên việc huỷ ô 1 không lan tới nó.' },
-    { q: 'Ảnh của một món đã bị xoá trên server. Người dùng mở món đó và phải đợi hơn 6 giây mới thấy ô trống. Sửa ở đâu?', a: ['Rút thời gian chờ trong withRetry xuống 0 giây', 'Chỉ thử lại với lỗi có khả năng tự hết', 'Bỏ hẳn withRetry, lượt tải nào cũng chỉ chạy một lần'], c: 1, w: 'Server đã trả lời rõ là không có ảnh thì thử thêm cũng vô ích, nên báo ngay. Hơn 6 giây kia là 2 giây cộng 4 giây chờ giữa ba lượt thử.' }]
+    { q: 'Vì sao lưu Task vào từ điển trước khi «await»?', a: ['Để lời gọi tới sau thấy mà dùng chung', 'Để tránh data race khi ghi vào từ điển', 'Để task không bị huỷ giữa chừng khi ô ảnh cuộn đi'], c: 0, w: 'Actor đã chặn data race rồi. Việc này chặn race condition do reentrancy.' },
+    { q: 'Ô ảnh 1 và 2 cùng chờ một lượt tải, rồi ô 1 bị huỷ. Lượt tải đó ra sao?', a: ['Vẫn chạy tiếp cho ô 2', 'Bị huỷ, ô 2 nhận lỗi', 'Bị huỷ rồi tự tải lại cho ô 2'], c: 0, w: 'Lượt tải nằm trong «Task { }» không có cấu trúc, nên việc huỷ ô 1 không lan tới nó.' },
+    { q: 'Ảnh của một món đã bị xoá trên server. Người dùng mở món đó và phải đợi hơn 6 giây mới thấy ô trống. Sửa ở đâu?', a: ['Rút thời gian chờ trong «withRetry» xuống 0 giây', 'Chỉ thử lại với lỗi có khả năng tự hết', 'Bỏ hẳn «withRetry», lượt tải nào cũng chỉ chạy một lần'], c: 1, w: 'Server đã trả lời rõ là không có ảnh thì thử thêm cũng vô ích, nên báo ngay. Hơn 6 giây kia là 2 giây cộng 4 giây chờ giữa ba lượt thử.' }]
 },
 {
   id: 'executor', name: 'Custom executor', sum: 'Chọn nơi chạy cho actor, khi thật sự cần.',
@@ -675,8 +675,8 @@ Bạn chỉ dùng executor riêng khi **nơi chạy** là yêu cầu bắt buộ
         { txt: 'Một hàm C đọc ổ cứng, mỗi lần chặn thread nửa giây, gọi hàng trăm lần.', yes: true, why: 'Cho nó một task executor riêng, để những lần chờ đó không chiếm hết thread của pool chung (chương 3).' }] }] }],
   quiz: [
     { q: 'Actor bình thường, không khai báo gì thêm, chạy việc của nó ở đâu?', a: ['Luôn trên một thread cố định của riêng nó', 'Thread nào trong pool rảnh thì chạy', 'Trên main thread'], c: 1, w: 'Actor chỉ bảo đảm mỗi lúc một việc, nên việc sau có thể ở thread khác việc trước.' },
-    { q: 'SDK bluetooth đòi mọi lời gọi phải ở trên hàng đợi của nó. Cách nào gọn nhất?', a: ['Bọc từng hàm của actor trong queue.async', 'Cho actor dùng hàng đợi đó làm executor', 'Đổi actor thành lớp @MainActor'], c: 1, w: 'Dùng queue.async bên trong actor vừa dài dòng, vừa đưa code ra khỏi actor. Còn MainActor thì là một hàng đợi khác.' },
-    { q: 'Một thư viện C đọc file, mỗi lần chặn thread nửa giây. App gọi nó liên tục trong code async, và mọi màn hình đều chậm theo. Cách nào hợp nhất?', a: ['Đưa mọi lời gọi đó vào MainActor', 'Thêm Task.yield() trước mỗi lời gọi', 'Chạy các lời gọi đó trên một task executor riêng'], c: 2, w: 'Thread đứng chờ trong hàm C thì không ai lấy lại được, kể cả Task.yield(). Chuyển việc đó sang chỗ khác thì pool chung mới rảnh.' }]
+    { q: 'SDK bluetooth đòi mọi lời gọi phải ở trên hàng đợi của nó. Cách nào gọn nhất?', a: ['Bọc từng hàm của actor trong «queue.async»', 'Cho actor dùng hàng đợi đó làm executor', 'Đổi actor thành lớp «@MainActor»'], c: 1, w: 'Dùng «queue.async» bên trong actor vừa dài dòng, vừa đưa code ra khỏi actor. Còn MainActor thì là một hàng đợi khác.' },
+    { q: 'Một thư viện C đọc file, mỗi lần chặn thread nửa giây. App gọi nó liên tục trong code async, và mọi màn hình đều chậm theo. Cách nào hợp nhất?', a: ['Đưa mọi lời gọi đó vào MainActor', 'Thêm «Task.yield()» trước mỗi lời gọi', 'Chạy các lời gọi đó trên một task executor riêng'], c: 2, w: 'Thread đứng chờ trong hàm C thì không ai lấy lại được, kể cả «Task.yield()». Chuyển việc đó sang chỗ khác thì pool chung mới rảnh.' }]
 },
 {
   id: 'tra-cuu', name: 'Tra cứu nhanh', sum: 'Chọn công cụ, đổi từ GCD, bảng thuật ngữ và mốc phiên bản.',

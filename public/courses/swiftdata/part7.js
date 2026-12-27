@@ -125,7 +125,7 @@ Khi app hỏng, bạn tìm dòng giống với những gì mình đang thấy r�
   quiz: [
     { q: 'Vì sao mỗi test nên có container riêng?', a: ['Để các test chạy chậm lại, dễ theo dõi', 'Để test này không ảnh hưởng test kia', 'Vì Xcode không cho dùng chung container'], c: 1, w: 'Tạo kho trong bộ nhớ rất nhanh, nên không có lý do gì để dùng chung.' },
     { q: 'Mọi test đều xanh, nhưng bản cập nhật vẫn làm app của người dùng không mở được. Bộ test đang thiếu gì?', a: ['Test bấm thử từng nút trên giao diện', 'Test mở một tệp kho lấy từ bản cũ', 'Test đo thời gian mở từng màn hình'], c: 1, w: 'Test chỉ dùng kho mới tinh thì không bao giờ chạm tới phần chuyển đổi dữ liệu.' },
-    { q: 'Bạn bật SQLDebug, mở danh sách 50 khách thì thấy hơn 50 câu truy vấn. Điều đó nghĩa là gì?', a: ['Bình thường, danh sách nào cũng mỗi dòng một câu', 'Mỗi dòng đang tự đọc thêm một quan hệ', 'Kho bị hỏng nên phải đọc lại nhiều lần'], c: 1, w: 'Vài câu đầu lấy danh sách, còn lại là mỗi dòng hỏi thêm một lần. Đọc sẵn bằng «relationshipKeyPathsForPrefetching» thì chỉ còn vài câu.' }]
+    { q: 'Bạn bật SQLDebug, mở danh sách 50 khách thì thấy hơn 50 câu truy vấn. Điều đó nghĩa là gì?', a: ['Bình thường, danh sách nào cũng mỗi dòng một câu', 'Mỗi dòng đang tự đọc thêm một quan hệ', 'Kho bị hỏng nên phải đọc lại nhiều lần'], c: 1, w: 'Vài truy vấn đầu lấy danh sách, còn lại là mỗi dòng hỏi thêm một lần. Đọc sẵn bằng «relationshipKeyPathsForPrefetching» thì chỉ còn vài câu.' }]
 },
 {
   id: 'du-an', name: 'Làm một app hoàn chỉnh', sum: 'Sắp xếp dự án, ráp mọi phần đã học thành một app chạy được, và chuyển dần từ Core Data.',
