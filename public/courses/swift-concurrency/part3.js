@@ -1,8 +1,8 @@
 part('An toàn dữ liệu',
 {
-  id: 'data-race', name: 'Data race', sum: 'Vì sao value += 1 có thể cộng sai.',
+  id: 'data-race', name: 'Data race', sum: 'Hai thread cùng sửa một dữ liệu thì hỏng thế nào, và ba cách để tránh.',
   steps: [
-    { t: 'Ba bước trông như một', s: 'Ba bước', g: 'v', d: [`
+    { t: 'Vì sao value += 1 làm mất một lượt cộng', s: 'Mất lượt cộng', g: 'v', d: [`
 **Data race** xảy ra khi có đủ ba điều:
 
 - Hai thread cùng truy cập một vùng nhớ,
@@ -24,16 +24,16 @@ func countUp() async {
 }`, `
 Data race là **hành vi không xác định**, nên không chỉ sai số mà còn có thể crash hoặc hỏng bộ nhớ. Nó lại hiếm và phụ thuộc thời điểm, vì vậy rất khó tái hiện.
 
-Swift 6 chọn cách phòng thay vì chữa, tức là chứng minh ngay **lúc biên dịch** rằng không có data race.`],
+Swift 6 phòng từ trước thay vì đợi app hỏng rồi mới tìm. Nó kiểm tra ngay **lúc biên dịch**, và chỉ cho qua khi chắc chắn code không có data race.`],
       v: ['race', { title: 'Tự tay tạo một data race', hint: 'Bạn thử bấm theo thứ tự A, B, A, B, A, B.' }] },
-    { t: 'Ba cách để an toàn', s: 'Cách tránh', g: 'm', d: [`
+    { t: 'Ba cách tránh data race', s: 'Cách tránh', g: 'm', d: [`
 Data race cần cả **chia sẻ** lẫn **thay đổi**. Bạn chỉ cần bỏ một trong hai:
 
 - **Không thay đổi** thì dùng «let» và struct bất biến.
 - **Không chia sẻ** thì cho mỗi task một bản riêng (struct tự sao chép), hoặc chuyển hẳn quyền sở hữu (chương 11).
 - **Phải có cả hai** thì xếp hàng, bằng actor (chương 9), MainActor (chương 10) hoặc «Mutex» (chương 11).
 
-Ở nhiều chỗ, cách hay nhất là thiết kế lại để không phải chia sẻ. Mỗi task con **trả về** phần của mình, rồi task cha gộp lại.`, swift({ run: '1000' })`
+Trong ba cách, không chia sẻ thường gọn nhất. Mỗi task con **trả về** phần của mình, rồi task cha gộp lại.`, swift({ run: '1000' })`
 func countUp() async -> Int {
     await withTaskGroup(of: Int.self) { group in
         for _ in 0..<1000 {
@@ -55,12 +55,13 @@ print(await countUp())`, `
         { code: 'final class Bill { var total = 0 }\nlet bill = Bill()\n\n// task A\nbill.total += 45_000\n// task B\nprint(bill.total)', yes: false, why: 'Chỉ một bên ghi thôi cũng đủ thành data race.' }] }] }],
   quiz: [
     { q: 'Hai thread cùng đọc một mảng let, không ai ghi. Có data race không?', a: ['Có, vì hai thread cùng truy cập một vùng nhớ', 'Không, vì không có bên nào ghi', 'Có, trừ khi bọc trong actor'], c: 1, w: 'Nếu chỉ đọc thì an toàn. Phải có ít nhất một bên ghi thì mới thành data race.' },
-    { q: 'Swift 6 language mode phát hiện data race vào lúc nào?', a: ['Lúc biên dịch', 'Lúc chạy, bằng Thread Sanitizer', 'Khi app crash'], c: 0, w: 'Nhờ vậy lỗi bị chặn trước khi app chạy. Thread Sanitizer vẫn hữu ích cho code C, Objective-C hoặc phần @unchecked.' }]
+    { q: 'Swift 6 language mode phát hiện data race vào lúc nào?', a: ['Lúc biên dịch', 'Lúc chạy, bằng Thread Sanitizer', 'Khi app crash'], c: 0, w: 'Nhờ vậy lỗi bị chặn trước khi app chạy. Thread Sanitizer vẫn hữu ích cho code C, Objective-C hoặc phần @unchecked.' },
+    { q: 'App thỉnh thoảng crash ở dòng photos[id] = data, mỗi tuần vài lần, không ai làm lại được. Nên nghi điều gì trước?', a: ['Khoá id bị trùng nên dictionary báo lỗi', 'Dữ liệu ảnh quá lớn so với dictionary', 'Hai thread cùng ghi vào photos mà không có gì đồng bộ'], c: 2, w: 'Hiếm và khó làm lại là dấu hiệu quen của data race. Bạn bật Thread Sanitizer trong scheme rồi chạy lại, nó chỉ ra đúng hai dòng đang tranh nhau.' }]
 },
 {
-  id: 'actor', name: 'Actor', sum: 'Quầy chỉ phục vụ từng người, và cái bẫy reentrancy.',
+  id: 'actor', name: 'Actor', sum: 'Actor cho từng việc vào một, nhưng dữ liệu vẫn có thể đổi sau await.',
   steps: [
-    { t: 'Mỗi lúc một việc', s: 'Một ô cửa', g: 'k', d: [`
+    { t: 'Actor mỗi lúc chỉ chạy một việc', s: 'Một ô cửa', g: 'k', d: [`
 **Actor** là kiểu tham chiếu tự bảo vệ dữ liệu của mình. Mỗi thời điểm chỉ một đoạn code được chạy bên trong nó.`, swift({ go: 'print(gotIt)' })`
 actor Pantry {
     private var stock = 10
@@ -85,8 +86,8 @@ let gotIt = await pantry.take()`, `
 
 Actor khác «DispatchQueue» nối tiếp ở hai điểm. Trình biên dịch **bắt buộc** bạn đi qua ô cửa, và actor không bảo đảm phục vụ đúng thứ tự đến, vì còn xét độ ưu tiên.`],
       v: ['mailbox', { title: 'Ba task cùng gọi pantry.take()', hint: 'Bạn bấm nhanh nhiều lần sẽ thấy stock không bao giờ sai.' }] },
-    { t: 'Reentrancy: dữ liệu đổi sau await', s: 'Reentrancy', g: 'v', d: [`
-Khi một hàm trong actor gặp «await», nó tạm dừng và **nhường ô cửa** cho lời gọi khác. Nhờ vậy actor không deadlock, nhưng dữ liệu có thể đã thay đổi khi bạn quay lại.
+    { t: 'Dữ liệu của actor có thể đổi sau await', s: 'Reentrancy', g: 'v', d: [`
+Khi một hàm trong actor gặp «await», nó tạm dừng và **nhường ô cửa** cho lời gọi khác. Tính chất này gọi là **reentrancy**. Nhờ nó mà actor không deadlock, nhưng dữ liệu có thể đã thay đổi khi bạn quay lại.
 
 Điều bạn vừa kiểm tra **trước** «await» không còn chắc đúng **sau** «await». Đây là race condition chứ không phải data race, nên trình biên dịch không báo.`, swift({ title: 'Cách sửa: giữ chỗ trước, hoàn lại nếu hỏng', run: 'bowls = 0', go: 'let shop = Shop()\nasync let an = shop.order()\nasync let binh = shop.order()\n_ = await (an, binh)\nprint("bowls =", await shop.bowls)' })`
 actor Shop {
@@ -118,8 +119,8 @@ actor Shop {
         { l: [4], s: { bowls: '1', An: 'tạm dừng, chờ thẻ', Bình: 'kiểm tra: còn 1, ổn' }, n: 'Bình cũng thấy còn một tô.' },
         { l: [6], s: { bowls: '0', An: 'trừ 1, mua được', Bình: 'tạm dừng, chờ thẻ' }, n: 'Thẻ của An xong, trừ một tô. Tới đây vẫn đúng.' },
         { l: [6], s: { bowls: '-1', An: 'xong', Bình: 'trừ 1, mua được' }, o: 'bowls = -1', n: 'Bình quay lại và trừ tiếp mà không kiểm tra lại. **Âm một tô.**' }] }] },
-    { t: 'Chi tiết hay dùng', s: 'nonisolated', g: 'm', d: [`
-**nonisolated** đánh dấu phần không đụng tới dữ liệu được bảo vệ, nên gọi được mà không cần «await».`, swift({ run: 'Cache món ăn' })`
+    { t: 'Phần nào của actor không cần await', s: 'nonisolated', g: 'm', d: [`
+Muốn in tên của một cache ra màn hình mà cũng phải «await» thì phiền, trong khi tên đó là hằng số, chẳng ai sửa được. **nonisolated** đánh dấu những phần như vậy, tức là không đụng tới dữ liệu được bảo vệ, để nơi nào cũng gọi thẳng được:`, swift({ run: 'Cache món ăn' })`
 actor ImageCache {
     nonisolated let name: String
     private var storage: [URL: Data] = [:]
@@ -136,26 +137,79 @@ actor ImageCache {
 
 let cache = ImageCache(name: "món ăn")
 print(cache.label)   // không cần await`, `
-**isolated** cho một hàm bên ngoài “bước vào” actor, để làm nhiều việc liền mạch mà không bị xen ngang.`, swift({ go: 'print(await ledger.entries)' })`
+- «nonisolated let» đọc được từ cả module khác, còn «let» thường chỉ đọc thẳng được khi ở cùng module.
+- Hàm «nonisolated» nằm trong actor nhưng chạy bên ngoài, nên muốn dùng «storage» thì nó cũng phải «await» như mọi nơi khác.
+- Cách này cũng giúp actor khớp những protocol có hàm đồng bộ, chẳng hạn «CustomStringConvertible» (chương 13).
+
+~ Tên quầy ghi trên biển hiệu thì ai đi ngang cũng đọc được. Chỉ khi hỏi trong kho còn bao nhiêu mới phải xếp hàng.`] },
+    { t: 'Làm nhiều việc liền mạch trong actor', s: 'Liền một lượt', g: 'm', d: [`
+Sổ quỹ ghi mỗi khoản thành hai dòng, một cộng một trừ, và tổng các dòng luôn phải bằng 0. Nếu bạn ghi từ bên ngoài bằng hai lời gọi «await» thì ở giữa, một task khác có thể vào đọc và thấy sổ đang lệch.
+
+Cách gọn nhất là viết một hàm làm cả hai việc ngay trong actor. Khi không sửa được actor đó, bạn viết hàm ở ngoài với tham số **isolated**. Hàm được chạy **bên trong** actor ấy, nên các dòng đi liền nhau và cũng không cần «await»:`, swift({ go: 'print(await ledger.entries)', run: '[50, -50]' })`
 actor Ledger { var entries: [Int] = [] }
 
 func addPair(_ value: Int, to ledger: isolated Ledger) {
-    // hai dòng này chắc chắn đi liền nhau
+    // không ai xen được vào giữa hai dòng này
     ledger.entries.append(value)
     ledger.entries.append(-value)
 }
 
 let ledger = Ledger()
 await addPair(50, to: ledger)`, `
-**Có lúc bạn không cần actor.** Dữ liệu chỉ phục vụ giao diện thì để trên MainActor (chương 10), còn trạng thái nhỏ cần đọc đồng bộ thì «Mutex» hợp hơn (chương 11). Mỗi actor thêm vào là thêm một ranh giới phải «await».`] }],
+Nếu việc cần làm mỗi nơi một khác, bạn cho actor nhận hẳn một closure:`, swift({ go: 'actor Ledger { var entries: [Int] = [] }\nlet ledger = Ledger()\nawait ledger.inOneGo { book in\n    book.entries.append(70)\n    book.entries.append(-70)\n}\nprint(await ledger.entries)', run: '[70, -70]' })`
+extension Ledger {
+    func inOneGo(_ work: @Sendable (isolated Ledger) -> Void) {
+        work(self)
+    }
+}`, `
+! Chỉ những dòng **không có «await»** ở giữa mới chắc chắn đi liền nhau. Nếu hàm này có «await» thì vẫn gặp reentrancy như bước 2.`],
+      v: ['timeline', { title: 'Kế toán đọc sổ giữa chừng', unit: 'nhịp', modes: [
+        { name: 'Hai lời gọi await', lanes: [{ n: 'Ghi sổ', segs: [[0, 1, '+50', 'run'], [1, 1.6, 'Chờ lượt', 'wait'], [2.6, 1, '-50', 'run']] }, { n: 'Kế toán', segs: [[0, 1, 'Chờ lượt', 'wait'], [1, 1.6, 'Đọc: lệch 50', 'block']] }], note: 'Giữa hai lời gọi, actor trống nên kế toán vào đọc. Sổ lúc đó mới có một dòng.' },
+        { name: 'Một lượt', lanes: [{ n: 'Ghi sổ', segs: [[0, 2, '+50 rồi -50', 'run']] }, { n: 'Kế toán', segs: [[0, 2, 'Chờ lượt', 'wait'], [2, 1.6, 'Đọc: đúng 0', 'other']] }], note: 'Cả hai dòng được ghi trong một lượt. Kế toán chỉ vào được khi sổ đã cân.' }], keys: { run: 'Đang ghi', wait: 'Chờ vào actor', block: 'Đọc ra số sai', other: 'Đọc ra số đúng' } }] },
+    { t: 'Khi nào dùng actor, khi nào không', s: 'Khi nào dùng', g: 'm', d: [`
+Mỗi actor thêm vào là thêm một nơi phải «await». Trước khi viết một actor mới, bạn xem dữ liệu của mình thuộc loại nào:
+
+<div class="wrap"><table class="stack"><thead><tr><th>Dữ liệu</th><th>Nên dùng</th></tr></thead><tbody><tr><td>Chỉ để hiện lên màn hình</td><td>«@MainActor» (chương 10)</td></tr><tr><td>Một con số, một cờ, cần đọc từ code đồng bộ</td><td>«Mutex» (chương 11)</td></tr><tr><td>Nạp một lần rồi không đổi</td><td>struct với «let»</td></tr><tr><td>Nhiều nơi cùng sửa, có việc phải chờ, như kho ảnh hay database</td><td>«actor»</td></tr><tr><td>Phải xử lý đúng thứ tự gửi tới</td><td>«AsyncStream» (chương 15)</td></tr></tbody></table></div>
+
+Khi đã dùng actor thì gọi càng ít lần càng tốt. Mỗi lời gọi từ ngoài là một lần xếp hàng và có thể đổi thread, nên thêm từng thùng một chậm hơn hẳn đưa cả lô:`, swift({ run: 'Đưa cả lô nhanh hơn 10 lần: true' })`
+actor Stock {
+    private var total = 0
+    func add(_ n: Int) { total += n }
+    func add(all boxes: [Int]) {
+        for n in boxes { total += n }
+    }
+}
+
+let stock = Stock()
+let boxes = Array(1...20_000)
+let clock = ContinuousClock()
+
+let oneByOne = await clock.measure {
+    for n in boxes { await stock.add(n) }
+}
+let together = await clock.measure {
+    await stock.add(all: boxes)
+}
+print("Đưa cả lô nhanh hơn 10 lần:", together * 10 < oneByOne)`, `
+! Hai dữ liệu phải khớp với nhau thì để chung **một** actor. Nếu tách ra hai actor, giữa hai lần «await» chúng có thể lệch nhau mà không ai báo lỗi.`],
+      v: ['sorter', { title: 'Có nên viết một actor không?', ask: 'Nhìn vào ai dùng và dùng thế nào.', yes: 'Dùng actor', no: 'Cách khác', items: [
+        { txt: 'Danh sách món đang hiện trên màn hình.', yes: false, why: 'Chỉ giao diện dùng nên để trên MainActor. Đưa vào actor riêng thì mỗi lần vẽ lại phải «await».' },
+        { txt: 'Kho ảnh đã tải, mọi màn hình cùng dùng, thiếu ảnh nào thì tải về.', yes: true, why: 'Nhiều nơi cùng đọc và ghi, lại có lúc phải chờ mạng.' },
+        { txt: 'Một cờ cho biết app đã gửi báo cáo hay chưa, đọc từ mọi thread.', yes: false, why: 'Một biến nhỏ, đọc ghi rất nhanh thì «Mutex» gọn hơn, và nơi gọi khỏi «await».' },
+        { txt: 'Bảng giá nạp một lần lúc mở app rồi không đổi.', yes: false, why: 'Không ai sửa thì không có gì để tranh nhau. Struct với «let» là đủ.' },
+        { txt: 'Sổ đặt bàn, nhiều nhân viên cùng thêm và xoá.', yes: true, why: 'Phải xem bàn còn trống rồi mới ghi, và actor giữ cho hai việc đó đi liền nhau.' }] }] }],
   quiz: [
     { q: 'Hàm trong actor gặp await. Lời gọi khác có thể chen vào không?', a: ['Không, actor khoá tới khi hàm xong', 'Có, actor cho phép reentrancy'], c: 1, w: 'Actor chỉ bảo đảm không ai xen ngang giữa hai điểm tạm dừng.' },
-    { q: 'actor.count += 1 viết từ bên ngoài actor thì sao?', a: ['Chạy đúng, miễn là thêm await phía trước', 'Lỗi biên dịch, cần một hàm trong actor', 'Biên dịch được nhưng có data race'], c: 1, w: 'Trạng thái của actor không sửa được từ ngoài, nên bạn viết một hàm như increment().' }]
+    { q: 'actor.count += 1 viết từ bên ngoài actor thì sao?', a: ['Chạy đúng, miễn là thêm await phía trước', 'Lỗi biên dịch, cần một hàm trong actor', 'Biên dịch được nhưng có data race'], c: 1, w: 'Trạng thái của actor không sửa được từ ngoài, nên bạn viết một hàm như increment().' },
+    { q: 'Từ một thread nền, bạn tạo lần lượt ba Task, mỗi task gọi await log.add với A, B, C. Có lúc log ghi B, A, C. Vì sao?', a: ['Ba task độc lập, không có gì hẹn trước ai vào actor trước', 'Actor bị data race nên ghi lộn dòng', 'Actor xếp lại theo độ dài của dòng log'], c: 0, w: 'Actor chỉ bảo đảm mỗi lúc một việc. Muốn đúng thứ tự thì gọi cả ba trong cùng một task, hoặc gửi qua AsyncStream (chương 15).' },
+    { q: 'Hai ô cùng xin một ảnh chưa có trong cache. Actor xem trong kho, không thấy, rồi await tải về. Server ghi nhận hai lượt tải. Vì sao?', a: ['Hai ô gọi từ hai thread nên có hai bản cache', 'Actor tự tải lại khi ảnh lớn', 'Ô thứ hai vào actor lúc ô thứ nhất đang await, và cũng không thấy ảnh'], c: 2, w: 'Đó là reentrancy. Muốn hết thì ghi lại lượt tải đang chạy trước khi await, như bài ở chương 21.' }]
 },
 {
-  id: 'main-actor', name: 'MainActor', sum: 'Global actor cho giao diện.',
+  id: 'main-actor', name: 'MainActor', sum: 'Giữ code giao diện trên main thread, và đưa kết quả từ nơi khác về đó.',
   steps: [
-    { t: 'Actor gắn với main thread', s: 'Main thread', g: 'k', d: [`
+    { t: 'Giữ code giao diện trên main thread', s: 'Main thread', g: 'k', d: [`
+Giao diện chỉ được sửa trên main thread. Với GCD, bạn phải tự nhớ bọc «DispatchQueue.main.async» ở từng nơi, quên một lần là màn hình cập nhật chậm hoặc app crash.
+
 «MainActor» là một actor đặc biệt, việc của nó luôn chạy trên **main thread**. Bạn gắn «@MainActor» lên hàm, thuộc tính hoặc cả kiểu, còn lại trình biên dịch lo.`, swift({ go: 'let model = MenuModel()\nawait model.load()\nprint(model.dishes.map { $0.name })' })`
 @MainActor
 final class MenuModel {
@@ -173,7 +227,7 @@ final class MenuModel {
         dishes = menu ?? []
     }
 }`, `
-Nhờ vậy code không còn «DispatchQueue.main.async» rải rác. Trong Swift 6, gọi từ nơi khác mà thiếu «await» là lỗi biên dịch. (Riêng callback từ thư viện cũ thì trình biên dịch không nhìn thấu được, xem chương 18.)
+Trong Swift 6, gọi từ nơi khác mà thiếu «await» là lỗi biên dịch, nên không còn chuyện quên. (Riêng callback từ thư viện cũ thì trình biên dịch không nhìn thấu được, xem chương 18.)
 
 ~ MainActor là nhân viên đứng quầy, người duy nhất nói chuyện với khách. Bếp làm gì thì làm, muốn đưa món cho khách phải qua người này.
 
@@ -181,7 +235,7 @@ Nhờ vậy code không còn «DispatchQueue.main.async» rải rác. Trong Swif
       v: ['timeline', { title: 'Giải mã JSON lớn ở đâu?', modes: [
         { name: 'Ở thread pool', lanes: [{ n: 'MainActor', segs: [[0, 0.6, '', 'run'], [0.7, 4.2, 'Cuộn, vẽ, nhận chạm', 'other'], [5, 0.8, 'Gán', 'run']] }, { n: 'load()', segs: [[0.6, 4.4, 'Tạm dừng', 'wait']] }, { n: 'Thread pool', segs: [[3.4, 1.5, 'Giải mã', 'run']] }], note: 'MainActor chỉ làm hai đoạn rất ngắn là bật vòng xoay và gán «dishes». Ở giữa, giao diện rảnh tay.' },
         { name: 'Trên MainActor', lanes: [{ n: 'MainActor', segs: [[0, 0.6, '', 'run'], [0.7, 2.6, 'Cuộn, vẽ', 'other'], [3.4, 1.5, 'Đơ', 'block'], [5, 0.8, 'Gán', 'run']] }, { n: 'load()', segs: [[0.6, 2.8, 'Tạm dừng', 'wait']] }], note: 'JSON lớn được giải mã ngay trên MainActor nên giao diện mất khung hình đúng lúc đó.' }] }] },
-    { t: 'Đưa việc về MainActor', s: 'Về MainActor', g: 'm', d: [`
+    { t: 'Cập nhật giao diện từ code chạy nền', s: 'Về MainActor', g: 'm', d: [`
 Có ba cách, ưu tiên từ trên xuống:`, swift({ go: 'let dish = Dish(id: 1, name: "Phở bò")\nshow(dish)\nawait finish(dish)\nlegacyCallback()' })`
 // 1. Tốt nhất: hàm tự khai báo nơi nó thuộc về
 @MainActor func show(_ dish: Dish) {
@@ -193,14 +247,15 @@ func finish(_ dish: Dish) async {
     await MainActor.run { print("Xong", dish.name) }
 }
 
-// 3. API cũ hứa gọi lại trên main thread nhưng
-//    khai báo không nói vậy. Hứa sai thì crash ngay.
+// 3. Callback cũ: tài liệu nói là ở main thread
+//    mà khai báo thì không. Nói sai là crash ngay.
 nonisolated func legacyCallback() {
     MainActor.assumeIsolated { print("Đang ở main") }
 }`, `
-Bạn nên đặt «@MainActor» ở **kiểu** (view model, controller) thay vì ở từng hàm, vì như vậy ít bị sót hơn.
-
-**Global actor tự định nghĩa** hữu ích khi nhiều kiểu cần chung một ô cửa, chẳng hạn mọi đoạn code chạm vào database:`, swift({ go: 'let store = OrderStore()\nawait save(Order(id: 1), in: store)\nprint(await store.orders.count, "đơn")' })`
+- Bạn nên đặt «@MainActor» ở **kiểu** (view model, controller) thay vì ở từng hàm, vì như vậy ít bị sót hơn.
+- Nhiều thay đổi đi cùng nhau thì gom vào một hàm «@MainActor». Gọi «MainActor.run» hai lần là hai lượt riêng, màn hình có thể vẽ xen vào giữa và hiện ra trạng thái dở dang.`] },
+    { t: 'Gom nhiều kiểu vào một global actor', s: 'Global actor', g: 'm', d: [`
+Một actor chỉ bảo vệ dữ liệu của chính nó. Còn với database, code chạm vào nó nằm rải ở nhiều lớp và nhiều hàm, mà tất cả đều phải xếp chung một hàng. Lúc đó bạn cần một nhãn dán được lên mọi nơi, giống như «@MainActor». Đó là **global actor** tự định nghĩa:`, swift({ run: '1 đơn', go: 'let store = OrderStore()\nawait save(Order(id: 1), in: store)\nprint(await store.orders.count, "đơn")' })`
 @globalActor
 actor DatabaseActor {
     static let shared = DatabaseActor()
@@ -215,15 +270,20 @@ final class OrderStore {
 func save(_ order: Order, in store: OrderStore) {
     // cùng một actor nên không cần await
     store.orders.append(order)
-}`] }],
+}`, `
+- «@globalActor» đòi phải có «static let shared», vì cả app dùng chung đúng một actor này.
+- Kiểu và hàm cùng nhãn gọi nhau thẳng, không cần «await». Từ nhãn khác gọi vào thì phải «await».
+
+! Đừng tạo cho mỗi lớp một global actor. Hai nhãn khác nhau là hai hàng riêng, gọi qua lại phải «await» và dữ liệu có thể đổi giữa chừng.`] }],
   quiz: [
     { q: 'Hàm @MainActor async đang chờ mạng. Main thread có bị chiếm không?', a: ['Có, tới khi có phản hồi', 'Không, hàm tạm dừng và main thread rảnh', 'Có, vì @MainActor giữ main thread suốt hàm'], c: 1, w: 'Chỉ những đoạn nằm giữa các await mới chạy trên main thread.' },
-    { q: 'Với một view model, nên đặt @MainActor ở đâu?', a: ['Trên cả lớp', 'Chỉ trên hàm gán dữ liệu', 'Bọc MainActor.run quanh mỗi lệnh gán'], c: 0, w: 'Đặt ở lớp thì mọi thuộc tính và hàm đều được bảo vệ.' }]
+    { q: 'Với một view model, nên đặt @MainActor ở đâu?', a: ['Trên cả lớp', 'Chỉ trên hàm gán dữ liệu', 'Bọc MainActor.run quanh mỗi lệnh gán'], c: 0, w: 'Đặt ở lớp thì mọi thuộc tính và hàm đều được bảo vệ.' },
+    { q: 'Code nền gọi MainActor.run để gán menu, rồi gọi MainActor.run lần nữa để tắt vòng xoay. Có lúc màn hình hiện cả menu lẫn vòng xoay. Sửa thế nào?', a: ['Đổi thứ tự hai lời gọi', 'Thêm Task.sleep vào giữa', 'Gom hai lệnh gán vào một hàm @MainActor'], c: 2, w: 'Mỗi lời gọi là một lượt riêng nên màn hình có thể vẽ xen vào giữa. Gom lại thì hai thay đổi hiện ra cùng lúc.' }]
 },
 {
-  id: 'sendable', name: 'Sendable', sum: 'Cái gì được phép đi qua ranh giới giữa các task.',
+  id: 'sendable', name: 'Sendable', sum: 'Giá trị nào gửi được từ task này sang task khác, và làm gì khi không gửi được.',
   steps: [
-    { t: 'Hộp mang đi phải đậy kín', s: 'Sendable', g: 'k', d: [`
+    { t: 'Kiểu nào gửi được sang task khác', s: 'Sendable', g: 'k', d: [`
 Mỗi actor, mỗi task là một **vùng cô lập**. Giá trị đi từ vùng này sang vùng khác phải an toàn khi cả hai cùng dùng. Kiểu có tính chất đó thì tuân theo «Sendable».
 
 ~ Món mang đi phải đóng hộp kín. Photo tờ menu ra phát cho mỗi người một bản thì an toàn, còn chung một nồi lẩu mà ai cũng thò đũa vào thì không.
@@ -237,7 +297,7 @@ Closure đi qua ranh giới được đánh dấu «@Sendable». Nó không đư
         { code: 'final class Config: Sendable {\n    let baseURL: URL\n    init(_ url: URL) { baseURL = url }\n}', yes: true, why: 'Class này «final» và mọi thuộc tính đều là «let» Sendable, nên không có gì để thay đổi.' },
         { code: '@MainActor\nfinal class Model {\n    var count = 0\n}', yes: true, why: 'Tham chiếu tới nó gửi đi đâu cũng được, vì muốn chạm vào «count» phải qua MainActor.' },
         { code: 'struct Box: Sendable {\n    var cart: Cart   // class có var\n}', yes: false, why: 'Sao chép struct chỉ sao chép **tham chiếu**. Hai bản vẫn trỏ về cùng một «Cart».' }] }] },
-    { t: 'Trình biên dịch theo dõi vùng', s: 'sending', g: 'c', d: [`
+    { t: 'Gửi một object rồi không dùng lại nữa', s: 'sending', g: 'c', d: [`
 Từ Swift 6.0, bạn gửi được cả giá trị **không** Sendable, miễn là bên gửi **không dùng lại** nó. Trình biên dịch tự lần theo điều này (region-based isolation, SE-0414).`, swift({ go: 'await ok(Cashier())', alt: 'Bị cảnh báo (lỗi, nếu là Swift 6), vì «Cart» tự thuộc MainActor. Ghi «nonisolated class Cart» là chạy như ở đây.' })`
 class Cart {   // không Sendable
     var items: [String] = []
@@ -264,7 +324,7 @@ func notOK(_ cashier: Cashier) async {
 Từ khoá «sending» ở tham số hoặc kết quả nghĩa là **chuyển giao hẳn**, người đưa cam kết không đụng tới nữa.
 
 ~ Đưa cả nồi lẩu cho bàn khác cũng được, miễn là bạn không quay lại gắp nữa.`] },
-    { t: 'Mutex và lối thoát hiểm', s: 'Mutex', g: 'm', d: [`
+    { t: 'Khoá dữ liệu bằng Mutex, không cần await', s: 'Mutex', g: 'm', d: [`
 Khi cần một class dùng được từ mọi nơi **mà không «await»**, bạn dùng «Mutex» của thư viện «Synchronization» (iOS 18, macOS 15 trở lên).`, swift({ go: 'let counter = HitCounter()\nawait withTaskGroup(of: Void.self) { group in\n    for _ in 0..<100 { group.addTask { counter.add() } }\n}\nprint(counter.total)', alt: 'Phải ghi «nonisolated final class». Nếu không, lớp này tự thuộc MainActor và nơi khác gọi vào phải «await».' })`
 import Synchronization
 
@@ -276,41 +336,65 @@ final class HitCounter: Sendable {
 }`, `
 <div class="wrap"><table class="stack"><thead><tr><th></th><th>Actor</th><th>Mutex</th></tr></thead><tbody><tr><td>Gọi từ code đồng bộ</td><td>Không</td><td>Được</td></tr><tr><td>Khi phải chờ</td><td>Tạm dừng task</td><td>Chặn thread, nên phải rất ngắn</td></tr><tr><td>Có «await» bên trong</td><td>Được</td><td>Không</td></tr><tr><td>Hợp với</td><td>Tài nguyên có hành vi async</td><td>Bộ đếm, cache nhỏ, cờ</td></tr></tbody></table></div>
 
-Có khi bạn biết chắc code an toàn còn trình biên dịch thì không. Lúc đó có ba **lối thoát hiểm**:
+- Chỉ có đúng một con số hay một cờ thì «Atomic» trong cùng thư viện còn gọn hơn, ví dụ «hits.add(1, ordering: .relaxed)».
+- iOS 16 và 17 chưa có «Mutex». Ở đó bạn dùng «OSAllocatedUnfairLock» của module «os», cách viết gần như y hệt.
 
-- «@unchecked Sendable» khi bạn tự bảo vệ class bằng lock.
-- «nonisolated(unsafe)» cho một biến riêng lẻ.
-- «@preconcurrency import» cho thư viện cũ chưa khai báo Sendable.
+! Bên trong «withLock» chỉ nên đọc ghi vài biến. Đừng làm việc lâu, cũng đừng gọi lại chính «Mutex» đó, vì khoá chồng lên khoá thì app treo hoặc dừng ngay.`] },
+    { t: 'Ba cách tắt kiểm tra khi biết chắc mình đúng', s: 'Tắt kiểm tra', g: 'm', d: [`
+Có khi code an toàn thật mà trình biên dịch không chứng minh nổi, chẳng hạn một class đã tự khoá bằng «NSLock». Lúc đó bạn thêm một từ khoá để Swift thôi kiểm tra riêng phần ấy:`, swift({ go: 'let counter = OldCounter()\nawait withTaskGroup(of: Void.self) { group in\n    for _ in 0..<100 { group.addTask { counter.add() } }\n}\nprint(counter.total)', run: '100', alt: 'Phải ghi «nonisolated final class», như «HitCounter» ở bước trước.' })`
+// 1. Class tự khoá lấy, như khi còn hỗ trợ iOS 15
+final class OldCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var hits = 0   // chỉ chạm vào khi đã khoá
 
-! Những từ khoá này **tắt kiểm tra** chứ không làm code an toàn hơn. Bạn luôn ghi chú vì sao nó đúng, và đừng dùng chỉ để hết báo lỗi.`] }],
+    func add() { lock.withLock { hits += 1 } }
+    var total: Int { lock.withLock { hits } }
+}
+
+// 2. Biến gán đúng một lần lúc mở app,
+//    trước khi có task nào đọc
+nonisolated(unsafe) var apiKey = ""`, `
+Cách thứ ba là «@preconcurrency import», dành cho thư viện cũ chưa khai báo Sendable. Lỗi do kiểu của thư viện đó gây ra sẽ chỉ còn là cảnh báo.
+
+! Những từ khoá này **tắt kiểm tra** chứ không làm code an toàn hơn. Bạn luôn ghi chú vì sao nó đúng, và đừng dùng chỉ để hết báo lỗi.
+
+Thường thì vẫn còn một cách đúng luật, nên bạn thử những cách này trước:
+
+- Object chỉ trao tay một lần thì dùng «sending» (bước 2).
+- «static var» dùng chung thì đổi thành «static let», hoặc ghi «@MainActor».
+- «weak var delegate» làm cả class không Sendable được. Từ Swift 6.3, bạn đổi thành «weak let» là xong.`] }],
   quiz: [
     { q: 'Vì sao struct có var vẫn Sendable được?', a: ['Vì mỗi bên nhận một bản sao', 'Vì struct luôn bất biến', 'Vì Swift tự thêm lock'], c: 0, w: 'Kiểu giá trị không chia sẻ vùng nhớ, miễn là thành phần bên trong cũng Sendable.' },
-    { q: 'Bạn cần một bộ đếm đọc được từ hàm đồng bộ, ở nhiều thread. Nên chọn gì?', a: ['actor', 'Mutex trong final class', '@unchecked Sendable và var thường'], c: 1, w: 'Actor buộc nơi gọi phải await, còn phương án cuối chỉ giấu data race đi.' }]
+    { q: 'Bạn cần một bộ đếm đọc được từ hàm đồng bộ, ở nhiều thread. Nên chọn gì?', a: ['actor', 'Mutex trong final class', '@unchecked Sendable và var thường'], c: 1, w: 'Actor buộc nơi gọi phải await, còn phương án cuối chỉ giấu data race đi.' },
+    { q: 'Đồng nghiệp thêm @unchecked Sendable vào một class có var total để hết báo lỗi. Tuần sau, tổng tiền thỉnh thoảng bị sai. Vì sao?', a: ['@unchecked chỉ tắt kiểm tra, data race vẫn còn nguyên', '@unchecked làm class bị sao chép mỗi khi gửi đi', 'Swift 6 không hỗ trợ @unchecked'], c: 0, w: '@unchecked Sendable nghĩa là bạn tự nhận đã lo phần khoá. Chưa khoá thì phải thêm Mutex hoặc NSLock.' },
+    { q: 'Bên trong withLock của một Mutex có đoạn đọc file lớn. Tám task cùng gọi thì sao?', a: ['Bảy task tạm dừng và trả lại thread như với actor', 'Bảy task đứng chờ mà vẫn giữ thread, cả pool có thể kẹt', 'Mutex tự chia file cho tám thread'], c: 1, w: 'Chờ Mutex là chặn thread. Bạn đọc file ở ngoài trước, rồi chỉ vào withLock để cất kết quả.' }]
 },
 {
-  id: 'isolation', name: 'Isolation từ Swift 6.2', sum: 'Hàm này chạy ở đâu? nonisolated, @concurrent, MainActor mặc định.',
+  id: 'isolation', name: 'Isolation và nơi chạy của code', sum: 'Đọc khai báo để biết code chạy ở đâu, và đưa việc nặng ra khỏi main thread.',
   steps: [
-    { t: 'Câu hỏi quan trọng nhất', s: 'Chạy ở đâu', g: 'k', d: [`
+    { t: 'Đọc khai báo để biết hàm chạy ở đâu', s: 'Chạy ở đâu', g: 'k', d: [`
 Với mỗi đoạn code, bạn hãy hỏi xem **nó thuộc vùng cô lập nào**. Câu trả lời nằm ở khai báo, đọc được mà không cần chạy.
 
 <div class="wrap"><table class="stack"><thead><tr><th>Khai báo</th><th>Chạy ở</th></tr></thead><tbody><tr><td>«@MainActor func»</td><td>Main thread</td></tr><tr><td>Hàm trong «actor»</td><td>Actor đó</td></tr><tr><td>«nonisolated func» (đồng bộ)</td><td>Ngay tại nơi gọi</td></tr><tr><td>«nonisolated(nonsending) func … async»</td><td>Ở lại actor của nơi gọi</td></tr><tr><td>«@concurrent func … async»</td><td>Luôn trên thread pool</td></tr></tbody></table></div>
 
-Chỗ gây nhầm là «nonisolated func … async» không ghi gì thêm. Theo mặc định cũ, nó luôn rời sang thread pool. Còn khi bật cờ «NonisolatedNonsendingByDefault» (SE-0461), nó ở lại nơi gọi.
+Dễ nhầm nhất là «nonisolated func … async» không ghi gì thêm. Theo mặc định cũ, nó luôn rời sang thread pool. Còn khi bật cờ «NonisolatedNonsendingByDefault» (SE-0461), nó ở lại nơi gọi.
 
-Swift đổi như vậy vì mặc định cũ khiến một hàm async bình thường của class cũng gây lỗi “gửi giá trị không Sendable”, dù bạn chẳng định chạy song song gì cả.`],
+Swift đổi như vậy vì mặc định cũ khiến một hàm async bình thường của class cũng gây lỗi “gửi giá trị không Sendable”, dù bạn chẳng định chạy song song gì cả.
+
+Trong khai báo của thư viện chuẩn, như «withTaskGroup» hay «measure», bạn sẽ gặp tham số «isolation: isolated (any Actor)? = #isolation». Đó là cách viết có trước của cùng một ý, tức là hàm ở lại actor của nơi gọi.`],
       v: ['isolation', { title: 'f() chạy ở đâu?', hint: 'Chọn khai báo và nơi gọi, rồi bật tắt cờ để so sánh.' }] },
-    { t: 'Hai thiết lập của Xcode', s: 'Thiết lập', g: 'c', d: [`
+    { t: 'Hai thiết lập đổi nơi chạy của code', s: 'Thiết lập', g: 'c', d: [`
 Xcode 26 có hai thiết lập **độc lập** với nhau, quyết định những gì xảy ra khi bạn **không ghi gì**:
 
 - **Default Actor Isolation** (SE-0466): khi đặt «MainActor», mọi kiểu và hàm không ghi gì đều thuộc MainActor. Mặc định này hợp lý vì phần lớn code app vốn là code giao diện.
-- **Approachable Concurrency**: đây là một nhóm cờ, trong đó có «NonisolatedNonsendingByDefault» ở bước trước.
+- **Approachable Concurrency** gộp năm cờ làm một. Ba cờ trong đó Swift 6 đã bật sẵn, nên với dự án Swift 6 nó chỉ thêm hai cờ là «NonisolatedNonsendingByDefault» ở bước trước và «InferIsolatedConformances» (chương 13).
 
 Dự án **app** mới tạo từ Xcode 26 bật sẵn cả hai. Nhờ vậy app chạy trên một thread cho tới khi **bạn** nói khác.
 
 ~ Quán mới mở thì mặc định người đứng quầy làm hết, khỏi lo tranh nhau. Đông khách rồi mới giao bớt việc xuống bếp.
 
-Hai thiết lập này nằm trong Build Settings của từng target. Dự án tập ở chương 0 đặt «nonisolated», vì vậy nó cư xử khác với app mới.`],
-      v: ['settings', { title: 'Code này chạy ở đâu?', hint: 'Bạn đổi hai thiết lập và xem từng dòng nhảy chỗ.', rows: [
+Hai thiết lập này nằm trong Build Settings của từng target. Dự án tập ở chương 0 đặt «nonisolated» và «No», nên cùng một đoạn code có thể chạy khác với app mới.`],
+      v: ['settings', { title: 'Code này chạy ở đâu?', hint: 'Bạn đổi hai thiết lập và xem từng dòng chuyển sang chạy ở đâu.', rows: [
         { code: 'func f() async', from: 'Gọi từ MainActor', main: [0, 1, 1, 1] },
         { code: 'nonisolated func f() async', from: 'Gọi từ MainActor', main: [0, 1, 0, 1] },
         { code: '@concurrent func f() async', from: 'Gọi từ MainActor', main: [0, 0, 0, 0] },
@@ -319,7 +403,7 @@ Hai thiết lập này nằm trong Build Settings của từng target. Dự án 
         'Hợp với thư viện và server: không gắn với main thread, còn hàm async thì ở lại nơi gọi.',
         'Dễ nhầm nhất: thêm chữ «nonisolated» là hàm async rời hẳn main thread.',
         '**Dự án app mới từ Xcode 26.** Muốn rời main thread, phải ghi rõ «@concurrent».'] }] },
-    { t: 'Rời main thread có chủ đích', s: '@concurrent', g: 'm', d: [`
+    { t: 'Đưa hàm nặng ra khỏi main thread', s: '@concurrent', g: 'm', d: [`
 Trong app mới, mọi đoạn code ở main thread cho tới khi bạn ghi «@concurrent» (Swift 6.2) lên đúng hàm nặng:`, swift({ min: 6.2, go: 'let gallery = Gallery()\nawait gallery.add(Photo(bytes: [10, 20, 30]))\nprint(gallery.thumbnails)' })`
 // dữ liệu thuần, không gắn với main thread
 nonisolated struct Photo { var bytes: [UInt8] }
@@ -349,20 +433,18 @@ nonisolated func half(_ byte: UInt8) -> UInt8 {
         { name: '@concurrent', lanes: [{ n: 'MainActor', segs: [[0, 0.5, '', 'run'], [0.6, 3.2, 'Cuộn, vẽ, nhận chạm', 'other'], [4, 0.7, 'Thêm', 'run']] }, { n: 'Thread pool', segs: [[0.5, 3.4, 'shrink() và half()', 'run']] }], note: 'Phần nặng nằm trọn ở thread pool. Giao diện vẫn mượt.' },
         { name: 'Quên @concurrent', lanes: [{ n: 'MainActor', segs: [[0, 0.5, '', 'run'], [0.5, 3.4, 'shrink() và half(), app đơ', 'block'], [4, 0.7, 'Thêm', 'run']] }, { n: 'Thread pool', segs: [] }], note: 'Chữ «async» không tự đưa hàm đi đâu. Trong app mới, nó ở lại main thread.' },
         { name: 'await half()', lanes: [{ n: 'MainActor', segs: [[0, 0.5, '', 'run'], [0.9, 2.7, 'half(), app đơ', 'block'], [4, 0.7, 'Thêm', 'run']] }, { n: 'Thread pool', segs: [[0.5, 0.4, '', 'run'], [0.9, 2.7, 'shrink() ngồi chờ', 'wait'], [3.6, 0.3, '', 'run']] }], note: '«shrink» đã rời đi, nhưng «await half(…)» kéo phần nặng về lại main thread.' }], keys: { block: 'Chiếm main thread' } }] },
-    { t: 'Chọn thiết lập nào', s: 'Chọn gì', g: 'm', d: [`
-- Với **app**, bạn để «MainActor» và bật Approachable Concurrency, rồi ghi «@concurrent» ở vài chỗ nặng đo được.
+    { t: 'Chọn thiết lập cho từng loại dự án', s: 'Chọn thiết lập', g: 'm', d: [`
+- Với **app**, bạn để «MainActor» và bật Approachable Concurrency, rồi ghi «@concurrent» lên vài hàm mà bạn đo thấy nặng.
 - Với **thư viện, server, module xử lý dữ liệu**, bạn để «nonisolated» và vẫn bật Approachable Concurrency.
 
 Trong app mới, kiểu dữ liệu thuần (model, «Codable») nên ghi «nonisolated struct». Nếu không, nó thuộc MainActor và bạn không giải mã JSON ngoài main thread được.
 
-Với SwiftPM, bạn bật cho từng target:`, swift({ raw: 1, skip: 'manifest', title: 'Package.swift (tools-version 6.2)' })`
+Với SwiftPM, bạn bật cho từng target. Package tạo bằng Swift 6.4 đã có sẵn dòng «ApproachableConcurrency». Các bản trước chưa biết tên này, nên ở đó bạn ghi từng cờ, như «NonisolatedNonsendingByDefault».`, swift({ raw: 1, skip: 'manifest', title: 'Package.swift (Swift 6.4)' })`
 .target(
     name: "App",
     swiftSettings: [
         .defaultIsolation(MainActor.self),
-        .enableUpcomingFeature(
-            "NonisolatedNonsendingByDefault"
-        )
+        .enableUpcomingFeature("ApproachableConcurrency")
     ]
 )`, `
 Khi đọc bất kỳ bài viết nào về Swift Concurrency, bạn nên xem trước nó giả định thiết lập nào.
@@ -379,10 +461,10 @@ Khi đọc bất kỳ bài viết nào về Swift Concurrency, bạn nên xem tr
     { q: 'Trong app mới, hàm @concurrent gọi hàm phụ half() không ghi gì. Trình biên dịch gợi ý thêm await. Nên làm gì?', a: ['Thêm await như gợi ý', 'Ghi nonisolated ở half()', 'Bỏ @concurrent đi'], c: 1, w: 'Nếu thêm await, half() vẫn chạy trên main thread, đúng điều bạn đang muốn tránh.' }]
 },
 {
-  id: 'ke-thua', name: 'Protocol, class con, deinit', sum: 'Ba chỗ mà vùng cô lập của hai bên hay mâu thuẫn với nhau.',
+  id: 'ke-thua', name: 'Protocol, class con, deinit', sum: 'Sửa lỗi khi lớp @MainActor khớp protocol, kế thừa lớp khác hoặc dọn dẹp trong deinit.',
   steps: [
-    { t: 'Protocol không nói gọi từ đâu', s: 'Protocol', g: 'v', d: [`
-Một protocol bình thường không nhắc gì tới vùng cô lập, nên **chỗ nào cũng gọi được** hàm của nó. Trong khi đó lớp «@MainActor» chỉ cho gọi trên main thread. Hai điều này mâu thuẫn với nhau:`, swift({ min: 6.2, bad: 'crosses into main actor-isolated code', title: 'Lỗi ngay ở dòng khai báo', alt: 'Không báo lỗi: app mới tự hiểu thành «@MainActor CustomStringConvertible», tức là cách 2 ở bước sau.' })`
+    { t: 'Vì sao lớp @MainActor không khớp được protocol', s: 'Protocol', g: 'v', d: [`
+Một protocol bình thường không nhắc gì tới vùng cô lập, nên **ở đâu cũng gọi được** hàm của nó. Trong khi đó lớp «@MainActor» chỉ cho gọi trên main thread. Hai điều này mâu thuẫn với nhau:`, swift({ min: 6.2, bad: 'crosses into main actor-isolated code', title: 'Lỗi ngay ở dòng khai báo', alt: 'Không báo lỗi. Khi Approachable Concurrency bật, Swift tự hiểu thành «@MainActor CustomStringConvertible», tức là cách 2 ở bước sau.' })`
 @MainActor
 final class Table: CustomStringConvertible {
     var guests = 2
@@ -392,8 +474,8 @@ final class Table: CustomStringConvertible {
 
 Bạn hay gặp lỗi này nhất với «Equatable», «Hashable», «Comparable», «Codable» và các delegate cũ.
 
-~ Protocol giống tấm biển “hỏi đâu trả lời đó”, còn nhân viên đứng quầy chỉ trả lời tại quầy. Đeo tấm biển ấy vào là hứa quá khả năng của mình.`] },
-    { t: 'Bốn cách để khớp', s: 'Bốn cách', g: 'm', d: [`
+~ Protocol giống tấm biển “ở đâu hỏi tôi cũng trả lời”. Nhân viên đứng quầy chỉ trả lời được khi đang ở quầy, nên không đeo tấm biển ấy được.`] },
+    { t: 'Bốn cách sửa lỗi khớp protocol', s: 'Bốn cách', g: 'm', d: [`
 Bạn chọn cách dựa vào hai câu hỏi: phần trả lời có đụng dữ liệu thay đổi được không, và ai sẽ gọi nó.`, swift({ min: 6.2, run: 'Chào An\nChào Bàn 5\nChào Hoá đơn', go: '@MainActor func hello(_ x: some Named) { print("Chào", x.name) }\nhello(Staff())\nhello(Table())\nhello(Bill())' })`
 protocol Named { var name: String { get } }
 
@@ -424,9 +506,9 @@ protocol Named { var name: String { get } }
         { name: 'Không ghi gì', code: 'class Table: Named', main: 'decl', back: 'decl', n: 'Lỗi ở ngay dòng khai báo, chưa cần ai gọi.' },
         { name: 'nonisolated', code: 'nonisolated let name', main: 'ok', back: 'ok', n: 'Phần trả lời không đụng dữ liệu của MainActor, nên gọi ở đâu cũng được.' },
         { name: '@MainActor Named', code: 'class Table: @MainActor Named', main: 'ok', back: 'use', n: 'Ở thread nền, «Table» **không được tính** là «Named». Lỗi biên dịch nằm ở nơi dùng.' },
-        { name: '@preconcurrency', code: 'class Table: @preconcurrency Named', main: 'ok', back: 'crash', n: 'Trình biên dịch cho qua, rồi Swift kiểm tra lúc chạy. Gọi sai chỗ là **dừng app ngay**.' },
+        { name: '@preconcurrency', code: 'class Table: @preconcurrency Named', main: 'ok', back: 'crash', n: 'Trình biên dịch cho qua, rồi Swift kiểm tra lúc chạy. Gọi từ thread nền là **dừng app ngay**.' },
         { name: '@MainActor protocol', code: '@MainActor protocol Named: Sendable', main: 'ok', back: 'hop', n: 'Ai cầm «Named» cũng biết nó thuộc MainActor, nên từ thread nền phải «await».' }] }] },
-    { t: 'Hàm async: kiểu nào cũng khớp', s: 'Hàm async', g: 'm', d: [`
+    { t: 'Protocol có hàm async thì kiểu nào cũng khớp', s: 'Hàm async', g: 'm', d: [`
 Nếu hàm trong protocol là «async» thì nơi gọi đằng nào cũng phải «await». Swift có dịp chuyển sang đúng vùng trước khi chạy, nên struct, actor hay lớp «@MainActor» đều khớp:`, swift({ run: 'Phở\nBún\nCơm', go: '@MainActor func printMenu(_ store: any MenuStore) async {\n    for dish in await store.dishes() { print(dish) }\n}\nawait printMenu(FixedStore())\nawait printMenu(CachedStore())\nawait printMenu(ScreenStore())' })`
 protocol MenuStore: Sendable {
     func dishes() async -> [String]
@@ -447,9 +529,9 @@ actor CachedStore: MenuStore {
 }`, `
 Đây là cách hay để giấu một dịch vụ sau protocol, chẳng hạn bản thật là actor còn bản dùng khi test là struct. Vì dịch vụ, tham số và kết quả đều đi qua ranh giới, bạn hãy thêm «: Sendable» cho protocol và chọn kiểu Sendable cho phần còn lại.
 
-~ Phiếu ghi “làm xong thì gọi tôi” đưa cho ai cũng được. Còn câu “trả lời ngay đi” thì chỉ người đang đứng cạnh mới đáp nổi.
-
-**Protocol chỉ dành cho actor** thì thêm «: Actor». Code trong «extension» đã ở bên trong actor nên không cần «await»:`, swift({ run: '3', go: 'let drinks = Drinks()\nawait drinks.add(3)\nprint(await drinks.count)' })`
+~ Phiếu ghi “làm xong thì gọi tôi” đưa cho ai cũng được. Còn câu “trả lời ngay đi” thì chỉ người đang đứng cạnh mới đáp nổi.`] },
+    { t: 'Protocol chỉ dành cho actor', s: 'Chỉ cho actor', g: 'm', d: [`
+Vài actor trong app cùng cần một đoạn code giống nhau, như đếm số lượt, mà actor thì không kế thừa được. Bạn viết đoạn đó vào «extension» của một protocol, và ghi thêm «: Actor» để chỉ actor mới khớp được:`, swift({ run: '3', go: 'let drinks = Drinks()\nawait drinks.add(3)\nprint(await drinks.count)' })`
 protocol Counting: Actor {
     var count: Int { get set }
 }
@@ -458,13 +540,19 @@ extension Counting {
     func add(_ n: Int) { count += n }
 }
 
-actor Drinks: Counting { var count = 0 }`] },
-    { t: 'Class con theo lớp cha', s: 'Class con', g: 'c', d: [`
+actor Drinks: Counting { var count = 0 }`, `
+- Nhờ «: Actor», Swift biết code trong «extension» đang chạy bên trong actor. Vì vậy «count += n» không cần «await», và không ai xen vào giữa được.
+- Struct hay class mà khai báo khớp «Counting» thì bị báo lỗi ngay.
+- Từ bên ngoài, gọi «add» vẫn phải «await» như với mọi hàm của actor.
+
+Nếu những kiểu cần dùng chung code là lớp giao diện thì «@MainActor protocol» (cách 4 ở bước 2) cho kết quả tương tự.`] },
+    { t: 'Lớp con chạy ở đâu là do lớp cha', s: 'Class con', g: 'c', d: [`
 - Lớp con **thừa hưởng** vùng cô lập của lớp cha. «UIViewController» thuộc MainActor nên mọi màn hình kế thừa nó cũng vậy, bạn khỏi ghi lại.
-- Lớp con không đổi sang actor khác được, vì nơi đang cầm lớp cha sẽ gọi sai chỗ.
+- Lớp con không đổi sang actor khác được, vì nơi đang cầm lớp cha sẽ gọi nó từ sai actor.
+- Lớp «@MainActor» thường tự là Sendable, nhưng nếu lớp cha không Sendable thì lớp con cũng không.
 - Actor không có kế thừa. Muốn dùng chung code thì viết protocol như bước trước.
 
-Chỗ hay vướng là lớp cha **không ghi gì**, còn lớp con ghi «@MainActor». Hàm «override» phải gọi được từ mọi nơi như hàm của lớp cha, nên nó **không** thuộc MainActor:`, swift({ bad: "main actor-isolated property 'pages' can not be mutated from a nonisolated context", title: 'Override giữ lời hứa của lớp cha' })`
+Trường hợp hay vướng là lớp cha **không ghi gì**, còn lớp con ghi «@MainActor». Hàm «override» phải gọi được từ mọi nơi như hàm của lớp cha, nên nó **không** thuộc MainActor:`, swift({ bad: "main actor-isolated property 'pages' can not be mutated from a nonisolated context", title: 'Hàm override phải gọi được từ mọi nơi' })`
 class Job {          // thư viện cũ, không ghi gì
     func run() {}
 }
@@ -478,7 +566,7 @@ final class PrintJob: Job {
 - Nếu không có thì đừng kế thừa, mà để «Job» làm một thuộc tính bên trong lớp của bạn.
 
 ! Trong app mới, kế thừa một lớp **không viết «init»** sẽ bị báo “init() has different actor isolation”. Bạn viết rõ «init() {}» ở lớp cha là hết.`] },
-    { t: 'deinit chạy ở đâu?', s: 'deinit', g: 'v', d: [`
+    { t: 'Dọn dẹp trong deinit', s: 'deinit', g: 'v', d: [`
 Đối tượng được dọn **ngay tại nơi buông tham chiếu cuối cùng**. Nơi đó có thể là một task nền, nên «deinit» của lớp «@MainActor» không được tính là đang ở MainActor:`, swift({ bad: 'from nonisolated deinit', title: 'deinit thường' })`
 @MainActor
 final class RadioScreen {
@@ -513,5 +601,6 @@ await report.value`, frames: [
   quiz: [
     { q: 'Lớp @MainActor cần nằm trong một Set mà code nền cũng dùng. Khớp Hashable thế nào?', a: ['@MainActor Hashable', 'Ghi nonisolated ở == và hash(into:), chỉ dùng thuộc tính let', '@preconcurrency Hashable'], c: 1, w: 'Code nền không ở MainActor, nên @MainActor Hashable bị chặn lúc biên dịch, còn @preconcurrency Hashable crash lúc chạy.' },
     { q: 'Lớp cha của thư viện cũ không ghi gì, lớp con ghi @MainActor. Hàm override thuộc vùng nào?', a: ['MainActor, theo lớp con', 'Không thuộc actor nào, theo lớp cha', 'Tuỳ thread đang gọi nó'], c: 1, w: 'Có thể ai đó đang cầm lớp cha và gọi từ bất kỳ đâu, nên hàm của lớp con cũng phải gọi được như vậy.' },
-    { q: 'deinit thường của một lớp @MainActor chạy ở đâu?', a: ['Luôn trên main thread', 'Luôn ở thread pool', 'Ở nơi buông tham chiếu cuối cùng'], c: 2, w: 'Muốn chắc chắn ở MainActor thì viết isolated deinit.' }]
+    { q: 'deinit thường của một lớp @MainActor chạy ở đâu?', a: ['Luôn trên main thread', 'Luôn ở thread pool', 'Ở nơi buông tham chiếu cuối cùng'], c: 2, w: 'Muốn chắc chắn ở MainActor thì viết isolated deinit.' },
+    { q: 'Màn hình giữ một any Kitchen. Bếp thật là actor, bếp giả để test là struct. Hàm trong protocol khai báo thế nào để cả hai cùng khớp?', a: ['@MainActor func cook()', 'nonisolated func cook()', 'func cook() async'], c: 2, w: 'Hàm async thì nơi gọi luôn phải await, nên Swift có dịp chuyển sang actor trước khi chạy. Struct vẫn khớp được bằng một hàm thường.' }]
 });

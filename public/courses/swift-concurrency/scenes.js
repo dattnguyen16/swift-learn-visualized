@@ -4,10 +4,10 @@ const mood = v => /lỗi|huỷ|-1|crash|nền/.test(v) ? 'bad' : /tạm dừng|c
 /* Chương 0 và bảng thuật ngữ: toàn cảnh khoá học, cũng là hình bìa ở trang chủ */
 SCENES['bat-dau-1'] = SCENES['tra-cuu-2'] = INFO.cover;
 
-/* Chỗ chạy thử: màn hình Terminal và hai thiết lập */
-SCENES['bat-dau-4'] = () => { const sw = (y, a, b) => at(0, y, 0, box(-62, -15, 0, 124, 30, 8, '#fff8f2', { r: 5 }) + word('T', -52, 4, 8, a, 11, { a: 'start', w: 66 }) + at(38, 0, 8, box(-19, -8, 0, 38, 16, 4, C.sage, { r: 7 }) + at(10, 0, 4, cyl(0, 0, 0, 6, 4, '#ffffff')))) + word('T', 0, y + 28, 0, b, 11, { c: '#6b4d3d', w: 126 });
-  return scene(pads(pad(-88, -30, 210, 150, 'main.swift', at(-4, -22, 0, mon([['$ swiftc -swift-version 6', '#f0b391'], '    main.swift -o thu', ['$ ./thu', '#f0b391'], 'Swift Language Version: 6', 'nonisolated'], 184, 104)) + at(20, 48, 0, key('Chạy', C.sage, 66, 30))),
-    pad(128, 98, 150, 140, 'Build Settings', sw(-40, 'Swift 6', 'Swift Language Version') + sw(20, 'nonisolated', 'Default Actor Isolation'), { R: 1 })), '-300 -220 600 420'); };
+/* Dự án tập: màn hình Terminal và ba thiết lập */
+SCENES['bat-dau-4'] = () => { const sw = (y, a, b) => at(0, y, 0, box(-62, -15, 0, 124, 30, 8, '#fff8f2', { r: 5 }) + word('T', -52, 4, 8, a, 11, { a: 'start', w: 66 }) + at(38, 0, 8, box(-19, -8, 0, 38, 16, 4, a === 'No' ? C.stone : C.sage, { r: 7 }) + at(a === 'No' ? -10 : 10, 0, 4, cyl(0, 0, 0, 6, 4, '#ffffff')))) + word('T', 0, y + 28, 0, b, 11, { c: '#6b4d3d', w: 126 });
+  return scene(pads(pad(-88, -30, 210, 150, 'main.swift', at(-4, -22, 0, mon([['$ swiftc -swift-version 6', '#f0b391'], '    main.swift -o thu', ['$ ./thu', '#f0b391'], 'Swift Language Version: 6', 'nonisolated', 'No'], 184, 116)) + at(20, 48, 0, key('Chạy', C.sage, 66, 30))),
+    pad(128, 104, 150, 188, 'Build Settings', sw(-66, 'Swift 6', 'Swift Language Version') + sw(-8, 'nonisolated', 'Default Actor Isolation') + sw(50, 'No', 'Approachable Concurrency'), { R: 1 })), '-300 -220 600 440'); };
 
 /* Callback lồng nhau so với ba dòng thẳng hàng */
 SCENES['vi-sao-3'] = () => { const nest = (x, y, z, w, h, c, s) => at(x, y, z, box(-w / 2, -w / 2, 0, w, w, h, c, { r: 5 }) + word('L', 0, w / 2, h / 2 - 5, s, 12.5, { w: w - 10 }));
@@ -24,6 +24,15 @@ SCENES['async-await-3'] = () => { const M = [-128, 8], A = [70, -112], B = [186,
     pad(...D, 116, 96, 'lỗi khác', at(0, 0, 0, box(-22, -18, 0, 44, 36, 4, '#fff8f2') + word('T', 0, 5, 4, '[ ]', 16)))) +
     tag(150, -168, 'menu mới', { c: 'fin' }) + tag(214, -64, 'mất mạng: bản đã lưu', { c: 'amber' }) + tag(194, 182, 'sai dữ liệu: menu trống', { c: 'bad' }), '-300 -210 600 420'); };
 
+/* Hàm thoát lối nào thì defer cũng tắt bếp trước */
+SCENES['async-await-4'] = (s, h) => { const A = [-168, 6], M = [30, -62], B = [164, 82], bad = s.nấu === 'lỗi';
+  return [rod(A, M, { run: 2.4 }) + rod(M, B, { run: 2.4 }) + pads(
+    pad(...A, 134, 118, 'gate.open()', at(0, -4, 0, stove())),
+    pad(...M, 178, 150, 'cookOne()', at(-34, -20, 0, bad ? ghost(pot(), .5) : pot()) + at(30, 22, 0, chef('', bad ? C.red : undefined)), { hot: h('nấu') }),
+    pad(...B, 142, 122, 'defer: close()', at(0, -4, 0, stove({ off: 1 })), { R: 1 })) +
+    tag(28, -164, bad ? 'heatBroth() ném lỗi' : 'Nấu xong', { c: bad ? 'bad' : 'fin' }) + tag(204, 2, 'luôn chạy trước khi ra', { c: 'act' }) + tag(170, 176, bad ? 'lỗi ra tới nơi gọi' : 'hàm trả về', { c: bad ? 'bad' : 'fin' }), []]; };
+SCENES['async-await-4'].vb = '-300 -200 600 400';
+
 /* Hai bên chờ nhau: thread đợi task, task đợi thread */
 SCENES['thread-pool-2'] = () => { const A = [-146, 14], B = [150, 14];
   return scene(arc([-124, -46], [126, -20], { cls: 'hot', up: 150 }) + arc([128, 96], [-120, 96], { cls: 'hot', up: -130 }) + pads(
@@ -31,31 +40,50 @@ SCENES['thread-pool-2'] = () => { const A = [-146, 14], B = [150, 14];
     pad(...B, 150, 136, 'Hàng đợi', at(-6, 0, 0, card('2', C.cream)), { R: 1, hot: 1 })) +
     `<g transform="translate(2 30) scale(1.5)">${lock(0, C.red)}</g>` + tag(0, -112, 'Task 1 giữ thread, đợi Task 2 báo', { c: 'bad' }) + tag(0, 160, 'Task 2 đợi Thread 1 rảnh', { c: 'bad' }) + tag(2, 62, 'deadlock'), '-300 -180 600 380'); };
 
-/* Lỗi nằm im trong group cho tới khi có người lấy kết quả */
-SCENES['task-group-4'] = () => scene(pads(
-    pad(-78, -34, 210, 170, 'withThrowingTaskGroup', yard(196, 156, at(-50, -20, 0, card('1', C.sage) + mark(1)) + at(0, -20, 0, card('2', C.red) + mark(0)) + at(50, -20, 0, card('3', C.cream)) + at(-30, 40, 0, pawn(C.coral, 'cha'))), { lawn }),
-    pad(142, 104, 150, 110, 'Discarding group', at(-40, 0, 0, card('1')) + at(0, 0, 0, ghost(card('2'), .45)) + at(40, 0, 0, ghost(card('3'), .2)), { R: 1 })) +
-    tag(40, -152, 'lỗi chỉ lộ ra khi cha gọi next()', { c: 'bad', to: -106, x: -61 }) + tag(216, 28, 'xong là dọn ngay', { c: 'fin', to: 84, x: 178 }), '-300 -200 600 400');
+/* Bốn ảnh trong group, một ảnh hỏng: ba cách xử lý */
+SCENES['task-group-4'] = (s, h) => { const G = [-66, -34], R = [168, 100], hue = { xong: C.sage, hỏng: C.red, huỷ: C.stone }, bad = s.ra === 'ném lỗi';
+  return [rod(G, R, { run: 2.6 }) + pads(
+    pad(...G, 262, 150, 'TaskGroup', yard(248, 136, ['3', '1', '404', '2'].map((n, i) => at(-78 + i * 52, 4, 0, s[n] === 'huỷ' ? ghost(card(n, C.stone), .55) : card(n, hue[s[n]]) + mark(s[n] === 'xong'))).join('')), { lawn }),
+    pad(...R, 150, 116, 'Nơi gọi', at(-8, -14, 0, bad ? ghost(phone('', .8), .5) : phone('', .8)) + at(36, 22, 0, pawn(bad ? C.red : C.coral)), { R: 1, hot: h('ra') })) +
+    tag(186, 6, s.ra, { c: bad ? 'bad' : 'fin' }) + (bad ? tag(-96, -164, 'ba ảnh kia bị huỷ theo', { c: 'bad' }) : ''), []]; };
+SCENES['task-group-4'].vb = '-300 -200 600 400';
 
-/* Bậc thang ưu tiên và mã đơn đi theo cây task */
-SCENES['task-3'] = () => { const st = ['.background', '.low', '.medium', '.high'].map((n, i) => { const h = 16 + i * 24; return at(-120 + i * 80, 0, 0, box(-38, -36, 0, 76, 72, h, [C.stone, C.cream, C.amber, C.coral][i], { r: 4 }) + word('L', 0, 36, h - 13, n, 11.5, { w: 68 })); });
-  return scene(pads(pad(28, -36, 346, 108, 'Độ ưu tiên', st.join('') + at(-40, 0, 40, card('', C.cream)) + at(120, 0, 88, card('', C.coral))),
-    pad(-168, 112, 150, 96, 'Task-local', at(-44, 0, 0, card('cha', C.coral)) + at(2, 0, 0, card('con')) + at(44, 0, 0, card('con')))) +
-    arc([-12, -106], [122, -80], { cls: 'hot', up: 60 }) + tag(20, -176, 'task cao đang chờ thì được nâng lên') + tag(-206, 32, 'đơn 42', { c: 'amber' }) + tag(-138, 58, 'đơn 42', { c: 'amber' }), '-306 -214 612 420'); };
+/* Group thường giữ kết quả chờ người lấy, discarding group xong là dọn */
+SCENES['task-group-5'] = () => { const pile = [[-44, -34, 3], [0, -34, 3], [44, -34, 2], [-44, 8, 2], [0, 8, 2], [44, 8, 1]].map(([x, y, n]) => Array.from({ length: n }, (_, k) => at(x, y, k * 27, crate(undefined, [C.amber, C.cream, C.peach][k]))).join('')).join('');
+  return scene(pads(
+    pad(-132, 6, 200, 176, 'Group thường', pile + at(-30, 60, 0, card('đơn', C.coral)) + at(20, 60, 0, card('đơn', C.coral))),
+    pad(152, 34, 180, 150, 'Discarding group', at(-26, 0, 0, card('đơn', C.coral)) + at(26, 0, 0, card('đơn', C.coral)) + at(-52, -44, 0, ghost(slot(0, 0, 34, 34), .8)) + at(0, -44, 0, ghost(slot(0, 0, 34, 34), .8)), { R: 1 })) +
+    tag(-128, -166, '2000 kết quả chưa ai lấy: 200 MB', { c: 'bad' }) + tag(170, -84, 'xong là dọn: 4 MB', { c: 'fin' }), '-300 -204 600 400'); };
 
-/* Biển treo bên ngoài và người đã ở bên trong */
-SCENES['actor-3'] = () => scene(pads(
-    pad(56, -34, 214, 186, 'actor ImageCache', yard(198, 170, at(-34, -34, 0, tower('storage', 12, C.sage)) + at(72, -20, 0, pawn(C.coral))), { lawn }),
-    pad(-186, 122, 118, 100, 'Bên ngoài', at(-8, -12, 0, box(-3, -3, 0, 6, 6, 44, C.dark) + at(0, 4, 30, box(-34, -3, 0, 68, 6, 28, '#fff8f2') + word('L', 0, 3, 14, 'Cache', 11.5) + word('L', 0, 3, 3, 'món ăn', 11.5))) + at(30, 24, 0, pawn(C.amber)))) +
-    tag(-198, 22, 'nonisolated: khỏi await', { c: 'fin' }) + tag(212, -112, 'isolated: đã ở trong', { c: 'act', to: -62, x: 136 }), '-306 -200 612 400');
+/* Mã đơn đi theo task và các task con, ra ngoài withValue thì trở về 0 */
+SCENES['task-4'] = () => { const M = [-60, -72], A = [-196, 74], B = [26, 92], X = [190, -30];
+  return scene(rod(M, A, { run: 2.4 }) + rod(M, B, { run: 2.4 }) + pads(
+    pad(...M, 176, 122, 'withValue(42)', at(-26, -6, 0, card('nấu', C.coral)) + at(28, 6, 0, chef())),
+    pad(...A, 124, 102, 'Hàm được gọi', at(0, 0, 0, card('log'))),
+    pad(...B, 124, 102, 'Task con', at(0, 0, 0, card('hành', C.sage))),
+    pad(...X, 128, 106, 'Ở ngoài', at(0, 0, 0, card('dọn', C.cream)), { R: 1 })) +
+    tag(-60, -164, 'đơn 42', { c: 'amber' }) + tag(-198, 6, 'đơn 42', { c: 'amber' }) + tag(30, 24, 'đơn 42', { c: 'amber' }) + tag(192, -106, 'đơn 0', { c: 'idle' }), '-300 -200 600 400'); };
 
-/* Ba đường về MainActor, và một global actor tự định nghĩa */
-SCENES['main-actor-2'] = () => { const M = [128, -48], N = [[-196, -108], [-176, 6], [-196, 120]], T = [['@MainActor', C.sage], ['MainActor.run', C.amber], ['assumeIsolated', C.peach]];
+/* Biển hiệu thì ai đi ngang cũng đọc được, còn đồ trong kho phải xếp hàng mới lấy được */
+SCENES['actor-3'] = () => scene(rod([-150, 112], [70, -6], { run: 2.6 }) + pads(
+    pad(92, -34, 214, 186, 'actor ImageCache', yard(200, 172, at(-36, -36, 0, tower('storage', 12, C.sage)) + at(44, 8, 0, pawn(C.coral))), { lawn, R: 1 }),
+    pad(-184, -62, 136, 112, 'label', at(-10, -14, 0, box(-3, -3, 0, 6, 6, 44, C.dark) + at(0, 4, 30, box(-34, -3, 0, 68, 6, 28, '#fff8f2') + word('L', 0, 3, 14, 'Cache', 11.5) + word('L', 0, 3, 3, 'món ăn', 11.5))) + at(34, 24, 0, pawn(C.amber))),
+    pad(-160, 122, 168, 96, 'image(for:)', at(-40, 0, 0, pawn(C.lav)) + at(4, 0, 0, pawn(C.peach)))) +
+    tag(-190, -150, 'đọc thẳng', { c: 'fin' }) + tag(-164, 46, 'await: chờ tới lượt', { c: 'idle' }), '-306 -200 612 400');
+
+/* Ba đường về MainActor */
+SCENES['main-actor-2'] = () => { const M = [132, 2], N = [[-184, -112], [-164, 4], [-184, 120]], T = [['@MainActor', C.sage], ['MainActor.run', C.amber], ['assumeIsolated', C.peach]];
   return scene(N.map((n, i) => rod(n, M, { run: 2.6 + i * .7 })).join('') + pads(
-    ...N.map((n, i) => pad(...n, 134, 74, '', at(0, 0, 0, key(T[i][0], T[i][1], 116, 44)))),
-    pad(...M, 160, 150, 'MainActor', at(-24, -20, 0, phone()) + at(34, 20, 0, clerk()), { hot: 1, R: 1 }),
-    pad(118, 128, 140, 88, 'DatabaseActor', at(-30, 0, 0, crate('đơn')) + at(24, 0, 0, crate('món', C.amber)))) +
-    N.map(([x, y], i) => num(x - 84, y - 24, i + 1)).join(''), '-306 -214 612 420'); };
+    ...N.map((n, i) => pad(...n, 142, 78, '', at(0, 0, 0, key(T[i][0], T[i][1], 122, 46)))),
+    pad(...M, 184, 168, 'MainActor', at(-28, -22, 0, phone()) + at(40, 24, 0, clerk()), { hot: 1, R: 1 })) +
+    N.map(([x, y], i) => num(x - 90, y - 26, i + 1)).join(''), '-306 -214 612 420'); };
+
+/* Kiểu và hàm dán cùng một nhãn thì vào chung một hàng */
+SCENES['main-actor-3'] = () => { const M = [120, -8], N = [[-190, -108], [-170, 6], [-190, 120]], T = [['OrderStore', C.amber], ['MenuStore', C.peach], ['save(_:in:)', C.lav]];
+  return scene(N.map((n, i) => rod(n, M, { run: 2.4 + i * .6, c: C.sage })).join('') + pads(
+    ...N.map((n, i) => pad(...n, 142, 78, '', at(0, 0, 0, key(T[i][0], T[i][1], 122, 46)))),
+    pad(...M, 214, 186, 'DatabaseActor', yard(200, 172, at(-34, -34, 0, tower('đơn', 1, C.sage)) + at(46, 12, 0, pawn(C.coral))), { lawn, R: 1 })) +
+    tag(128, -150, 'mỗi lúc một việc', { c: 'act' }) + tag(140, 142, 'cùng nhãn: khỏi await', { c: 'fin' }), '-306 -206 612 412'); };
 
 /* Gửi đi rồi thì buông tay */
 SCENES['sendable-2'] = () => { const cart = crate('cart', C.amber, 44);
@@ -71,12 +99,20 @@ SCENES['sendable-3'] = () => scene(pads(
     pad(150, -58, 142, 128, 'Mutex', at(-32, -32, 0, zoom(.74, tower('hits', 99, C.amber))) + at(38, 22, 0, zoom(1.3, lock(0)))),
     pad(150, 100, 156, 84, 'Chờ: giữ thread', at(-30, 0, 0, chef('2', C.red)) + at(26, 0, 0, chef('3', C.red)), { hot: 1 })), '-300 -190 600 390');
 
+/* Ba nhãn bảo trình biên dịch thôi kiểm tra */
+SCENES['sendable-4'] = () => { const A = [-164, -58], B = [158, -76], D = [16, 104];
+  return scene(pads(
+    pad(...A, 168, 146, 'OldCounter', at(-34, -24, 0, zoom(.9, tower('hits', 100, C.amber))) + at(38, 18, 0, zoom(1.4, lock(0)))),
+    pad(...B, 154, 116, 'apiKey', at(-24, -4, 0, zoom(1.1, sign('abc'))) + at(40, 14, 0, pawn(C.sage)), { R: 1 }),
+    pad(...D, 172, 118, 'Thư viện cũ', at(-40, 0, 0, crate('', C.stone, 46)) + at(40, 6, 0, bell()))) +
+    tag(-164, -168, '@unchecked Sendable', { n: 1 }) + tag(158, -166, 'nonisolated(unsafe)', { n: 2 }) + tag(20, 16, '@preconcurrency import', { n: 3 }), '-306 -200 612 400'); };
+
 /* Ai cầm protocol cũng gọi được, còn lớp MainActor chỉ nhận lời gọi ở main thread */
-SCENES['ke-thua-1'] = () => { const M = [-160, -70], N = [-160, 92], T = [140, 0];
+SCENES['ke-thua-1'] = () => { const M = [-168, -70], N = [-168, 92], T = [130, 0];
   return scene(rod(M, T, { c: C.sage, run: 2.6 }) + rod(N, T, { c: C.red, run: 2 }) + pads(
     pad(...M, 150, 116, 'Main thread', at(-34, -16, 0, phone('', .8)) + at(34, 18, 0, clerk())),
     pad(...N, 150, 104, 'Thread nền', at(-36, -10, 0, zoom(.8, chip('2'))) + at(34, 14, 0, pawn(C.amber))),
-    pad(...T, 196, 172, 'Table (MainActor)', at(-34, 10, 0, tower('guests', 2)) + at(58, -8, 0, box(-3, -3, 0, 6, 6, 40, C.dark) + at(0, 4, 26, box(-40, -3, 0, 80, 6, 34, '#fff8f2') + word('L', 0, 3, 19, 'hỏi đâu', 12.5) + word('L', 0, 3, 5, 'trả lời đó', 12.5))), { hot: 1, R: 1 })) +
+    pad(...T, 196, 172, 'Table (MainActor)', at(-34, 10, 0, tower('guests', 2)) + at(58, -8, 0, box(-3, -3, 0, 6, 6, 40, C.dark) + at(0, 4, 26, box(-40, -3, 0, 80, 6, 34, '#fff8f2') + word('L', 0, 3, 19, 'ở đâu hỏi', 12.5) + word('L', 0, 3, 5, 'cũng đáp', 12.5))), { hot: 1, R: 1 })) +
     tag(-30, -128, 'print(table): ổn', { c: 'fin' }) + tag(74, 158, 'print(table) trong lúc main đang sửa', { c: 'bad' }), '-306 -190 612 400'); };
 
 /* Một protocol async, ba kiểu khớp */
@@ -88,22 +124,31 @@ SCENES['ke-thua-3'] = () => { const M = [0, 34], A = [-178, -70], B = [16, -122]
     pad(...M, 178, 150, 'MenuStore', at(-32, -20, 0, zoom(1.15, bell())) + at(34, 12, 0, pawn(C.coral)), { hot: 1 })) +
     tag(8, 154, 'await store.dishes()', { c: 'act' }) + tag(-222, 52, 'ai cũng khớp được', { c: 'fin' }), '-306 -206 612 400'); };
 
+/* Code chung nằm trong extension: actor nào khớp cũng dùng được, struct thì không */
+SCENES['ke-thua-4'] = () => { const M = [0, -92], A = [-188, 50], B = [0, 116], D = [188, 50];
+  return scene(rod(M, A, { run: 2.4, c: C.sage }) + rod(M, B, { run: 2.8, c: C.sage }) + rod(M, D, { c: C.red }) + pads(
+    pad(...M, 196, 118, 'extension Counting', at(0, 0, 0, key('count += n', C.coral, 118, 44)), { hot: 1 }),
+    pad(...A, 148, 118, 'actor Drinks', yard(136, 106, at(-12, -10, 0, zoom(.84, tower('count', 3, C.sage)))), { lawn }),
+    pad(...B, 148, 118, 'actor Guests', yard(136, 106, at(-12, -10, 0, zoom(.84, tower('count', 8, C.amber)))), { lawn }),
+    pad(...D, 148, 118, 'struct', at(-8, -8, 0, ghost(zoom(.84, tower('count', 0, C.stone)), .6)), { R: 1 })) +
+    tag(-190, -44, 'khỏi await', { c: 'fin' }) + tag(196, -46, 'lỗi biên dịch', { c: 'bad' }), '-306 -190 612 400'); };
+
 /* Bên trái: cha con cùng một vùng. Bên phải: cha không ghi gì nên hàm override cũng vậy */
-SCENES['ke-thua-4'] = () => { const step = (x, y, w, d, h, c, a, b, ink) => at(x, y, 0, box(-w / 2, -d / 2, 0, w, d, h, c, { r: 6 }) + word('L', 0, d / 2, h - 18, a, 13.5, { w: w - 12 }) + (b ? word('L', 0, d / 2, h - 35, b, 12, { w: w - 12, c: ink || '#6b4d3d' }) : ''));
+SCENES['ke-thua-5'] = () => { const step = (x, y, w, d, h, c, a, b, ink) => at(x, y, 0, box(-w / 2, -d / 2, 0, w, d, h, c, { r: 6 }) + word('L', 0, d / 2, h - 18, a, 13.5, { w: w - 12 }) + (b ? word('L', 0, d / 2, h - 35, b, 12, { w: w - 12, c: ink || '#6b4d3d' }) : ''));
   return scene(pads(
     pad(-150, -24, 170, 176, 'MainActor', step(0, -42, 140, 58, 70, C.sage, 'UIViewController', '@MainActor') + step(0, 32, 140, 58, 44, '#c9dfc6', 'MenuScreen', 'tự theo cha')),
     pad(148, 34, 170, 176, 'Ngoài mọi actor', step(0, -42, 140, 58, 70, C.stone, 'Job', 'không ghi gì') + step(0, 32, 140, 58, 44, C.peach, 'PrintJob', '@MainActor'), { hot: 1, R: 1 })) +
     tag(-150, -178, 'cha con cùng chỗ', { c: 'fin' }) + tag(148, -122, 'override run() theo lớp cha', { c: 'bad' }), '-306 -206 612 420'); };
 
 /* Hai bên cùng giữ một đối tượng; ai buông sau cùng thì việc dọn bắt đầu ở đó */
-SCENES['ke-thua-5'] = (s, h) => { const A = [-160, 62], B = [160, 62], F = [0, -86], held = +s.count > 0, m = /giữ/.test(s.main), b = /giữ/.test(s.nền);
+SCENES['ke-thua-6'] = (s, h) => { const A = [-160, 62], B = [160, 62], F = [0, -86], held = +s.count > 0, m = /giữ/.test(s.main), b = /giữ/.test(s.nền);
   return [(m ? rod(A, F, { run: 2.4 }) : '') + (b ? rod(B, F, { run: 2.8 }) : '') + pads(
     pad(...F, 160, 120, 'Ai đang giữ?', '', { hot: h('count') }),
     pad(...A, 176, 146, 'MainActor', at(-44, -30, 0, phone('', .85)) + at(36, -30, 0, m || /dọn/.test(s.main) ? clerk() : ghost(clerk(), .5)), { hot: s.where === 'main' }),
     pad(...B, 176, 146, 'Thread nền', at(-40, -30, 0, zoom(.85, chip('2'))) + at(36, -30, 0, b ? pawn(C.amber) : ghost(pawn(C.amber), .5)), { hot: s.where === 'nền', R: 1 })) +
     tag(-172, -66, s.main, { c: /buông/.test(s.main) ? 'idle' : /dọn/.test(s.main) ? 'fin' : 'act' }) + tag(172, -46, s.nền, { c: /giữ/.test(s.nền) ? 'act' : /sau/.test(s.nền) ? 'bad' : 'idle' }) + tag(0, -176, `số người giữ: ${s.count}`, { c: held ? 'amber' : 'bad' }),
     [item('obj', s.where === 'main' ? spot(A, 4, 38) : s.where === 'nền' ? spot(B, -14, 36) : spot(F, 0, -4), (s.where === 'main' ? ghost(crate('', C.sage, 46), .6) : crate('', C.peach, 46)) + (s.where === 'main' ? '' : say(18, 'RadioScreen')))]]; };
-SCENES['ke-thua-5'].vb = '-306 -204 612 400';
+SCENES['ke-thua-6'].vb = '-306 -204 612 400';
 
 /* Loa gọi món: số nào phát ra lúc chưa ai nghe thì rơi mất */
 SCENES['cau-noi-1'] = (s, h) => { const A = [-176, -70], M = [0, 24], B = [178, -58], X = [-150, 128], hear = /đang/.test(s.nghe), put = { bếp: i => spot(A, -44 + i * 44, 34), mất: i => spot(X, i ? 34 : -34, 0), bảng: () => spot(B, 0, 42) };
@@ -223,12 +268,12 @@ SCENES['actor-2'] = (s, h) => { const M = [0, -70], W = [-170, 88], Q = [170, 88
 SCENES['actor-2'].vb = '-300 -206 600 400';
 
 /* Tay cầm đánh thức: từ task sang thư viện cũ, rồi về */
-SCENES['continuation-1'] = (s, h) => { const A = [-146, 4], B = [146, 4], sleep = /tạm dừng/.test(s.Task), c = s.continuation, held = /giữ/.test(c), used = /dùng/.test(c);
+SCENES['continuation-2'] = (s, h) => { const A = [-146, 4], B = [146, 4], sleep = /tạm dừng/.test(s.Task), c = s.continuation, held = /giữ/.test(c), used = /dùng/.test(c);
   return [arc([-110, -40], [130, -40], { cls: held || used ? 'hot' : '', up: 80 }) + pads(
     pad(...A, 164, 144, 'Task', at(-34, -34, 0, sleep ? ghost(stove({ off: 1 }), .7) : stove()) + at(34, -14, 0, sleep ? ghost(chef()) : chef('', C.coral)), { hot: h('Task') }),
     pad(...B, 164, 144, 'LegacyGPS', at(-20, -20, 0, box(-24, -24, 0, 48, 48, 40, C.steel) + cyl(0, 0, 40, 4, 26, C.dark) + `<path d="M-15-76q15-16 30 0M-9-70q9-9 18 0" fill="none" stroke="${C.coral}" stroke-width="3" stroke-linecap="round"/>`) + (used ? at(46, 8, 0, `<path d="M0 0c-9-13-14-19-14-28a14 14 0 0 1 28 0c0 9-5 15-14 28z" fill="${C.coral}" stroke="${OL}" stroke-width="1.500"/><circle cy="-28" r="5" fill="#fff"/>`) : ''), { hot: held, R: 1 })) + tag(-146, -124, s.Task, { c: mood(s.Task) }),
     [item('c', held ? spot(B, 10, 40) : spot(A, 14, 40), (used ? ghost(bell(), .45) : bell()) + say(21, c, { c: used ? 'fin' : held ? 'amber' : 'act' }))]]; };
-SCENES['continuation-1'].vb = '-300 -170 600 340';
+SCENES['continuation-2'].vb = '-300 -170 600 340';
 
 /* Bốn module xếp chồng, khoá dần từ dưới lên */
 SCENES['migration-1'] = (s, h) => { const L = ['Models', 'Networking', 'Features', 'App'], z = i => i * 50;

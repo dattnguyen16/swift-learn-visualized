@@ -17,7 +17,10 @@ course({
 - «swiftc -swift-version 6 bai.swift -o bai && ./bai»
 
 Có dòng **Khung chạy thử** thì phần bên dưới nó chỉ để gọi hàm của bạn và đo kết quả, không cần đọc hay sửa. Bài có «import Synchronization» cần macOS 15 trở lên.`,
-  size: { chapters: 23, steps: 74, sims: 54, ex: 48, learn: 97 },
+  moved: [{ 'async-await': [[1], [2], [3, 4], [5]], 'async-let': [[1], [2], [4]], 'task-group': [[1], [2], [3], [4, 5], [6]], task: [[1], [2], [3, 4, 5], [6]],
+    actor: [[1], [2], [3, 4, 5], [6]], 'main-actor': [[1], [2, 3], [4]], sendable: [[1], [2], [3, 4], [5]], 'ke-thua': [[1], [2], [3, 4], [5], [6], [7]],
+    continuation: [[2], [4]], 'async-stream': [[1], [2], [4]], swiftui: [[1], [2], [5]] }],
+  size: { chapters: 23, steps: 89, sims: 66, ex: 48, learn: 112 },
   cover: () => { const A = [-200, -66], B = [0, -152], D = [198, -66], E = [-152, 112], F = [152, 112], M = [0, 6];
   return scene([[A, 3.1], [B, 2.3], [D, 2.9], [E, 3.4], [F, 2.6]].map(([a, t]) => rod(M, a, { run: t })).join('') + pads(
     pad(...B, 116, 100, 'Thread pool', at(-27, 0, 0, zoom(.8, chip('1'))) + at(27, 0, 0, zoom(.8, chip('2')))),

@@ -58,16 +58,38 @@ nonisolated func cook(_ order: Order) async {
     print("Nấu xong đơn", order.id)
 }
 
+// đơn tới lần lượt, hết đơn thì trả về nil
+actor OrderLine {
+    private var left = [Order(id: 1), Order(id: 2)]
+    func next() -> Order? { left.isEmpty ? nil : left.removeFirst() }
+}
+let orderLine = OrderLine()
+
+nonisolated func nextOrder() async -> Order? { await orderLine.next() }
+
 nonisolated func chargeCard() async -> Bool {
+    try? await Task.sleep(for: .milliseconds(50))
+    return true
+}
+
+nonisolated func askIfOpen() async -> Bool {
     try? await Task.sleep(for: .milliseconds(50))
     return true
 }
 
 let photoURLs = [3, 1, 2].map { URL(string: "https://example.com/\($0).jpg")! }
 
-// 1.jpg nặng 100 byte và tải 100 ms, 3.jpg thì gấp ba
+// ảnh này đã bị xoá khỏi server
+let brokenURL = URL(string: "https://example.com/404.jpg")!
+
+let cachedPhotos = [photoURLs[0]: Data(count: 300)]
+
+nonisolated struct PhotoMissing: Error {}
+
+// 1.jpg nặng 100 byte và tải 100 ms, 3.jpg thì gấp ba, 404.jpg thì báo lỗi ngay
 nonisolated func fetchImage(_ url: URL) async throws -> Data {
     let size = Int(url.deletingPathExtension().lastPathComponent) ?? 1
+    if size == 404 { throw PhotoMissing() }
     try await Task.sleep(for: .milliseconds(100 * size))
     return Data(count: 100 * size)
 }
@@ -98,6 +120,24 @@ nonisolated final class LegacyRequest: Sendable {
         return Data()
     }
     func stop() { print("Đã dừng tải") }
+}
+
+// thư viện cũ: start() xong thì gọi lại đúng một lần, kể cả khi bị huỷ
+nonisolated final class Download: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done: ((Result<String, Error>) -> Void)?
+    init(_ done: @escaping @Sendable (Result<String, Error>) -> Void) { self.done = done }
+    func start() {
+        DispatchQueue.global().asyncAfter(deadline: .now() + 1) { self.finish(.success("menu.pdf")) }
+    }
+    func cancel() {
+        print("Đã dừng tải")
+        finish(.failure(CancellationError()))
+    }
+    private func finish(_ result: Result<String, Error>) {
+        let call = lock.withLock { defer { done = nil }; return done }
+        call?(result)
+    }
 }
 
 nonisolated struct Location {
@@ -132,6 +172,11 @@ nonisolated final class OldPlayer: Sendable {
         nonisolated(unsafe) let done = done
         DispatchQueue.global().async { done() }
     }
+}
+
+nonisolated func tell(_ note: String) async {
+    try? await Task.sleep(for: .milliseconds(20))
+    print("Bếp nhận:", note)
 }
 
 nonisolated func callOut(_ id: Int) {
@@ -180,6 +225,17 @@ actor Pantry {
     func load() async {
         do { dishes = try await api.menu(of: 1) } catch { failed = true }
     }
+}
+
+// tính toán 300 ms, không có await nào
+nonisolated func longWork() async {
+    let start = ContinuousClock.now
+    while ContinuousClock.now - start < .milliseconds(300) {}
+}
+
+// làm tròn tới trăm mili giây cho dễ so
+nonisolated func about(_ time: Duration) -> String {
+    "khoảng \(Int((time / .milliseconds(100)).rounded()) * 100) ms"
 }
 
 nonisolated func runSteps(_ count: Int, _ tick: () -> Void) async {
