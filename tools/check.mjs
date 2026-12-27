@@ -37,7 +37,7 @@ for (const id of pick.length ? pick : IDS) {
   draw('Hình bìa', () => INFO.cover?.());
 
   /* Từng chương */
-  const n = { chapters: chapters.length - 1, steps: 0, sims: 0, ex: 0, learn: 0 }, pages = new Map(), html = [];
+  const n = { chapters: chapters.length - 1, steps: 0, sims: 0, ex: 0, learn: 0 }, pages = new Map(), html = [], asked = { all: 0, long: 0, short: 0 };
   const dup = chapters.map(c => c.id).filter((x, i, a) => a.indexOf(x) !== i); if (dup.length) say('Chương', `trùng mã ${dup}`);
   for (const k of Object.keys(EX)) if (!chapters.some(c => c.id === k)) say('exercises.js', `"${k}" không phải mã chương nào`);
   for (const c of chapters) {
@@ -47,7 +47,14 @@ for (const id of pick.length ? pick : IDS) {
     n.steps += c.steps.length; n.ex += c.ex.length; n.learn += c.steps.length + (c.quiz.length ? 1 : 0);
     pages.set(c.id, c.steps.length + (c.quiz.length ? 1 : 0) + (c.ex.length ? 1 : 0));
     if (c.quiz.length > 5) say(at, 'tối đa 5 câu ôn');
-    c.quiz.forEach((q, i) => { if (!(q.q && q.w && q.a?.length > 1 && q.a[q.c] !== undefined)) say(at, `câu ôn ${i + 1} thiếu câu hỏi, giải thích hoặc đáp án đúng`); });
+    c.quiz.forEach((q, i) => {
+      if (!(q.q && q.w && q.a?.[q.c] !== undefined)) return say(at, `câu ôn ${i + 1} thiếu câu hỏi, giải thích hoặc đáp án đúng`);
+      if (q.a.length !== 3) say(at, `câu ôn ${i + 1} có ${q.a.length} đáp án, cần đúng 3`);
+      // Đáp án đúng dài hẳn hơn hai câu kia thì người học đoán được mà không cần hiểu
+      const [me, ...rest] = [q.a[q.c], ...q.a.filter((_, j) => j !== q.c)].map(x => x.replace(/[«»*]/g, '').length), most = Math.max(...rest), least = Math.min(...rest);
+      if (me > 25 && me > most * 1.6) say(at, `câu ôn ${i + 1}: đáp án đúng dài ${me} chữ, câu sai dài nhất chỉ ${most}. Rút gọn lại, phần giải thích để vào w`);
+      asked.all++; asked.long += me > most; asked.short += me < least;
+    });
     c.steps.forEach((s, k) => {
       const w = `${c.no}.${k + 1}`, key = `${c.id}-${k + 1}`;
       if (!s.t || !s.s) say(w, 'thiếu t (tên bước) hoặc s (tên ngắn)');
@@ -78,6 +85,10 @@ for (const id of pick.length ? pick : IDS) {
     });
   }
   if (INFO.howto) html.push(['howto', md(INFO.howto)]);
+  // Ba đáp án dài ngang nhau thì mỗi câu là câu dài nhất chừng một phần ba số lần
+  const part = k => Math.round(asked[k] / asked.all * 100);
+  if (asked.all >= 20 && (part('long') < 15 || part('long') > 45)) say('Câu ôn', `đáp án đúng là câu dài nhất ở ${part('long')}% số câu, nên nằm trong khoảng 15 tới 45%`);
+  if (asked.all >= 20 && part('short') > 45) say('Câu ôn', `đáp án đúng là câu ngắn nhất ở ${part('short')}% số câu, nên dưới 45%`);
 
   /* Liên kết trong bài, số chương được nhắc, và chữ lạ */
   for (const [w, h] of html) {

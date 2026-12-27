@@ -54,7 +54,7 @@ print(brew(f"Cốc {int('5') + 1}"))`, `
   ],
   quiz: [
     { q: '«total» bằng mấy sau cốc thứ nhất?', a: ['0', '1', '3'], c: 1, w: 'Lúc đó mới cộng một cốc.' },
-    { q: 'Pha cùng lúc hai cốc, mỗi cốc 2 giây, mất bao lâu?', a: ['2 giây', '4 giây'], c: 0, w: 'Hai cốc chồng lên nhau.' }
+    { q: 'Pha cùng lúc hai cốc, mỗi cốc 2 giây, mất bao lâu?', a: ['1 giây', '2 giây', '4 giây'], c: 1, w: 'Hai cốc chồng lên nhau.' }
   ]
 });
 
