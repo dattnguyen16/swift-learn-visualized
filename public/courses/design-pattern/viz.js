@@ -163,6 +163,27 @@ VIZ.piles = (el, c) => {
   $(el, '.go').onclick = () => { const x = done.pop(); if (!x) return; undone.push(x); s = x.old; draw(c.say.undo(x.t)); }; $(el, '.back').onclick = () => { const x = undone.pop(); if (!x) return; done.push(x); s = x.new_; draw(c.say.redo(x.t)); }; draw(c.say.first);
 };
 
+/* Gửi action vào một reducer rồi xem state. Nhật ký được giữ lại nên lùi về từng lúc được.
+   reducer('Tên', state đầu, { ma: ['Nhãn nút', s => s2] }, s => [[nhãn, chữ, màu, 1 nếu sáng]], (mã | '', trước, sau) => lời, { log: 'ma ma …', modes: { 'Tên': { ma: […] } } }).
+   Có log thì bỏ các nút gửi và đi theo nhật ký đó. Có modes thì chạy cùng nhật ký qua nhiều reducer */
+VIZ.reducer = (el, c) => {
+  const modes = Object.keys(c.modes || {}), acts = () => modes.length ? c.modes[modes[m]] : c.acts; let m = 0, log = c.log ? c.log.split(' ') : [], i = 0;
+  const paint = live(lay(el, c, (modes.length ? bar(pick('m', modes)) : '') + (c.log ? '' : bar(Object.entries(c.acts).map(([k, [n]]) => `<button type="button" data-a="${k}">${esc(n)}</button>`).join(''))) + NOTE + `<div class="console" style="--n:${c.lines || 4}" aria-label="Nhật ký action"></div>` + (c.log ? STEPS : bar('<button type="button" class="back">Lùi</button><button type="button" class="go">Bước tiếp</button>'))), VB);
+  const run = n => log.slice(0, n).reduce((s, k) => acts()[k][1](s), c.start);
+  const draw = () => {
+    const s = run(i), was = run(Math.max(0, i - 1)), k = i ? log[i - 1] : '', defs = c.show(s), from = Math.max(0, Math.min(i - 1, log.length - (c.lines || 4)));
+    if (modes.length) press(el, 'm', m);
+    paint(plan(defs.map(([n, x, col, hot]) => [n, sign(x, col), hot ? 'x' : '']), { rods: [] }, {}, () => true));
+    $(el, '.note').innerHTML = inline(c.say(k, was, s)); $(el, '.back').disabled = !i; $(el, '.go').disabled = i >= log.length; if (c.log) $(el, '.cnt').textContent = `${i} / ${log.length}`;
+    $(el, '.console').textContent = log.slice(from, from + (c.lines || 4)).map((x, j) => `${from + j === i - 1 ? '>' : ' '} ${from + j + 1}. ${acts()[x][2] || x}`).join('\n') || '(chưa có action nào)';
+    tell(el, `Đã chạy ${i} action${k ? `, gần nhất là ${acts()[k][2] || k}` : ''}${modes.length ? `, bằng ${modes[m]}` : ''}. State: ${defs.map(([n, x]) => `${n} là ${x}`).join(', ')}.`);
+  };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; draw(); });
+  el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { log = [...log.slice(0, i), b.dataset.a]; i++; draw(); });
+  $(el, '.back').onclick = () => { i = Math.max(0, i - 1); draw(); }; $(el, '.go').onclick = () => { i = Math.min(log.length, i + 1); draw(); }; draw();
+};
+const reducer = (title, start, acts, show, say_, o = {}) => ['reducer', { title, start, acts, show, say: say_, ...o }];
+
 /* Chọn vài tuỳ chọn rồi xem kết quả. groups: [['Tên nhóm', ['lựa chọn', …], đang chọn (mảng nếu được chọn nhiều)]], out: (...chọn) => ({ defs: [[nhãn, chữ hoặc hình, màu, 1 nếu sáng]], rods, n: lời, o, kv }) */
 VIZ.mix = (el, c) => {
   const now = c.groups.map(g => g[2] ?? 0), lines_ = c.lines || 0, hasKv = c.kv;

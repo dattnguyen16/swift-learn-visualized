@@ -595,6 +595,953 @@ Hai bên thật ra viết cùng một loại class. Class giữ dữ liệu chun
     { q: 'Người phỏng vấn hỏi: “MVVM khác MVP ở điểm nào, và em chọn cái nào cho dự án SwiftUI?”', g: 1, at: 4, own: 'Cả hai đều đưa phần quyết định ra khỏi màn hình để test được. Khác nhau ở chiều của mũi tên. Presenter giữ view qua một protocol và gọi từng hàm như «showLoading», nên muốn test phải viết một view giả. View model không biết view, nó chỉ đổi trạng thái của mình, còn view tự đọc lại. SwiftUI đã có sẵn cơ chế tự vẽ lại khi giá trị vừa đọc bị đổi, nên em chọn MVVM. Với màn UIKit cũ mà đội đã dùng MVP thì em giữ nguyên, vì vẫn test tốt.' },
     { q: 'Luật “ở từ 7 đêm bớt 10%” đang nằm trong view model của màn đặt phòng. Màn chuyến đi giờ cũng cần nó. Nên làm gì?', old: 'mvc', at: 6, a: ['Chuyển luật vào struct «Booking» của model', 'Cho màn chuyến đi dùng chung view model đó', 'Chép luật sang view model của màn chuyến đi'], c: 0, w: 'View model là của riêng một màn hình, dùng chung thì hai màn dính vào trạng thái của nhau. Luật nào đúng cho mọi màn hình thì thuộc về model, như đã làm ở chương trước.' }
   ]
+},
+{
+  id: 'coordinator', name: 'Coordinator: chuyển màn hình từ một nơi', sum: 'Thêm một màn vào giữa đường mà không sửa các màn khác, và mở đúng màn hình khi khách bấm link.',
+  goals: ['Đưa được việc chuyển màn hình ra khỏi từng màn, về một nơi có bài test', 'Tìm và dọn được coordinator bị bỏ lại trong bộ nhớ của dự án UIKit', 'Mở đúng màn hình từ link, kể cả khi khách phải đăng nhập trước'],
+  mine: 'Tìm trong dự án mọi dòng có «NavigationLink», «.sheet», «pushViewController» hoặc «present(». Màn hình nào được mở từ hai nơi trở lên? Vẽ các màn đó thành một sơ đồ mũi tên ra giấy, rồi thử viết sơ đồ ấy thành một enum.',
+  steps: [
+    { t: 'Màn danh sách phải cầm hộ ví cho màn thanh toán', s: 'Màn này mở màn kia', g: 'v', src: ['kh-coord', 'kh-redux', 'hws-coord', 'chay'], d: [`
+Danh sách phòng mở màn chi tiết, rồi màn chi tiết mở màn thanh toán. Viết theo cách tự nhiên nhất thì màn nào cũng tự tạo ra màn kế tiếp:`, swift({ title: 'Ba màn hình nối đuôi nhau', run: 'Phòng 201\nTrả tiền phòng 201, ví còn 900.000đ' })`
+struct Wallet { let balance: Int }
+
+struct RoomListScreen {
+    let wallet: Wallet  // chỉ cầm hộ
+    func rowTapped(_ room: String) {
+        let next = RoomScreen(room: room, wallet: wallet)
+        next.draw()
+        next.bookTapped()
+    }
+}
+struct RoomScreen {
+    let room: String
+    let wallet: Wallet  // cũng chỉ cầm hộ
+    func draw() { print("Phòng \(room)") }
+    func bookTapped() {
+        PaymentScreen(room: room, wallet: wallet).draw()
+    }
+}
+struct PaymentScreen {
+    let room: String
+    let wallet: Wallet
+    func draw() {
+        let money = vnd(wallet.balance)
+        print("Trả tiền phòng \(room), ví còn \(money)")
+    }
+}
+let wallet = Wallet(balance: 900_000)
+RoomListScreen(wallet: wallet).rowTapped("201")`, `
+Màn danh sách chẳng dính gì tới tiền, vậy mà phải cầm «wallet» để chuyền cho màn sau của màn sau. Còn «RoomScreen» thì luôn mở thanh toán, nên app của lễ tân muốn dùng lại màn này cũng không được.
+
+Đường đi của app bị xé nhỏ ra từng màn, và mỗi màn chỉ biết đúng một bước kế tiếp. Muốn chen một màn vào giữa thì bạn phải tìm cho ra mọi nơi đang dẫn tới đó.
+
+@ Khách đi từ trang ưu đãi thì được hỏi có ăn sáng không, còn khách đặt lại từ lịch sử chuyến đi thì không, vì có một màn bị quên sửa. App không báo lỗi gì, chỉ có doanh thu bữa sáng thấp hơn dự tính.`],
+      v: ripple('Yêu cầu này đụng tới tệp nào?', ['Chen màn bữa sáng', 'Dùng lại màn phòng'], {
+        'Màn tự mở màn': ['Màn_phòng Ưu_đãi Chuyến_đi Trả_tiền Bữa_sáng', ['0 1 2 +4', '0'], ['Ba màn cùng mở màn trả tiền, nên cả ba phải đổi sang mở màn bữa sáng trước. Quên một màn thì app vẫn chạy.', 'Lễ tân bấm Đặt xong thì cần tới màn giao chìa khoá. Màn phòng phải thêm một câu «if» để biết mình đang ở app nào.']],
+        'Một nơi lo đường đi': ['Màn_phòng Ưu_đãi Chuyến_đi Trả_tiền Bữa_sáng BookingFlow', ['5 +4', ''], ['Chỉ sửa nơi quyết định sau nút Đặt là màn nào. Ba màn kia không hay biết gì.', 'Không phải sửa gì. App lễ tân có đường đi riêng, và nối nút Đặt của màn phòng vào màn giao chìa khoá.']] }) },
+    { t: 'Màn hình chỉ báo chuyện vừa xảy ra, một nơi quyết định đi đâu', s: 'Đường đi là một mảng', g: 'm', src: ['kh-redux', 'ap-navstack', 'chay'], new: { coordinator: 'Object giữ đường đi của app. Các màn hình báo cho nó chuyện vừa xảy ra, còn nó quyết định hiện màn nào tiếp theo.', router: 'Tên hay gặp trong dự án SwiftUI cho object giữ mảng đường đi.' }, d: [`
+Bạn liệt kê mọi màn hình có thể mở thành một enum, và ghi đường khách đã đi thành một mảng. Một object giữ mảng đó và là nơi duy nhất được sửa nó:`, swift({ title: 'Cả luồng đặt phòng mà chưa cần màn hình nào', run: '["Phòng 201", "Đăng nhập"]\n["Phòng 201", "Trả tiền"]\n["Đặt xong"]' })`
+import Observation
+
+enum Route: Hashable {
+    case room(String), signIn, payment(String), done
+
+    var title: String {
+        switch self {
+        case .room(let number): "Phòng \(number)"
+        case .signIn: "Đăng nhập"
+        case .payment: "Trả tiền"
+        case .done: "Đặt xong"
+        }
+    }
+}
+
+@MainActor @Observable
+final class BookingFlow {
+    var path: [Route] = []
+    private var isSignedIn = false
+
+    func roomPicked(_ number: String) {
+        path.append(.room(number))
+    }
+    func bookTapped(_ number: String) {
+        path.append(isSignedIn ? .payment(number) : .signIn)
+    }
+    func signedIn() {
+        isSignedIn = true
+        path.removeLast()  // bỏ màn đăng nhập
+        if case .room(let number) = path.last {
+            bookTapped(number)  // làm tiếp việc đang dở
+        }
+    }
+    func paid() { path = [.done] }
+}
+
+let flow = BookingFlow()
+flow.roomPicked("201")
+flow.bookTapped("201")
+print(flow.path.map(\.title))
+flow.signedIn()
+print(flow.path.map(\.title))
+flow.paid()
+print(flow.path.map(\.title))`, `
+Object này gọi là **coordinator**. Trong dự án SwiftUI bạn cũng hay thấy nó mang tên **router**. Các màn hình không mở màn nào nữa, mà chỉ gọi những hàm như «bookTapped» để báo khách vừa làm gì.
+
+Tên hàm là «bookTapped» chứ không phải «openPayment», vì màn phòng không biết khách đã đăng nhập hay chưa. Đặt tên theo việc khách vừa làm thì câu hỏi “đi đâu tiếp” luôn được trả lời ở một nơi duy nhất.
+
+~ Khách làm spa xong, nhân viên spa chỉ nhắn lễ tân một câu “khách 201 xong rồi”. Lễ tân mới biết khách sắp tới giờ ăn tối hay đang chờ xe ra sân bay, nên lễ tân chỉ đường tiếp. Nhân viên spa không cần thuộc lịch của cả khách sạn.`],
+      v: deps('Khách bấm Đặt ở màn phòng', 'man1=Màn_phòng man2=Đăng_nhập man3=Trả_tiền / . chi=BookingFlow .', {
+        'Chưa đăng nhập': [
+          ['Màn phòng chỉ báo “khách vừa bấm Đặt”, rồi hết việc.', 'man1>chi bookTapped', { hot: 'man1', kv: [['path', '[Phòng 201]']] }],
+          ['«BookingFlow» thấy khách chưa đăng nhập, nên thêm màn đăng nhập vào mảng.', 'chi>man2 hiện', { hot: 'chi', kv: [['path', '[Phòng 201, Đăng nhập]', 1]] }],
+          ['Đăng nhập xong, màn này cũng chỉ báo một câu.', 'man2>chi signedIn', { hot: 'man2', kv: [['path', '[Phòng 201, Đăng nhập]']] }],
+          ['«BookingFlow» bỏ màn đăng nhập ra, rồi làm tiếp việc khách đang dở.', 'chi>man3 hiện', { hot: 'chi', kv: [['path', '[Phòng 201, Trả tiền]', 1]] }]],
+        'Đã đăng nhập': [
+          ['Màn phòng báo đúng câu cũ. Code của nó không đổi một chữ.', 'man1>chi bookTapped', { hot: 'man1', kv: [['path', '[Phòng 201]']] }],
+          ['Lần này câu trả lời là màn trả tiền.', 'chi>man3 hiện', { hot: 'chi', dim: 'man2', kv: [['path', '[Phòng 201, Trả tiền]', 1]] }]] }) },
+    { t: 'SwiftUI đọc mảng đó và tự bớt phần tử khi khách vuốt lùi', s: 'Nối vào SwiftUI', g: 'c', src: ['ap-navstack', 'ap-navguide', 'ap-navpath'], new: { binding: 'Đường nối hai chiều tới một giá trị nằm ở nơi khác. Bên nhận đọc được và sửa được chính giá trị đó.' }, d: [`
+«NavigationStack» nhận một **binding** tới mảng «path», nên hai bên sửa chung một mảng. Bạn chỉ cần một View ở gốc biết mọi màn hình, và nối từng nút vào «BookingFlow»:`, swift({ title: 'View gốc nối đường đi với các màn hình', lib: 1 })`
+import SwiftUI
+
+enum Route: Hashable {
+    case room(String), payment(String)
+}
+@MainActor @Observable
+final class BookingFlow {
+    var path: [Route] = []
+    func roomPicked(_ number: String) {
+        path.append(.room(number))
+    }
+    func bookTapped(_ number: String) {
+        path.append(.payment(number))
+    }
+}
+
+struct BookingRoot: View {  // nơi duy nhất biết mọi màn
+    @State private var flow = BookingFlow()
+
+    var body: some View {
+        NavigationStack(path: $flow.path) {
+            RoomListScreen { flow.roomPicked($0) }
+                .navigationDestination(for: Route.self) {
+                    screen(for: $0)
+                }
+        }
+    }
+    @ViewBuilder
+    private func screen(for route: Route) -> some View {
+        switch route {
+        case .room(let number):
+            RoomScreen(number: number) {
+                flow.bookTapped(number)
+            }
+        case .payment(let number):
+            Text("Trả tiền phòng \(number)")
+        }
+    }
+}
+struct RoomListScreen: View {
+    let onPick: (String) -> Void
+    var body: some View {
+        List(["101", "201"], id: \.self) { number in
+            Button("Phòng \(number)") { onPick(number) }
+        }
+    }
+}
+struct RoomScreen: View {
+    let number: String
+    let onBook: () -> Void
+    var body: some View {
+        Button("Đặt phòng \(number)", action: onBook)
+    }
+}`, `
+Khi bạn thêm một phần tử, «NavigationStack» đẩy thêm một màn lên. Khi khách vuốt lùi, nó bỏ phần tử cuối khỏi mảng. Vì vậy «path» luôn khớp với những gì khách đang thấy, mà bạn không phải viết dòng nào cho nút Quay lại.
+
+! Đừng ghi thêm một biến như «currentStep = 2» để nhớ khách đang ở đâu. Khách vuốt lùi thì «path» bớt một phần tử, còn biến đó đứng yên, và từ lúc ấy hai nơi trả lời khác nhau.
+
+Hai điều nữa hay bị hỏi khi làm thật:
+
+- Trong mảng chỉ nên để mã phòng, đừng để cả object phòng. Màn chi tiết tự lấy dữ liệu mới nhất theo mã.
+- App có nhiều tab thì mỗi tab giữ một mảng riêng, vì mỗi tab có chồng màn hình của nó.`, `
+<p>Nếu «path» còn lạ với bạn, xem lại ${over('swiftui', 'dieu-huong-3', 'chương 16 khoá SwiftUI')} trước khi đi tiếp.</p>`],
+      v: seq('Ai sửa mảng path?', 'khach=Khách man=NavigationStack chi=BookingFlow', {
+        'Chọn một phòng': [
+          ['0>1 ask chạm phòng 201', 'Khách chạm một dòng, và màn danh sách gọi closure «onPick».', [['path', '[]']]],
+          ['1>2 ask roomPicked', '«BookingFlow» thêm một phần tử vào mảng.', [['path', '[Phòng 201]', 1]]],
+          ['2>1 data path đã đổi', '«NavigationStack» đọc mảng này nên thấy nó vừa đổi, và đẩy màn phòng lên.', [['path', '[Phòng 201]']]]],
+        'Vuốt lùi': [
+          ['0>1 ask vuốt từ mép', 'Khách vuốt lùi. Không hàm nào của bạn được gọi.', [['path', '[Phòng 201]']]],
+          ['1>2 data bớt phần tử cuối', 'SwiftUI tự bỏ phần tử cuối qua binding, nên mảng lại khớp với màn hình.', [['path', '[]', 1]]]] }) },
+    { t: 'Coordinator trong dự án UIKit', s: 'Bản UIKit', g: 'm', src: ['kh-redux', 'hws-coord', 'mvvmc', 'chay'], new: { 'mvvm-c': 'MVVM có thêm coordinator. View model lo từng màn hình, còn coordinator lo đường đi giữa các màn.' }, d: [`
+UIKit không có mảng «path», nên coordinator phải tự đẩy từng màn lên. Soroush Khanlou giới thiệu cách này cho iOS năm 2015, và nhiều dự án vẫn đang viết như vậy. Ở đây «Nav» và «Screen» đóng vai các class của UIKit để bạn chạy thử được:`, swift({ title: 'Coordinator tạo màn, gắn closure rồi đẩy lên', run: '["Danh sách", "Phòng 201", "Trả tiền 201"]' })`
+class Screen {  // đóng vai UIViewController
+    let title: String
+    init(title: String) { self.title = title }
+}
+final class RoomListScreen: Screen {
+    var onPick: (String) -> Void = { _ in }
+}
+final class RoomScreen: Screen {
+    var onBook: () -> Void = {}
+}
+final class Nav {  // đóng vai UINavigationController
+    private(set) var stack: [Screen] = []
+    func push(_ screen: Screen) { stack.append(screen) }
+}
+
+final class BookingCoordinator {
+    private let nav: Nav
+    init(nav: Nav) { self.nav = nav }
+
+    func start() {
+        let list = RoomListScreen(title: "Danh sách")
+        list.onPick = { [weak self] in self?.showRoom($0) }
+        nav.push(list)
+    }
+    private func showRoom(_ number: String) {
+        let screen = RoomScreen(title: "Phòng \(number)")
+        screen.onBook = { [weak self] in
+            self?.showPayment(number)
+        }
+        nav.push(screen)
+    }
+    private func showPayment(_ number: String) {
+        nav.push(Screen(title: "Trả tiền \(number)"))
+    }
+}
+
+let nav = Nav()
+let flow = BookingCoordinator(nav: nav)
+flow.start()
+(nav.stack.last as? RoomListScreen)?.onPick("201")
+(nav.stack.last as? RoomScreen)?.onBook()
+print(nav.stack.map(\.title))`, `
+Ba quy ước dưới đây lặp lại ở hầu hết dự án kiểu này, nên nhận ra chúng là bạn đọc được code của họ:
+
+- «start()» hiện màn đầu tiên của một luồng.
+- View controller báo về bằng closure hoặc delegate, và không tự gọi «pushViewController» bao giờ.
+- Coordinator cha giữ các coordinator con trong mảng «childCoordinators». Mỗi luồng nhỏ như đăng nhập hay đặt phòng là một con.
+
+Hai chữ «[weak self]» ở trên là bắt buộc. Coordinator giữ «nav», «nav» giữ màn hình, màn hình giữ closure, nên closure mà giữ chặt coordinator nữa thì thành một vòng không ai thoát ra được.
+
+Khi tin tuyển dụng ghi **MVVM-C**, chữ C chính là coordinator. View model lo từng màn hình, còn coordinator lo đường đi giữa các màn.`],
+      v: deps('Từ lúc mở luồng tới lúc bấm Đặt', 'chi1=AppCoordinator . hop=Nav / chi2=BookingCoordinator . man=RoomScreen', [
+        ['Coordinator của cả app tạo ra coordinator cho luồng đặt phòng, và giữ nó trong «childCoordinators».', 'chi1>chi2 giữ', { hot: 'chi1', dim: 'hop man' }],
+        ['Con tạo màn phòng, gắn closure vào, rồi đưa cho «Nav» để đẩy lên.', 'chi2>man tạo; chi2>hop push', { hot: 'chi2' }],
+        ['Khách bấm Đặt. Màn phòng gọi closure, và closure chỉ giữ coordinator bằng «weak».', 'man%chi2 onBook; hop>man giữ', { hot: 'man' }],
+        ['Coordinator quyết định màn kế tiếp. Màn phòng không biết đó là màn nào.', 'chi2>hop push', { hot: 'chi2', dim: 'man' }]]) },
+    { t: 'Khách bấm Quay lại mà coordinator con vẫn còn trong bộ nhớ', s: 'Bấm Quay lại', g: 'c', src: ['kh-back', 'ap-navdelegate', 'ap-navctl', 'chay'], d: [`
+Nút Quay lại là của «UINavigationController». Nó tự gỡ màn trên cùng xuống mà không hỏi coordinator nào cả. Thử cho khách mở màn đăng nhập rồi đổi ý ba lần:`, swift({ title: 'Ba lần đổi ý, ba object bị bỏ lại', run: 'luồng đăng nhập còn giữ: 3' })`
+final class Nav {  // đóng vai UINavigationController
+    private var screens = ["danh sách"]
+    func push(_ screen: String) { screens.append(screen) }
+    func backTapped() { screens.removeLast() }
+}
+final class SignInCoordinator {
+    private let nav: Nav
+    init(nav: Nav) { self.nav = nav }
+    func start() { nav.push("đăng nhập") }
+}
+final class AppCoordinator {
+    let nav = Nav()
+    private(set) var children: [SignInCoordinator] = []
+
+    func signInTapped() {
+        let flow = SignInCoordinator(nav: nav)
+        children.append(flow)
+        flow.start()
+    }
+    func signedIn(_ flow: SignInCoordinator) {
+        children.removeAll { $0 === flow }
+    }
+}
+
+let app = AppCoordinator()
+for _ in 1...3 {
+    app.signInTapped()
+    app.nav.backTapped()  // khách đổi ý, bấm lùi
+}
+print("luồng đăng nhập còn giữ:", app.children.count)`, `
+Coordinator cha chỉ bỏ con khi nghe «signedIn», mà khách bấm lùi thì không ai gọi hàm đó. Ngoài tốn bộ nhớ, ba object cũ còn có thể cùng nghe một tin rồi cùng làm một việc ba lần.
+
+UIKit có báo chuyện này, nhưng báo cho **delegate** của nó. Sau mỗi lần đổi màn, bạn hỏi xem màn vừa rời đi còn nằm trong chồng không:`, swift({ title: 'Cha nghe delegate để dọn con', lib: 1 })`
+import UIKit
+
+@MainActor
+final class SignInCoordinator {
+    let first = UIViewController()  // màn đầu của luồng
+}
+
+@MainActor
+final class AppCoordinator: NSObject {
+    private let nav = UINavigationController()
+    private var children: [SignInCoordinator] = []
+
+    func start() { nav.delegate = self }
+
+    func signInTapped() {
+        let flow = SignInCoordinator()
+        children.append(flow)
+        nav.pushViewController(flow.first, animated: true)
+    }
+}
+extension AppCoordinator: UINavigationControllerDelegate {
+    func navigationController(
+        _ nav: UINavigationController,
+        didShow viewController: UIViewController,
+        animated: Bool
+    ) {
+        let from = nav.transitionCoordinator?
+            .viewController(forKey: .from)
+        guard let from,
+              !nav.viewControllers.contains(from)
+        else { return }  // đang đi tới, không phải lùi
+        children.removeAll { $0.first === from }
+    }
+}`, `
+Với «NavigationStack» bạn không gặp chuyện này, vì SwiftUI tự bỏ phần tử khỏi mảng và không có object con nào phải dọn.`],
+      v: mix_('Mở màn đăng nhập rồi bấm lùi', [['Khách làm', ['1 lần', '3 lần', '5 lần'], 1], ['Lúc khách lùi', ['không ai báo cha', 'cha nghe didShow'], 0]], (i, fix) => {
+        const n = [1, 3, 5][i];
+        return { defs: [['Màn đang hiện', 'Danh sách', C.cream], ...Array.from({ length: n }, (_, k) => [`Đăng nhập ${k + 1}`, fix ? 'đã dọn' : 'còn giữ', fix ? C.sage : C.red])], n: fix ? 'Mỗi lần màn đăng nhập rời khỏi chồng, coordinator cha bỏ luôn object của nó.' : n > 1 ? `Khách chỉ thấy màn danh sách, còn trong bộ nhớ có ${n} luồng đăng nhập cùng sống.` : 'Một object thừa thì chưa ai thấy gì, nên lỗi này thường lọt qua lúc thử máy.', rods: [], kv: [['Luồng còn giữ', fix ? 0 : n, !fix]] };
+      }, { kv: 1 }) },
+    { t: 'Khách bấm link mà chưa đăng nhập', s: 'Link và đăng nhập', g: 'm', src: ['ap-navstack', 'kh-redux', 'chay'], d: [`
+Khách nhận tin nhắn có link tới chuyến đi số 7, và bấm vào lúc chưa đăng nhập. Nhiều app cho đăng nhập xong thì đưa về trang chủ, và khách phải tự đi tìm chuyến đi.
+
+Đường đi của bạn là một mảng, nên chỉ cần **cất mảng đích lại**, đợi khách đăng nhập xong rồi mới dùng:`, swift({ title: 'Cất đích lại, đăng nhập xong thì đi tiếp', run: 'true\ntrue' })`
+import Observation
+
+enum Route: Hashable { case signIn, trips, trip(Int) }
+
+@MainActor @Observable
+final class AppFlow {
+    var path: [Route] = []
+    private var isSignedIn = false
+    private var waiting: [Route]?
+
+    func open(_ target: [Route]) {
+        if isSignedIn {
+            path = target
+        } else {
+            waiting = target
+            path = [.signIn]
+        }
+    }
+    func signedIn() {
+        isSignedIn = true
+        path = waiting ?? []
+        waiting = nil  // dùng một lần rồi bỏ
+    }
+}
+
+let flow = AppFlow()
+flow.open([.trips, .trip(7)])
+print(flow.path == [.signIn])
+flow.signedIn()
+print(flow.path == [.trips, .trip(7)])`, `
+Mảng đích có hai phần tử, nên khách xem xong rồi vuốt lùi thì về danh sách chuyến đi, giống hệt như đã tự bấm tới đó. Thông báo đẩy và widget cũng gọi đúng hàm «open» này.`, `
+<p>Việc đổi một đường link thành mảng «[Route]» là của những phần nhận link ở ${to('chain-2', 'chương 20')}.</p>`, `
+# App có ba bốn màn nối nhau thành một đường thẳng thì «NavigationLink» ngay trong View là đủ. Bạn tách ra khi có hai đường cùng dẫn tới một màn, khi phải mở từ link hay thông báo, hoặc khi muốn test đường đi.`],
+      v: seq('Link tới chuyến số 7', 'net=Tin_nhắn chi=AppFlow man=Màn_hình', {
+        'Chưa đăng nhập': [
+          ['0>1 ask open(chuyến 7)', 'Khách bấm link trong tin nhắn, và app đổi link đó thành mảng đích.', [['waiting', 'trống']]],
+          ['1 amber cất mảng đích', 'Khách chưa đăng nhập, nên «AppFlow» cất mảng đích lại.', [['waiting', '[Chuyến đi, Chuyến 7]', 1]]],
+          ['1>2 ask đăng nhập', 'Màn đăng nhập hiện ra. Nó không biết khách đang muốn tới đâu.', [['waiting', '[Chuyến đi, Chuyến 7]']]],
+          ['2>1 ans signedIn', 'Đăng nhập xong, màn này báo một câu như mọi khi.', [['waiting', '[Chuyến đi, Chuyến 7]']]],
+          ['1>2 safe mở chuyến 7', '«AppFlow» lấy mảng đã cất ra dùng, rồi xoá nó đi.', [['waiting', 'trống', 1]]]],
+        'Đã đăng nhập': [
+          ['0>1 ask open(chuyến 7)', 'Khách bấm cùng đường link đó.', [['waiting', 'trống']]],
+          ['1>2 safe mở chuyến 7', 'Mở thẳng, không có gì phải cất.', [['waiting', 'trống']]]] }) }
+  ],
+  quiz: [
+    { q: 'Marketing muốn khách nào đặt phòng cũng thấy màn chọn bữa sáng trước khi trả tiền. Bạn sửa xong, nhưng khách đặt lại từ lịch sử vẫn không thấy màn đó. Vì sao?', a: ['Màn lịch sử tự mở thẳng màn trả tiền', 'Màn bữa sáng chưa được thêm vào dự án', 'Lịch sử lưu theo phiên bản app cũ'], c: 0, g: 0, at: 1, w: 'Mỗi màn tự mở màn kế tiếp thì đường đi nằm rải rác, và quên một nơi cũng không có lỗi nào báo ra. Khi mọi màn chỉ báo “khách bấm Đặt” cho một object, bạn sửa đúng một dòng.' },
+    { q: 'Khách vuốt từ mép để lùi khỏi màn chi tiết phòng trong app SwiftUI. Mảng «path» của bạn lúc đó thế nào?', a: ['Vẫn đủ phần tử, vì bạn chưa gọi hàm nào', 'Bớt phần tử cuối, do SwiftUI tự bỏ', 'Về rỗng, vì SwiftUI dựng lại cả chồng'], c: 1, g: 0, at: 3, w: '«NavigationStack» nhận binding chứ không nhận bản sao, nên nó được quyền sửa mảng. Đó cũng là lý do không nên nhớ vị trí của khách ở thêm một biến khác.' },
+    { q: 'Bạn mở rồi bấm lùi khỏi màn đăng nhập mười lần. Xcode cho thấy mười object «SignInCoordinator» còn sống. Nên sửa ở đâu?', a: ['Gọi «removeLast» trên chồng màn hình', 'Đổi «childCoordinators» thành biến «weak»', 'Cho cha nghe «didShow» để bỏ con'], c: 2, g: 1, at: 5, w: 'Chồng màn hình đã đúng rồi, chỉ có mảng con là chưa ai dọn. Không giữ chặt con thì lại sinh lỗi ngược lại, vì coordinator biến mất ngay sau khi tạo và các nút trên màn không làm gì nữa.' },
+    { q: 'Khách bấm link xem hoá đơn khi chưa đăng nhập. Bạn thiết kế app xử lý thế nào, và test ra sao?', g: 2, at: 6, own: 'Em đổi link thành một mảng «[Route]» rồi đưa cho object giữ đường đi. Nếu khách chưa đăng nhập thì object đó cất mảng lại và cho «path» chỉ còn màn đăng nhập. Khi màn đăng nhập báo xong, nó gán mảng đã cất vào «path» rồi xoá bản cất, để lần đăng nhập sau không nhảy về link cũ. Vì «path» chỉ là một mảng nên em test không cần màn hình. Bài test gọi «open», so «path» với màn đăng nhập, gọi «signedIn», rồi so «path» với hoá đơn. Em thêm hai test nữa cho lúc đã đăng nhập sẵn và lúc khách đăng xuất.' },
+    { q: 'Màn phòng, màn đăng nhập và màn trả tiền không biết gì về nhau, tất cả chỉ báo cho «BookingFlow». Cách ghép này là một ví dụ của pattern nào đã học?', old: 'it-gap', at: 2, a: ['Mediator', 'Decorator', 'Composite'], c: 0, w: 'Các bên không nói chuyện trực tiếp mà đi qua một object ở giữa. Cái giá cũng giống như ở chương đó, là object ở giữa dễ phình to, nên app lớn chia nó thành nhiều coordinator con theo từng luồng.' }
+  ]
+},
+{
+  id: 'repository', name: 'Repository: gom việc lấy và lưu dữ liệu vào một nơi', sum: 'Server đổi tên trường mà chỉ sửa một tệp, mất mạng vẫn xem được danh sách cũ, và hai màn hình không lệch nhau.',
+  goals: ['Viết được repository giấu cách lấy và lưu dữ liệu, kèm bài test', 'Cho màn hình hiện dữ liệu đã lưu trước, rồi thay bằng bản mới', 'Chỉ ra được nơi giữ bản đúng của một loại dữ liệu, và biết lúc nào chưa cần repository'],
+  mine: 'Chọn một loại dữ liệu trong app, như đơn hàng hay hồ sơ. Đếm xem bao nhiêu tệp tự gọi server hoặc tự đọc database để lấy nó, và bao nhiêu màn hình đang giữ một bản sao riêng. Mỗi bản sao là một nơi có thể hiện sai.',
+  steps: [
+    { t: 'Server đổi tên một trường mà năm màn hình cùng trắng', s: 'Năm màn cùng hỏng', g: 'v', src: ['mf-repo', 'an-data', 'chay'], d: [`
+Danh sách phòng, trang chi tiết, chuyến đi, ưu đãi và thanh toán đều cần dữ liệu phòng, và màn nào cũng tự gọi server rồi tự đọc JSON. Hôm nay server đổi «price» thành «price_vnd»:`, swift({ title: 'Một trường đổi tên, cả danh sách không đọc được', run: 'không đọc được, thiếu price' })`
+import Foundation
+
+struct Room: Decodable {  // năm màn hình cùng dùng
+    let number: String
+    let price: Int
+}
+let reply = """
+    [{"number": "101", "price_vnd": 500000}]
+    """
+do {
+    let rooms = try JSONDecoder()
+        .decode([Room].self, from: Data(reply.utf8))
+    print(rooms.count, "phòng")
+} catch DecodingError.keyNotFound(let key, _) {
+    print("không đọc được, thiếu", key.stringValue)
+}`, `
+Đổi tên thuộc tính trong «Room» thì đọc được, nhưng mọi màn hình đang viết «room.price» lại không biên dịch được nữa. Struct này đang làm hai việc cùng lúc. Nó vừa chép hình dạng JSON của server, vừa là “một căn phòng” theo cách app hiểu.
+
+Tệ hơn, câu hỏi “lấy phòng từ đâu” được trả lời ở năm nơi khác nhau. Muốn lưu danh sách lại để xem lúc mất mạng, bạn phải làm việc đó năm lần.
+
+@ Server lên bản mới lúc nửa đêm, và sáng ra mọi khách mở app đều thấy danh sách trắng. Bạn sửa trong mười phút, nhưng khách phải đợi Apple duyệt rồi tự cập nhật app thì mới hết lỗi.`],
+      v: ripple('Yêu cầu này đụng tới tệp nào?', ['Đổi price thành price_vnd', 'Lưu lại để xem lúc mất mạng'], {
+        'Màn tự gọi server': ['Danh_sách Chi_tiết Chuyến_đi Ưu_đãi Trả_tiền', ['0 1 2 3 4', '0 1 2 3 4'], ['Màn nào cũng đọc «room.price», nên đổi tên là đụng tới cả năm.', 'Màn nào cũng phải thêm đoạn đọc bản đã lưu và ghi bản mới. Viết sót một màn thì chỉ màn đó trắng khi rớt mạng.']],
+        'Hỏi một repository': ['Danh_sách Chi_tiết Chuyến_đi Ưu_đãi Trả_tiền RoomRepository', ['5', '5'], ['Chỉ nơi đọc JSON phải đổi. Năm màn vẫn viết «room.price» như cũ.', 'Viết một lần trong repository, và cả năm màn cùng xem được lúc mất mạng.']] }) },
+    { t: 'Đổi JSON thành kiểu của app ngay ở cửa vào', s: 'DTO', g: 'm', src: ['mf-dto', 'an-data', 'chay'], new: { dto: 'Data transfer object, struct chép đúng hình dạng dữ liệu của server và chỉ dùng trong phần gọi server.' }, d: [`
+Bạn tách struct đó thành hai. **DTO** chép đúng JSON, kể cả những cái tên xấu và những trường có thể thiếu. Còn «Room» là kiểu của app, chỉ có những giá trị mà màn hình dùng được:`, swift({ title: 'Phòng nào không dùng được thì dừng ở cửa', run: 'nhận 3, dùng được 1\n["101"]' })`
+import Foundation
+
+struct Room {  // kiểu của app, màn hình nào cũng dùng
+    enum Kind: String { case single, double, suite }
+    let number: String
+    let kind: Kind
+    let price: Int
+}
+
+struct RoomDTO: Decodable {  // chép đúng JSON của server
+    let room_no: String
+    let type: String
+    let price_vnd: Int?
+}
+extension Room {
+    init?(_ dto: RoomDTO) {
+        guard let kind = Kind(rawValue: dto.type),
+              let price = dto.price_vnd
+        else { return nil }
+        number = dto.room_no
+        self.kind = kind
+        self.price = price
+    }
+}
+
+let reply = """
+    [{"room_no": "101", "type": "single",
+      "price_vnd": 500000},
+     {"room_no": "201", "type": "double",
+      "price_vnd": null},
+     {"room_no": "901", "type": "igloo",
+      "price_vnd": 900000}]
+    """
+let list = try JSONDecoder()
+    .decode([RoomDTO].self, from: Data(reply.utf8))
+let rooms = list.compactMap(Room.init)
+print("nhận \(list.count), dùng được \(rooms.count)")
+print(rooms.map(\.number))`, `
+Phòng 201 chưa có giá, còn phòng 901 thuộc loại mà bản app này chưa biết. Cả hai dừng lại ở «init?», nên không màn hình nào phải tự hỏi “nếu phòng không có giá thì sao”.
+
+! Bỏ qua trong im lặng cũng là một kiểu lỗi. Bạn nên ghi log số phòng bị loại, không thì đến khi khách sạn hỏi “sao phòng 901 không lên app”, chẳng ai biết bắt đầu tìm từ đâu.
+
+Khi JSON và kiểu của app giống hệt nhau, dùng chung một struct cũng được. Bạn tách ra lúc server đặt tên khác, gửi thiếu trường, hoặc trả về giá trị mà app chưa biết.`],
+      v: mix_('Một dòng JSON lạ ảnh hưởng tới đâu?', [['Server gửi', ['3 phòng đủ cả', '1 phòng thiếu giá'], 1], ['App đọc bằng', ['thẳng vào Room', 'RoomDTO'], 0]], (bad, dto) => {
+        const [got, screen, col] = !bad ? ['3 phòng', 'đủ 3 phòng', C.sage] : dto ? ['2 phòng', 'thiếu 1 phòng', C.amber] : ['lỗi', 'trắng trơn', C.red];
+        return { defs: [['Server gửi', '3 phòng', C.cream], ['App đọc được', got, col], ['Khách thấy', screen, col, 1]], n: !bad ? 'Dữ liệu sạch thì hai cách như nhau, nên lúc viết app bạn không thấy khác gì.' : dto ? 'Dòng thiếu giá bị loại ở cửa vào, còn hai phòng kia vẫn hiện bình thường.' : 'Một dòng không đọc được là «decode» báo lỗi cho cả mảng, nên hai phòng tốt cũng mất theo.' };
+      }) },
+    { t: 'Màn hình xin danh sách phòng mà không hỏi nó từ đâu ra', s: 'Repository', g: 'c', src: ['mf-repo', 'an-data', 'chay'], new: { repository: 'Object lo lấy, lưu và gộp một loại dữ liệu. Phần còn lại của app chỉ xin dữ liệu, không biết nó đến từ mạng hay từ máy.' }, d: [`
+**Repository** là object duy nhất biết dữ liệu của một loại đang nằm ở đâu. Martin Fowler tả nó như một bộ sưu tập nằm sẵn trong bộ nhớ, để phần còn lại của app cứ thế mà xin:`, swift({ title: 'Hai màn hình, một lần hỏi server', run: 'hỏi server\ndanh sách có 2 phòng\nbản đồ có 2 phòng' })`
+struct Room: Sendable { let number: String }
+
+protocol RoomRepository: Sendable {  // màn hình chỉ biết nó
+    func rooms() async throws -> [Room]
+}
+protocol RoomAPI: Sendable {
+    func fetch() async throws -> [Room]
+}
+
+actor CachedRooms: RoomRepository {
+    private var saved: [Room]?
+    private let api: any RoomAPI
+    init(api: any RoomAPI) { self.api = api }
+
+    func rooms() async throws -> [Room] {
+        if let saved { return saved }
+        let fresh = try await api.fetch()
+        saved = fresh
+        return fresh
+    }
+}
+
+struct ServerAPI: RoomAPI {
+    func fetch() async throws -> [Room] {
+        print("hỏi server")
+        return [Room(number: "101"), Room(number: "201")]
+    }
+}
+let repo: any RoomRepository = CachedRooms(api: ServerAPI())
+for screen in ["danh sách", "bản đồ"] {
+    let rooms = try await repo.rooms()
+    print(screen, "có", rooms.count, "phòng")
+}`, `
+~ Bếp cần khăn sạch thì gọi cho bộ phận buồng phòng. Khăn lấy từ kho tầng ba, từ xưởng giặt hay mượn của khách sạn bên cạnh là việc của họ. Xưởng giặt đổi chủ thì bếp cũng không cần biết.
+
+Bên trong một repository thường có gateway để gọi server và có một nơi lưu trên máy. Bảng này giúp bạn chọn tên cho đúng khi viết một lớp bọc mới:
+
+${grid('Tên|Trả lời câu hỏi nào|Ví dụ trong khoá', [
+  ['Gateway', 'Gọi dịch vụ bên ngoài này thế nào?', '«Payment», chương 10'],
+  ['Facade', 'Làm trọn một việc thì cần những bước nào?', '«BookingDesk», chương 11'],
+  ['Repository', 'Dữ liệu loại này đang ở đâu, bản nào đúng?', '«CachedRooms», chương này']], 'Phân biệt gateway, facade và repository')}
+
+! Repository mà trả về «RoomDTO» thì coi như chưa có. Màn hình lại phải biết «room_no» là gì, và lần tới server đổi tên trường thì năm màn lại cùng hỏng.`],
+      v: deps('Màn hình xin danh sách phòng', 'man=Danh_sách . api=RoomAPI / . kho=CachedRooms .', {
+        'Lần đầu': [
+          ['Màn hình gọi «rooms()». Nó không biết sau đó có gì.', 'man>kho rooms()', { hot: 'man', dim: 'api', kv: [['Đã lưu', 'chưa có']] }],
+          ['Repository chưa có gì nên hỏi server.', 'kho>api fetch()', { hot: 'kho', kv: [['Đã lưu', 'chưa có']] }],
+          ['Có kết quả, nó cất một bản rồi đưa cho màn hình.', 'kho>man 2 phòng', { hot: 'kho', dim: 'api', kv: [['Đã lưu', '2 phòng', 1]] }]],
+        'Lần sau': [
+          ['Màn bản đồ gọi đúng hàm đó.', 'man>kho rooms()', { hot: 'man', dim: 'api', name: { man: 'Bản đồ' }, kv: [['Đã lưu', '2 phòng']] }],
+          ['Repository trả lời ngay từ bản đã cất, và server không phải làm gì.', 'kho>man 2 phòng', { hot: 'kho', dim: 'api', name: { man: 'Bản đồ' }, kv: [['Đã lưu', '2 phòng']] }]] }) },
+    { t: 'Hiện danh sách đã lưu trước, rồi thay bằng bản mới', s: 'Bản cũ rồi bản mới', g: 'm', src: ['an-data', 'an-arch', 'chay'], new: { 'offline-first': 'Cách làm app luôn đọc từ dữ liệu trên máy trước, còn mạng chỉ để cập nhật dữ liệu đó.' }, d: [`
+Khách mở app lần thứ hai mà vẫn phải nhìn vòng xoay thì hơi phí, vì danh sách hôm qua còn trên máy. Repository có thể trả lời **hai lần**, lần đầu bằng bản đã lưu và lần sau bằng bản vừa tải. Một «AsyncStream» làm được việc này:`, swift({ title: 'Trả lời ngay, rồi trả lời lại khi có bản mới', run: 'có mạng\n  hiện giá 500000\n  hiện giá 550000\nrớt mạng\n  hiện giá 500000' })`
+struct Room: Sendable { let number: String, price: Int }
+
+protocol RoomAPI: Sendable {
+    func fetch() async throws -> [Room]
+}
+actor RoomRepository {
+    private var saved: [Room]  // bản đã lưu trên máy
+    private let api: any RoomAPI
+
+    init(saved: [Room], api: any RoomAPI) {
+        self.saved = saved
+        self.api = api
+    }
+    func rooms() -> AsyncStream<[Room]> {
+        AsyncStream { stream in
+            stream.yield(saved)
+            Task {
+                if let fresh = try? await api.fetch() {
+                    saved = fresh
+                    stream.yield(fresh)
+                }
+                stream.finish()
+            }
+        }
+    }
+}
+
+struct Offline: Error {}
+struct FakeAPI: RoomAPI {
+    var isOnline = true
+    func fetch() async throws -> [Room] {
+        guard isOnline else { throw Offline() }
+        return [Room(number: "101", price: 550_000)]
+    }
+}
+let old = [Room(number: "101", price: 500_000)]
+for isOnline in [true, false] {
+    let api = FakeAPI(isOnline: isOnline)
+    let repo = RoomRepository(saved: old, api: api)
+    print(isOnline ? "có mạng" : "rớt mạng")
+    for await rooms in await repo.rooms() {
+        print("  hiện giá", rooms[0].price)
+    }
+}`, `
+Rớt mạng thì khách vẫn có danh sách để xem. Cách làm này tên là **offline-first**. Trong app thật, «saved» nằm trong SwiftData hoặc một tệp, nên tắt app mở lại vẫn còn.
+
+! Bản cũ có thể sai, nên đừng dùng nó cho việc cần đúng ngay. Lúc khách bấm trả tiền, app hỏi lại server giá và số phòng còn trống. Ở danh sách, bạn ghi thêm “cập nhật lúc 9:00” để khách biết mình đang xem bản nào.`, `
+<p>Khoá SwiftData làm trọn phần lưu này ở ${over('swiftdata', 'tu-server', 'chương 19')}, kể cả khi server báo một dòng đã bị xoá.</p>`],
+      v: ['timeline', { title: 'Khách mở app lần thứ hai', unit: 'giây', tick: 1, keys: { wait: 'màn hình trống', other: 'bản đã lưu', run: 'bản mới', block: 'báo lỗi' }, modes: [
+        { name: 'Đợi server', note: 'Hai giây đầu khách nhìn vòng xoay, dù danh sách hôm qua còn trên máy.', lanes: [{ n: 'Màn hình', segs: [[0, 2, 'đang tải', 'wait'], [2, 3, 'bản mới', 'run']] }] },
+        { name: 'Bản cũ trước', note: 'Khách xem được ngay. Hai giây sau bản mới thay vào, và thường chỉ vài dòng thay đổi.', lanes: [{ n: 'Màn hình', segs: [[0, 2, 'bản cũ', 'other'], [2, 3, 'bản mới', 'run']] }] },
+        { name: 'Rớt mạng', note: 'Đợi server thì khách chỉ thấy lỗi. Có bản cũ thì khách vẫn xem được số phòng và địa chỉ.', lanes: [{ n: 'Đợi server', segs: [[0, 2, 'đang tải', 'wait'], [2, 3, 'lỗi mạng', 'block']] }, { n: 'Bản cũ trước', segs: [[0, 5, 'bản cũ', 'other']] }] }] }] },
+    { t: 'Hai màn hình không lệch nhau vì chỉ có một bản', s: 'Một bản đúng', g: 'c', src: ['an-arch', 'an-data', 'chay'], new: { 'single source of truth': 'Nơi duy nhất giữ bản đúng của một loại dữ liệu. Chỉ nơi đó được sửa, mọi nơi khác đọc từ nó.' }, d: [`
+Khách thả tim ở trang chi tiết, lùi ra trang chủ thì số phòng đã thích vẫn như cũ. Lỗi này hầu như luôn do **mỗi màn giữ một bản sao**. Cách chữa là chọn đúng một nơi được phép sửa, còn các màn chỉ đọc từ đó:`, swift({ title: 'Thả tim một lần, hai màn cùng đúng', run: 'chưa thích | 0 phòng\nđã thích | 1 phòng' })`
+import Observation
+
+@MainActor @Observable
+final class FavoriteRooms {  // nơi duy nhất được sửa
+    private(set) var numbers: Set<String> = []
+
+    func toggle(_ number: String) {
+        if numbers.remove(number) == nil {
+            numbers.insert(number)
+        }
+    }
+}
+
+@MainActor
+struct RoomModel {  // màn chi tiết
+    let number: String
+    let favorites: FavoriteRooms
+    var heart: String {
+        favorites.numbers.contains(number)
+            ? "đã thích" : "chưa thích"
+    }
+    func heartTapped() { favorites.toggle(number) }
+}
+@MainActor
+struct HomeModel {  // màn trang chủ
+    let favorites: FavoriteRooms
+    var badge: String { "\(favorites.numbers.count) phòng" }
+}
+
+let favorites = FavoriteRooms()
+let room = RoomModel(number: "201", favorites: favorites)
+let home = HomeModel(favorites: favorites)
+print(room.heart, "|", home.badge)
+room.heartTapped()
+print(room.heart, "|", home.badge)`, `
+Người ta gọi nơi đó là **single source of truth**. «private(set)» làm cho các màn không sửa thẳng được, chúng phải nhờ qua «toggle». Khi có lỗi, bạn chỉ cần xem một hàm thay vì lục khắp dự án.
+
+Còn «heart» và «badge» là giá trị **tính ra** từ bản đúng, không phải bản sao, nên chúng không bao giờ cũ. App nào có lưu trên máy thì bản đúng thường là database, và kết quả từ server cũng được ghi vào đó trước rồi màn hình mới đọc.`],
+      v: deps('Khách thả tim ở màn chi tiết', 'man1=Trang_chủ . man2=Chi_tiết / . kho=FavoriteRooms .', {
+        'Mỗi màn một bản': [
+          ['Hai màn tải về hai bản giống nhau rồi mỗi màn giữ riêng.', 'kho>man1 bản 1; kho>man2 bản 2', { tag: { man1: ['0 phòng', 'idle'], man2: ['chưa thích', 'idle'] } }],
+          ['Khách thả tim. Màn chi tiết đổi bản của nó và báo cho server.', 'man2>kho lưu', { hot: 'man2', tag: { man1: ['0 phòng', 'idle'], man2: ['đã thích', 'fin'] } }],
+          ['Khách lùi ra trang chủ. Màn này vẫn đọc bản 1, nên hiện sai cho tới khi tải lại.', '', { hot: 'man1', tag: { man1: ['0 phòng', 'bad'], man2: ['đã thích', 'fin'] } }]],
+        'Một bản chung': [
+          ['Khách thả tim. Màn chi tiết không tự đổi gì, chỉ nhờ «toggle».', 'man2>kho toggle', { hot: 'man2', tag: { man1: ['0 phòng', 'idle'], man2: ['chưa thích', 'idle'] } }],
+          ['Bản duy nhất vừa đổi, và cả hai màn cùng đọc từ nó.', 'man1>kho đọc; man2>kho đọc', { hot: 'kho', tag: { man1: ['1 phòng', 'fin'], man2: ['đã thích', 'fin'] } }]] }) },
+    { t: 'Dữ liệu nào cần repository, dữ liệu nào chưa', s: 'Có cần không?', g: 't', src: ['an-data', 'ap-query', 'mf-repo'], d: [`
+Repository đáng viết khi nó có việc để làm, như gộp mạng với máy, đổi DTO sang kiểu của app, hay giữ bản đúng cho nhiều màn. Nếu nó chỉ gọi lại đúng một hàm của lớp bên dưới thì đó là một tệp thừa.
+
+Tài liệu của Android cũng nói vậy. Khi chỉ có một nguồn dữ liệu, nhiều đội gộp luôn phần gọi mạng vào repository cho gọn, và tách ra lúc có nguồn thứ hai.
+
+! Đừng gom mọi loại dữ liệu vào một «DataRepository». Nó sẽ giống hệt class ôm hết việc ở chương 2. Phòng, đơn đặt và khách nên có ba repository riêng, vì chúng đổi vì những lý do khác nhau.
+
+# App chỉ lưu trên máy bằng SwiftData thì chưa cần repository. «@Query» đã đọc, lọc, sắp xếp và báo cho View mỗi khi dữ liệu đổi. Bọc thêm một lớp là bạn mất những việc có sẵn đó và phải tự viết lại.`, `
+<p>Nếu bạn chưa dùng «@Query» bao giờ, xem ${over('swiftdata', 'query-1', 'chương 8 khoá SwiftData')}. Muốn cho màn hình dùng bản giả trong test hay Preview thì cả hai cách đều làm được, bằng một protocol hoặc bằng một database chỉ nằm trong bộ nhớ.</p>`],
+      v: ['decide', { title: 'Dữ liệu này nên để ở đâu?', nodes: {
+        start: { q: 'Dữ liệu có lấy từ server không?', y: 'net', n: 'local' },
+        net: { q: 'Có từ hai màn cùng dùng, hoặc cần xem lúc mất mạng?', y: 'repo', n: 'gate' },
+        local: { q: 'App có đang dùng SwiftData không?', y: 'query', n: 'store' },
+        repo: { r: 'Viết repository', d: 'Nó giữ bản đúng, lưu lại trên máy và đổi DTO sang kiểu của app. Các màn chỉ thấy một protocol.' },
+        gate: { r: 'Một protocol gọi server là đủ', d: 'View model gọi thẳng protocol đó như ở chương 24. Khi màn thứ hai cần cùng dữ liệu thì tách repository ra.' },
+        query: { r: 'Dùng thẳng @Query', d: 'SwiftData đã lo đọc, lọc và báo khi có thay đổi. Luật tính toán thì để ở model.' },
+        store: { r: 'Một class nhỏ lo đọc và ghi', d: 'Bọc phần đọc ghi tệp hoặc UserDefaults vào một class, để cả app chỉ có một nơi biết tên khoá và tên tệp.' } } }] }
+  ],
+  quiz: [
+    { q: 'Server đổi «room_no» thành «number». App đã có «RoomDTO» và năm màn hình dùng «Room». Bạn sửa gì?', a: ['Chỉ «RoomDTO» và chỗ đổi nó sang «Room»', 'Tên thuộc tính trong «Room» và năm màn', 'Hàm «rooms()» trong protocol của repository'], c: 0, g: 0, at: 2, w: 'Kiểu của app không đổi, vì căn phòng vẫn là căn phòng đó. DTO là tệp duy nhất được phép xấu và hay đổi, nên mọi thay đổi của server dừng lại ở đấy.' },
+    { q: 'Hôm qua khách đã xem danh sách phòng. Hôm nay khách mở app dưới hầm xe, không có sóng. Màn hình nên hiện gì?', a: ['Trang báo lỗi kèm nút thử lại', 'Danh sách hôm qua, kèm giờ cập nhật', 'Vòng xoay cho tới khi có mạng'], c: 1, g: 1, at: 4, w: 'Có dữ liệu cũ mà vẫn hiện trang lỗi thì khách mất cả địa chỉ khách sạn đang cần. Ghi rõ giờ cập nhật để khách biết giá có thể đã khác, còn lúc trả tiền thì app hỏi lại server.' },
+    { q: 'Khách đổi tên trong hồ sơ, quay ra trang chủ vẫn thấy tên cũ, tắt app mở lại mới đúng. Lỗi nhiều khả năng nằm ở đâu?', a: ['Server lưu tên mới quá chậm', 'SwiftUI quên vẽ lại trang chủ', 'Trang chủ giữ một bản sao riêng'], c: 2, g: 2, at: 5, w: 'Mở lại app thì trang chủ tải bản mới nên mới đúng. Cho cả hai màn đọc từ cùng một object thì không cần hàm “làm mới” nào nữa.' },
+    { q: 'App ghi chú của bạn chỉ lưu trên máy bằng SwiftData. Đồng nghiệp đề nghị viết «NoteRepository» bọc quanh «ModelContext» cho đúng kiến trúc. Bạn trả lời thế nào?', g: 2, at: 6, own: 'Em sẽ hỏi lớp bọc đó làm thêm việc gì. App chỉ có một nguồn dữ liệu là database trên máy, và «@Query» đã lọc, sắp xếp rồi tự báo cho View khi dữ liệu đổi. Bọc lại thì tụi em phải tự viết phần báo tin mà không được thêm gì. Test vẫn làm được với database chỉ nằm trong bộ nhớ. Khi app bắt đầu đồng bộ với server của mình thì em sẽ viết repository, vì lúc đó có hai nguồn cần gộp và cần quyết định bản nào đúng.' },
+    { q: 'Bạn muốn test rằng gọi «rooms()» lần thứ hai thì không hỏi server nữa. Nên đưa vào repository loại bản giả nào?', old: 'dependency-injection', at: 3, a: ['Spy, vì nó đếm được số lần bị gọi', 'Dummy, vì lần hai không dùng tới nó', 'Stub, vì nó luôn trả về hai phòng'], c: 0, w: 'Trả về đúng danh sách chưa chứng minh được gì, vì hỏi server hai lần cũng ra danh sách đó. Bài test phải hỏi bản giả xem nó bị gọi mấy lần.' }
+  ]
+},
+{
+  id: 'mot-chieu', name: 'Redux và TCA: mọi thay đổi đi qua một hàm', sum: 'Phát lại đúng những gì khách đã bấm để tìm lỗi, và đọc được dự án viết bằng thư viện TCA.',
+  goals: ['Viết được state, action và reducer cho một màn hình, kể cả khi phải gọi server', 'Tìm lỗi bằng cách ghi lại và phát lại chuỗi action', 'Đọc được một màn hình viết bằng TCA, và biết dự án nào nên hay chưa nên dùng'],
+  mine: 'Chọn màn hình hay sinh lỗi khó hiểu nhất trong app. Đếm xem bao nhiêu nơi gán giá trị cho cùng một biến trạng thái, tính cả trong closure và «didSet». Rồi viết ra giấy mọi chuyện có thể xảy ra trên màn đó, mỗi chuyện một dòng. Danh sách ấy chính là enum «Action» của bạn.',
+  steps: [
+    { t: 'Nút Đặt mờ mãi mà không biết hàm nào làm nó mờ', s: 'Năm hàm cùng ghi', g: 'v', src: ['rx-core', 'an-udf', 'chay'], d: [`
+Màn đặt phòng có biến «isBusy». Khi nó là «true» thì nút Đặt mờ đi để khách không bấm hai lần. Có năm hàm cùng được gán cho biến này:`, swift({ title: 'Một hàm thoát sớm và quên trả lại', run: 'Chọn ít nhất 1 đêm\nnút Đặt vẫn mờ' })`
+struct BookingScreen {
+    var nights = 0
+    var isBusy = false
+    var message = ""
+
+    mutating func bookTapped() {
+        isBusy = true
+        guard nights > 0 else {
+            message = "Chọn ít nhất 1 đêm"
+            return
+        }
+        message = "Đang đặt…"
+    }
+    mutating func booked() {
+        isBusy = false
+        message = "Đặt xong"
+    }
+    mutating func failed() {
+        isBusy = false
+        message = "Chưa đặt được"
+    }
+    mutating func couponTapped() { isBusy = true }
+    mutating func couponChecked() { isBusy = false }
+}
+var screen = BookingScreen()
+screen.bookTapped()
+screen.nights = 2  // khách làm theo lời nhắc
+print(screen.message)
+print("nút Đặt", screen.isBusy ? "vẫn mờ" : "sáng")`, `
+Đọc kỹ thì thấy «return» nằm sau dòng gán «true». Nhưng lúc nhận báo lỗi, bạn chỉ có một câu “nút Đặt bị mờ”. Bạn không biết hàm nào ghi sau cùng, và cũng không biết khách đã bấm những gì trước đó.
+
+Ở app thật, năm hàm này nằm ở nhiều tệp, có hàm chạy khi server trả lời, có hàm chạy khi khách kéo xuống để tải lại. Càng nhiều nơi được ghi vào một biến thì càng nhiều thứ tự có thể xảy ra.
+
+@ App không dừng và nhật ký lỗi trống trơn. Khách làm đúng theo lời nhắc mà nút vẫn mờ, nên họ thoát ra rồi đặt ở app khác.`],
+      v: deps('Ai được ghi vào isBusy?', 'hop1=bookTapped hop2=booked hop3=failed / hop4=couponTapped kho=isBusy hop5=couponChecked', [
+        ['Năm hàm cùng có quyền ghi vào một biến.', 'hop1>kho; hop2>kho; hop3>kho; hop4>kho; hop5>kho', { kv: [['isBusy', 'false']] }],
+        ['Khách bấm Đặt khi chưa chọn đêm nào. Hàm này ghi «true» rồi thoát sớm.', 'hop1!kho true', { hot: 'hop1', dim: 'hop2 hop3 hop4 hop5', kv: [['isBusy', 'true', 1]] }],
+        ['Khách chọn 2 đêm theo lời nhắc. Không hàm nào chạy để trả nó về «false».', '', { hot: 'kho', tag: { kho: ['nút vẫn mờ', 'bad'] }, kv: [['isBusy', 'true', 1]] }],
+        ['Nhìn vào chữ «true» thì không biết ai vừa ghi. Bạn phải đọc cả năm hàm rồi đoán thứ tự.', 'hop1!kho; hop2!kho; hop3!kho; hop4!kho; hop5!kho', { kv: [['isBusy', 'true', 1]] }]]) },
+    { t: 'Một hàm duy nhất đổi trạng thái, và chỉ đổi theo action', s: 'State, action, reducer', g: 'k', src: ['rx-three', 'rx-core', 'chay'], new: { action: 'Giá trị mô tả một chuyện vừa xảy ra, như khách bấm nút hay server vừa trả lời.', reducer: 'Hàm nhận trạng thái hiện tại và một action, rồi cho ra trạng thái tiếp theo.', redux: 'Thư viện cho web làm cho cách viết state, action, reducer trở nên phổ biến.' }, d: [`
+Bạn gom mọi giá trị của màn hình vào một struct «State», rồi liệt kê mọi chuyện có thể xảy ra thành enum «Action». Một hàm duy nhất, gọi là **reducer**, nhận cả hai và quyết định trạng thái mới:`, swift({ title: 'Cả màn đặt phòng nằm trong một câu switch', run: 'nút sáng: Chọn ít nhất 1 đêm\nnút sáng: Bấm Đặt để giữ phòng\nnút mờ: Đang đặt…\nnút sáng: Đặt xong' })`
+struct BookingFeature {
+    struct State: Equatable {
+        var nights = 0
+        var isBusy = false
+        var message = "Mời bạn chọn số đêm"
+    }
+    enum Action {  // mọi chuyện có thể xảy ra ở màn này
+        case nightsChanged(Int)
+        case bookTapped, booked, failed
+    }
+
+    func reduce(_ state: inout State, _ action: Action) {
+        switch action {
+        case .nightsChanged(let nights):
+            state.nights = nights
+            state.message = "Bấm Đặt để giữ phòng"
+        case .bookTapped where state.nights < 1:
+            state.message = "Chọn ít nhất 1 đêm"
+        case .bookTapped:
+            state.isBusy = true
+            state.message = "Đang đặt…"
+        case .booked:
+            state.isBusy = false
+            state.message = "Đặt xong"
+        case .failed:
+            state.isBusy = false
+            state.message = "Chưa đặt được"
+        }
+    }
+}
+
+let feature = BookingFeature()
+var state = BookingFeature.State()
+let actions: [BookingFeature.Action] = [
+    .bookTapped, .nightsChanged(2), .bookTapped, .booked
+]
+for action in actions {
+    feature.reduce(&state, action)
+    let button = state.isBusy ? "nút mờ" : "nút sáng"
+    print("\(button): \(state.message)")
+}`, `
+Lỗi ở bước trước không xảy ra được nữa. Nhánh “chưa chọn đêm” và nhánh “đang đặt” là hai dòng «case» riêng, nên không thể lỡ tay ghi «isBusy» rồi thoát giữa chừng.
+
+View model ở chương 24 cũng gom thay đổi vào vài hàm. Điểm khác là ở đây mỗi thay đổi còn là **một giá trị**. Bạn cất được nó vào mảng, ghi vào nhật ký và chạy lại, và bước 5 sẽ dùng đúng điều đó để tìm lỗi.
+
+Cách viết này nổi tiếng nhờ **Redux**, một thư viện bên web. Bạn thử bấm các action bên cạnh theo thứ tự bất kỳ, kể cả những thứ tự vô lý.`],
+      v: reducer('Bấm action theo thứ tự bạn thích', { n: 0, b: 0, t: 'chọn số đêm' }, {
+        nightsChanged: ['Chọn 2 đêm', s => ({ ...s, n: 2, t: 'bấm Đặt' }), 'nightsChanged(2)'],
+        bookTapped: ['Bấm Đặt', s => s.n < 1 ? { ...s, t: 'chọn ít nhất 1' } : { ...s, b: 1, t: 'đang đặt' }],
+        booked: ['Server nhận đơn', s => ({ ...s, b: 0, t: 'đặt xong' })],
+        failed: ['Server báo lỗi', s => ({ ...s, b: 0, t: 'chưa đặt được' })] },
+        s => [['Số đêm', String(s.n), C.cream], ['Nút Đặt', s.b ? 'mờ' : 'sáng', s.b ? C.steel : C.sage], ['Lời nhắc', s.t, C.lav, 1]],
+        (k, a, z) => !k ? 'State lúc vừa mở màn hình. Bạn bấm một action để bắt đầu.' : k === 'nightsChanged' ? a.b ? 'Đơn đang gửi mà số đêm vẫn đổi được. Reducer chưa cấm chuyện này, và bước 5 sẽ gặp lại nó.' : 'Reducer ghi số đêm mới và đổi lời nhắc.' : k === 'bookTapped' ? z.b ? a.b ? 'Bấm lần nữa lúc đang đặt thì không có gì thay đổi.' : 'Đã có số đêm nên nút mờ đi trong lúc chờ server.' : 'Chưa có đêm nào nên chỉ lời nhắc đổi, còn nút vẫn sáng.' : a.b ? k === 'booked' ? 'Server trả lời cũng là một action như mọi action khác.' : 'Server báo lỗi, và nút sáng lại để khách thử lần nữa.' : 'Chưa đặt mà server đã trả lời là chuyện vô lý. Reducer làm đúng những gì được viết, nên muốn chặn thì thêm «where state.isBusy».') },
+    { t: 'Dữ liệu chạy một vòng, view chỉ đọc và gửi action', s: 'Vòng chạy', g: 'c', src: ['an-udf', 'rx-three', 'tca', 'chay'], new: { store: 'Object giữ state, nhận action, gọi reducer rồi để view đọc kết quả.', 'unidirectional data flow': 'Dữ liệu chỉ chạy một chiều. State đi xuống view, còn chuyện vừa xảy ra đi ngược lên thành action.' }, d: [`
+Reducer chỉ là một hàm, nên cần một object giữ state và cho view đọc. Object đó gọi là **store**, và nó ngắn tới bất ngờ:`, swift({ title: 'Store cho ô chọn số khách', run: '3 khách\n2 khách' })`
+import Observation
+
+struct GuestFeature {
+    struct State { var guests = 1 }
+    enum Action { case plusTapped, minusTapped }
+
+    func reduce(_ state: inout State, _ action: Action) {
+        switch action {
+        case .plusTapped:
+            state.guests = min(state.guests + 1, 4)
+        case .minusTapped:
+            state.guests = max(state.guests - 1, 1)
+        }
+    }
+}
+
+@MainActor @Observable
+final class Store {
+    private(set) var state = GuestFeature.State()
+    private let feature = GuestFeature()
+
+    func send(_ action: GuestFeature.Action) {
+        feature.reduce(&state, action)
+    }
+}
+
+let store = Store()
+store.send(.plusTapped)
+store.send(.plusTapped)
+print("\(store.state.guests) khách")
+store.send(.minusTapped)
+print("\(store.state.guests) khách")`, `
+Trong SwiftUI, view hiện «store.state.guests», còn nút cộng chỉ có một dòng «store.send(.plusTapped)». View không tính gì và không gán gì. Cách đi một vòng như thế gọi là **unidirectional data flow**, vì state luôn đi xuống view còn action luôn đi lên store.
+
+Mọi action xếp hàng đi qua đúng một dòng trong «send», lần lượt từng cái. Bạn đặt một điểm dừng hay một câu «print» ở đó là thấy hết mọi chuyện xảy ra trên màn hình.
+
+~ Khách sạn có một cuốn sổ trực. Ai cần đổi gì cũng viết phiếu bỏ vào khay, và chỉ người trực mới sửa bảng phòng, theo đúng thứ tự phiếu. Mọi người đều nhìn bảng để làm việc, không ai tự tay sửa nó.`],
+      v: deps('Từ cú chạm tới con số mới', 'view=View . kho=Store / . hop=reduce .', [
+        ['Khách bấm dấu cộng. View chỉ gửi một action, không đổi gì cả.', 'view>kho plusTapped', { hot: 'view', kv: [['guests', '1']] }],
+        ['Store đưa state hiện tại và action vào reducer.', 'kho>hop state, action', { hot: 'kho', kv: [['guests', '1']] }],
+        ['Reducer quyết định state mới. Luật “tối đa 4 khách” nằm ở đây.', 'hop>kho state mới', { hot: 'hop', kv: [['guests', '2', 1]] }],
+        ['View đã đọc «guests» nên tự vẽ lại. Vòng chạy kết thúc và đợi action sau.', 'view>kho đọc', { hot: 'view', kv: [['guests', '2']] }]]) },
+    { t: 'Gọi server mà reducer không tự tay gọi', s: 'Side effect', g: 'm', src: ['tca', 'rx-three', 'chay'], new: { 'side effect': 'Việc chạm tới bên ngoài, như gọi server, ghi tệp hay đọc đồng hồ. Chạy hai lần có thể ra hai kết quả.', effect: 'Phần việc bên ngoài mà reducer trả ra để store chạy giúp.' }, d: [`
+Đặt phòng thì phải gọi server, mà lời gọi đó lúc được lúc không. Nếu reducer tự gọi, cùng một chuỗi action sẽ có lúc ra kết quả khác nhau, và bạn hết phát lại được.
+
+Vì vậy reducer chỉ **trả ra** việc cần làm. Store chạy việc đó, rồi gửi kết quả về dưới dạng một action nữa:`, swift({ title: 'Reducer nói cần làm gì, store đi làm', run: 'Mã đơn HA-201 | nút sáng' })`
+import Observation
+
+protocol BookingAPI: Sendable {
+    func book(nights: Int) async throws -> String
+}
+struct BookingFeature {
+    struct State: Equatable {
+        var nights = 2
+        var isBusy = false
+        var message = ""
+    }
+    enum Action { case bookTapped, booked(String), failed }
+    typealias Effect = () async -> Action
+
+    let api: any BookingAPI
+
+    func reduce(
+        _ state: inout State, _ action: Action
+    ) -> Effect? {
+        switch action {
+        case .bookTapped:
+            state.isBusy = true
+            let (api, nights) = (api, state.nights)
+            return {  // chưa chạy, chỉ đưa cho store
+                let code = try? await api.book(nights: nights)
+                return code.map { .booked($0) } ?? .failed
+            }
+        case .booked(let code):
+            state.isBusy = false
+            state.message = "Mã đơn \(code)"
+        case .failed:
+            state.isBusy = false
+            state.message = "Chưa đặt được"
+        }
+        return nil
+    }
+}
+
+@MainActor @Observable
+final class Store {
+    private(set) var state = BookingFeature.State()
+    private let feature: BookingFeature
+    init(_ feature: BookingFeature) {
+        self.feature = feature
+    }
+    func send(_ action: BookingFeature.Action) async {
+        if let effect = feature.reduce(&state, action) {
+            await send(effect())  // kết quả cũng là action
+        }
+    }
+}
+
+struct FakeAPI: BookingAPI {
+    func book(nights: Int) async throws -> String {
+        "HA-\(nights)01"
+    }
+}
+let store = Store(BookingFeature(api: FakeAPI()))
+await store.send(.bookTapped)
+let button = store.state.isBusy ? "nút mờ" : "nút sáng"
+print(store.state.message, "|", button)`, `
+Closure trong nhánh «bookTapped» chụp lại số đêm **ngay lúc khách bấm**. Khách có đổi số đêm trong lúc chờ thì đơn gửi đi vẫn đúng 2 đêm.
+
+! Đừng mở một «Task» ngay trong reducer cho nhanh. Code vẫn chạy, nhưng bài test không biết lúc nào việc đó xong, và mỗi lần phát lại nhật ký là một lần đặt phòng thật.`],
+      v: seq('Khách bấm Đặt', 'view=View kho=Store hop=reduce api=Server', {
+        'Đặt được': [
+          ['0>1 ask bookTapped', 'View gửi action.', [['isBusy', 'false']]],
+          ['1>2 ask bookTapped', 'Store đưa action cho reducer.', [['isBusy', 'false']]],
+          ['2>1 ans effect', 'Reducer bật «isBusy» và trả ra việc cần làm. Nó chưa gọi ai cả.', [['isBusy', 'true', 1]]],
+          ['1>3 ask book(2 đêm)', 'Store mới là bên gọi server.', [['isBusy', 'true']]],
+          ['3>1 data HA-201', 'Server trả lời, và câu trả lời thành một action.', [['isBusy', 'true']]],
+          ['1>2 ask booked', 'Action này cũng đi qua đúng reducer đó.', [['isBusy', 'false', 1]]]],
+        'Rớt mạng': [
+          ['0>1 ask bookTapped', 'View gửi action.', [['isBusy', 'false']]],
+          ['1>2 ask bookTapped', 'Store đưa action cho reducer.', [['isBusy', 'false']]],
+          ['2>1 ans effect', 'Reducer bật «isBusy» và trả ra việc cần làm.', [['isBusy', 'true', 1]]],
+          ['1x3 ask book(2 đêm)', 'Lời gọi hỏng giữa đường.', [['isBusy', 'true']]],
+          ['1>2 bad failed', 'Lỗi cũng là một action, nên nút chắc chắn được bật lại.', [['isBusy', 'false', 1]]]] }) },
+    { t: 'Phát lại nhật ký của khách để thấy lỗi từ đâu ra', s: 'Phát lại lỗi', g: 'c', src: ['rx-three', 'rx-core', 'chay'], d: [`
+Một khách gửi ảnh hoá đơn ghi “đã đặt 0 đêm”. Bạn không tài nào làm lại được lỗi này trên máy mình. Nhưng app có ghi lại các action, nên bạn chép chuỗi đó vào một mảng rồi chạy:`, swift({ title: 'Bốn action của khách, từng dòng một', run: 'nightsChanged(3) -> 3 đêm, chưa có\nbookTapped -> 3 đêm, chưa có\nnightsChanged(0) -> 0 đêm, chưa có\nbooked -> 0 đêm, đã đặt 0 đêm' })`
+struct State {
+    var nights = 1
+    var isBusy = false
+    var receipt = "chưa có"
+}
+enum Action {
+    case nightsChanged(Int), bookTapped, booked
+}
+func reduce(_ state: inout State, _ action: Action) {
+    switch action {
+    case .nightsChanged(let nights):
+        state.nights = nights
+    case .bookTapped:
+        state.isBusy = true
+    case .booked:
+        state.isBusy = false
+        state.receipt = "đã đặt \(state.nights) đêm"
+    }
+}
+
+let log: [Action] = [  // máy khách gửi về
+    .nightsChanged(3), .bookTapped,
+    .nightsChanged(0), .booked
+]
+var state = State()
+for action in log {
+    reduce(&state, action)
+    print(action, "->", state.nights, "đêm,", state.receipt)
+}`, `
+Nhìn dòng thứ ba là hiểu. Khách bấm Đặt xong, trong lúc chờ lại kéo số đêm về 0, rồi server mới trả lời. Hoá đơn đọc số đêm **lúc này** chứ không phải lúc bấm.
+
+Cùng state đầu, cùng chuỗi action thì reducer luôn cho ra cùng kết quả, trên máy khách hay máy bạn cũng vậy. Bạn thêm một dòng «case .nightsChanged where state.isBusy» để bỏ qua, và giữ luôn mảng «log» này làm bài test.
+
+! Nhật ký gửi về server phải bỏ hết những gì thuộc về riêng khách, như số thẻ, số điện thoại hay ghi chú. Để tìm lỗi, bạn thường chỉ cần tên action và vài con số.`],
+      v: reducer('Phát lại bốn action của khách', { n: 1, b: 0, r: 'chưa có' }, {}, s => [['Số đêm', String(s.n), s.n ? C.cream : C.amber], ['Đang gửi đơn', s.b ? 'có' : 'không', C.lav], ['Hoá đơn', s.r, s.r === '0 đêm' ? C.red : s.r === 'chưa có' ? C.steel : C.sage, s.r !== 'chưa có']],
+        (k, a, z) => ({ '': 'State lúc khách vừa mở màn hình. Bấm Bước tiếp để đi từng action.', chon3: 'Khách chọn 3 đêm.', dat: 'Khách bấm Đặt, và đơn đang được gửi đi.', chon0: z.n ? 'Reducer thấy đơn đang gửi nên bỏ qua. Số đêm vẫn là 3.' : 'Khách kéo số đêm về 0 trong lúc chờ. Đây là action gây ra lỗi.', xong: z.n ? 'Server nhận đơn, và hoá đơn ghi đúng 3 đêm.' : 'Server nhận đơn. Hoá đơn đọc số đêm lúc này nên ghi 0 đêm.' })[k],
+        { log: 'chon3 dat chon0 xong', modes: Object.fromEntries([['Reducer cũ', 0], ['Đã sửa', 1]].map(([n, fix]) => [n, { chon3: ['', s => ({ ...s, n: 3 }), 'nightsChanged(3)'], dat: ['', s => ({ ...s, b: 1 }), 'bookTapped'], chon0: ['', s => fix && s.b ? s : { ...s, n: 0 }, 'nightsChanged(0)'], xong: ['', s => ({ ...s, b: 0, r: `${s.n} đêm` }), 'booked'] }])) }) },
+    { t: 'Đọc một màn hình TCA, và khi nào nên dùng', s: 'TCA trong dự án', g: 't', src: ['tca', 'tca-faq', 'rx-when'], new: { tca: 'The Composable Architecture, thư viện Swift của nhóm Point-Free, có sẵn store, effect và công cụ test cho cách viết này.' }, d: [`
+**TCA** là thư viện được nhắc tới nhiều nhất trong nhóm này trên iOS. Bạn vừa tự viết gần hết những phần chính của nó, nên đoạn dưới đây đọc được ngay:`, swift({ title: 'Cùng màn đặt phòng, viết bằng TCA', skip: 'cần cài thư viện Composable Architecture', solo: 1 })`
+import ComposableArchitecture
+
+@Reducer
+struct BookingFeature {
+    @ObservableState
+    struct State: Equatable {
+        var nights = 2
+        var isBusy = false
+    }
+    enum Action {
+        case bookTapped
+        case booked(String), failed
+    }
+    let api: any BookingAPI
+
+    var body: some Reducer<State, Action> {
+        Reduce { state, action in
+            switch action {
+            case .bookTapped:
+                state.isBusy = true
+                let nights = state.nights
+                return .run { send in
+                    let code = try? await api.book(
+                        nights: nights)
+                    await send(
+                        code.map { .booked($0) } ?? .failed)
+                }
+            case .booked, .failed:
+                state.isBusy = false
+                return .none  // không có việc gì thêm
+            }
+        }
+    }
+}`, `
+Khi mở một màn hình TCA lạ, bạn đọc «enum Action» trước. Nó liệt kê mọi chuyện có thể xảy ra ở màn đó, giống như mục lục của một cuốn sách.
+
+Cái giá là nhiều khái niệm phải học và cả đội phải viết theo một khuôn. Chính trang hỏi đáp của TCA khuyên người mới học SwiftUI chưa nên dùng, và nói app chỉ tải dữ liệu rồi hiện ra thì không được lợi mấy. Trang của Redux còn dẫn một câu thẳng hơn, rằng nếu bạn chưa chắc mình cần nó thì tức là chưa cần.
+
+# Bạn không cần thư viện để có lợi ích chính. Màn nào hay sinh lỗi vì nhiều chuyện xảy ra cùng lúc thì viết riêng cho nó một «enum Action» và một hàm «send». Các màn còn lại cứ để view model như cũ.`],
+      v: ['sorter', { title: 'Dự án này có nên dùng TCA không?', ask: 'Bạn có đề nghị dùng TCA cho dự án này không?', yes: 'Nên thử', no: 'Chưa nên', items: [
+        { txt: 'App đọc tin, tải danh sách bài rồi hiện ra.', yes: false, why: 'Mỗi màn chỉ có tải, lỗi và có dữ liệu. Một view model nhỏ làm được hết.' },
+        { txt: 'App gọi xe, chuyến đi đổi theo khách, tài xế, bản đồ và server cùng lúc.', yes: true, why: 'Nhiều nguồn cùng đổi một trạng thái, nên việc xếp action thành một hàng và phát lại được rất đáng giá.' },
+        { txt: 'Đội ba người vừa học xong SwiftUI, cần ra bản đầu trong một tháng.', yes: false, why: 'Đội sẽ phải học hai thứ cùng lúc. Trang hỏi đáp của TCA cũng khuyên nên quen SwiftUI trước.' },
+        { txt: 'App vẽ có hoàn tác nhiều bước, và nhiều người cùng sửa một bản vẽ.', yes: true, why: 'Mỗi nét vẽ là một action, nên hoàn tác, đồng bộ và phát lại đều dựa trên cùng một chuỗi.' },
+        { txt: 'App đang chạy tốt với MVVM, chỉ có màn thanh toán hay lỗi.', yes: false, why: 'Viết riêng cho màn đó một reducer nhỏ là đủ. Chuyển cả app chỉ vì một màn thì quá đắt.' }] }] }
+  ],
+  quiz: [
+    { q: 'Nút Đặt thỉnh thoảng mờ mãi, và có năm hàm cùng gán «isBusy». Đưa mọi thay đổi về một reducer giúp gì cho việc tìm lỗi?', a: ['Reducer tự sửa những giá trị vô lý', 'Chỉ còn một nơi để đặt điểm dừng', 'Mỗi hàm được chạy trên luồng riêng'], c: 1, g: 0, at: 3, w: 'Reducer vẫn có thể viết sai, nhưng mọi thay đổi đi qua đúng một dòng. In action ở dòng đó là biết chuyện gì xảy ra ngay trước khi nút mờ.' },
+    { q: 'Đồng nghiệp mở một «Task» gọi server ngay trong reducer. App vẫn chạy đúng. Điều gì hỏng trước tiên?', a: ['Phát lại nhật ký sẽ gọi server thật', 'SwiftUI không vẽ lại khi state đổi', 'Enum «Action» không thêm được case'], c: 0, g: 0, at: 4, w: 'Reducer phải cho ra cùng kết quả với cùng đầu vào thì mới phát lại và test được. Trả việc đó ra ngoài cho store chạy thì lúc phát lại, bạn chỉ cần bỏ qua phần effect.' },
+    { q: 'Khách than tổng tiền bị âm và gửi kèm nhật ký 40 action. Bạn làm gì trước?', a: ['Hỏi khách xem đã bấm những nút nào', 'Gửi khách một bản app có thêm nhật ký', 'Phát lại và dừng ở action làm tiền âm'], c: 2, g: 1, at: 5, w: 'Nhật ký đã trả lời thay khách rồi. Khi tìm ra action đó, bạn cắt bớt những action không liên quan và giữ phần còn lại làm bài test.' },
+    { q: 'App của đội bạn đang dùng MVVM và chạy ổn. Có người đề nghị chuyển cả app sang TCA. Bạn nghĩ sao?', g: 2, at: 6, own: 'Em sẽ hỏi mình đang đau ở đâu trước. TCA có lợi khi một màn có nhiều nguồn cùng đổi trạng thái và cần test cả chuỗi việc, còn đổi lại thì cả đội phải học thêm khái niệm và viết theo một khuôn. Nếu chỉ một hai màn hay lỗi, em viết cho màn đó một enum «Action» và một hàm «send», không cần thêm thư viện. Nếu đội thấy cách này giúp được thật thì em thử TCA ở một tính năng mới, đo lại sau vài tuần, rồi mới bàn chuyện chuyển những màn cũ.' },
+    { q: 'Mỗi action là một giá trị mô tả một việc, nên cất được vào mảng, ghi nhật ký và chạy lại. Ý này bạn đã gặp ở pattern nào?', old: 'command', at: 2, a: ['Observer', 'Command', 'Facade'], c: 1, w: 'Command cũng biến một việc thành một giá trị để cất và chạy lại. Khác ở chỗ command thường tự biết cách thực hiện, còn action chỉ kể chuyện vừa xảy ra, và reducer mới là bên quyết định.' }
+  ]
 }
 );
 
@@ -1031,5 +1978,633 @@ print(model.text, model.isButtonOn)
 let failed = CancelModel(api: FakeAPI(isOnline: false))
 await failed.cancelTapped()
 print(failed.text, failed.isButtonOn)`)
+],
+'coordinator': [
+  ex('Chen màn chọn bữa sáng mà không mở màn phòng ra sửa', [EASY, 0], `
+Khách bấm Đặt thì giờ phải qua màn chọn bữa sáng rồi mới tới màn trả tiền. Bạn chỉ được sửa «Route» và «BookingFlow». Hai lời gọi ở cuối đại diện cho màn phòng và màn bữa sáng.`,
+    'Thêm một case cho enum trước, rồi để trình biên dịch chỉ cho bạn những nơi còn thiếu.', `
+«switch» trong «title» báo lỗi ngay khi bạn thêm case mới, nên không thể quên màn nào. Màn phòng vẫn gọi «bookTapped» như cũ, vì nó chưa bao giờ biết sau mình là màn gì.`,
+    swift({ title: 'Đề bài', run: '["Phòng 201", "Trả tiền"]' })`
+enum Route: Hashable {
+    case room(String), payment(String)
+
+    var title: String {
+        switch self {
+        case .room(let number): "Phòng \(number)"
+        case .payment: "Trả tiền"
+        }
+    }
+}
+struct BookingFlow {
+    private(set) var path: [Route] = []
+
+    mutating func roomPicked(_ number: String) {
+        path.append(.room(number))
+    }
+    mutating func bookTapped(_ number: String) {
+        path.append(.payment(number))
+    }
+}
+var flow = BookingFlow()
+flow.roomPicked("201")
+flow.bookTapped("201")
+print(flow.path.map(\.title))`,
+    swift({ title: 'Lời giải', run: '["Phòng 201", "Bữa sáng"]\n["Phòng 201", "Bữa sáng", "Trả tiền"]' })`
+enum Route: Hashable {
+    case room(String), breakfast(String), payment(String)
+
+    var title: String {
+        switch self {
+        case .room(let number): "Phòng \(number)"
+        case .breakfast: "Bữa sáng"
+        case .payment: "Trả tiền"
+        }
+    }
+}
+struct BookingFlow {
+    private(set) var path: [Route] = []
+
+    mutating func roomPicked(_ number: String) {
+        path.append(.room(number))
+    }
+    mutating func bookTapped(_ number: String) {
+        path.append(.breakfast(number))
+    }
+    mutating func breakfastPicked(_ number: String) {
+        path.append(.payment(number))
+    }
+}
+var flow = BookingFlow()
+flow.roomPicked("201")
+flow.bookTapped("201")  // màn phòng gọi như cũ
+print(flow.path.map(\.title))
+flow.breakfastPicked("201")
+print(flow.path.map(\.title))`),
+  ex('Luồng đăng nhập đã bỏ khỏi mảng mà vẫn chưa biến mất', [MID, 1], `
+Khách bấm “Để sau” ở màn đăng nhập. Mảng «children» đã rỗng, nhưng dòng in trong «deinit» không bao giờ hiện ra. Bạn tìm xem ai còn giữ object đó và sửa lại.`,
+    'Closure «onFinish» nằm trong «flow». Nhìn xem closure đó đang nhắc tới những object nào.', `
+«flow» giữ closure, mà closure lại giữ chính «flow», nên hai bên giữ nhau dù không ai khác cần tới chúng nữa. Bỏ khỏi mảng mới là một nửa công việc. Vì vậy khi thử luồng nào có coordinator con, bạn nên in một dòng trong «deinit» và chờ thấy nó hiện ra.`,
+    swift({ title: 'Đề bài', run: 'đã bỏ khỏi mảng\ncòn trong mảng: 0' })`
+final class SignInFlow {
+    var onFinish: () -> Void = {}
+    func laterTapped() { onFinish() }
+    deinit { print("đã dọn luồng đăng nhập") }
+}
+final class AppCoordinator {
+    private(set) var children: [SignInFlow] = []
+
+    func signInTapped() {
+        let flow = SignInFlow()
+        flow.onFinish = {
+            self.children.removeAll { $0 === flow }
+            print("đã bỏ khỏi mảng")
+        }
+        children.append(flow)
+    }
+}
+let app = AppCoordinator()
+app.signInTapped()
+app.children[0].laterTapped()  // khách bấm Để sau
+print("còn trong mảng:", app.children.count)`,
+    swift({ title: 'Lời giải', run: 'đã bỏ khỏi mảng\nđã dọn luồng đăng nhập\ncòn trong mảng: 0' })`
+final class SignInFlow {
+    var onFinish: () -> Void = {}
+    func laterTapped() { onFinish() }
+    deinit { print("đã dọn luồng đăng nhập") }
+}
+final class AppCoordinator {
+    private(set) var children: [SignInFlow] = []
+
+    func signInTapped() {
+        let flow = SignInFlow()
+        flow.onFinish = { [weak self, weak flow] in
+            self?.children.removeAll { $0 === flow }
+            print("đã bỏ khỏi mảng")
+        }
+        children.append(flow)
+    }
+}
+let app = AppCoordinator()
+app.signInTapped()
+app.children[0].laterTapped()  // khách bấm Để sau
+print("còn trong mảng:", app.children.count)`),
+  ex('Hôm sau đăng nhập lại thì app nhảy về chuyến đi cũ', [HARD, 2], `
+Khách mở link chuyến 7, đăng nhập, xem xong rồi đăng xuất. Hôm sau tự mở app và đăng nhập lại thì app nhảy thẳng vào chuyến 7. Bạn sửa «AppFlow», rồi viết ba bài test để lỗi này không quay lại.`,
+    'Hỏi xem mảng «waiting» được dùng mấy lần, và mỗi lần dùng xong thì nó ra sao.', `
+Bản cất chỉ có nghĩa cho đúng một lần đăng nhập, nên dùng xong phải xoá. Bài test thứ ba kể lại đúng câu chuyện của khách, và sẽ đỏ ngay nếu sau này có người lỡ bỏ dòng «waiting = nil».`,
+    swift({ title: 'Đề bài', run: 'mở lại app thấy chuyến đi cũ' })`
+import Observation
+
+enum Route: Hashable { case signIn, trip(Int) }
+
+@MainActor @Observable
+final class AppFlow {
+    var path: [Route] = []
+    private var isSignedIn = false
+    private var waiting: [Route]?
+
+    func open(_ target: [Route]) {
+        if isSignedIn {
+            path = target
+        } else {
+            waiting = target
+            path = [.signIn]
+        }
+    }
+    func signedIn() {
+        isSignedIn = true
+        path = waiting ?? []
+    }
+    func signOut() {
+        isSignedIn = false
+        path = []
+    }
+}
+let flow = AppFlow()
+flow.open([.trip(7)])
+flow.signedIn()
+flow.signOut()
+flow.signedIn()  // hôm sau, khách tự mở app
+let place = flow.path.isEmpty ? "trang chủ" : "chuyến đi cũ"
+print("mở lại app thấy", place)`,
+    swift({ title: 'Lời giải', run: '✔ Test "Đăng nhập xong thì tới đúng chuyến" passed.\n✔ Test "Đã đăng nhập thì mở thẳng" passed.\n✔ Test "Link cũ không mở lại lần nữa" passed.\n✔ Test run with 3 tests in 1 suite passed.' })`
+import Testing
+import Observation
+
+enum Route: Hashable { case signIn, trip(Int) }
+
+@MainActor @Observable
+final class AppFlow {
+    var path: [Route] = []
+    private var isSignedIn = false
+    private var waiting: [Route]?
+
+    func open(_ target: [Route]) {
+        if isSignedIn {
+            path = target
+        } else {
+            waiting = target
+            path = [.signIn]
+        }
+    }
+    func signedIn() {
+        isSignedIn = true
+        path = waiting ?? []
+        waiting = nil  // dùng xong thì bỏ
+    }
+    func signOut() {
+        isSignedIn = false
+        path = []
+        waiting = nil
+    }
+}
+
+@MainActor
+struct AppFlowTests {
+    let flow = AppFlow()
+
+    @Test("Đăng nhập xong thì tới đúng chuyến")
+    func opensAfterSignIn() {
+        flow.open([.trip(7)])
+        #expect(flow.path == [.signIn])
+        flow.signedIn()
+        #expect(flow.path == [.trip(7)])
+    }
+    @Test("Đã đăng nhập thì mở thẳng")
+    func opensNow() {
+        flow.signedIn()
+        flow.open([.trip(7)])
+        #expect(flow.path == [.trip(7)])
+    }
+    @Test("Link cũ không mở lại lần nữa")
+    func forgetsOldLink() {
+        flow.open([.trip(7)])
+        flow.signedIn()
+        flow.signOut()
+        flow.signedIn()
+        #expect(flow.path.isEmpty)
+    }
+}`)
+],
+'repository': [
+  ex('Server lên bản 2, giá nằm trong một object con', [EASY, 0], `
+Bản mới của server đổi «room_no» thành «id» và gói giá vào một object. Bạn làm cho app đọc được, mà **không sửa** struct «Room» và hàm «show».`,
+    'Viết một DTO mới chép đúng JSON mới, rồi thêm một «init» đổi nó sang «Room».', `
+Cả hai bản của server cùng đổ về một kiểu «Room». Trong lúc server cũ và mới còn chạy song song, app có thể giữ cả hai DTO và chọn theo địa chỉ, còn màn hình không biết có chuyện đó.`,
+    swift({ title: 'Đề bài', run: 'không đọc được, thiếu room_no' })`
+import Foundation
+
+struct Room {  // không được sửa
+    let number: String
+    let price: Int
+}
+struct RoomDTO: Decodable {
+    let room_no: String
+    let price_vnd: Int
+}
+extension Room {
+    init(_ dto: RoomDTO) {
+        self.init(number: dto.room_no, price: dto.price_vnd)
+    }
+}
+func show(_ rooms: [Room]) {  // không được sửa
+    for room in rooms {
+        print(room.number, vnd(room.price))
+    }
+}
+
+let reply = """
+    [{"id": "101", "price": {"amount": 500000}}]
+    """
+do {
+    let list = try JSONDecoder()
+        .decode([RoomDTO].self, from: Data(reply.utf8))
+    show(list.map(Room.init))
+} catch DecodingError.keyNotFound(let key, _) {
+    print("không đọc được, thiếu", key.stringValue)
+}`,
+    swift({ title: 'Lời giải', run: '101 500.000đ' })`
+import Foundation
+
+struct Room {  // không được sửa
+    let number: String
+    let price: Int
+}
+struct RoomV2DTO: Decodable {  // chép đúng JSON bản 2
+    struct Price: Decodable { let amount: Int }
+    let id: String
+    let price: Price
+}
+extension Room {
+    init(_ dto: RoomV2DTO) {
+        self.init(number: dto.id, price: dto.price.amount)
+    }
+}
+func show(_ rooms: [Room]) {  // không được sửa
+    for room in rooms {
+        print(room.number, vnd(room.price))
+    }
+}
+
+let reply = """
+    [{"id": "101", "price": {"amount": 500000}}]
+    """
+do {
+    let list = try JSONDecoder()
+        .decode([RoomV2DTO].self, from: Data(reply.utf8))
+    show(list.map(Room.init))
+} catch DecodingError.keyNotFound(let key, _) {
+    print("không đọc được, thiếu", key.stringValue)
+}`),
+  ex('Rớt mạng thì vẫn còn danh sách lần trước', [MID, 0], `
+Repository đã cất danh sách, nhưng lần sau rớt mạng thì vẫn ném lỗi ra màn hình. Bạn sửa «rooms()», rồi viết hai bài test. Bài thứ nhất cho lúc đã có bản lưu, bài thứ hai cho lúc **chưa có gì** để hiện.`,
+    'Chỉ ném lỗi khi trong tay không có bản nào để trả về.', `
+Bài test thứ hai quan trọng không kém bài đầu. Thiếu nó, người sửa code sau này rất dễ nuốt luôn lỗi của lần tải đầu tiên, và khách thấy “không có phòng nào” thay vì “mất mạng”.`,
+    swift({ title: 'Đề bài', run: 'lần 1: ["101", "201"]\nlần 2: màn hình báo lỗi' })`
+struct Offline: Error {}
+protocol RoomAPI: Sendable {
+    func fetch() async throws -> [String]
+}
+actor RoomRepository {
+    private var saved: [String] = []
+    private let api: any RoomAPI
+    init(api: any RoomAPI) { self.api = api }
+
+    func rooms() async throws -> [String] {
+        saved = try await api.fetch()
+        return saved
+    }
+}
+actor FlakyAPI: RoomAPI {  // lần đầu có mạng, sau đó rớt
+    private var calls = 0
+    func fetch() async throws -> [String] {
+        calls += 1
+        if calls > 1 { throw Offline() }
+        return ["101", "201"]
+    }
+}
+let repo = RoomRepository(api: FlakyAPI())
+for turn in 1...2 {
+    do {
+        print("lần \(turn):", try await repo.rooms())
+    } catch {
+        print("lần \(turn): màn hình báo lỗi")
+    }
+}`,
+    swift({ title: 'Lời giải', run: '✔ Test "Rớt mạng thì vẫn còn danh sách cũ" passed.\n✔ Test "Chưa có gì để hiện thì phải báo lỗi" passed.\n✔ Test run with 2 tests in 0 suites passed.' })`
+import Testing
+
+struct Offline: Error {}
+protocol RoomAPI: Sendable {
+    func fetch() async throws -> [String]
+}
+actor RoomRepository {
+    private var saved: [String] = []
+    private let api: any RoomAPI
+    init(api: any RoomAPI) { self.api = api }
+
+    func rooms() async throws -> [String] {
+        do {
+            saved = try await api.fetch()
+        } catch {
+            if saved.isEmpty { throw error }
+        }
+        return saved
+    }
+}
+actor FlakyAPI: RoomAPI {
+    private var calls = 0
+    private let goodCalls: Int  // số lần đầu còn mạng
+    init(goodCalls: Int) { self.goodCalls = goodCalls }
+
+    func fetch() async throws -> [String] {
+        calls += 1
+        if calls > goodCalls { throw Offline() }
+        return ["101", "201"]
+    }
+}
+
+@Test("Rớt mạng thì vẫn còn danh sách cũ")
+func keepsOldList() async throws {
+    let repo = RoomRepository(api: FlakyAPI(goodCalls: 1))
+    _ = try await repo.rooms()
+    #expect(try await repo.rooms() == ["101", "201"])
+}
+@Test("Chưa có gì để hiện thì phải báo lỗi")
+func reportsFirstError() async {
+    let repo = RoomRepository(api: FlakyAPI(goodCalls: 0))
+    await #expect(throws: Offline.self) {
+        try await repo.rooms()
+    }
+}`),
+  ex('Thả tim phải thấy ngay, server từ chối thì trả lại', [HARD, 2], `
+Khách thả tim mà phải đợi server trả lời thì tim mới đỏ, mạng yếu là mất hai giây. Bạn đổi «add» để màn hình đổi **ngay**, và nếu server từ chối thì trả lại như cũ. Trong lúc chờ, khách có thể đã thả tim thêm phòng khác, nên đừng làm mất phòng đó.`,
+    'Khi server từ chối, bạn cần trả lại cả tập hợp hay chỉ một phòng?', `
+Nhiều người chép «numbers» ra một biến rồi gán lại khi hỏng. Làm vậy thì mọi phòng khách vừa thả tim trong lúc chờ cũng bay theo. Bỏ đúng một phòng thì những thay đổi khác còn nguyên.`,
+    swift({ title: 'Đề bài', run: 'server đang xử lý 201\nmàn hình hiện ["201"]\nserver đang xử lý 301\nchưa lưu được' })`
+import Observation
+
+protocol FavoriteAPI: Sendable {
+    func save(_ number: String) async throws
+}
+@MainActor @Observable
+final class FavoriteRooms {
+    private(set) var numbers: Set<String> = [] {
+        didSet { print("màn hình hiện", numbers.sorted()) }
+    }
+    private let api: any FavoriteAPI
+    init(api: any FavoriteAPI) { self.api = api }
+
+    func add(_ number: String) async {
+        do {
+            try await api.save(number)
+            numbers.insert(number)
+        } catch {
+            print("chưa lưu được")
+        }
+    }
+}
+struct Rejected: Error {}
+struct FakeAPI: FavoriteAPI {
+    func save(_ number: String) async throws {
+        print("server đang xử lý", number)
+        if number == "301" { throw Rejected() }
+    }
+}
+let rooms = FavoriteRooms(api: FakeAPI())
+await rooms.add("201")
+await rooms.add("301")`,
+    swift({ title: 'Lời giải', run: 'màn hình hiện ["201"]\nserver đang xử lý 201\nmàn hình hiện ["201", "301"]\nserver đang xử lý 301\nmàn hình hiện ["201"]\nchưa lưu được' })`
+import Observation
+
+protocol FavoriteAPI: Sendable {
+    func save(_ number: String) async throws
+}
+@MainActor @Observable
+final class FavoriteRooms {
+    private(set) var numbers: Set<String> = [] {
+        didSet { print("màn hình hiện", numbers.sorted()) }
+    }
+    private let api: any FavoriteAPI
+    init(api: any FavoriteAPI) { self.api = api }
+
+    func add(_ number: String) async {
+        numbers.insert(number)  // hiện ngay cho khách
+        do {
+            try await api.save(number)
+        } catch {
+            numbers.remove(number)  // chỉ trả lại phòng này
+            print("chưa lưu được")
+        }
+    }
+}
+struct Rejected: Error {}
+struct FakeAPI: FavoriteAPI {
+    func save(_ number: String) async throws {
+        print("server đang xử lý", number)
+        if number == "301" { throw Rejected() }
+    }
+}
+let rooms = FavoriteRooms(api: FakeAPI())
+await rooms.add("201")
+await rooms.add("301")`)
+],
+'mot-chieu': [
+  ex('Ô chọn số khách vượt quá sức chứa của phòng', [EASY, 0], `
+Phòng chỉ ở được 4 khách. Bấm nút “Gia đình” rồi bấm thêm dấu cộng thì ra 5, vì chỉ có một trong ba hàm nhớ kiểm tra. Bạn chuyển sang «State», «Action» và một hàm «reduce», với lời nhắc “Phòng này tối đa 4 khách”.`,
+    'Để reducer tính số khách mong muốn trước, rồi kiểm tra một lần ở cuối.', `
+Ba action chỉ nói khách muốn gì, còn luật về sức chứa nằm đúng một nơi sau câu «switch». Thêm nút “Nhóm bạn 6 người” thì luật vẫn được áp dụng mà không phải nhớ.`,
+    swift({ title: 'Đề bài', run: '5 khách' })`
+struct GuestPicker {
+    var guests = 1
+
+    mutating func plusTapped() { guests += 1 }
+    mutating func minusTapped() {
+        if guests > 1 { guests -= 1 }
+    }
+    mutating func familyTapped() { guests = 4 }
+}
+var picker = GuestPicker()
+picker.familyTapped()
+picker.plusTapped()
+print(picker.guests, "khách")`,
+    swift({ title: 'Lời giải', run: '4 khách\n4 khách\n  Phòng này tối đa 4 khách\n3 khách' })`
+struct GuestFeature {
+    struct State {
+        var guests = 1
+        var hint: String?
+    }
+    enum Action {
+        case plusTapped, minusTapped, familyTapped
+    }
+
+    func reduce(_ state: inout State, _ action: Action) {
+        let wanted = switch action {
+        case .plusTapped: state.guests + 1
+        case .minusTapped: state.guests - 1
+        case .familyTapped: 4
+        }
+        state.guests = min(max(wanted, 1), 4)
+        state.hint = wanted > 4
+            ? "Phòng này tối đa 4 khách" : nil
+    }
+}
+let feature = GuestFeature()
+var state = GuestFeature.State()
+let actions: [GuestFeature.Action] = [
+    .familyTapped, .plusTapped, .minusTapped
+]
+for action in actions {
+    feature.reduce(&state, action)
+    print(state.guests, "khách")
+    if let hint = state.hint { print("  \(hint)") }
+}`),
+  ex('Tìm action đầu tiên làm tổng tiền bị âm', [MID, 1], `
+Nhật ký của khách có năm action, và màn hình cuối cùng hiện số tiền âm. Bạn viết hàm «firstBad» phát lại nhật ký và trả về **action đầu tiên** làm tổng tiền nhỏ hơn 0. Tìm ra rồi thì sửa reducer.`,
+    'Cho hàm nhận reducer làm tham số, để chạy cùng một nhật ký qua bản cũ và bản đã sửa.', `
+Reducer cũ cộng dồn hai mã giảm 60% thành 120%. Action cuối cùng không có lỗi gì, nó chỉ làm con số âm hiện ra rõ hơn, nên nhìn mỗi màn hình cuối thì dễ sửa nhầm. Khi nhật ký dài hàng nghìn action, hàm này tìm ra nơi bắt đầu sai trong chớp mắt.`,
+    swift({ title: 'Đề bài', run: 'tổng tiền: -160.000đ' })`
+struct State {
+    var nights = 1
+    var percent = 0  // phần trăm giảm giá
+    var total: Int {
+        nights * 800_000 * (100 - percent) / 100
+    }
+}
+enum Action { case nightsChanged(Int), couponApplied(Int) }
+
+func reduce(_ state: inout State, _ action: Action) {
+    switch action {
+    case .nightsChanged(let nights): state.nights = nights
+    case .couponApplied(let value): state.percent += value
+    }
+}
+let log: [Action] = [
+    .nightsChanged(2), .couponApplied(60),
+    .nightsChanged(3), .couponApplied(60),
+    .nightsChanged(1)
+]
+var state = State()
+for action in log { reduce(&state, action) }
+print("tổng tiền:", vnd(state.total))`,
+    swift({ title: 'Lời giải', run: 'bản cũ sai từ action 4: couponApplied(60)\nbản mới không action nào sai' })`
+struct State {
+    var nights = 1
+    var percent = 0  // phần trăm giảm giá
+    var total: Int {
+        nights * 800_000 * (100 - percent) / 100
+    }
+}
+enum Action { case nightsChanged(Int), couponApplied(Int) }
+
+func reduceOld(_ state: inout State, _ action: Action) {
+    switch action {
+    case .nightsChanged(let nights): state.nights = nights
+    case .couponApplied(let value): state.percent += value
+    }
+}
+func reduceNew(_ state: inout State, _ action: Action) {
+    switch action {
+    case .nightsChanged(let nights): state.nights = nights
+    case .couponApplied(let value): state.percent = value
+    }
+}
+
+func firstBad(
+    in log: [Action],
+    using reduce: (inout State, Action) -> Void
+) -> Int? {
+    var state = State()
+    return log.firstIndex { action in
+        reduce(&state, action)
+        return state.total < 0
+    }
+}
+
+let log: [Action] = [
+    .nightsChanged(2), .couponApplied(60),
+    .nightsChanged(3), .couponApplied(60),
+    .nightsChanged(1)
+]
+if let i = firstBad(in: log, using: reduceOld) {
+    print("bản cũ sai từ action \(i + 1): \(log[i])")
+}
+if firstBad(in: log, using: reduceNew) == nil {
+    print("bản mới không action nào sai")
+}`),
+  ex('Viết TestStore để bài test không bỏ sót thay đổi nào', [HARD, 2], `
+Bài test dưới đây xanh, nhưng reducer vẫn có lỗi vì quên trả «isBusy» về «false» khi server báo lỗi. Bạn viết «TestStore» giống ý tưởng của TCA. Mỗi lần gửi action, bài test phải **kể lại mọi thay đổi** của state, kể thiếu là đỏ.`,
+    'Chép state hiện tại ra, cho bài test sửa bản chép đó, chạy reducer trên bản thật, rồi so hai bản.', `
+Bài test cũ chỉ hỏi đúng một thuộc tính nên không thấy gì. Với «TestStore», câu hỏi đảo lại thành “ngoài những gì tôi kể, còn gì thay đổi không”. Hãy chạy thử bài test mới với reducer cũ trước, để tận mắt thấy nó đỏ rồi mới sửa.`,
+    swift({ title: 'Đề bài', run: '✔ Test "Server lỗi thì nhắc khách" passed.\n✔ Test run with 1 test in 0 suites passed.' })`
+import Testing
+
+struct BookingFeature {
+    struct State: Equatable {
+        var isBusy = false
+        var message = ""
+    }
+    enum Action { case bookTapped, failed }
+
+    func reduce(_ state: inout State, _ action: Action) {
+        switch action {
+        case .bookTapped: state.isBusy = true
+        case .failed: state.message = "Chưa đặt được"
+        }
+    }
+}
+
+@Test("Server lỗi thì nhắc khách")
+func failedBooking() {
+    let feature = BookingFeature()
+    var state = BookingFeature.State()
+    feature.reduce(&state, .bookTapped)
+    feature.reduce(&state, .failed)
+    #expect(state.message == "Chưa đặt được")
+}`,
+    swift({ title: 'Lời giải', run: '✔ Test "Server lỗi thì nút sáng lại" passed.\n✔ Test run with 1 test in 0 suites passed.' })`
+import Testing
+
+struct BookingFeature {
+    struct State: Equatable {
+        var isBusy = false
+        var message = ""
+    }
+    enum Action { case bookTapped, failed }
+
+    func reduce(_ state: inout State, _ action: Action) {
+        switch action {
+        case .bookTapped: state.isBusy = true
+        case .failed:
+            state.isBusy = false  // dòng bị quên
+            state.message = "Chưa đặt được"
+        }
+    }
+}
+
+struct TestStore {
+    private var state = BookingFeature.State()
+    private let feature = BookingFeature()
+
+    mutating func send(
+        _ action: BookingFeature.Action,
+        _ change: (inout BookingFeature.State) -> Void
+    ) {
+        var expected = state
+        change(&expected)  // bài test kể lại thay đổi
+        feature.reduce(&state, action)
+        #expect(state == expected)
+    }
+}
+
+@Test("Server lỗi thì nút sáng lại")
+func failedBooking() {
+    var store = TestStore()
+    store.send(.bookTapped) { $0.isBusy = true }
+    store.send(.failed) {
+        $0.isBusy = false
+        $0.message = "Chưa đặt được"
+    }
+}`)
 ]
 });
