@@ -139,14 +139,14 @@ VIZ.fsm = (el, c) => {
 };
 const fsm = (title, first, at_, go, events, say_, no, o) => ['fsm', { title, first, at: at_, go, events, say: say_, no, ...o }];
 
-/* Cây tính từ dưới lên. Mỗi nút là ['Nhãn', số] hoặc ['Nhãn', [nút con, …]]. Bấm chọn hỏi nút nào */
+/* Cây tính từ dưới lên (tới bốn tầng, icons: [hình nút có con, hình nút lá]). Mỗi nút là ['Nhãn', số] hoặc ['Nhãn', [nút con, …]]. Bấm chọn hỏi nút nào */
 VIZ.tree = (el, c) => {
   const N = [], put = (t, d) => { const me = { n: t[0], v: Array.isArray(t[1]) ? null : t[1], d, kids: [] }; N.push(me); if (Array.isArray(t[1])) me.kids = t[1].map(x => put(x, d + 1)); return me; }, root = put(c.tree, 0), leaves = N.filter(x => !x.kids.length), deep_ = Math.max(...N.map(x => x.d));
-  const gap = Math.min(124, 520 / Math.max(leaves.length, 1)), size = [Math.min(100, gap * .76), Math.min(76, gap * .6)]; leaves.forEach((x, i) => x.X = (i - (leaves.length - 1) / 2) * gap); [...N].reverse().forEach(x => { if (x.kids.length) x.X = (x.kids[0].X + x.kids.at(-1).X) / 2; x.Y = -112 + x.d * (deep_ > 1 ? 112 : 168); });
+  const gap = Math.min(150, 520 / Math.max(leaves.length, 1)), size = [Math.min(100, gap * .62), Math.min(76, gap * .48)], pic_ = c.icons || [() => DEV.wrap(C.lav), DEV.bed]; leaves.forEach((x, i) => x.X = (i - (leaves.length - 1) / 2) * gap); [...N].reverse().forEach(x => { if (x.kids.length) x.X = (x.kids[0].X + x.kids.at(-1).X) / 2; x.Y = -116 + x.d * [168, 168, 112, 84][Math.min(deep_, 3)]; });
   const ask = N.filter(x => c.ask.includes(x.n)), fmt = c.fmt || String, paint = live(lay(el, c, bar(pick('m', ask.map(x => `Hỏi ${x.n}`))) + NOTE + STEPS), '-306 -196 612 392');
   const run = t => { const F = []; const go = (x, known) => { if (!x.kids.length) { F.push({ at: x, known: known = { ...known, [x.n]: x.v }, n: c.leaf(x.n, fmt(x.v)) }); return [x.v, known]; } F.push({ at: x, known, n: c.node(x.n, x.kids.length) }); let sum = 0; for (const k of x.kids) { const [v, k2] = go(k, known); sum += v; known = k2; } F.push({ at: x, known: known = { ...known, [x.n]: sum }, n: c.done(x.n, fmt(sum)) }); return [sum, known]; }; go(t, {}); return F; };
   const start = i => { press(el, 'm', i); walk(el, run(ask[i]), f => {
-    paint(N.flatMap(x => x.kids.map(k => rod([x.X, x.Y], [k.X, k.Y]))).join('') + pads(...N.map(x => pad(x.X, x.Y, ...size, x.n, zoom(.72, x.kids.length ? DEV.wrap(C.lav) : DEV.bed()), { hot: x === f.at }))) + N.filter(x => f.known[x.n] !== undefined).map(x => tag(x.X, x.Y - 50, fmt(f.known[x.n]), { c: 'fin', k: .84 })).join(''));
+    paint(N.flatMap(x => x.kids.map(k => rod([x.X, x.Y], [k.X, k.Y]))).join('') + pads(...N.map(x => pad(x.X, x.Y, ...size, x.n, zoom(deep_ > 2 ? .6 : .72, pic_[x.kids.length ? 0 : 1]()), { hot: x === f.at }))) + N.filter(x => f.known[x.n] !== undefined).map(x => tag(x.X, x.Y - (deep_ > 2 ? 42 : 50), fmt(f.known[x.n]), { c: 'fin', k: .84 })).join(''));
     $(el, '.note').innerHTML = inline(f.n); tell(el, `Cây gồm ${N.map(x => x.kids.length ? `${x.n} chứa ${x.kids.map(k => k.n).join(', ')}` : '').filter(Boolean).join('; ')}. Đang hỏi ${f.at.n}. Đã biết: ${Object.entries(f.known).map(([k, v]) => `${k} ${fmt(v)}`).join(', ') || 'chưa có gì'}.`); }); };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(+b.dataset.m)); start(0);
 };

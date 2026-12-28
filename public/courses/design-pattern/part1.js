@@ -135,7 +135,7 @@ struct Normal: PriceRule {
         nightly * nights
     }
 }
-struct LongStay: PriceRule {   // ở từ 7 đêm được bớt 10%
+struct LongStay: PriceRule {  // ở từ 7 đêm được bớt 10%
     func total(nightly: Int, nights: Int) -> Int {
         let full = nightly * nights
         return nights >= 7 ? full * 90 / 100 : full
@@ -502,7 +502,7 @@ struct Cash: PaymentMethod {
     let name = "Tiền mặt"
     func fee(for amount: Int) -> Int { 0 }
 }
-struct Checkout {      // không biết có bao nhiêu cách trả
+struct Checkout {    // không biết có bao nhiêu cách trả
     let methods: [any PaymentMethod]
     func show(_ amount: Int) {
         for method in methods {
@@ -537,7 +537,7 @@ extension Payment {          // việc cũ
         }
     }
 }
-extension Payment {          // việc mới, việc cũ giữ nguyên
+extension Payment {      // việc mới, việc cũ giữ nguyên
     func points(for amount: Int) -> Int {
         switch self {
         case .card: amount / 10_000
@@ -575,7 +575,7 @@ struct RoomList {
     let source: any RoomListing      // chỉ xin một việc
     var title: String { "Còn \(source.rooms().count) phòng" }
 }
-struct TwoRooms: RoomListing {       // bản giả ngắn ngủn
+struct TwoRooms: RoomListing {      // bản giả ngắn ngủn
     func rooms() -> [String] { ["101", "201"] }
 }
 print(RoomList(source: HotelAPI()).title)
@@ -720,7 +720,7 @@ struct CancelBooking {
     func run(paid: Int, daysLeft: Int) {
         let back = daysLeft >= 7 ? paid : 0      // luật
         let url = "https://api.example.com/refunds"
-        let body = "{\"vnd\": \(back)}"            // chi tiết
+        let body = "{\"vnd\": \(back)}"      // chi tiết
         print("POST", url, body)
     }
 }
@@ -1316,7 +1316,7 @@ struct ReceiptStore {         // đội kỹ thuật
 
 let stay = Stay(nightly: 800_000, nights: 7)
 let total = Pricing().total(stay)
-print(total == 5_040_000)     // test chỉ cần một phép so
+print(total == 5_040_000)    // test chỉ cần một phép so
 ReceiptStore().save(ReceiptText().text(stay, total: total))`)],
 'solid-ld': [
   ex('Sửa nguồn phòng đối tác', [EASY, 0], `

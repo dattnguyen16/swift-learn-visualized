@@ -29,7 +29,7 @@ course({
 <p>Bài nào có «import Testing» là tệp test. Bạn dán nó vào thư mục «Tests» của một package rồi gõ «swift test».</p>
 
 Đoạn có «View» hoặc «App» thì dán vào một dự án app iOS. Một số đề bài cố ý chưa đạt, vì còn thiếu phần bạn phải viết.`,
-  size: { chapters: 9, steps: 58, sims: 57, ex: 27, learn: 67 },
+  size: { chapters: 14, steps: 88, sims: 87, ex: 42, learn: 102 },
   cover: () => { const M = [0, 6], A = [-206, -52], B = [0, -148], D = [206, -52], E = [-162, 116], F = [162, 116];
     const plate = box(-23, -5, 0, 46, 10, 48, C.cream, { r: 5 }) + on('L', 0, 5, 0, `<rect x="-16" y="-40" width="32" height="32" rx="11" fill="#fff" stroke="${OL}" stroke-width="1.600"/><circle cx="-6.500" cy="-24" r="3.600" fill="${OL}"/><circle cx="6.500" cy="-24" r="3.600" fill="${OL}"/>`);
     const plug = box(-16, -13, 0, 32, 26, 20, C.sage) + `<path d="M-7-20v-18M7-18v-18" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M-7-20v-18M7-18v-18" stroke="#e9e0d8" stroke-width="3.800" stroke-linecap="round"/>`;

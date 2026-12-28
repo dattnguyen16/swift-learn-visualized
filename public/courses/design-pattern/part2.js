@@ -9,7 +9,7 @@ part('Tạo object',
 Màn hình phòng có hai nhánh, còn phòng và hết phòng. Bạn muốn viết test cho nhánh “Hết phòng”, nhưng server hôm nay còn 3 phòng và bạn không có cách nào bảo nó trả về 0:`, swift({ title: 'Nhánh “Hết phòng” không gọi ra được', run: 'GET /rooms?day=30/4\nCòn 3 phòng' })`
 struct HotelAPI {
     func freeRooms(on day: String) -> Int {
-        print("GET /rooms?day=\(day)")   // gọi server thật
+        print("GET /rooms?day=\(day)")  // gọi server thật
         return 3
     }
 }
@@ -76,7 +76,7 @@ import Testing
 protocol RoomCounting { func freeRooms(on day: String) -> Int }
 protocol Tracking { func log(_ event: String) }
 
-struct StubRooms: RoomCounting {              // trả lời sẵn
+struct StubRooms: RoomCounting {          // trả lời sẵn
     let left: Int
     func freeRooms(on day: String) -> Int { left }
 }
@@ -240,7 +240,7 @@ Nhìn «init(_ box:)» bạn không biết màn hình cần những gì, phải 
     { q: 'Framework tạo màn hình hộ bạn nên bạn không gọi được «init» của nó. Đưa lớp gọi API vào bằng cách nào?', a: ['Để màn hình tự tạo lớp gọi API khi cần', 'Gán qua property ngay sau khi có màn hình', 'Đưa vào qua tham số của «viewDidLoad»'], c: 1, g: 0, at: 2, w: 'Property là lối dành cho kiểu do framework tạo. Đổi lại, quên gán thì chạy mới biết, nên bạn gán ở đúng một nơi. «viewDidLoad» do UIKit gọi và không nhận thêm tham số nào.' },
     { q: 'Bài test muốn biết app gửi email xác nhận đúng một lần. Bản giả nào hợp?', a: ['Spy ghi lại từng lần gửi email', 'Stub luôn báo là gửi thành công', 'Dummy điền cho đủ tham số'], c: 0, g: 1, at: 3, w: 'Câu hỏi nằm ở số lần gọi, nên bản giả phải nhớ được. Stub chỉ trả lời, còn app gọi nó một hay ba lần thì test không hay.' },
     { q: 'Khách hàng xin một bản demo không gọi mạng. App đã ghép mọi object ở một nơi. Bạn sửa ở đâu?', a: ['Ở từng màn hình có hiện dữ liệu', 'Ở protocol của lớp gọi API', 'Ở nơi ghép object lúc app mở'], c: 2, g: 2, at: 4, w: 'Màn hình chỉ biết protocol nên không cần biết hôm nay là bản nào. Nơi ghép thêm một hàm «demo()» đưa vào bộ object khác là xong.' },
-    { q: 'Đồng nghiệp muốn cả app gọi «Locator.shared» để “khỏi truyền lòng vòng”. Bạn nêu một điều được và một điều mất.', g: 0, at: 6, own: 'Được là bớt truyền tham số qua nhiều tầng, tầng giữa không phải nhận object nó không dùng. Mất là nhìn init không biết kiểu này cần gì, và quên đăng ký thì build vẫn xanh, app dừng lúc khách mở màn hình. Nếu đường truyền quá dài thì environment hoặc một nơi ghép theo tính năng giải quyết được mà ít mất hơn.' },
+    { q: 'Đồng nghiệp muốn cả app gọi «Locator.shared» để “khỏi truyền lòng vòng”. Bạn nêu một điều được và một điều mất.', g: 0, at: 6, own: 'Được là bớt truyền tham số qua nhiều tầng, tầng giữa không phải nhận object nó không dùng. Mất là nhìn «init» không biết kiểu này cần gì, và quên đăng ký thì build vẫn xanh, app dừng lúc khách mở màn hình. Nếu đường truyền quá dài thì environment hoặc một nơi ghép theo tính năng giải quyết được mà ít mất hơn.' },
     { q: 'Bạn thay «HotelAPI» bằng một nguồn mới. Build xanh, nhưng màn hình hiện “Còn -1 phòng” khi khách sạn hết phòng. Nguồn mới đã phạm nguyên tắc nào?', old: 'solid-ld', at: 2, a: ['Single responsibility principle', 'Interface segregation principle', 'Liskov substitution principle'], c: 2, w: 'Nơi gọi tin rằng số phòng không bao giờ âm. Kiểu mới trả kém hơn điều đã hứa, nên thay vào là sai dù mọi tên hàm đều khớp.' }
   ]
 },
@@ -408,7 +408,7 @@ Riêng «URLSession.shared», Apple ghi rõ giới hạn là không có delegate
     { q: 'Đồng nghiệp bọc thêm khoá quanh «static let shared» vì sợ hai thread tạo ra hai object. Bạn góp ý thế nào?', a: ['Nên giữ, vì hai thread có thể hỏi cùng lúc', 'Bỏ được, vì Swift đã lo việc tạo một lần', 'Bỏ được nếu class có «private init()»'], c: 1, g: 0, at: 2, w: 'Swift bảo đảm «static let» chỉ tạo một lần kể cả khi nhiều thread cùng hỏi. «private init()» lo việc khác, là chặn người ta tự viết ra bản thứ hai.' },
     { q: 'Một singleton đọc cấu hình lúc mở app rồi không đổi nữa. Package báo «not concurrency-safe». Cách sửa nào hợp nhất?', a: ['Chỉ giữ «let» và cho nó «Sendable»', 'Đổi class thành «actor»', 'Ghi «nonisolated(unsafe)»'], c: 0, g: 1, at: 4, w: 'Dữ liệu không đổi thì đọc từ đâu cũng an toàn. «actor» bắt mọi nơi đọc phải «await» mà không được lợi gì. «nonisolated(unsafe)» chỉ tắt phần kiểm.' },
     { q: 'Test giỏ hàng lúc đạt lúc hỏng tuỳ thứ tự chạy. Giỏ hàng gọi «SessionStore.shared». Sửa thế nào cho chắc?', a: ['Gọi «reset()» ở đầu mỗi bài test', 'Cho mọi bài test chạy «.serialized»', 'Đưa phiên đăng nhập vào qua «init»'], c: 2, g: 2, at: 5, w: 'Hai cách kia vẫn để các bài dùng chung một object, nên ai quên gọi «reset()» là lỗi quay lại. Mỗi bài có object riêng thì thứ tự không còn quan trọng.' },
-    { q: 'Người phỏng vấn hỏi: “Singleton là tốt hay xấu?” Bạn trả lời thế nào trong ba, bốn câu?', g: 2, at: 5, own: 'Singleton gộp hai việc: chỉ có một object, và nơi nào cũng tự lấy được. Việc thứ nhất thường hợp lý, như phiên đăng nhập. Việc thứ hai làm dependency bị giấu đi và khiến các bài test ảnh hưởng nhau. Vì vậy tôi giữ một object, nhưng tạo nó ở composition root rồi đưa vào qua init.' },
+    { q: 'Người phỏng vấn hỏi: “Singleton là tốt hay xấu?” Bạn trả lời thế nào trong ba, bốn câu?', g: 2, at: 5, own: 'Singleton gộp hai việc: chỉ có một object, và nơi nào cũng tự lấy được. Việc thứ nhất thường hợp lý, như phiên đăng nhập. Việc thứ hai làm dependency bị giấu đi và khiến các bài test ảnh hưởng nhau. Vì vậy tôi giữ một object, nhưng tạo nó ở composition root rồi đưa vào qua «init».' },
     { q: 'Bài test cần một nơi lưu đơn chạy được thật, nhưng không để lại gì trên đĩa. Bạn viết loại bản giả nào?', old: 'dependency-injection', at: 3, a: ['Fake lưu trong bộ nhớ', 'Mock dặn trước lời gọi', 'Dummy không ai gọi tới'], c: 0, w: 'Lưu rồi đọc lại đòi bản giả phải chạy thật. Fake làm đúng việc đó bằng một mảng trong bộ nhớ, nên nhanh và tự biến mất khi test xong.' }
   ]
 },
@@ -457,7 +457,7 @@ struct SuiteRow: RoomRow {
     let room: RoomDTO
     var text: String { "\(room.number) ★ Suite có phòng khách \(vnd(room.price))" }
 }
-struct PlainRow: RoomRow {                    // cho loại chưa biết
+struct PlainRow: RoomRow {         // cho loại chưa biết
     let room: RoomDTO
     var text: String { "\(room.number) Phòng \(vnd(room.price))" }
 }
@@ -485,10 +485,10 @@ for room in rooms { print(makeRow(for: room).text) }`, `
     { t: 'Factory Method: framework gọi, bạn trả về object', s: 'Factory Method', g: 'c', src: ['rg-factory', 'ap-boc-uikit', 'ap-buttonstyle', 'chay'], new: { 'factory method': 'Hàm tạo object được khai báo ở kiểu chung, còn mỗi kiểu cụ thể tự quyết định tạo ra gì.' }, d: [`
 Hàm ở bước trước do chính bạn gọi. Cũng có khi ngược lại. Một quy trình đã viết sẵn, tới đúng lúc thì **nó gọi bạn** để lấy object. Hàm đó gọi là **factory method**:`, swift({ title: 'Quy trình chung, phần riêng do từng màn trả về', run: '── mở màn hình ──\n101, 201, 301\n── ghi lượt xem ──\n── mở màn hình ──\nTổng 1.600.000đ\n── ghi lượt xem ──' })`
 protocol Screen {
-    func makeBody() -> String            // factory method
+    func makeBody() -> String          // factory method
 }
 extension Screen {
-    func show() {                        // quy trình chung
+    func show() {                     // quy trình chung
         print("── mở màn hình ──")
         print(makeBody())
         print("── ghi lượt xem ──")
@@ -517,7 +517,7 @@ Bản demo ở hội chợ đã lấy phòng mẫu, nhưng ai đó quên đổi 
 protocol RoomStore { func rooms() -> [String] }
 protocol Paying { func pay(_ amount: Int) -> String }
 
-protocol HotelKit {                      // abstract factory
+protocol HotelKit {                  // abstract factory
     func makeStore() -> any RoomStore
     func makePayment() -> any Paying
 }
@@ -613,7 +613,7 @@ Một factory đáng công khi nó trả lời được câu **“tạo kiểu n
     { q: 'Mỗi quý server thêm một loại phòng, còn khách ít khi cập nhật app. Màn danh sách nên làm gì với loại chưa biết?', a: ['Hiện bằng một dòng chung có số phòng và giá', 'Bỏ qua phòng đó để khỏi vẽ sai', 'Ném lỗi để đội app biết mà sửa'], c: 0, g: 0, at: 2, w: 'Bỏ qua thì khách sạn mất đơn mà không ai hay. Ném lỗi thì mất luôn những phòng app vẫn vẽ được. Một dòng chung giúp khách vẫn đặt được phòng.' },
     { q: 'Dự án có hàm «makeUIView(context:)», nhưng tìm khắp nơi không thấy dòng nào gọi nó. Vì sao?', a: ['Hàm này thừa và xoá đi được', 'Compiler chạy nó lúc build', 'SwiftUI gọi nó khi cần tạo view'], c: 2, g: 1, at: 3, w: 'Đây là factory method. Protocol khai báo hàm tạo, SwiftUI giữ quy trình và gọi tới đúng lúc, còn bạn chỉ trả về object.' },
     { q: 'Bản demo hiện phòng mẫu nhưng lại gửi email thật cho khách. Cách nào chặn được loại lỗi này về lâu dài?', a: ['Thêm «if isDemo» vào lớp gửi email', 'Chọn cả bộ object trong một lần', 'Viết danh sách những phần phải đổi'], c: 1, g: 2, at: 4, w: '«if isDemo» rải ra khắp app thì sớm muộn cũng sót một nơi. Chọn cả bộ thì không còn cách nào ghép phòng mẫu với email thật.' },
-    { q: 'Đồng nghiệp viết «BookingFactory» có đúng một hàm, và hàm đó chỉ gọi «Booking(guest:room:)». Bạn góp ý thế nào?', g: 2, at: 6, own: 'Factory này chưa quyết định điều gì, vì nơi gọi đã biết chắc cần kiểu Booking. Tôi đề nghị gọi thẳng init, bỏ được một tệp phải đọc. Khi nào có hai loại đơn trở lên và phải chọn theo dữ liệu, ta đổi lời gọi thành một hàm chọn kiểu cũng chỉ mất vài phút.' },
+    { q: 'Đồng nghiệp viết «BookingFactory» có đúng một hàm, và hàm đó chỉ gọi «Booking(guest:room:)». Bạn góp ý thế nào?', g: 2, at: 6, own: 'Factory này chưa quyết định điều gì, vì nơi gọi đã biết chắc cần kiểu «Booking». Tôi đề nghị gọi thẳng «init», bỏ được một tệp phải đọc. Khi nào có hai loại đơn trở lên và phải chọn theo dữ liệu, ta đổi lời gọi thành một hàm chọn kiểu cũng chỉ mất vài phút.' },
     { q: 'App có enum «RoomKind» do chính app đặt ra. Bốn nơi «switch» theo nó đều có «default». Bạn thêm một loại mới thì sao?', old: 'code-kho-sua', at: 4, a: ['Build đỏ ở cả bốn nơi', 'Build xanh rồi chạy vào «default»', 'App dừng khi gặp loại mới'], c: 1, w: '«default» nhận luôn loại mới nên compiler không nhắc nơi nào cả. Với enum của chính app, bạn viết đủ nhánh để build đỏ chỉ ra bốn nơi cần sửa.' }
   ]
 },
@@ -682,7 +682,7 @@ import Foundation
 var link = URLComponents(string: "https://api.example.com/rooms")!
 link.queryItems = [URLQueryItem(name: "city", value: "Đà Nẵng")]
 
-let wantsPool = true                       // khách vừa bật
+let wantsPool = true                    // khách vừa bật
 if wantsPool {
     link.queryItems?.append(URLQueryItem(name: "pool", value: "1"))
 }
@@ -816,7 +816,7 @@ Compiler đổi mỗi dòng thành một lời gọi «buildExpression», đổi
     { q: 'Một «init» có ba ô «Bool» đứng cạnh nhau, và nơi gọi hay bật nhầm. Sửa thế nào gọn nhất?', a: ['Viết một builder riêng cho từng ô', 'Đổi thứ tự ba ô cho dễ nhớ hơn', 'Gom ba ô thành một «Set» của enum'], c: 2, g: 0, at: 2, w: 'Với «Set», nơi gọi chỉ viết tên tiện ích khách xin, như «[.pool]». Không còn ba ô giống hệt nhau để mà nhầm.' },
     { q: 'Màn thanh toán dừng vì gặp một đơn không có ngày trả phòng. Hàm gửi đơn đang nhận «BookingDraft». Sửa ở đâu là chắc nhất?', a: ['Cho hàm gửi đơn chỉ nhận «Booking»', 'Thêm «if» kiểm ngày ở từng màn hình', 'Gán sẵn ngày trả phòng là ngày mai'], c: 0, g: 1, at: 4, w: 'Muốn có «Booking» thì phải qua «build()», nơi đã kiểm đủ. Compiler sẽ chặn mọi chỗ định gửi bản nháp. Gán sẵn ngày mai thì hết dừng, nhưng khách bị đặt sai ngày.' },
     { q: '«Booking» thêm một ô bắt buộc, và bốn mươi bài test build đỏ. Làm gì để lần sau không lặp lại?', a: ['Cho ô mới thành Optional', 'Tạo đơn mẫu qua một hàm chung', 'Xoá bớt những bài test ít dùng'], c: 1, g: 2, at: 5, w: 'Hàm «sample» có giá trị mặc định, nên thêm ô mới chỉ phải sửa một nơi. Đổi ô thành Optional thì test xanh lại, nhưng app thật mất đi lời bảo đảm rằng ô đó luôn có.' },
-    { q: 'Người phỏng vấn hỏi: “Swift có cần pattern Builder không?” Bạn trả lời thế nào?', g: 0, at: 3, own: 'Phần lớn trường hợp thì không, vì tham số có giá trị mặc định và struct tự sinh init, nên lý do init quá dài gần như hết. Builder vẫn có ích khi các phần tới dần theo thao tác của khách, như URLComponents gom từng bộ lọc, hoặc khi cần một bước build() kiểm mọi điều kiện rồi mới tạo object thật.' },
+    { q: 'Người phỏng vấn hỏi: “Swift có cần pattern Builder không?” Bạn trả lời thế nào?', g: 0, at: 3, own: 'Phần lớn trường hợp thì không, vì tham số có giá trị mặc định và struct tự sinh «init», nên lý do «init» quá dài gần như hết. Builder vẫn có ích khi các phần tới dần theo thao tác của khách, như «URLComponents» gom từng bộ lọc, hoặc khi cần một bước «build()» kiểm mọi điều kiện rồi mới tạo object thật.' },
     { q: 'Nơi gọi viết «Fee(percent: 0, fixed: 5_000)», người đọc phải đoán đó là phí ví điện tử. Cách nào giúp đọc là hiểu?', old: 'factory', at: 5, a: ['Ghi chú thích ở từng nơi gọi', 'Thêm «static let wallet» vào «Fee»', 'Viết một Abstract Factory cho phí'], c: 1, w: 'Một cái tên ngay trên kiểu là đủ, vì ở đây chỉ có một giá trị hay dùng. Chú thích thì mỗi nơi gọi một kiểu, và không ai nhớ sửa khi con số đổi.' }
   ]
 }
@@ -1147,7 +1147,7 @@ struct HotelApp {
         mailer.send(to: "Lan")
     }
 }
-HotelApp(store: DemoStore(), mailer: LiveMailer()).run()   // ghép lẫn`,
+HotelApp(store: DemoStore(), mailer: LiveMailer()).run()  // ghép lẫn`,
     swift({ title: 'Lời giải', run: 'Phòng mẫu\ngiả vờ gửi tới Lan' })`
 protocol RoomStore { func first() -> String }
 protocol Mailing { func send(to guest: String) }
