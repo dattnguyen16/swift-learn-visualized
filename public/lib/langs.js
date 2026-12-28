@@ -20,6 +20,8 @@ const LANGS = {
   sql: { name: 'SQL', script: 1, rem: '--', quote: 'str', todo: /no such/, decl: /^create (?:table|view|index) (?:if not exists )?(\w+)/gim, kw: 'add|all|alter|and|as|asc|avg|begin|between|by|cascade|case|check|commit|constraint|count|create|cross|default|delete|desc|distinct|drop|else|end|except|exists|explain|foreign|from|full|group|having|if|in|index|inner|insert|intersect|into|is|join|key|left|like|limit|max|min|not|null|offset|on|or|order|outer|over|partition|primary|recursive|references|returning|right|rollback|select|set|sum|table|then|transaction|union|unique|update|using|values|view|when|where|with' },
   cisco: { name: 'Cisco IOS', script: 1, rem: '!', kw: 'access|address|area|encapsulation|exit|interface|ip|mode|name|network|no|passive-interface|ping|range|route|router|router-id|show|shutdown|switchport|trunk|vlan' },
   nft: { name: 'nftables', script: 1, rem: '#', kw: 'accept|chain|counter|ct|daddr|dport|drop|filter|hook|icmp|iif|iifname|inet|input|ip|masquerade|meta|oifname|output|policy|priority|reject|saddr|state|table|tcp|type|udp' },
+  pg: { name: 'PostgreSQL', script: 1, rem: '--', quote: 'str', todo: /does not exist/, decl: /^create (?:unlogged )?(?:table|view|index|function) (?:if not exists )?(\w+)/gim, kw: 'add|all|alter|and|as|asc|avg|begin|between|by|cascade|case|check|commit|constraint|count|create|cross|default|delete|desc|distinct|drop|else|end|except|exists|explain|foreign|from|full|group|having|if|in|index|inner|insert|intersect|into|is|join|key|left|like|limit|max|min|not|null|offset|on|or|order|outer|over|partition|primary|recursive|references|returning|right|rollback|select|set|sum|table|then|transaction|union|unique|update|using|values|view|when|where|with|analyze|any|array|concurrently|conflict|do|enum|exclude|extension|false|filter|for|function|generated|identity|include|interval|isolation|language|lateral|level|locked|nothing|read|repeatable|replace|returns|serializable|share|skip|start|true|unlogged|update|vacuum|valid|validate|within' },
+  http: { name: 'Gửi bằng curl', script: 1, rem: '#', quote: 'str', mark: /\$(?:\w+|\{[^}\n]*\})/, decl: /^(?:function )?(\w+)(?:\(\)|=)/gm, kw: 'curl|echo|for|do|done|in|sleep|wait|if|then|fi' },
   bash: { name: 'Terminal', script: 1, rem: '#', quote: 'str', mark: /\$(?:\w+|\{[^}\n]*\}|[?!#@*])/, todo: /command not found/, decl: /^(?:function )?(\w+)(?:\(\)|=)/gm, kw: 'case|do|done|elif|else|esac|export|fi|for|function|if|in|local|return|then|until|while|cd|echo|exit|set|source|sudo' }
 };
 // tên được khai báo ở đầu dòng trong prelude.js, và tên mà chính đoạn code đã khai báo
@@ -32,6 +34,6 @@ function tokenOf({ name, kw, rem = '//', quote, tick, mark = /@\w+/ }) {
   return new RegExp([
     `(${rem}[^\\n]*${slash ? '|' + /\/\*[\s\S]*?\*\//.source : ''})`,
     `(${any(rem === '#' && /"""[\s\S]*?"""/, /"(?:\\.|[^"\\\n])*"/, quote === 'str' && /'(?:\\.|[^'\\\n])*'/, quote === 'char' && /'(?:\\[^'\n]+|[^'\\\n])'/, tick && /`(?:\\.|[^`\\])*`/)})`,
-    `(${mark.source})`, `\\b(${name === 'SQL' ? kw + '|' + kw.toUpperCase() : kw})\\b`, /\b([A-Z]\w*)\b/.source, /\b(\d[\d_.]*)\b/.source, /\b([a-z_]\w*)(?=\()/.source
+    `(${mark.source})`, `\\b(${/SQL/.test(name) ? kw + '|' + kw.toUpperCase() : kw})\\b`, /\b([A-Z]\w*)\b/.source, /\b(\d[\d_.]*)\b/.source, /\b([a-z_]\w*)(?=\()/.source
   ].join('|'), 'g');
 }

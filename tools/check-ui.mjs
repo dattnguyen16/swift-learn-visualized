@@ -74,7 +74,7 @@ async function walk(size, dark, touch) {
       if (over > 1) bad.push(`${p.where}: bấm mô phỏng thì tràn ngang ${over}px`);
       const tall = await p.evaluate(TALL); if (tall > 1) bad.push(`${p.where}: bấm mô phỏng thì trang cao hơn cửa sổ ${tall}px`);
       // trả lời hết câu ôn, mở hết gợi ý và lời giải rồi xem lại trang
-      const more = await p.evaluate(() => { const q = [...document.querySelectorAll('.quiz fieldset')], d = [...document.querySelectorAll('main details.fold')]; q.forEach(f => f.querySelector('button').click()); d.forEach(x => { x.open = true; }); return q.length + d.length; });
+      const more = await p.evaluate(() => { const q = [...document.querySelectorAll('.quiz fieldset')], d = [...document.querySelectorAll('main details.fold')]; q.forEach(f => { f.querySelector('button').click(); f.querySelector('.bar [data-a]')?.click(); }); d.forEach(x => { x.open = true; }); return q.length + d.length; });
       if (more) await look(`${id}#${h}, mở hết`);
     }
   }
@@ -95,7 +95,7 @@ async function flow(id) {
   await p.fill('#find', ch.name.toLowerCase()); is('tìm bài theo tên chương thì bài của chương đó đứng đầu', (await p.locator('.hits a').first().getAttribute('href')).startsWith(`#${ch.id}-`)); await p.press('#find', 'Escape');
   // câu ôn (đáp án bị xáo mỗi lần mở): có tổng điểm, làm lại được, và trả lời bằng bàn phím không mất chỗ đang đứng
   await p.evaluate(h => location.hash = h, `${ch.id}-${ch.steps.length + 1}`); await p.waitForSelector('fieldset');
-  for (const [i, q] of ch.quiz.entries()) { const b = p.locator('fieldset').nth(i).locator(`[data-a="${i ? q.c : +!q.c}"]`); await b.focus(); await p.keyboard.press('Enter'); }
+  for (const [i, q] of ch.quiz.entries()) { const f = p.locator('fieldset').nth(i); if (q.own) { await f.locator('[data-own]').focus(); await p.keyboard.press('Enter'); } const b = f.locator(`[data-a="${q.own ? +!!i : i ? q.c : +!q.c}"]`); await b.focus(); await p.keyboard.press('Enter'); }
   is('câu ôn hiện tổng điểm', (await p.locator('.score').innerText()).includes(`Đúng ${ch.quiz.length - 1} trên ${ch.quiz.length} câu`)); is('trả lời xong vẫn đứng ở câu đó', await p.evaluate(() => !!document.activeElement.closest('fieldset'))); is('trả lời xong trang không cao thêm', await p.evaluate(TALL) < 2);
   await p.click('.score button'); is('làm lại thì xoá câu trả lời', await p.locator('fieldset .right').count() === 0);
   // địa chỉ có số bước không còn nữa thì về đầu chương đó

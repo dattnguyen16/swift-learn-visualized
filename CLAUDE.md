@@ -56,16 +56,26 @@ node tools/check-code.mjs <mã>
 node tools/check-ui.mjs <mã> --shot <thư mục nháp>
 ```
 
+```bash
+AXE=<đường dẫn>/axe.min.js node tools/check-a11y.mjs <mã>
+```
+
 - `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, độ dài đáp án câu ôn. Thêm `--fix` thì ghi lại `size` trong `course.js` và phần `<head>` của `index.html` (tên, lời tả, ảnh chia sẻ, lấy từ `course.js`). Chạy vài giây.
 - `check-code.mjs`: chạy đúng những gì nút Sao chép đưa ra, so với `run`, `bad`, `crash`, `hang`. `--only 9` là chỉ chương 9, `--alt` là môi trường thứ hai của ngôn ngữ. Đoạn nào bị bỏ qua phải nói lại cho người dùng.
 - `check-ui.mjs`: mở mọi trang ở năm cỡ màn hình, bấm thử mô phỏng, trả lời câu ôn, mở lời giải, bắt lỗi JS, tràn ngang và trang máy tính cao hơn cửa sổ, rồi thử lúc mạng yếu làm thiếu một tệp. `--only <mã chương>` là một chương. Mặc định chạy bằng Chromium, thêm `--browser webkit` là bộ máy của Safari. Máy đám mây chỉ cài sẵn Chromium, muốn có WebKit thì lấy trong image `mcr.microsoft.com/playwright`: thẻ `v1.20.0-focal` có Safari 15.4 và Chrome 101, `v1.33.0-jammy` có Safari 16.4 và Chrome 113.
+- `check-a11y.mjs`: soát mọi trang bằng axe-core (WCAG 2.2 mức A và AA) ở nền sáng và tối, đi hết trang bằng phím Tab, trả lời câu ôn chỉ bằng bàn phím, giãn chữ và thu còn 320px. Với khoá `strict` thì thêm lời tả hình, và lời tả phải đổi khi bấm sang bước khác. Bộ `axe.min.js` lấy trong gói npm `axe-core`, tải về thư mục nháp.
 - Sửa gì trong `public/lib/` thì kiểm tra lại **mọi** khoá (bỏ mã khoá đi).
 
 Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.
 
 Đoạn Swift có dòng `import Testing` được chạy như một tệp test. `run` của nó là các dòng `✔` và `✘` theo thứ tự trong code, đã bỏ thời gian và số dòng, kể cả khi test cố ý hỏng. Đoạn dạng này chỉ chạy thử trên Linux.
 
-Khoá `networking` có những đoạn ghi `real`, cần Internet hoặc nhân Linux đủ tính năng nên máy đám mây bỏ qua. Mỗi lần khoá này được đẩy lên, workflow **Chạy thử code trên Linux** chạy lại cả khoá trên máy thật, kèm những đoạn đó. Đợi lần chạy ấy xong và đọc kết quả rồi mới báo là đạt.
+Hai ngôn ngữ chạy với máy chủ thật nằm trong `tools/langs/`:
+
+- `http`: các lệnh `curl` gửi tới `server.py` của khoá. Mỗi đoạn có một server mới tinh ở cổng riêng, trong bài thì viết `localhost:8080`.
+- `pg`: SQL chạy trên một PostgreSQL tạm, mỗi đoạn một database trống. Dòng `-- máy A` và `-- máy B` mở hai kết nối cùng lúc, câu nào phải đợi khoá thì in `đang đợi`. Cần có sẵn PostgreSQL 16 (`PGBIN` nếu nằm ở thư mục khác).
+
+Khoá `networking` có những đoạn ghi `real`, cần Internet hoặc nhân Linux đủ tính năng nên máy đám mây bỏ qua. Mỗi lần khoá này hoặc khoá `system-design` được đẩy lên, workflow **Chạy thử code trên Linux** chạy lại cả hai khoá trên máy thật, kèm những đoạn đó. Đợi lần chạy ấy xong và đọc kết quả rồi mới báo là đạt.
 
 SwiftData, SwiftUI và WidgetKit chỉ có trên máy Apple, nên trên Linux những đoạn đó bị bỏ qua. Chạy chúng trên macOS bằng GitHub Actions: tab **Actions → Chạy thử code trên macOS → Run workflow**, hoặc gọi `POST /repos/{owner}/{repo}/actions/workflows/mac.yml/dispatches` với `inputs.args` là tham số của `check-code.mjs` (ví dụ `swiftdata --alt`). Đoạn có `lib: 1` được biên dịch với SDK iPhone. `inputs.files` nhận tệp chưa commit (tar.gz mã hoá base64, dưới 64 KB). Hàng đợi máy macOS có khi mất hơn 10 phút, nên gom việc vào ít lần chạy.
 
@@ -89,6 +99,7 @@ Bước không có `v` thì tự lấy ảnh làm hình. Muốn so vài biến t
 | `exercises.js` | Bài tập theo mã chương |
 | `scenes.js` | Hình isometric của từng bước |
 | `viz.js` | Mô phỏng riêng của khoá, nếu cần |
+| `sources.js`, `server.py` | Sổ nguồn của khoá kiểm chặt, và server nhỏ để gửi thử bằng `curl` |
 | `index.html` | Danh sách `<script>`. Thêm tệp mới thì thêm vào đây, giữ nguyên thứ tự |
 
 `course({...})`:
@@ -121,9 +132,34 @@ Mô phỏng dùng chung trong `lib/viz.js`:
 
 Mô phỏng `tabs` (vài nút, mỗi nút một trạng thái của cùng một hình) nằm trong `lib/stage.js`: `title, tabs: [{ name, s: trạng thái, o: in ra, n: lời }]`, cần `SCENES[key] = (s, h, i)` và `.vb`. Các hàm dựng cảnh nhanh `still`, `stage`, `vals` và bảng `table` cũng ở đó. Khoá nào dùng thì nạp `lib/stage.js` ngay sau `lib/viz.js`.
 
+Sơ đồ hệ thống và mạng nằm trong `lib/net.js`, nạp sau `lib/stage.js`. Khai báo ngay trong `v` của bước, lời tả hình được sinh ra từ chính khai báo:
+
+| Hàm | Vẽ gì | Ví dụ |
+| --- | --- | --- |
+| `sys` | Các khối trên một lưới, gói tin chạy trên dây. Đưa mảng thì đi từng bước, đưa đối tượng thì mỗi tên là một nút | `sys('Tên', 'app lb api1 db / . . api2 .', 'app-lb lb-api1 lb-api2 api1-db', [['lời', 'app>lb ask đặt đơn; db data 120 đơn', { kv, cut, tag, dim }], …])` |
+| `seq` | Hai tới bốn máy trao đổi theo thời gian | `seq('Tên', 'app api=Server_A', [['0>1 ask đặt đơn', 'lời'], ['0x1 ask bị mất', 'lời'], ['1 amber tạo đơn', 'lời']])` |
+| `chart` | Một khung đứng yên của `sys` | `chart('app db', 'app-db', 'app>db ask đọc')` |
+| `pic` | Hình đứng yên tự vẽ, kèm lời tả | `pic('lời tả', () => scene(…))` |
+
+Tên khối lấy trong `KIT` (`app`, `api`, `db`, `cache`, `queue`, `work`, `push`…), đổi nhãn bằng `api1=Server_A`, khoá thêm khối bằng `Object.assign(KIT, …)`. Màu gói tin: `ask` hỏi, `ans` trả lời, `data` dữ liệu, `amber` việc đang làm, `bad` hỏng.
+
 Chủ đề cần thứ khác (cây, bộ nhớ, gói tin, hàng đợi…) thì viết mô phỏng riêng trong `viz.js` của khoá: `VIZ.ten = (el, c) => {...}` với `lay`, `live`, `walk`, `every`. Khi khoá thứ hai cũng cần thì chuyển vào `lib/`. Xem `courses/swift-concurrency/viz.js` làm mẫu.
 
 Hình vẽ trong `lib/iso.js`: bệ `pad` và `pads`, nối bằng `rod` hoặc `arc`, vật đặt trên bệ (`pawn`, `card`, `crate`, `tower`, `chip`, `key`, `phone`, `mon`, `board`, `lock`, `flag`, `mark`, `cyl`, `box`…), màu trong `C`. Hình vẽ ở khung khoảng 600 × 400, tâm ở 0, 0.
+
+### Khoá kiểm chặt
+
+Khai báo `strict: 1` trong `course.js` thì `check.mjs` soát thêm theo `tools/strict.mjs`. Khoá `system-design` dùng chế độ này, và khoá mới cũng nên dùng. Người viết phải ghi thêm:
+
+- **Nguồn.** `sources.js` gọi `sources({ mã: ['https://…', 'Tên nguồn'] })`, mỗi bước ghi `src: ['mã', …]` và nguồn hiện ở cuối bài. Có sẵn `tinh` (phép tính trong bài) và `chay` (kết quả chạy code trong bài). Chỉ liệt kê nguồn đã đọc bản gốc.
+- **Phép tính.** Số nào nhân chia ra được thì viết `${calc('2e6 * 20 / 86400', '463')}`, máy sẽ tính lại và so.
+- **Thuật ngữ.** Bước nào dạy từ mới thì ghi `new: { 'từ': 'nghĩa' }`. Từ tiếng Anh dùng trước khi dạy là lỗi, trừ những từ trong `known` của `course.js`. Các nghĩa này gom lại thành bảng thuật ngữ ở chương cuối.
+- **Mục tiêu.** Chương có `goals: [...]` (ít nhất hai) và `mine` (việc làm ngay với app của người học). Mỗi mục tiêu phải có câu ôn ghi `g: số thứ tự` hoặc bài tập ghi mức là `[MID, số thứ tự]`, đếm từ 0.
+- **Câu ôn.** Ghi thêm `at` là bước cần xem lại. Chương nào cũng cần một câu tự trả lời (`own: 'câu mẫu'`, không có `a`) và một câu nhắc chương cũ (`old: 'mã chương'`). Câu chỉ hỏi định nghĩa thì ghi `fact: 1`, tối đa 30%.
+- **Hai khối chữ.** `@ ` là “Nhìn từ app”, nói app thấy gì khi phần này hỏng. `# ` là “Khi nào không cần”. Những phần có số thứ tự (đếm từ 0) trong `deep` thì chương nào cũng phải có đủ hai khối, một bước nêu vấn đề và một bước nói cách hoạt động.
+- **Câu văn.** Không câu nào quá 40 chữ, trung bình mỗi chương tối đa 18. Thêm `--dai` để in ra những câu trên 30 chữ.
+
+`path: { name, ids }` trong `course.js` đánh dấu một đường học ngắn bằng hình cái bia ở mục lục.
 
 ## Trang chủ và tiến độ
 

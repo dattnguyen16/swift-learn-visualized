@@ -4,6 +4,7 @@
 //   thêm --fix                           ghi lại dòng size trong course.js cho đúng số chương, bước, bài tập, và phần <head> của index.html
 import fs from 'node:fs';
 import { SITE, IDS, loadCourse, head } from './load.mjs';
+import strict from './strict.mjs';
 
 const args = process.argv.slice(2), fix = args.includes('--fix'), pick = args.filter(a => a[0] !== '-');
 const home = fs.readFileSync(`${SITE}/index.html`, 'utf8');
@@ -28,7 +29,7 @@ for (const f of [...fs.readdirSync(`${SITE}/lib`).map(x => `lib/${x}`), ...(pick
 }
 
 for (const id of pick.length ? pick : IDS) {
-  const no = [], say = (where, what) => no.push(`${where}: ${what}`), { INFO, COURSE, EX, SCENES, VIZ, LANGS, ICON, SNIPPETS, chapters, renderBody, renderCode, md } = loadCourse(id);
+  const no = [], say = (where, what) => no.push(`${where}: ${what}`), { INFO, COURSE, EX, SCENES, VIZ, LANGS, ICON, SNIPPETS, chapters, renderBody, renderCode, md } = loadCourse(id), loaded = { INFO, COURSE, SNIPPETS, chapters, renderBody, md, SRC: loadCourse.last.SRC, CALCS: loadCourse.last.CALCS };
 
   /* Khai báo và trang chủ */
   if (INFO.id !== id) say('course.js', `id là "${INFO.id}", phải trùng tên thư mục "${id}"`);
@@ -57,6 +58,7 @@ for (const id of pick.length ? pick : IDS) {
     pages.set(c.id, c.steps.length + (c.quiz.length ? 1 : 0) + (c.ex.length ? 1 : 0));
     if (c.quiz.length > 5) say(at, 'tối đa 5 câu ôn');
     c.quiz.forEach((q, i) => {
+      if (q.own) return;   // câu tự trả lời, xem strict.mjs
       if (!(q.q && q.w && q.a?.[q.c] !== undefined)) return say(at, `câu ôn ${i + 1} thiếu câu hỏi, giải thích hoặc đáp án đúng`);
       if (q.a.length !== 3) say(at, `câu ôn ${i + 1} có ${q.a.length} đáp án, cần đúng 3`);
       // Đáp án đúng dài hẳn hơn hai câu kia thì người học đoán được mà không cần hiểu
@@ -74,9 +76,10 @@ for (const id of pick.length ? pick : IDS) {
       html.push([w, renderBody(s.d)]);
       s.d.forEach(d => { if (d.shot) shot(w, d.shot); });
       if (!s.v) return SCENES[key] ? draw(w, () => SCENES[key]()) : say(w, `chưa có hình: thêm v hoặc SCENES['${key}']`);
-      n.sims++;
       const [name, v] = s.v;
       if (!VIZ[name]) return say(w, `không có mô phỏng "${name}"`);
+      if (name === 'pic') return draw(w, v.draw);   // hình đứng yên
+      n.sims++;
       if (name === 'trace') {
         if (!SCENES[key]?.vb) return say(w, `mô phỏng trace cần SCENES['${key}'] và SCENES['${key}'].vb`);
         const lines = v.code.code.split('\n').length;
@@ -118,6 +121,8 @@ for (const id of pick.length ? pick : IDS) {
     if (s.run?.test && !s.want && !s.solo) say(s.at || s.title || 'Đoạn code', 'run là mẫu so khớp thì cần want để hiện cho người học');
     if (s.alt && !INFO.alt) say(s.at || 'Đoạn code', 'có alt nhưng course.js chưa khai báo alt là môi trường nào');
   }
+
+  if (INFO.strict) strict(loaded, say, args.includes('--dai'));
 
   /* Số liệu trên thẻ khoá học */
   const line = `size: { ${Object.entries(n).map(([k, v]) => `${k}: ${v}`).join(', ')} }`;

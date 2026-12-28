@@ -1,14 +1,15 @@
 # Chạy thử code của một khoá trên máy Linux thật, có Internet và nhân đủ tính năng: độ trễ giả, VLAN, WireGuard.
-# Chạy khi có người bấm Run workflow, khi khoá Mạng máy tính đổi, hoặc khi chính tệp này đổi.
+# Khoá System design cần thêm PostgreSQL 16, máy của GitHub có sẵn.
+# Chạy khi có người bấm Run workflow, khi một trong hai khoá đó đổi, hoặc khi chính tệp này đổi.
 name: Chạy thử code trên Linux
 on:
   workflow_dispatch:
     inputs:
       args:
         description: Tham số cho tools/check-code.mjs, ví dụ "networking --only 8"
-        default: networking
+        default: networking system-design
   push:
-    paths: ['.github/workflows/linux.yml', 'public/courses/networking/**']
+    paths: ['.github/workflows/linux.yml', 'public/courses/networking/**', 'public/courses/system-design/**']
 permissions:
   contents: read
 jobs:
@@ -16,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      ARGS: ${{ inputs.args || 'networking' }}
+      ARGS: ${{ inputs.args || 'networking system-design' }}
       REAL: 1
     steps:
       - uses: actions/checkout@v5

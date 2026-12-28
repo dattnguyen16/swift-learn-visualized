@@ -11,6 +11,10 @@ const ALL = CH.flatMap(c => Array.from({ length: c.n }, (_, k) => ({ c, k: k + 1
 const link = x => `#${x.c.id}-${x.k}`;
 const PART = c => COURSE.findIndex(p => p.chapters.includes(c)), PIC = i => INFO.icons?.[i] || 'stack', ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const LOOKUP = CH.find(c => c.id === 'tra-cuu');   // chương tra cứu, nếu có thì được một thẻ riêng ở thanh trên
+const short = c => INFO.path?.ids.includes(c.id);   // chương nằm trong đường học ngắn, xem path trong course.js
+// thời gian học ước chừng: đọc 170 chữ một phút, thêm chỗ cho mô phỏng, câu ôn và bài tập
+const minutes = c => { const n = c.steps.reduce((a, s) => a + s.d.reduce((b, d) => b + (typeof d === 'string' ? d.split(/\s+/).length : d.code ? d.code.split(/\s+/).length * .7 : 0), 0) / 170 + (s.v ? 1 : .3), 0) + c.quiz.length * .8; return Math.max(5, Math.round(n / 5) * 5); };
+const goals = c => c.goals ? `<section class="goals"><h3>${icon('target')}Học xong chương này bạn sẽ</h3><ul>${c.goals.map(g => `<li>${inline(g)}</li>`).join('')}</ul><p>Khoảng ${minutes(c)} phút đọc và ôn${c.ex.length ? `, chưa tính ${c.ex.length} bài tập` : ''}.</p></section>` : '';
 const KIND = { k: 'Khái niệm', c: 'Cách hoạt động', v: 'Vấn đề', m: 'Cách làm', t: 'Tra cứu', q: 'Thử sức' };
 const main = q$('main'), nav = q$('#nav'), menu = q$('#menu');
 
@@ -37,7 +41,7 @@ function areas() {
 function drawNav() {
   const all = LEARN.length, did = LEARN.filter(done).length;
   nav.innerHTML = `<a class="up" href="${page('../../')}">${icon('back')}Tất cả khoá học</a><div class="areas">${areas().slice(1).join('')}</div><header>${icon('book')}Mục lục<small>${CH.length - 1} chương</small></header><div class="tree">${COURSE.map((p, i) => `<details class="${cur && PART(cur.c) === i ? 'in' : ''}" data-i="${i}" ${open.has(i) ? 'open' : ''}><summary>${icon('next')}${icon(PIC(i))}<span>${ROMAN[i]}. ${p.name}</span><small>${p.chapters.filter(c => doneIn(c) === c.learn).length}/${p.chapters.length}</small></summary>
-    <ul>${p.chapters.map(c => `<li><a href="#${c.id}-1" ${cur?.c === c ? 'aria-current="page"' : ''}>${state(doneIn(c), c.learn, cur?.c === c)}<span>${c.no}. ${esc(c.name)}${said(doneIn(c), c.learn)}</span></a></li>`).join('')}</ul></details>`).join('')}</div>
+    <ul>${p.chapters.map(c => `<li><a href="#${c.id}-1" ${cur?.c === c ? 'aria-current="page"' : ''}>${state(doneIn(c), c.learn, cur?.c === c)}<span>${c.no}. ${esc(c.name)}${said(doneIn(c), c.learn)}${short(c) ? `<span class="sr">, thuộc ${esc(INFO.path.name)}</span>` : ''}</span>${short(c) ? icon('target') : ''}</a></li>`).join('')}</ul></details>`).join('')}</div>
     <div class="total" style="--n:${did / all * 100}%"><div>Tiến độ<i></i><small>${did} / ${all}</small></div>${undo || did || solved.size ? `<button type="button" id="again">${undo ? 'Khôi phục tiến độ vừa xoá' : 'Học lại từ đầu'}</button>` : ''}</div>`;
   nav.querySelectorAll('details').forEach(d => d.ontoggle = () => open[d.open ? 'add' : 'delete'](+d.dataset.i));
   const again = nav.querySelector('#again');
@@ -84,18 +88,24 @@ function drawLesson(x) {
     const kind = s ? s.g || 'k' : 'q', name = s ? s.t : 'Bạn nhớ được bao nhiêu?';
     main.innerHTML = `<section class="stage">${heading(c, k, name)}<div class="sim" style="display:contents"></div></section>
       <div class="side"><section class="card step"><header><span>${s ? `Bước ${k}<span class="of"> trên ${c.steps.length}</span>` : `${c.quiz.length} câu hỏi`}</span><label class="tick-l"><input type="checkbox" class="ck" id="buoc-nay">Đã học</label><span class="kind ${kind === 'q' ? 't' : kind}">${s ? KIND[kind] : 'Ôn tập'}</span></header>
-      <h2>${esc(name)}</h2>${s ? `<div class="text">${renderBody(s.d)}</div>` : `<div class="quiz">${c.quiz.map((q, a) => `<fieldset data-q="${a}"><legend>${a + 1}. ${inline(q.q)}</legend>${shuffle(q.a.map((t, b) => `<button type="button" data-a="${b}"><span>${inline(t)}</span></button>`)).join('')}<p aria-live="polite"></p></fieldset>`).join('')}<div class="score" aria-live="polite"></div></div>`}</section>${learnCard(x)}</div>${pager(x)}`;
+      <h2>${esc(name)}</h2>${s ? `<div class="text">${k === 1 ? goals(c) : ''}${renderBody(s.d)}${srcLine(s.src)}</div>` : `<div class="quiz">${c.quiz.map((q, a) => `<fieldset data-q="${a}"><legend>${q.old ? `<span class="old">Nhắc lại chương ${CH.find(y => y.id === q.old).no}</span>` : ''}${a + 1}. ${inline(q.q)}</legend>${q.own ? `<textarea rows="3" aria-label="Câu trả lời của bạn cho câu ${a + 1}" placeholder="Bạn viết hoặc nói ra câu trả lời trước, rồi mới mở câu trả lời mẫu"></textarea><button type="button" class="own" data-own>So với câu trả lời mẫu</button>` : shuffle(q.a.map((t, b) => `<button type="button" data-a="${b}"><span>${inline(t)}</span></button>`)).join('')}<p aria-live="polite"></p></fieldset>`).join('')}<div class="score" aria-live="polite"></div>${c.mine ? `<aside class="mine">${icon('pen')}<div><p><b>Với app bạn đang làm.</b> ${inline(c.mine)}</p></div></aside>` : ''}</div>`}</section>${learnCard(x)}</div>${pager(x)}`;
     const sim = main.querySelector('.sim');
-    if (s) (s.v ? VIZ[s.v[0]](sim, { key: `${c.id}-${k}`, ...s.v[1] }) : sim.innerHTML = `<div class="scene">${SCENES[`${c.id}-${k}`]()}</div>`);
+    if (s) { s.v ? VIZ[s.v[0]](sim, { key: `${c.id}-${k}`, ...s.v[1] }) : sim.innerHTML = `<div class="scene">${SCENES[`${c.id}-${k}`]()}</div>`; if (s.alt) tell(sim, s.alt); }
     else {
       const got = [], show = VIZ.quiz(sim, c.quiz.length), tag = (b, cls, say) => { b.classList.add(cls); b.insertAdjacentHTML('beforeend', `${icon(cls === 'right' ? 'ok' : 'no')}<span class="sr"> (${say})</span>`); };
+      const again = q => q.at ? ` <a href="#${q.old || c.id}-${q.at}">Xem lại ${q.old ? `chương ${CH.find(y => y.id === q.old).no}` : `bước ${q.at}`}</a>` : '';
       main.querySelectorAll('fieldset').forEach(f => f.onclick = e => {
         const b = e.target.closest('[data-a]'), q = c.quiz[f.dataset.q];
+        // câu tự trả lời: mở câu mẫu ra, rồi người học tự chấm
+        if (e.target.closest('[data-own]')) { const o = e.target.closest('[data-own]'); f.querySelector('p').innerHTML = `<b>Câu trả lời mẫu.</b> ${inline(q.own)}`; o.outerHTML = '<div class="bar"><button type="button" data-a="1">Mình trả lời đủ ý</button><button type="button" data-a="0">Mình còn thiếu ý</button></div>'; f.append(f.querySelector('.bar')); f.querySelector('[data-a]').focus({ preventScroll: true }); return; }
         if (!b || got[f.dataset.q] !== undefined) return;
-        const ok = +b.dataset.a === q.c;
+        const ok = q.own ? b.dataset.a === '1' : +b.dataset.a === q.c;
+        if (q.own) { f.querySelectorAll('.bar button').forEach(y => y.setAttribute('aria-disabled', true)); tag(b, ok ? 'right' : 'wrong', 'bạn tự chấm'); if (!ok) f.querySelector('p').insertAdjacentHTML('beforeend', again(q)); }
+        else {
         // aria-disabled chứ không disabled, để người dùng bàn phím không bị mất chỗ đang đứng
         f.querySelectorAll('button').forEach(y => { y.setAttribute('aria-disabled', true); if (+y.dataset.a === q.c) tag(y, 'right', 'đáp án đúng'); }); if (!ok) tag(b, 'wrong', 'bạn chọn, chưa đúng');
-        f.querySelector('p').innerHTML = `<span class="${ok ? 'good' : 'no'}">${ok ? 'Đúng.' : 'Chưa đúng.'}</span> ${inline(q.w)}`;
+        f.querySelector('p').innerHTML = `<span class="${ok ? 'good' : 'no'}">${ok ? 'Đúng.' : 'Chưa đúng.'}</span> ${inline(q.w)}${ok ? '' : again(q)}`;
+        }
         got[f.dataset.q] = ok; show(got);
         if (got.filter(y => y !== undefined).length < c.quiz.length) return;
         mark([x], true);
@@ -137,7 +147,7 @@ const exTicks = after => { main.querySelectorAll('[data-ex]').forEach(b => b.onc
 /* Mọi bài tập trên một trang */
 function drawAll() {
   document.title = `Bài tập | ${INFO.title}`;
-  main.innerHTML = `<div class="wide"><header class="title"><div><h1>Bài tập</h1><p>Mỗi bài là một chương trình nhỏ có lỗi hoặc còn thiếu, kèm gợi ý và lời giải. <span id="exn"></span></p></div></header>
+  main.innerHTML = `<div class="wide"><header class="title"><div><h1>Bài tập</h1><p>${CH.some(c => c.ex.some(e => !e.start)) ? 'Có bài là chương trình còn thiếu, có bài là tình huống để bạn tự viết hoặc tự vẽ. Bài nào cũng kèm gợi ý và lời giải.' : 'Mỗi bài là một chương trình nhỏ có lỗi hoặc còn thiếu, kèm gợi ý và lời giải.'} <span id="exn"></span></p></div></header>
     <div class="all">${CH.filter(c => c.ex.length).map(c => `<section class="card"><h2>${c.no}. ${esc(c.name)}</h2><ul>${c.ex.map((e, i) => `<li><input type="checkbox" class="ck" data-ex="${c.id}/${e.i}" aria-label="Đã làm xong: ${esc(e.t)}" ${solved.has(`${c.id}/${e.i}`) ? 'checked' : ''}><a href="#${c.id}-${c.n}" data-go="${i + 1}">${esc(e.t)}</a>${lv(e)}</li>`).join('')}</ul></section>`).join('')}</div></div>`;
   exTicks(() => main.querySelector('#exn').textContent = `Đã xong ${EXS.filter(e => solved.has(e)).length} trên ${EXS.length} bài.`);
   main.querySelectorAll('[data-go]').forEach(a => a.onclick = () => goEx = a.dataset.go);
@@ -200,7 +210,7 @@ menu.onclick = () => { const on = nav.classList.toggle('open'); menu.setAttribut
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q$('.find').classList.add('open'); return box.focus(); }
   if (e.key === 'Escape' && nav.classList.contains('open')) { shut(); return menu.focus(); }
-  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input:not([type=checkbox]),select')) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input:not([type=checkbox]),select,textarea')) return;
   const q = { ArrowLeft: '.pager .prev[href]', ArrowRight: '.pager .next' }[e.key], a = q && q$(q);
   if (a) a.click();
 });

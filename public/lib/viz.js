@@ -9,6 +9,11 @@ const $ = (el, s) => el.querySelector(s);
 const pick = (attr, list) => list.map((x, i) => `<button type="button" data-${attr}="${i}">${esc(x)}</button>`).join('');
 const press = (el, attr, i) => el.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute('aria-pressed', +b.dataset[attr] === i));
 const bar = html => `<div class="bar">${html}</div>`;
+// lời tả hình, đọc thay cho hình với người dùng trình đọc màn hình
+const tell = (el, s) => { const v = el.matches?.('.scene') ? el : $(el, '.scene'); v.setAttribute('role', 'img'); v.setAttribute('aria-label', s.replace(/[«»*]/g, '')); };
+// khoá có strict: 1 thì mô phỏng nào cũng tự tả hình đang vẽ, xem tools/strict.mjs
+const flat = v => Array.isArray(v) ? v.map(flat).join(', ') || 'trống' : v && typeof v === 'object' ? Object.values(v).map(flat).join(', ') : v === true ? 'có' : v === false ? 'không' : v === '' || v === undefined || v === null ? 'trống' : v;
+const stateSay = s => 'Hình đang cho thấy ' + Object.entries(s || {}).map(([k, v]) => `${k}: ${flat(v)}`).join('; ');
 const NOTE = '<p class="note" aria-live="polite"></p>', STEPS = bar('<button type="button" class="back">Lùi</button><button type="button" class="go">Bước tiếp</button><span class="cnt"></span>');
 const lay = (el, c, dock) => { el.innerHTML = `<div class="scene"></div><section class="dock"><header><h2>${esc(c.title)}</h2></header>${c.hint ? `<p class="hint">${inline(c.hint)}</p>` : ''}${dock}</section>`; return $(el, '.scene'); };
 
@@ -55,7 +60,7 @@ VIZ.trace = (el, c) => {
   walk(el, c.frames, (f, i, h) => {
     fig.querySelectorAll('.ln').forEach((x, k) => x.classList.toggle('on', f.l.includes(k + 1)));
     if (moved++ && wide.matches) $(fig, '.on')?.scrollIntoView({ block: 'nearest' });   // đang cuộn xem phần dưới thì đưa dòng này về tầm mắt
-    $(el, '.note').innerHTML = inline(f.n); paint(...SCENES[c.key](f.s, h, i));
+    $(el, '.note').innerHTML = inline(f.n); paint(...SCENES[c.key](f.s, h, i)); if (INFO.strict) tell(el, stateSay(f.s));
     if ($(el, '.console')) $(el, '.console').textContent = c.frames.slice(0, i + 1).map(x => x.o).filter(Boolean).join('\n') || '(chưa in gì)';
   });
 };
@@ -95,6 +100,7 @@ VIZ.timeline = (el, c) => {
     const m = c.modes[mode], last = m.lanes.length * (D + G) - G; halt(); t = max; press(el, 'm', mode);
     base.innerHTML = lanesOf(m.lanes.map(l => l.n), { ...O, marks: ticks.slice(1).filter(k => k < max).map(k => k * u) }) + ticks.filter(k => k % every_ === 0).map(k => word('T', k * u, last + 20, -8, k, 12, { c: 'var(--soft)' })).join('') + word('T', -14, last + 20, -8, c.unit || 'giây', 12, { a: 'end', c: 'var(--soft)' });
     $(el, '.note').innerHTML = inline(m.note); paint();
+    if (INFO.strict) tell(el, `Dòng thời gian${c.modes.length > 1 ? `, ${m.name}` : ''}. ` + m.lanes.map(l => `${l.n}: ${l.segs.map(([a, d, s, k]) => `${s || c.keys?.[k] || INFO.keys?.[k] || KEYS[k]} từ ${sec(a, '').trim()} tới ${sec(a + d, c.unit)}`).join(', ')}`).join('. '));
   };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = +b.dataset.m; draw(); });
   range.oninput = () => { halt(); t = +range.value; paint(); };
@@ -117,7 +123,7 @@ VIZ.sorter = (el, c) => {
       c.items.map((x, k) => item(k, got[k] ? spot(x.yes ? Y : N, -56 + seat(k) % 4 * 38, seat(k) < 4 ? -18 : 24) : k === i ? spot(start) : [0, -300], k > i && !got[k] ? '' : crate(k + 1, got[k] ? got[k].ok ? C.sage : C.red : C.amber, 30) + (got[k] ? `<g transform="scale(.8)">${mark(got[k].ok, -46)}</g>` : ''))));
   };
   const draw = () => {
-    const x = c.items[i]; show();
+    const x = c.items[i]; show(); if (INFO.strict) tell(el, `Câu ${Math.min(i + 1, c.items.length)} trên ${c.items.length}. Hai bệ là “${c.yes}” và “${c.no}”, đã đoán đúng ${got.filter(g => g?.ok).length} câu.`);
     if (!x) { box_.innerHTML = `<p class="big">${got.filter(g => g.ok).length} trên ${c.items.length} đúng</p>` + bar('<button type="button" class="go">Chơi lại</button>'); $(el, '.go').onclick = () => { i = 0; got = []; draw(); }; return; }
     box_.innerHTML = (x.txt ? `<p class="case">${inline(x.txt)}</p>` : `<div class="code"><pre><code>${codeLines(x.code)}</code></pre></div>`) + `<p class="note" aria-live="polite">${esc(c.ask)}</p>` + bar(`<button type="button" class="go" data-y="1">${c.yes}</button><button type="button" class="go" data-y="">${c.no}</button><span class="cnt">Câu ${i + 1} trên ${c.items.length}</span>`);
     el.querySelectorAll('[data-y]').forEach(b => b.onclick = () => {
@@ -140,6 +146,7 @@ VIZ.decide = (el, c) => {
     paint((x.q ? N.slice(n).map((p, i) => dot(N[n + i - 1], p)).join('') + N.slice(n).map(p => `<g transform="translate(${p.join(' ')})">${plan}</g>`).join('') : '') + path.slice(1).map((_, i) => rod(N[i], N[i + 1])).join('') +
       pads(...path.map((p, i) => pad(...N[i], 96, 80, i < n - 1 ? yes(i) ? 'Có' : 'Không' : c.nodes[p].q ? `Câu ${i + 1}` : 'Kết quả', at(-20, 10, 0, c.nodes[p].q ? crate(i < n - 1 ? i + 1 : '?', i === n - 1 ? C.amber : yes(i) ? C.sage : C.stone, 32) : LOOK.goal()), { hot: i === n - 1 }))),
       [item('me', spot(N[n - 1], 20, -20), pawn(C.coral))]);
+    if (INFO.strict) tell(el, `Đường đi qua các câu hỏi: ${path.slice(0, -1).map((_, i) => `câu ${i + 1} trả lời ${yes(i) ? 'có' : 'không'}`).join(', ') || 'mới bắt đầu'}. ${x.q ? `Đang ở câu ${n}.` : `Kết quả: ${x.r}.`}`);
     $(el, '.ask').innerHTML = x.q ? `<p class="case" aria-live="polite">${inline(x.q)}</p>` + bar(`<button type="button" class="go" data-g="${x.y}">Có</button><button type="button" class="go" data-g="${x.n}">Không</button>${path.length > 1 ? '<button type="button" class="back">Lùi lại</button>' : ''}`)
       : `<p class="big" aria-live="polite">${esc(x.r)}</p><p>${inline(x.d)}</p>` + bar('<button type="button" class="back">Lùi lại</button><button type="button" class="z">Từ đầu</button>');
     el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { path.push(b.dataset.g); draw(); });
@@ -153,6 +160,6 @@ VIZ.quiz = (el, n) => {
   el.innerHTML = '<div class="scene"></div>';
   const S = { 1: [[0, 0]], 2: [[-128, -34], [128, 48]], 4: [[0, -104], [-160, -10], [160, 6], [0, 96]], 5: [[0, -112], [-172, -44], [172, -36], [-92, 84], [104, 96]] }[n] || [[0, -92], [-150, 40], [150, 72]], paint = live(el.firstChild, '-300 -190 600 380');
   const show = got => paint(S.slice(1).map((p, i) => rod(S[i], p)).join('') + pads(...S.map((p, i) => pad(...p, 150, 130, `Câu ${i + 1}`, at(28, -30, 0, pawn(got[i] === undefined ? C.stone : got[i] ? C.sage : C.red)), { hot: i === got.length && got[i] === undefined || (got[i] === undefined && got.findIndex(x => x === undefined) === i) }))),
-    S.map((p, i) => item(i, spot(p, -28, 20), crate(got[i] === undefined ? '?' : got[i] ? 'đúng' : 'sai', got[i] === undefined ? C.amber : got[i] ? C.sage : C.red, 46) + (got[i] === undefined ? '' : mark(got[i], -78)))));
+    S.map((p, i) => item(i, spot(p, -28, 20), crate(got[i] === undefined ? '?' : got[i] ? 'đúng' : 'sai', got[i] === undefined ? C.amber : got[i] ? C.sage : C.red, 46) + (got[i] === undefined ? '' : mark(got[i], -78))))) || (INFO.strict && tell(el, S.map((_, i) => `Câu ${i + 1}: ${got[i] === undefined ? 'chưa trả lời' : got[i] ? 'đúng' : 'chưa đúng'}`).join(', ')));
   show([]); return show;
 };

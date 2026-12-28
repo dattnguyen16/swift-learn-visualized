@@ -28,6 +28,7 @@ VIZ.tabs = (el, c) => {
   const show = i => {
     const t = c.tabs[i]; press(el, 'm', i); paint(...SCENES[c.key](t.s, k => !!was && was[k] !== t.s[k], i)); was = t.s;
     $(el, '.note').innerHTML = inline(t.n); if (lines) $(el, '.console').textContent = t.o || '(không in gì)';
+    if (INFO.strict) tell(el, t.alt || stateSay(t.s));
   };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => show(+b.dataset.m));
   show(0);

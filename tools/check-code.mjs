@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { IDS, loadCourse } from './load.mjs';
+import { SITE, IDS, loadCourse } from './load.mjs';
 import RUNNERS from './langs/index.mjs';
 
 const args = process.argv.slice(2), alt = args.includes('--alt'), only = args.includes('--only') && args[args.indexOf('--only') + 1], ids = args.filter((a, i) => a[0] !== '-' && args[i - 1] !== '--only');
@@ -21,12 +21,13 @@ const exec = ([cmd, ...rest], limit = 60000) => new Promise(done => {
 });
 const older = (a, b) => { const [x, y] = [a, b].map(v => String(v).split('.').map(Number)); return (x[0] - y[0] || (x[1] || 0) - (y[1] || 0)) < 0; };
 const versions = {};
+let now;   // khoá đang kiểm tra
 const versionOf = lang => versions[lang] ||= RUNNERS[lang] ? exec(RUNNERS[lang].version).then(r => r.missing ? null : r.log.match(/\d+\.\d+/)?.[0]) : Promise.resolve(null);
 
 // ok: qua bước biên dịch; run: lệnh chạy chương trình, thiếu thì hiểu là chỉ có bước chạy
 async function build(L, dir, code, lib) {
   if (typeof L.build === 'function') return L.build(dir, code, { exec, alt, lib });
-  const at = a => a.map(x => x.replace('DIR', dir));
+  const at = a => a.map(x => x.replace('DIR', dir).replace('SITE', `${SITE}/courses/${now}`));
   fs.writeFileSync(`${dir}/${L.file}`, code + '\n');
   if (!L.build) return { ok: true, script: true, log: '', run: at(L.run) };
   const r = await exec(at(L.build));
@@ -59,8 +60,11 @@ async function check(s, fullCode, dir) {
 
 // busy: những đoạn ghi cùng một tệp dữ liệu (như đề và lời giải của một bài tập), và các lab dùng sudo, phải chạy lần lượt
 let broken = 0;
+const used_ = new Set();
 for (const id of ids.length ? ids : IDS) {
+  now = id;
   const { SNIPPETS, fullCode } = loadCourse(id), results = [], busy = new Map(), list = SNIPPETS.filter(s => !only || new RegExp(`^${only}[. ]`).test(s.at)); let next = 0;
+  for (const l of new Set(list.map(s => s.lang))) if (RUNNERS[l]?.start && !used_.has(l) && await versionOf(l)) { used_.add(l); RUNNERS[l].start(); }
   await Promise.all(Array.from({ length: +process.env.JOBS || Math.max(1, os.availableParallelism() - 1) }, async () => {
     while (next < list.length) { const i = next++; const s = list[i], file = s.lang === 'bash' && /\bsudo\b/.test(s.code) ? 'lab' : s.code.match(/newStore\("([^"]+)"/)?.[1] || i, before = busy.get(file);
       const job = (async () => { await before; return check(s, fullCode, `${out}/${id}-${i}`); })(); busy.set(file, job); results[i] = await job; }
@@ -70,5 +74,6 @@ for (const id of ids.length ? ids : IDS) {
   console.log(`\n${id} (${used}${alt ? ', môi trường thứ hai' : ''}): ${count('đạt')} đạt, ${count('hỏng')} hỏng, ${count('bỏ qua')} bỏ qua`);
   broken += count('hỏng');
 }
+used_.forEach(l => RUNNERS[l].stop());
 fs.rmSync(out, { recursive: true });
 process.exit(broken ? 1 : 0);

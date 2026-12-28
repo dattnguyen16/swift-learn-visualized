@@ -7,10 +7,21 @@ const COURSE = [];      // mỗi phần học: {name, chapters: []}
 const part = (name, ...chapters) => COURSE.push({ name, chapters });
 const SNIPPETS = [];    // mọi đoạn code trong bài, để tools/check-code.mjs chạy thử
 const EX = {};          // bài tập theo mã chương
-const ex = (t, lv, d, hint, why, start, sol) => ({ t, lv, d, hint, why, start, sol });
+// mức có thể viết kèm số thứ tự mục tiêu của chương mà bài này kiểm, ví dụ [MID, 1]
+const ex = (t, lv, d, hint, why, start, sol) => ({ t, lv: [lv].flat()[0], g: [lv].flat()[1], d, hint, why, start, sol });
 const EASY = 'Khởi động', MID = 'Vừa', HARD = 'Khó';
 // bài tập của một chương, xếp từ dễ tới khó. i là vị trí gốc trong exercises.js: dấu "đã làm xong" lưu theo số này nên thêm bài mới thì thêm vào cuối
 const exOf = id => (EX[id] || []).map((e, i) => ({ ...e, i })).sort((a, b) => [EASY, MID, HARD].indexOf(a.lv) - [EASY, MID, HARD].indexOf(b.lv));
+
+/* Nguồn của từng bước. Khoá khai báo một lần trong sources.js: sources({ mã: ['https://…', 'Tên nguồn'] }), mỗi bước ghi src: ['mã', …].
+   Hai mã có sẵn: 'tinh' là phép tính trong bài, 'chay' là đoạn code trong bài đã chạy thật */
+const SRC = { tinh: ['', 'phép tính ngay trong bài'], chay: ['', 'kết quả chạy code trong bài'] };
+const sources = o => Object.assign(SRC, o);
+const srcOf = k => { const [u, s] = SRC[k] || ['', k]; return u ? `<a href="${u}">${esc(s)}</a>` : esc(s); };
+const srcLine = list => list?.length ? `<p class="src">Nguồn: ${list.map(srcOf).join('; ')}</p>` : '';
+// ${calc('2e6 * 20 / 86400', '463')} in ra "463", còn tools/check.mjs tính lại xem con số viết trong bài có khớp không
+const CALCS = [];
+const calc = (expr, shown) => { CALCS.push({ expr, shown }); return shown; };
 
 /* Lưu trong trình duyệt. Mỗi khoá có tiền tố riêng, giao diện sáng tối thì dùng chung cho cả web */
 const read = (k, id = INFO.id) => { try { return JSON.parse(localStorage.getItem(`${id}-${k}`)); } catch {} };
@@ -28,6 +39,7 @@ const ICON = {
   shield: 'M12 3.500l7.500 2.800v5.200c0 4.700-3 7.800-7.500 9.500-4.500-1.700-7.500-4.800-7.500-9.500V6.300z', flow: 'M4 8.500c3-4 5 4 8 0s5 4 8 0M4 15.500c3-4 5 4 8 0s5 4 8 0', target: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 11.900v.2',
   bulb: 'M9.500 18.500h5M10.500 21h3M8.500 15.500c0-2-2.500-3-2.500-6.500a6 6 0 0 1 12 0c0 3.500-2.500 4.500-2.500 6.500z', grid: 'M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z',
   tool: 'M19.800 8a4.800 4.800 0 0 1-6.300 4.400l-6.300 6.500a2 2 0 0 1-2.900-2.800l6.500-6.300A4.800 4.800 0 0 1 16.500 4l-2.700 2.900.4 2.600 2.700.4z', doc: 'M6.500 3.500h11v17h-11zM9.500 8h5M9.500 12h5M9.500 16h5', ask: 'M8.500 8.500a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.200-1.500 2.300M12 18v.2', pen: 'M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM14 6.500l3.500 3.500', bowl: 'M3.500 11h17c0 4-2.500 7-6 8h-5c-3.500-1-6-4-6-8zM9 7.500c-1-1.300 1-2.200 0-3.500M13.500 7.500c-1-1.300 1-2.200 0-3.500', warn: 'M12 4L2.800 19.500h18.400zM12 10v4.500M12 17v.2',
+  phone: 'M7.500 2.800h9a1.200 1.200 0 0 1 1.200 1.200v16a1.200 1.200 0 0 1-1.200 1.200h-9a1.200 1.200 0 0 1-1.200-1.200V4a1.200 1.200 0 0 1 1.200-1.200zM10.500 18.300h3',
   ok: 'M5 12.500l4.500 4.500L19 7.500', no: 'M6.500 6.500l11 11M17.500 6.500l-11 11'
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
@@ -102,7 +114,7 @@ function renderCode(n) {
     <pre><code>${codeLines(n)}</code></pre>${n.run && !n.solo ? `<p class="out"><b>${n.go ? 'Chạy thử' : 'In ra'}</b><span>${esc(n.want || n.run)}</span></p>` : ''}${n.alt ? `<p class="app"><b>${esc(INFO.alt)}</b><span>${inline(n.alt)}</span></p>` : ''}${stubs.length ? `<details class="stub"><summary>Sao chép đã kèm: ${list}</summary><pre><code>${codeLines({ code: stubs.map(s => s.code).join('\n\n'), lang: n.lang })}</code></pre></details>` : ''}</figure>`;
 }
 
-// «mã» → <code>, **đậm**, "- " danh sách, "~ " ví dụ đời thường (INFO.story), "! " cảnh báo, "<" HTML thô
+// «mã» → <code>, **đậm**, "- " danh sách, "~ " ví dụ đời thường (INFO.story), "! " cảnh báo, "@ " app thấy gì, "# " khi nào không cần, "<" HTML thô
 const inline = s => esc(s)
   .replace(/«([^»]+)»/g, (_, x) => `<code${x.length < 17 ? ' class="nb"' : ''}>${cut(x).replace(/ (-[a-z][\w-]*)/g, ' <span class="nb">$1</span>')}</code>`)   // mã ngắn và tham số dòng lệnh không bị ngắt giữa chừng
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -115,7 +127,10 @@ function md(text) {
     if (b.startsWith('- ')) return `<ul>${b.split(/\n\s*- /).map(l => `<li>${inline(l.replace(/^- /, ''))}</li>`).join('')}</ul>`;
     if (b.startsWith('~ ')) return `<aside class="story">${icon(INFO.story?.icon || 'bulb')}<p><b>${esc(INFO.story?.name || 'Ví dụ')}.</b> ${inline(b.slice(2))}</p></aside>`;
     if (b.startsWith('! ')) return `<aside class="warn">${icon('warn')}<p><b>Cẩn thận.</b> ${inline(b.slice(2))}</p></aside>`;
+    if (b.startsWith('@ ')) return `<aside class="seen">${icon('phone')}<p><b>Nhìn từ app.</b> ${inline(b.slice(2))}</p></aside>`;
+    if (b.startsWith('# ')) return `<aside class="skip-it">${icon('no')}<p><b>Khi nào không cần.</b> ${inline(b.slice(2))}</p></aside>`;
     return `<p>${inline(b)}</p>`;
   }).join('');
 }
-const renderBody = parts => parts.map(p => typeof p === 'string' ? md(p) : renderCode(p)).join('');
+// phần tử là hàm thì tới lúc vẽ mới gọi, để chương cuối liệt kê được những gì các chương trước khai báo
+const renderBody = parts => parts.map(p => typeof p === 'function' ? md(p()) : typeof p === 'string' ? md(p) : renderCode(p)).join('');

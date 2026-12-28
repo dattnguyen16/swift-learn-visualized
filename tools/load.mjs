@@ -54,7 +54,7 @@ export function loadCourse(id) {
   const files = [...fs.readFileSync(`${dir}/index.html`, 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => !/lib\/(shell|app)\.js$/.test(f));
   const box = vm.createContext({ console, innerWidth: 1440, innerHeight: 900, matchMedia: () => ({ matches: false }) });
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), box, { filename: path.join(dir, f) });
-  const out = vm.runInContext('({ INFO, COURSE, SNIPPETS, EX, exOf, SCENES, VIZ, LANGS, STUBS, ICON, LOGO, fullCode, stubsFor, renderBody, renderCode, md })', box);
+  const out = vm.runInContext('({ INFO, COURSE, SNIPPETS, EX, exOf, SCENES, VIZ, LANGS, STUBS, ICON, LOGO, fullCode, stubsFor, renderBody, renderCode, md, SRC, CALCS })', box);
   out.chapters = out.COURSE.flatMap(p => p.chapters);
   // mỗi đoạn code biết nó nằm ở đâu, và mô phỏng nói nó in ra gì
   const name = (n, at, said) => { if (n?.code) { n.at = at; if (said) n.said = said; } };
@@ -69,5 +69,5 @@ export function loadCourse(id) {
     });
     c.ex.forEach((e, k) => { name(e.start, `${i} bài ${k + 1}, đề`); name(e.sol, `${i} bài ${k + 1}, giải`); });
   });
-  return out;
+  return loadCourse.last = out;
 }
