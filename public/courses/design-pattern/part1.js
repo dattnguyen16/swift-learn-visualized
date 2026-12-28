@@ -70,7 +70,9 @@ Hầu hết code trong khoá là chương trình ngắn chạy được ngay. K�
 
 - **Chương trình thường**: tạo một dự án Command Line Tool trong Xcode, vào Build Settings đổi **Swift Language Version** thành **Swift 6**, rồi dán vào «main.swift».
 - **Test**, là đoạn có dòng «import Testing»: gõ «swift package init» ở một thư mục trống, dán đè lên tệp có sẵn trong «Tests», rồi gõ «swift test».
-- **Màn hình**, là đoạn có «View» hoặc «App»: dán vào một dự án app iOS. Đoạn nào có «@main» thì dán đè lên tệp App mà Xcode viết sẵn, vì một app chỉ có một «@main».`, swift({ title: 'main.swift', run: 'Phòng đôi 800.000đ một đêm' })`
+- **Màn hình**, là đoạn có «View» hoặc «App»: dán vào một dự án app iOS. Đoạn nào có «@main» thì dán đè lên tệp App mà Xcode viết sẵn, vì một app chỉ có một «@main».
+
+<p>Những đoạn có màn hình mới được soát tên hàm và kiểu, chưa chạy trên máy Apple. ${to('tra-cuu-6', 'Bước cuối của khoá')} liệt kê đủ từng đoạn.</p>`, swift({ title: 'main.swift', run: 'Phòng đôi 800.000đ một đêm' })`
 print("Phòng đôi \(vnd(800_000)) một đêm")`, `
 Hàm «vnd» để viết tiền cho dễ đọc. Nó không có sẵn trong Swift, nên nút Sao chép tự chép kèm. Mọi hàm phụ khác trong khoá cũng vậy.
 

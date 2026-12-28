@@ -1173,7 +1173,7 @@ Rớt mạng thì khách vẫn có danh sách để xem, còn chưa có gì lưu
 Chương này có tới ba cách dùng bản đã lưu, và bạn chọn theo dữ liệu đổi nhanh hay chậm:
 
 ${grid('Cách dùng|Hợp với|Gặp ở', [
-  ['Có bản cũ thì trả luôn', 'Dữ liệu ít đổi, như địa chỉ khách sạn', to('repository-3', 'bước 3')],
+  ['Có bản cũ thì trả luôn', 'Dữ liệu ít đổi, như địa chỉ khách sạn', to('repository-3', 'Bước 3')],
   ['Hỏi server trước, hỏng mới lấy bản cũ', 'Dữ liệu hay đổi, như giá phòng', `Bài tập 2, ${to('du-an-3', 'chương 32')}`],
   ['Hiện bản cũ ngay, rồi thay bằng bản mới', 'Màn khách mở mỗi ngày', 'Bước này']], 'Ba cách dùng bản đã lưu và loại dữ liệu hợp với từng cách')}
 

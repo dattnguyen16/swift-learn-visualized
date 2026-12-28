@@ -403,12 +403,12 @@ Hai chuyện đó còn xảy ra cùng lúc được. Danh sách đang rỗng mà
       }, { lines: 1 }) },
     { t: 'Thêm trạng thái mới, compiler chỉ ra nơi còn thiếu', s: 'Thêm trạng thái mới', g: 't', src: ['sb-enum', 'rg-state', 'chay'], d: [`
 Khách sạn cần thêm trạng thái “đang hoàn tiền”. Bạn thêm một «case» rồi build, và mọi câu «switch» còn thiếu đều báo đỏ:`, swift({ title: 'Compiler đi tìm giúp bạn', bad: 'switch must be exhaustive' })`
-enum Booking {
+enum Status {
     case held, paid, staying, cancelled
     case refunding  // vừa thêm
 }
-func color(of booking: Booking) -> String {
-    switch booking {
+func color(of status: Status) -> String {
+    switch status {
     case .held: "vàng"
     case .paid, .staying: "xanh"
     case .cancelled: "xám"
@@ -425,8 +425,8 @@ ${grid('Bạn đang có|Nên viết', [
 
 # Nút bật tắt đèn thì một «Bool» là đủ và dễ đọc nhất. Đừng viết enum «LightState» có hai «case» chỉ để cho giống bài học. Bạn đổi sang enum khi biến «Bool» thứ hai xuất hiện và hai biến bắt đầu phụ thuộc nhau.`],
       v: ripple('Thêm trạng thái “đang hoàn tiền”, ai nhắc bạn sửa?', ['Thêm case refunding'], {
-        'switch đủ case': ['Booking Màu_nhãn Nút_bấm Lời_báo', ['0 1 2 3'], ['Build đỏ ở đúng ba nơi còn thiếu. Bạn sửa hết rồi mới chạy được app, nên không sót nơi nào.']],
-        'switch có default': ['Booking Màu_nhãn Nút_bấm Lời_báo', ['0'], ['Build xanh ngay sau khi thêm «case». Ba nơi kia rơi vào «default», khách thấy đơn đang hoàn tiền mà nhãn lại ghi “Đã huỷ”.']],
+        'switch đủ case': ['Status Màu_nhãn Nút_bấm Lời_báo', ['0 1 2 3'], ['Build đỏ ở đúng ba nơi còn thiếu. Bạn sửa hết rồi mới chạy được app, nên không sót nơi nào.']],
+        'switch có default': ['Status Màu_nhãn Nút_bấm Lời_báo', ['0'], ['Build xanh ngay sau khi thêm «case». Ba nơi kia rơi vào «default», khách thấy đơn đang hoàn tiền mà nhãn lại ghi “Đã huỷ”.']],
         'mỗi trạng thái một kiểu': ['Paid Cancelled Refunding', ['0 +2'], ['Bạn viết thêm một kiểu, rồi sửa «Paid» để nó chuyển sang kiểu mới khi khách huỷ. «Cancelled» giữ nguyên.']] }) }
   ],
   quiz: [
@@ -2065,10 +2065,10 @@ func dead(event: Event) {
 Vòng «while» chạy tới khi không còn tin nào trong mảng dùng được. Bảng chuyển không phải sửa gì, nó vẫn chỉ trả lời câu “lúc này việc này có được không”. App thật còn nên hỏi lại server khi một tin nằm chờ quá lâu.`,
     swift({ title: 'Đề bài', run: 'sau pay là paid\nbỏ qua checkOut\nsau checkIn là staying\ndừng ở staying' })`
 enum Event { case pay, checkIn, checkOut }
-enum Booking {
+enum Status {
     case held, paid, staying, done
 
-    func next(after event: Event) -> Booking? {
+    func next(after event: Event) -> Status? {
         switch (self, event) {
         case (.held, .pay): .paid
         case (.paid, .checkIn): .staying
@@ -2078,26 +2078,26 @@ enum Booking {
     }
 }
 struct Tracker {
-    var booking = Booking.held
+    var status = Status.held
 
     mutating func receive(_ event: Event) {
-        guard let next = booking.next(after: event)
+        guard let next = status.next(after: event)
         else { return print("bỏ qua \(event)") }
-        booking = next
-        print("sau \(event) là \(booking)")
+        status = next
+        print("sau \(event) là \(status)")
     }
 }
 var tracker = Tracker()
 for event in [Event.pay, .checkOut, .checkIn] {
     tracker.receive(event)
 }
-print("dừng ở \(tracker.booking)")`,
+print("dừng ở \(tracker.status)")`,
     swift({ title: 'Lời giải', run: 'sau pay là paid\nsau checkIn là staying\nsau checkOut là done\ndừng ở done' })`
 enum Event { case pay, checkIn, checkOut }
-enum Booking {
+enum Status {
     case held, paid, staying, done
 
-    func next(after event: Event) -> Booking? {
+    func next(after event: Event) -> Status? {
         switch (self, event) {
         case (.held, .pay): .paid
         case (.paid, .checkIn): .staying
@@ -2107,17 +2107,17 @@ enum Booking {
     }
 }
 struct Tracker {
-    var booking = Booking.held
+    var status = Status.held
     var waiting: [Event] = []
 
     mutating func receive(_ event: Event) {
         waiting.append(event)
         while let i = waiting.firstIndex(where: {
-            booking.next(after: $0) != nil
+            status.next(after: $0) != nil
         }) {
             let event = waiting.remove(at: i)
-            booking = booking.next(after: event)!
-            print("sau \(event) là \(booking)")
+            status = status.next(after: event)!
+            print("sau \(event) là \(status)")
         }
     }
 }
@@ -2125,7 +2125,7 @@ var tracker = Tracker()
 for event in [Event.pay, .checkOut, .checkIn] {
     tracker.receive(event)
 }
-print("dừng ở \(tracker.booking)")`)
+print("dừng ở \(tracker.status)")`)
 ],
 'delegate': [
   ex('Ô đếm số khách dùng được ở hai màn hình', [EASY, 0], `

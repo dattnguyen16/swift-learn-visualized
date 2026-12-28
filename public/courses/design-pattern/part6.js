@@ -1529,7 +1529,34 @@ ${grid('Nguồn|Có gì', [
         { txt: 'Chép lại vài dòng ở hai nơi có khi tốt hơn gộp chung quá sớm.', yes: true, why: 'Sandi Metz viết rằng chép lại rẻ hơn nhiều so với gộp sai. Đợi thấy rõ phần nào thật sự giống rồi hãy gộp.' },
         { txt: 'MVC, MVVM rồi Clean Architecture là ba bậc, app lớn lên thì phải leo dần.', yes: false, why: 'Chúng giải quyết những khó khăn khác nhau. Màn nào chưa gặp khó khăn đó thì chưa cần đổi.' },
         { txt: 'Trước khi tách một màn hình cũ, nên có test ghi lại nó đang chạy thế nào.', yes: true, why: 'Không có test thì bạn không biết mình vừa đổi cấu trúc hay vừa đổi luôn kết quả.' },
-        { txt: 'Nhớ đủ 23 định nghĩa là qua được vòng phỏng vấn.', yes: false, why: 'Người hỏi muốn nghe bạn gặp vấn đề gì, chọn thế nào và cái giá ra sao. Hai ba ví dụ của chính bạn có ích hơn 23 định nghĩa.' }] }] }
+        { txt: 'Nhớ đủ 23 định nghĩa là qua được vòng phỏng vấn.', yes: false, why: 'Người hỏi muốn nghe bạn gặp vấn đề gì, chọn thế nào và cái giá ra sao. Hai ba ví dụ của chính bạn có ích hơn 23 định nghĩa.' }] }] },
+    { t: 'Khoá này đã kiểm những gì, và chưa kiểm gì', s: 'Đã kiểm gì', g: 't', src: ['chay'], d: [
+      () => { const all = AUDIT.every(), [got, goals] = AUDIT.goals(), apart = AUDIT.apart().length; return `Trước khi tin một khoá học, bạn nên biết nó được kiểm bằng cách nào. Đây là kết quả lần soát cuối, tháng 12/2026:
+
+${grid('Phần|Kết quả|Kiểm bằng gì', [
+  ['**Nguồn**', `${all.filter(x => x.s.src?.length).length} trên ${all.length} bước có ghi nguồn`, 'Máy soát từng bước. Nguồn nào cũng được mở ra đọc trước khi ghi vào'],
+  ['**Code**', `${SNIPPETS.length - apart} đoạn chạy ra đúng kết quả ghi trong bài`, 'Chạy bằng Swift 6.4 trên Linux, thử cả hai kiểu dự án là app mới và chương trình thường'],
+  ['**Mục tiêu**', `${got} trên ${goals} mục tiêu có câu ôn hoặc bài tập`, 'Máy soát từng chương'],
+  ['**Từ mới**', 'Từ tiếng Anh nào cũng được dạy trước khi dùng', 'Máy đọc cả khoá theo đúng thứ tự học'],
+  ['**Hình**', 'Hình nào cũng có lời tả bằng chữ', 'Máy bấm từng nút rồi xem lời tả có đổi theo'],
+  ['**Giao diện**', 'Không lỗi, không trang nào phải cuộn ngang', 'Năm cỡ màn hình, trên Chrome và trên Safari 15.4, 16.4'],
+  ['**Truy cập**', 'Không còn lỗi nào mà máy bắt được', 'Đo độ rõ của chữ, rồi đi hết từng chương bằng bàn phím, ở nền sáng và nền tối']], 'Bảy phần đã kiểm, kết quả và cách kiểm')}
+
+Có những điều chưa kiểm được, và bạn nên biết trước khi tin hẳn:
+
+- **${apart} đoạn code chưa chạy thử được**, vì chúng cần Xcode hoặc một thư viện ngoài. Danh sách ở ngay dưới. Bạn dán vào Xcode mà thấy lỗi thì báo giúp.
+- **Khoá tự chấm.** Bên viết cũng là bên kiểm, chưa có ai khác chấm lại từ đầu.
+- **Chưa đo được người học.** Chưa ai học hết khoá rồi đi phỏng vấn, nên chưa biết học xong thật sự làm được tới đâu.
+- **Có lời khuyên chỉ là lựa chọn của khoá**, như khi nào thì thêm repository hay coordinator. Nhiều đội giỏi làm khác, và đội bạn có quy ước rồi thì cứ theo quy ước đó.
+- **Trình đọc màn hình** thì chưa có người dùng thật nào thử giúp.`; },
+      () => AUDIT.folds()],
+      v: ['sorter', { title: 'Điều này đã được kiểm chưa?', ask: 'Khoá đã kiểm được điều này, hay chưa?', yes: 'Đã kiểm', no: 'Chưa kiểm', items: [
+        { txt: 'Chạy đoạn tính giá ở chương 15 thì ra đúng những dòng in dưới nó.', yes: true, why: 'Máy chép đúng những gì nút Sao chép đưa ra, chạy thử rồi so từng chữ.' },
+        { txt: 'Màn đặt phòng viết bằng SwiftUI ở chương 32 hiện đúng trên iPhone thật.', yes: false, why: 'Đoạn này mới được soát tên hàm và kiểu. Phần tính toán của app thì đã chạy, kể cả các bài test.' },
+        { txt: 'Câu “chép lại rẻ hơn gộp sai” đúng là ý của Sandi Metz.', yes: true, why: 'Nguồn ghi ở cuối bước đã được mở ra đọc. Bạn bấm vào đó là tới đúng bài gốc.' },
+        { txt: 'Học xong khoá này thì phỏng vấn đậu.', yes: false, why: 'Chưa có ai học hết rồi đi phỏng vấn để mà biết. Máy chỉ kiểm được rằng mục tiêu nào cũng có câu ôn hoặc bài tập.' },
+        { txt: 'MVVM là cách chia hợp nhất cho app của bạn.', yes: false, why: 'Khoá khuyên bắt đầu bằng MVVM vì có ít thứ phải học thêm. Hợp hay không thì phải nhìn vào những màn hay sinh lỗi của chính app đó.' },
+        { txt: 'Mở bằng điện thoại thì không trang nào phải cuộn ngang.', yes: true, why: 'Máy mở từng trang ở năm cỡ màn hình rồi đo bề rộng.' }] }] }
   ],
   quiz: []
 }
@@ -2297,7 +2324,7 @@ struct BookingTests {
 Khách huỷ được chuyến đi, báo trước **từ 3 ngày thì hoàn đủ**, trễ hơn thì không hoàn. Server từ chối thì chuyến đi phải còn nguyên, và khách phải được báo. Bốn bài test đã viết sẵn, bạn viết phần còn thiếu trong «Trips» và «CancelModel». App chưa có ngày nhận phòng, nên số ngày còn lại được đưa thẳng vào «confirm».`,
     'Gọi server trước, server đồng ý rồi mới bỏ chuyến đi khỏi danh sách. Nhớ cả lúc khách bấm hai lần.', `
 Gọi server xong mới sửa danh sách, nên bị từ chối thì chuyến đi còn nguyên. «phase» lo hai việc, chặn lần bấm thứ hai và cho màn hình biết mà báo “chưa huỷ được”. Câu trả lời rớt giữa đường thì khách bấm lại, và server huỷ lại đúng mã đơn đó cũng không sao. Luật hoàn tiền nằm riêng trong một hàm, nên mai kia đổi thành hoàn một nửa thì chỉ sửa một dòng.`,
-    swift({ title: 'Đề bài', run: /✘ Test earlyCancelRefundsAll/, want: '✘ Test earlyCancelRefundsAll() recorded an issue: Expectation failed: model.phase == .done(refund: 1_600_000)', now: 'Cả bốn bài test đều đỏ, vì «confirm» còn trống' })`
+    swift({ title: 'Đề bài', run: /✘ Test earlyCancelRefundsAll/, want: '✘ Test earlyCancelRefundsAll() recorded an issue: Expectation failed: model.phase == .done(refund: 1_600_000)', now: 'Cả bốn bài test đều đỏ, vì hàm confirm còn trống' })`
 import Observation
 import Testing
 
