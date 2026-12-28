@@ -121,7 +121,7 @@ let trip = Trip()
 let list = ListController(trip: trip)
 let badge = BadgeController(trip: trip)
 list.addTapped()`, `
-«ListController» đổi model rồi thôi, việc vẽ lại đến từ tin báo. Nhờ vậy chỉ có **một đường** dẫn tới bước vẽ, dù người đổi là nó, là màn hình khác hay là server.
+«ListController» đổi model rồi thôi, việc vẽ lại đến từ tin báo. Nhờ vậy chỉ có **một đường** dẫn tới bước vẽ, dù người đổi là nó, là màn hình khác hay là server. Closure của màn đã đóng thì vẫn nằm trong mảng, chỉ là không làm gì nữa. Màn nào mở đóng nhiều lần thì bạn trả về phiếu như ở chương 18.
 
 Từ iOS 26, UIKit làm hộ phần nghe tin nếu model là «@Observable». Bạn đọc model bên trong hàm «updateProperties()», và UIKit gọi lại hàm đó mỗi khi giá trị vừa đọc bị đổi. Bước 6 dùng cách này.
 
@@ -135,8 +135,8 @@ Từ iOS 26, UIKit làm hộ phần nghe tin nếu model là «@Observable». B�
           ['0>1 ask add(201)', 'Khách bấm thêm phòng. Màn danh sách đổi model rồi không làm gì thêm.', [['Trong Trip', '1 phòng'], ['Huy hiệu', '0']]],
           ['1>0 data vừa đổi', '«Trip» báo cho mọi nơi đang nghe. Danh sách vẽ lại.', [['Trong Trip', '1 phòng'], ['Huy hiệu', '0']]],
           ['1>2 data vừa đổi', 'Huy hiệu cũng nhận được tin, dù không biết ai vừa đổi.', [['Trong Trip', '1 phòng'], ['Huy hiệu', '1', 1]]]] }) },
-    { t: 'Vì sao mỗi người giải thích MVC một kiểu', s: 'Bản gốc và bản Apple', g: 'k', src: ['ap-mvc-long', 'mf-ui', 'ap-modeldata', 'ap-model-data'], d: [`
-Hỏi “view có được biết model không”, bạn sẽ nghe hai câu trả lời trái nhau, và cả hai đều có gốc. MVC ra đời trong Smalltalk từ những năm 80. Ở bản đó, view **tự nghe** model và tự vẽ lại.
+    { t: 'Vì sao mỗi người giải thích MVC một kiểu', s: 'Bản gốc và bản Apple', g: 'k', src: ['wiki-mvc', 'ap-mvc-long', 'mf-ui', 'ap-modeldata', 'ap-model-data'], d: [`
+Hỏi “view có được biết model không”, bạn sẽ nghe hai câu trả lời trái nhau, và cả hai đều có gốc. MVC ra đời cùng ngôn ngữ Smalltalk từ cuối những năm 70. Ở bản gốc, view **tự nghe** model và tự vẽ lại.
 
 Apple đổi đi một mũi tên. Trong bộ khung làm app của họ, view và model không biết nhau, mọi tin đi qua controller. Lý do là hai phần này đáng dùng lại nhiều nhất, nên không được dính vào nhau. Cái giá phải trả là controller dính với cả hai và ôm hết phần nối dây.
 
@@ -167,7 +167,7 @@ struct Room {
     let number: String, price: Int, guests: Int
 }
 
-struct RoomSearch {  // từng là 80 dòng trong BookingVC
+struct RoomSearch {  // từng là 90 dòng trong BookingVC
     var guests = 2
     var budget = 1_000_000
 
@@ -203,7 +203,7 @@ Sau đó tới ba loại việc còn lại:
         ['Rút phần cấp dữ liệu cho danh sách.', 'BookingVC 420 amber; RoomSearch 90 sage; Booking 70 sage; RoomAPI 180 sage; Nguồn_danh_sách 140 lav', [['Dòng test được không cần màn hình', '480', 1]]],
         ['Vùng bản đồ thành một view controller con. Màn hình chính giờ đọc hết trong một lần ngồi.', 'BookingVC 240 sage; RoomSearch 90 sage; Booking 70 sage; RoomAPI 180 sage; Nguồn_danh_sách 140 lav; MapVC 180 peach', [['Dòng test được không cần màn hình', '480']]]]) },
     { t: 'Một view controller chỉ còn việc nối dây', s: 'Viết bằng UIKit', g: 'm', src: ['ap-loadview', 'ap-lifecycle', 'ap-uiobserve', 'ap-updateprops'], d: [`
-Đây là màn đặt phòng viết bằng UIKit thật, sau khi đã rút hết luật ra ngoài. View nằm trong một kiểu riêng, model là «@Observable», còn view controller có đúng ba hàm ngắn:`, swift({ title: 'Toàn bộ view controller của màn đặt phòng', lib: 1 })`
+Đây là màn đặt phòng viết bằng UIKit thật, sau khi đã rút hết luật ra ngoài. View nằm trong một kiểu riêng, model là «@Observable», còn view controller có đúng ba hàm ngắn. Phần trong «BookingView» chỉ xếp nhãn và nút vào giữa màn hình, việc mà «VStack» làm hộ bạn trong SwiftUI, nên bạn đọc lướt cũng được:`, swift({ title: 'Toàn bộ view controller của màn đặt phòng', lib: 1 })`
 import UIKit
 import Observation
 
@@ -310,8 +310,8 @@ Lúc rớt mạng thì danh sách cũng rỗng, nên câu «if» thứ hai giàn
         const n = net ? 0 : [0, 3][r], truth = net ? 'lỗi' : n ? 'có phòng' : 'hết phòng', shown = fix ? truth : n === 0 ? 'hết phòng' : 'có phòng', ok = truth === shown;
         return { defs: [['Thật ra là', truth, C.cream], ['Màn hình hiện', shown, ok ? C.sage : C.red, 1], ['Số phòng app có', String(n), C.lav]], n: ok ? (net ? 'Xét lỗi trước nên khách biết là do mạng, và thấy nút thử lại.' : n ? 'Có mạng thì hai cách xếp đều đúng, nên lúc viết bạn không thấy lỗi.' : 'Hết phòng thật, và màn hình nói đúng.') : 'Rớt mạng nên danh sách rỗng. Câu «if» xét rỗng chạy trước và trả lời sai.' };
       }) },
-    { t: 'View model giữ trạng thái và không biết màn hình là ai', s: 'View model', g: 'c', src: ['ms-mvvm', 'mf-pm', 'ap-modeldata', 'chay'], new: { 'view model': 'Object giữ trạng thái và phần quyết định của một màn hình, không nhắc tới view nào.', MVVM: 'Cách chia màn hình thành model, view và view model, trong đó view đọc trạng thái từ view model.' }, d: [`
-Bạn chuyển mọi quyết định sang một object riêng tên là **view model**. Nó giữ đúng một giá trị cho biết màn hình đang ở trường hợp nào, và tự đổi giá trị đó thành câu chữ. View chỉ còn đọc rồi vẽ:`, swift({ title: 'Hỏi view model là biết màn hình hiện gì', run: 'Đang tải…\n2 phòng trống\nMất mạng, bấm để thử lại' })`
+    { t: 'View model giữ trạng thái và không biết màn hình là ai', s: 'View model', g: 'c', src: ['ms-mvvm', 'mf-pm', 'ap-modeldata', 'ap-urlerror', 'chay'], new: { 'view model': 'Object giữ trạng thái và phần quyết định của một màn hình, không nhắc tới view nào.', MVVM: 'Cách chia màn hình thành model, view và view model, trong đó view đọc trạng thái từ view model.' }, d: [`
+Bạn chuyển mọi quyết định sang một object riêng tên là **view model**. Nó giữ đúng một giá trị cho biết màn hình đang ở trường hợp nào, và tự đổi giá trị đó thành câu chữ. View chỉ còn đọc rồi vẽ:`, swift({ title: 'Hỏi view model là biết màn hình hiện gì', run: 'Đang tải…\n2 phòng trống\nChưa tải được, bấm để thử lại' })`
 import Observation
 
 protocol RoomAPI: Sendable {
@@ -337,7 +337,7 @@ final class RoomListModel {
     var message: String {
         switch phase {
         case .loading: "Đang tải…"
-        case .failed: "Mất mạng, bấm để thử lại"
+        case .failed: "Chưa tải được, bấm để thử lại"
         case .loaded([]): "Khách sạn đã hết phòng"
         case .loaded(let all): "\(all.count) phòng trống"
         }
@@ -365,7 +365,9 @@ Cách chia này tên là **MVVM**. Mũi tên chỉ đi một chiều, view biế
 
 «Phase» còn chặn luôn lỗi ở bước trước. Lỗi và rỗng là hai trường hợp khác nhau của enum, nên không thể nhầm từ cái này sang cái kia.
 
-~ Phòng điều hành khách sạn có một tờ bảng ghi số phòng trống. Màn hình ở sảnh, ở thang máy và loa thông báo đều đọc từ tờ bảng đó. Người ghi bảng không cần biết có bao nhiêu màn hình, và lắp thêm một cái cũng không phải báo họ.`],
+Câu báo lỗi ở trên cố ý không đoán lý do, vì server hỏng cũng rơi vào «failed». Muốn nói đúng là mất mạng thì bạn bắt riêng «URLError» có mã «.notConnectedToInternet». Lỗi do task bị huỷ thì bỏ qua, vì lúc đó khách đã rời màn hình.
+
+~ Phòng điều hành khách sạn có một tấm bảng ghi số phòng trống. Màn hình ở sảnh, ở thang máy và loa thông báo đều đọc từ tấm bảng đó. Người ghi bảng không cần biết có bao nhiêu màn hình, và lắp thêm một cái cũng không phải báo họ.`],
       v: deps('Khách mở danh sách phòng', 'view=RoomListView . api=RoomAPI / . vm=RoomListModel .', {
         'Mạng tốt': [
           ['View vừa hiện ra thì gọi «load()», rồi đọc «message» để vẽ.', 'view>vm load()', { hot: 'view', tag: { view: ['Đang tải…', 'amber'] }, kv: [['phase', 'loading']] }],
@@ -375,7 +377,7 @@ Cách chia này tên là **MVVM**. Mũi tên chỉ đi một chiều, view biế
         'Rớt mạng': [
           ['View gọi «load()» như mọi lần.', 'view>vm load()', { hot: 'view', tag: { view: ['Đang tải…', 'amber'] }, kv: [['phase', 'loading']] }],
           ['Lời gọi server hỏng, và view model bắt được lỗi.', 'vm!api hỏng', { hot: 'vm', tag: { view: ['Đang tải…', 'amber'] }, kv: [['phase', 'failed', 1]] }],
-          ['View vẽ lại với câu chữ của trường hợp lỗi, không lẫn với hết phòng.', 'view>vm đọc message', { hot: 'view', tag: { view: ['Mất mạng', 'bad'] }, kv: [['phase', 'failed']] }]] }) },
+          ['View vẽ lại với câu chữ của trường hợp lỗi, không lẫn với hết phòng.', 'view>vm đọc message', { hot: 'view', tag: { view: ['Chưa tải được', 'bad'] }, kv: [['phase', 'failed']] }]] }) },
     { t: 'Một bài test đi qua mọi trạng thái', s: 'Viết test', g: 'm', src: ['ms-mvvm', 'ap-testing', 'chay'], d: [`
 View model không cần màn hình, nên bài test chỉ việc tạo nó với một server giả, gọi «load()», rồi đọc câu chữ. Bốn trường hợp mà trước đây phải tắt mạng bằng tay, giờ nằm trong một hàm:`, swift({ title: 'Đủ bốn câu chữ trong một bài test', run: '✔ Test "Màn hình nói đúng chuyện đang xảy ra" with 3 test cases passed.\n✔ Test run with 1 test in 0 suites passed.' })`
 import Testing
@@ -402,7 +404,7 @@ final class RoomListModel {
     var message: String {
         switch phase {
         case .loading: "Đang tải…"
-        case .failed: "Mất mạng, bấm để thử lại"
+        case .failed: "Chưa tải được, bấm để thử lại"
         case .loaded([]): "Khách sạn đã hết phòng"
         case .loaded(let all): "\(all.count) phòng trống"
         }
@@ -420,7 +422,7 @@ struct FakeAPI: RoomAPI {
 @Test("Màn hình nói đúng chuyện đang xảy ra", arguments: [
     (["101", "201"], "2 phòng trống"),
     ([], "Khách sạn đã hết phòng"),
-    (nil, "Mất mạng, bấm để thử lại")
+    (nil, "Chưa tải được, bấm để thử lại")
 ])
 @MainActor
 func message(rooms: [String]?, expected: String) async {
@@ -514,7 +516,7 @@ final class RoomListModel {
             rooms = try await api.free()
             message = rooms.isEmpty ? "Đã hết phòng" : nil
         } catch {
-            message = "Mất mạng, kéo để thử lại"
+            message = "Chưa tải được phòng"
         }
     }
 }
@@ -526,12 +528,12 @@ struct RoomListScreen: View {  // SwiftUI
         model = RoomListModel(api: api)
     }
     var body: some View {
-        List(model.rooms, id: \.self) { Text($0) }
-            .overlay {
-                if let text = model.message { Text(text) }
-            }
-            .task { await model.load() }
-            .refreshable { await model.load() }
+        List {
+            if let text = model.message { Text(text) }
+            ForEach(model.rooms, id: \.self) { Text($0) }
+        }
+        .task { await model.load() }
+        .refreshable { await model.load() }  // kéo xuống
     }
 }
 
@@ -547,16 +549,25 @@ final class RoomListController: UIViewController {  // UIKit
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        label.textAlignment = .center
+        label.frame = view.bounds
+        label.autoresizingMask =
+            [.flexibleWidth, .flexibleHeight]
         view.addSubview(label)
         Task { await model.load() }
     }
     override func updateProperties() {  // từ iOS 26
         super.updateProperties()
-        label.text = model.message ?? model.rooms.joined()
-        label.sizeToFit()
+        label.text = model.message
+            ?? model.rooms.joined(separator: ", ")
     }
 }`, `
+Màn này cho kéo xuống để tải lại, nên view model giữ «rooms» riêng với «message». Tải lại mà hỏng thì danh sách cũ vẫn còn nguyên bên dưới câu báo.
+
 ! Đừng viết «let model = RoomListModel(…)» ngay trong một View. Struct của View được tạo lại rất nhiều lần, và mỗi lần như vậy bạn có một view model mới tinh, mất hết những gì đã tải. «@State» giữ lại object đầu tiên cho tới khi màn hình biến mất.
+
+Tuy vậy «init» của View vẫn chạy mỗi lần View cha vẽ lại, tạo ra một view model thừa rồi bỏ đi. Vì vậy «init» của view model chỉ nên cất tham số, còn việc tải để trong «load()».
 
 Trong dự án UIKit viết trước iOS 26, bạn sẽ thấy view model phát tin bằng closure «onChange», bằng «@Published» của Combine hoặc bằng RxSwift. Việc chúng làm giống hệt «updateProperties()» ở trên, là báo cho view biết lúc nào phải đọc lại.`, `
 <p>Khoá SwiftUI nói kỹ hơn về từng phần này, gồm <a href="../swiftui/#tai-du-lieu-2">giao việc tải cho model</a> và <a href="../swiftui/#observable-2">vì sao chỉ View vừa đọc mới vẽ lại</a>.</p>`],
@@ -1970,7 +1981,7 @@ print(HomeScreen().title(rooms, guests: 2))`),
   ex('Huy hiệu trên tab không đổi khi thêm phòng', [HARD, 1], `
 Bấm thêm phòng thì danh sách đổi mà huy hiệu trên tab vẫn là 0. Bạn sửa sao cho **không controller nào** phải tự gọi «render()» sau khi đổi model, và một controller đã đóng thì không bị giữ lại trong bộ nhớ.`,
     'Để «Trip» giữ danh sách nơi đang nghe, và báo trong «didSet». Closure đưa vào nên giữ «self» yếu.', `
-Model là nơi duy nhất biết chắc dữ liệu vừa đổi, nên việc báo tin đặt ở đó thì không sót. Hai nơi nghe không biết nhau, và nơi thứ ba thêm vào cũng không phải sửa gì ở «Trip».`,
+Model là nơi duy nhất biết chắc dữ liệu vừa đổi, nên việc báo tin đặt ở đó thì không sót. Hai nơi nghe không biết nhau, và nơi thứ ba thêm vào cũng không phải sửa gì ở «Trip». Closure của màn đã đóng thì vẫn nằm trong mảng mà không làm gì. Muốn gỡ hẳn nó ra, bạn trả về phiếu như ở chương 18.`,
     swift({ title: 'Đề bài', run: 'danh sách: 201, huy hiệu: 0' })`
 final class Trip {
     private(set) var rooms: [String] = []
@@ -2057,7 +2068,7 @@ print("huy hiệu: \(badge.text)")`)
   ex('Kéo để tải lại mà danh sách cũ biến mất', [EASY, 0], `
 Khách đang xem danh sách phòng, kéo xuống để tải lại đúng lúc rớt mạng. Cả danh sách biến mất và chỉ còn dòng báo lỗi. Bạn sửa «load()» sao cho lần tải lại bị hỏng thì **danh sách cũ còn nguyên**, kèm dòng báo lỗi.`,
     'Chỉ thay «rooms» khi đã cầm chắc kết quả mới trong tay.', `
-Dữ liệu cũ vẫn hữu ích với khách, nên hỏng một lần tải không phải lý do để xoá nó. Tách «rooms» và «problem» thành hai giá trị riêng thì màn hình hiện được cả hai cùng lúc, điều mà một enum bốn trường hợp không làm được. Chọn cách nào là tuỳ màn hình của bạn có cần giữ dữ liệu cũ hay không.`,
+Dữ liệu cũ vẫn hữu ích với khách, nên hỏng một lần tải không phải lý do để xoá nó. Tách «rooms» và «problem» thành hai giá trị riêng thì màn hình hiện được cả hai cùng lúc. Enum «Phase» ở bước 2 chưa làm được điều này, vì «failed» không mang theo danh sách cũ. Bạn có thể thêm trạng thái làm mới vào «loaded» như ở chương 16, hoặc tách thành hai giá trị như ở đây.`,
     swift({ title: 'Đề bài', run: '["101", "201"] không lỗi\n[] Mất mạng' })`
 import Observation
 
@@ -2189,9 +2200,9 @@ func hint(name: String, phone: String,
     #expect(form.canBook == (expected == nil))
 }`),
   ex('Đổi một presenter sang view model', [HARD, 1], `
-Màn huỷ phòng viết theo MVP, và đội muốn chuyển nó sang SwiftUI. Bạn đổi «CancelPresenter» thành «CancelModel» theo MVVM, giữ nguyên mọi câu chữ. Bài kiểm tra ở cuối **không được cần** view giả nữa.`,
+Màn huỷ phòng viết theo MVP, và đội muốn chuyển nó sang SwiftUI. Bạn đổi «CancelPresenter» thành «CancelModel» theo MVVM, giữ nguyên mọi câu chữ. Lúc đầu màn hình ghi “Huỷ phòng 201?”. Bài kiểm tra ở cuối **không được cần** view giả nữa, và chạy thử cả lần huỷ được lẫn lần rớt mạng.`,
     'Mỗi hàm «show…» của view trở thành một giá trị mà view đọc. Ba lời gọi cần gom vào một chuỗi «text» và một «Bool».', `
-Protocol của view biến mất hẳn, và view giả cũng vậy. Presenter phải nhớ gọi «showButton(true)» sau khi báo lỗi, quên là nút mờ mãi. Trong view model, trạng thái của nút luôn đi cùng câu chữ nên khó quên hơn.`,
+Protocol của view biến mất hẳn, và view giả cũng vậy. Bài kiểm tra giờ chỉ đọc hai giá trị. Nút không bị mờ mãi là nhờ «defer», và presenter cũng viết được như thế. Muốn nút và câu chữ không bao giờ lệch nhau thì bạn giữ một enum, rồi tính cả hai từ đó.`,
     swift({ title: 'Đề bài', run: '["Đang huỷ…", "nút false", "Huỷ xong", "nút true"]' })`
 @MainActor
 protocol CancelView: AnyObject {

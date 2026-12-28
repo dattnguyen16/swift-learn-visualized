@@ -447,7 +447,7 @@ Có hai cách chữa vội, và cả hai đều để lại nợ. Chép cái l�
 
 Gốc của chuyện này là mũi tên đi ngược. Cái lịch là phần nhỏ, dùng đi dùng lại, vậy mà nó lại phải biết tên từng màn hình lớn đang dùng nó.
 
-@ Khách thấy hai cái lịch trong cùng một app mà cách chọn ngày khác nhau. Một bản vừa được sửa lỗi tháng nhuận, bản chép kia thì chưa.`],
+@ Khách thấy hai cái lịch trong cùng một app mà cách chọn ngày khác nhau. Một bản vừa được sửa lỗi ngày 29 tháng 2, bản chép kia thì chưa.`],
       v: deps('Thêm một màn hình cần lịch', 'man1=BookingScreen man2=ExtendScreen man3=ReportScreen / . view=DayPicker .', [
         ['Lúc đầu chỉ có một màn hình. Lịch gọi thẳng «showCheckIn» của nó, và mọi việc đều ổn.', 'view>man1', { gone: 'man2 man3', kv: [['Màn hình mà lịch biết tên', '1']] }],
         ['Màn gia hạn cần lịch. Bạn mở «DayPicker» ra, thêm một biến và một câu «if».', 'view>man1; view!man2', { gone: 'man3', hot: 'view', tag: { view: ['phải sửa', 'bad'] }, kv: [['Màn hình mà lịch biết tên', '2', 1]] }],
@@ -570,7 +570,7 @@ Tách hai protocol vì hai câu hỏi khác nhau, và có khi hai object khác n
 
 Đọc code UIKit cũ, bạn sẽ hay thấy một view controller làm cả data source lẫn delegate cho mọi bảng trên màn hình. Nó chạy được, nhưng là một lý do khiến view controller dài hàng nghìn dòng.`],
       v: seq('Ai hỏi ai khi vẽ và khi chạm?', 'view=DayPicker man=BookingScreen', {
-        'Vẽ ba ngày': [['0>1 ask price(on: 1)', 'Trước khi vẽ ngày 1, lịch hỏi giá.'], ['1>0 ans 800.000đ', 'Data source trả lời.'], ['0>1 ask price(on: 2)', 'Hỏi tiếp cho ngày 2.'], ['1>0 bad nil', 'Ngày 2 hết phòng, nên lịch vẽ ô này màu xám.'], ['0 amber vẽ xong', 'Lịch chỉ lo phần vẽ, không biết giá từ đâu tới.']],
+        'Vẽ lịch': [['0>1 ask price(on: 1)', 'Trước khi vẽ ngày 1, lịch hỏi giá.'], ['1>0 ans 800.000đ', 'Data source trả lời.'], ['0>1 ask price(on: 2)', 'Hỏi tiếp cho ngày 2.'], ['1>0 bad nil', 'Ngày 2 hết phòng, nên lịch vẽ ô này màu xám.'], ['0 amber vẽ xong', 'Lịch chỉ lo phần vẽ, không biết giá từ đâu tới.']],
         'Chạm ngày 2': [['0>1 ask shouldPick(2)', 'Khách chạm vào ngày đã hết phòng. Lịch hỏi ý kiến trước.'], ['1>0 bad false', 'Delegate nói không được, nên lịch dừng ở đây.']],
         'Chạm ngày 3': [['0>1 ask shouldPick(3)', 'Lịch hỏi ý kiến trước.'], ['1>0 ans true', 'Ngày 3 còn phòng.'], ['0>1 data didPick(3)', 'Lần này là báo tin, không cần trả lời.']] }) },
     { t: 'Một tin thì dùng closure, nhiều tin liên quan thì dùng delegate', s: 'Delegate hay closure', g: 't', src: ['sb-arc', 'sb-closures', 'chay'], d: [`
@@ -612,43 +612,45 @@ ${grid('So về|Closure|Delegate', [
         so: { q: 'Có từ ba tin trở lên, hoặc cần nơi nhận trả lời lại?', y: 'del', n: 'clo2' },
         del: { r: 'Viết delegate', d: 'Các hàm nằm chung một protocol, và chỉ phải viết «weak» một lần.' },
         clo2: { r: 'Dùng closure, nhớ [weak self]', d: 'Ngắn hơn một protocol. Nhiều nơi cùng cần nghe thì xem chương sau.' } } }] },
-    { t: 'Biến delegate của SDK thành AsyncStream cho code mới', s: 'Delegate thành async', g: 'm', src: ['ap-cllocdelegate', 'ap-asyncstream', 'chay'], new: { AsyncStream: 'Dòng giá trị đến dần theo thời gian. Một bên gọi «yield» để đẩy vào, bên kia đọc ra bằng «for await».' }, d: [`
-App viết hoàn toàn bằng SwiftUI vẫn gặp delegate, vì nhiều framework của Apple báo tin theo cách này. «CLLocationManagerDelegate» báo vị trí là một ví dụ. Bạn gom các tin đó thành một «AsyncStream» để phần còn lại của app chỉ việc «for await»:`, swift({ title: 'Một lớp chuyển tin delegate thành AsyncStream', run: 'đang ở Huế\nđang ở Đà Nẵng' })`
-protocol LocatorDelegate: AnyObject {
-    func locator(_ locator: Locator, didMoveTo place: String)
+    { t: 'Biến delegate của SDK thành AsyncStream cho code mới', s: 'Delegate thành async', g: 'm', src: ['ap-cbcentral', 'ap-clupdate', 'ap-asyncstream', 'chay'], new: { AsyncStream: 'Dòng giá trị đến dần theo thời gian. Một bên gọi «yield» để đẩy vào, bên kia đọc ra bằng «for await».' }, d: [`
+App viết hoàn toàn bằng SwiftUI vẫn gặp delegate, vì nhiều framework của Apple báo tin theo cách này. Muốn mở cửa phòng bằng điện thoại, app phải dò khoá cửa qua Bluetooth, và «CBCentralManagerDelegate» báo từng thiết bị dò được. Bạn gom các tin đó thành một «AsyncStream» để phần còn lại của app chỉ việc «for await»:`, swift({ title: 'Một lớp chuyển tin delegate thành AsyncStream', run: 'thấy cửa 201\nthấy cửa 202' })`
+protocol LockFinderDelegate: AnyObject {
+    func finder(_ finder: LockFinder, didFind lock: String)
 }
-final class Locator {  // đóng vai SDK báo vị trí
-    weak var delegate: (any LocatorDelegate)?
+final class LockFinder {  // đóng vai SDK dò khoá cửa
+    weak var delegate: (any LockFinderDelegate)?
     func start() {
-        for place in ["Huế", "Đà Nẵng"] {
-            delegate?.locator(self, didMoveTo: place)
+        for lock in ["cửa 201", "cửa 202"] {
+            delegate?.finder(self, didFind: lock)
         }
     }
 }
 
-final class PlaceStream: LocatorDelegate {
-    let places: AsyncStream<String>
+final class LockStream: LockFinderDelegate {
+    let locks: AsyncStream<String>
     private let next: AsyncStream<String>.Continuation
-    init() { (places, next) = AsyncStream.makeStream() }
+    init() { (locks, next) = AsyncStream.makeStream() }
 
-    func locator(_ locator: Locator, didMoveTo place: String) {
-        next.yield(place)  // đẩy tin vào dòng
+    func finder(_ finder: LockFinder, didFind lock: String) {
+        next.yield(lock)  // đẩy tin vào dòng
     }
     func stop() { next.finish() }
 }
 
-let locator = Locator(), stream = PlaceStream()
-locator.delegate = stream
-locator.start()
+let finder = LockFinder(), stream = LockStream()
+finder.delegate = stream
+finder.start()
 stream.stop()
-for await place in stream.places { print("đang ở", place) }`, `
-«PlaceStream» là một adapter, một đầu là protocol của SDK, một đầu là «AsyncStream» của app. Màn hình không biết tới SDK, và trong test bạn đưa vào một dòng giả gồm vài địa điểm.
+for await lock in stream.locks { print("thấy", lock) }`, `
+«LockStream» là một adapter, một đầu là protocol của SDK, một đầu là «AsyncStream» của app. Màn hình không biết tới SDK, và trong test bạn đưa vào một dòng giả gồm vài ổ khoá.
 
-! Vì «delegate» là «weak», phải có ai đó giữ «stream» sống. Viết «locator.delegate = PlaceStream()» thì object mất ngay khi vừa gán, và app đợi mãi không có tin. Compiler có cảnh báo chuyện này, bạn đừng bỏ qua.`, `
+Trước khi tự bọc, bạn xem SDK đã có sẵn bản «async» chưa. Vị trí của khách là một ví dụ, từ iOS 17 bạn viết thẳng «for try await update in CLLocationUpdate.liveUpdates()».
+
+! Vì «delegate» là «weak», phải có ai đó giữ «stream» sống. Viết «finder.delegate = LockStream()» thì object mất ngay khi vừa gán, và app đợi mãi không có tin. Compiler có cảnh báo chuyện này, bạn đừng bỏ qua.`, `
 <p>Khi SDK chỉ trả lời đúng một lần, bạn dùng continuation thay cho «AsyncStream», như ở ${to('adapter-3', 'chương 10')}. Còn khi phải bọc một View của UIKit, SwiftUI có sẵn chỗ đặt delegate tên là Coordinator, xem ${over('swiftui', 'uikit-2', 'chương 29 của khoá SwiftUI')}.</p>`],
-      v: seq('Tin đi từ SDK tới màn hình', 'sdk=Locator boc=PlaceStream man=Màn_hình', {
-        'Có người giữ stream': [['2>1 ask for await', 'Màn hình đợi tin từ dòng «places».'], ['0>1 data didMoveTo Huế', 'SDK gọi hàm delegate của lớp chuyển tin.'], ['1>2 ans Huế', '«yield» đẩy tin vào dòng, vòng «for await» chạy một lượt.'], ['0>1 data didMoveTo Đà Nẵng', 'Tin thứ hai tới.'], ['1>2 ans Đà Nẵng', 'Vòng lặp chạy lượt nữa.'], ['1>2 safe finish()', 'Dòng kết thúc thì vòng lặp cũng dừng.']],
-        'Không ai giữ stream': [['2>1 ask for await', 'Màn hình vẫn đợi tin.'], ['1 bad bị giải phóng', '«delegate» chỉ trỏ yếu, mà không ai khác giữ lớp chuyển tin, nên nó mất ngay.'], ['0x1 data didMoveTo Huế', 'SDK gọi vào «nil», lời gọi bị bỏ qua. Màn hình không nhận được gì.']] }) }
+      v: seq('Tin đi từ SDK tới màn hình', 'sdk=LockFinder boc=LockStream man=Màn_hình', {
+        'Có người giữ stream': [['2>1 ask for await', 'Màn hình đợi tin từ dòng «locks».'], ['0>1 data didFind cửa 201', 'SDK gọi hàm delegate của lớp chuyển tin.'], ['1>2 ans cửa 201', '«yield» đẩy tin vào dòng, vòng «for await» chạy một lượt.'], ['0>1 data didFind cửa 202', 'Tin thứ hai tới.'], ['1>2 ans cửa 202', 'Vòng lặp chạy lượt nữa.'], ['1>2 safe finish()', 'Dòng kết thúc thì vòng lặp cũng dừng.']],
+        'Không ai giữ stream': [['2>1 ask for await', 'Màn hình vẫn đợi tin.'], ['1 bad bị giải phóng', '«delegate» chỉ trỏ yếu, mà không ai khác giữ lớp chuyển tin, nên nó mất ngay.'], ['0x1 data didFind cửa 201', 'SDK gọi vào «nil», lời gọi bị bỏ qua. Màn hình không nhận được gì.']] }) }
   ],
   quiz: [
     { q: 'Màn đặt phòng có hai cái lịch, một cho ngày nhận, một cho ngày trả, và làm delegate cho cả hai. Làm sao biết khách vừa chạm lịch nào?', a: ['So xem ngày nào lớn hơn', 'So tham số «picker» với từng lịch', 'Viết protocol riêng cho lịch thứ hai'], c: 1, g: 0, at: 2, w: 'Vì vậy hàm delegate luôn gửi kèm object đang báo tin ở tham số đầu. Bạn viết «picker === checkIn» là biết ngay.' },
@@ -691,12 +693,12 @@ struct BookingService {
 let service = BookingService()
 service.book("201")
 service.bookAgain("301")`, `
-Việc của «BookingService» là đặt phòng, vậy mà nó phải biết tên mọi nơi trên màn hình cần đổi theo. Thêm một widget thì lại mở nó ra sửa. Thêm một đường đặt phòng mới thì phải chép lại cả danh sách lời gọi, và thiếu một dòng cũng không ai báo.
+Việc của «BookingService» là đặt phòng, vậy mà nó phải biết tên mọi nơi trên màn hình cần đổi theo. Thêm lời nhắc nhận phòng thì lại mở nó ra sửa. Thêm một đường đặt phòng mới thì phải chép lại cả danh sách lời gọi, và thiếu một dòng cũng không ai báo.
 
 @ Khách bấm “Đặt lại”, phòng hiện trong danh sách mà điểm thưởng đứng yên. Họ gọi tổng đài, còn bạn mất cả buổi mới tìm ra dòng bị quên.`],
-      v: ripple('Yêu cầu này đụng tới tệp nào?', ['Thêm widget', 'Thêm nút Đặt lại', 'Bỏ điểm thưởng'], {
-        'Gọi thẳng': ['BookingService Huy_hiệu Danh_sách Điểm_thưởng Widget', ['0 +4', '0', '0 3'], ['Viết widget xong vẫn phải mở «BookingService» ra, thêm một lời gọi vào mỗi hàm đặt phòng.', 'Hàm mới phải chép lại đủ ba lời gọi. Quên một dòng thì app vẫn chạy, chỉ thiếu điểm.', 'Xoá màn điểm thưởng rồi còn phải đi xoá những lời gọi tới nó.']],
-        'Phát tin': ['BookingService Huy_hiệu Danh_sách Điểm_thưởng Widget', ['+4', '0', '3'], ['Widget tự đăng ký nghe tin “vừa đặt phòng”. «BookingService» không biết nó tồn tại.', 'Hàm mới chỉ phát đúng một tin, và mọi nơi đang nghe đều nhận được.', 'Xoá tệp của nó là xong, không nơi nào khác nhắc tới nó.']] }) },
+      v: ripple('Yêu cầu này đụng tới tệp nào?', ['Thêm lời nhắc nhận phòng', 'Thêm nút Đặt lại', 'Bỏ điểm thưởng'], {
+        'Gọi thẳng': ['BookingService Huy_hiệu Danh_sách Điểm_thưởng Nhắc_lịch', ['0 +4', '0', '0 3'], ['Viết phần nhắc lịch xong vẫn phải mở «BookingService» ra, thêm một lời gọi vào mỗi hàm đặt phòng.', 'Hàm mới phải chép lại đủ ba lời gọi. Quên một dòng thì app vẫn chạy, chỉ thiếu điểm.', 'Xoá màn điểm thưởng rồi còn phải đi xoá những lời gọi tới nó.']],
+        'Phát tin': ['BookingService Nơi_ghép_app Huy_hiệu Danh_sách Điểm_thưởng Nhắc_lịch', ['1 +5', '0', '1 4'], ['Bạn thêm một dòng ở nơi ghép app để phần nhắc lịch nghe tin “vừa đặt phòng”. «BookingService» không biết nó tồn tại.', 'Hàm mới chỉ phát đúng một tin, và mọi nơi đang nghe đều nhận được.', 'Xoá tệp của nó và một dòng đăng ký ở nơi ghép app. «BookingService» đứng yên.']] }) },
     { t: 'Một nơi phát tin, ai cần thì đăng ký nghe', s: 'Tự viết nơi phát tin', g: 'm', src: ['rg-observer', 'chay'], new: { observer: 'Pattern trong đó một object giữ danh sách những nơi đang nghe và báo cho tất cả khi có chuyện xảy ra.' }, d: [`
 Bạn đảo chiều lại. «BookingService» chỉ phát một tin, còn nơi nào quan tâm thì tự xin nghe. Phần phát tin chỉ là một mảng closure:`, swift({ title: 'Nơi phát tin giữ một danh sách người nghe', run: 'huy hiệu +1\ndanh sách thêm 201\nhuy hiệu +1' })`
 final class BookingNews {
@@ -755,13 +757,13 @@ SwiftUI bọc phần «body» của mỗi View theo cách đó. View nào đọc
 
 Kiểu cũ là «ObservableObject» thì khác. Một thuộc tính «@Published» đổi là mọi View đang theo dõi object đó đều vẽ lại, kể cả View không đọc tới nó.
 
-! Chỉ những gì được đọc **trong lúc vẽ** mới tính. Nếu bạn chép «trips.rooms.count» vào một biến lúc tạo View rồi hiện biến đó, thì View không theo dõi gì cả và đứng yên mãi.`],
+! Chỉ những gì được đọc **trong lúc vẽ** mới tính. Nếu bạn chép «trips.rooms.count» vào một «@State» lúc tạo View rồi hiện biến đó, thì con số đứng yên mãi, vì «@State» chỉ nhận giá trị ban đầu đúng một lần. Hãy giữ object «trips» và đọc nó ngay trong «body».`],
       v: mix_('Thuộc tính này đổi thì View nào vẽ lại?', [['Vừa đổi', ['rooms', 'points', 'guestName'], 0], ['Kiểu dữ liệu', ['@Observable', 'ObservableObject'], 0]], (p, old) => {
         const V = [['Huy hiệu', [0]], ['Thẻ điểm', [1]], ['Trang chủ', [0, 1]]], hit = V.map(([, r]) => old || r.includes(p)), n = hit.filter(Boolean).length;
         return { defs: V.map(([name, r], i) => [name, hit[i] ? 'vẽ lại' : 'đứng yên', hit[i] ? C.amber : C.steel, hit[i]]), rods: [], n: old ? 'Kiểu cũ báo cho mọi View đang theo dõi object, không cần biết View đó đọc thuộc tính nào.' : ['Huy hiệu và trang chủ đọc «rooms» trong «body», nên chỉ hai View đó vẽ lại.', 'Thẻ điểm và trang chủ đọc «points». Huy hiệu không đọc nên đứng yên.', 'Không View nào đọc «guestName», nên đổi nó thì không ai phải vẽ lại.'][p], kv: [['View phải vẽ lại', `${n} trên 3`, 1]] };
       }, { kv: 1, hint: 'Huy hiệu đọc rooms, thẻ điểm đọc points, trang chủ đọc cả hai.' }) },
     { t: 'Theo dõi giá trị mới nhất, hay nghe từng việc xảy ra', s: 'Giá trị hay sự kiện', g: 'c', src: ['ap-observations', 'se-0475', 'ap-asyncstream', 'chay'], d: [`
-Code nằm ngoài View cũng có lúc cần theo dõi, như lưu xuống máy mỗi khi danh sách đổi. Từ iOS 26, «Observations» biến một giá trị «@Observable» thành vòng «for await». Bạn chạy thử và để ý số lượt:`, swift({ title: 'Thêm hai phòng liền nhau, vòng lặp chạy một lượt', run: 'huy hiệu: 0\nhuy hiệu: 2' })`
+Code nằm ngoài View cũng có lúc cần theo dõi, như lưu xuống máy mỗi khi danh sách đổi. Từ iOS 26, «Observations» biến một giá trị «@Observable» thành vòng «for await». Bạn chạy thử và để ý số lượt:`, swift({ title: 'Thêm hai phòng liền nhau, vòng lặp chỉ chạy thêm một lượt', run: 'huy hiệu: 0\nhuy hiệu: 2' })`
 import Observation
 
 @Observable
@@ -778,13 +780,13 @@ try? await Task.sleep(for: .milliseconds(30))
 trips.rooms.append("201")
 trips.rooms.append("301")
 await badge.value`, `
-Không có dòng “huy hiệu: 1”. «Observations» gom mọi thay đổi xảy ra trước lần «await» kế tiếp rồi mới đưa ra giá trị cuối. Với màn hình thì đó là điều bạn muốn, vì vẽ con số 1 rồi thay ngay bằng số 2 chỉ tốn công.
+Dòng “huy hiệu: 0” là giá trị đang có, «Observations» đưa ra ngay khi vòng lặp bắt đầu. Sau đó hai phòng mới chỉ thêm đúng một lượt, và không có dòng “huy hiệu: 1”. «Observations» gom mọi thay đổi xảy ra trước lần «await» kế tiếp rồi mới đưa ra giá trị cuối. Với màn hình thì đó là điều bạn muốn, vì vẽ con số 1 rồi thay ngay bằng số 2 chỉ tốn công.
 
 Nhưng nếu cần cộng 80 điểm cho **mỗi** phòng, bạn sẽ cộng thiếu. Lúc đó thứ bạn cần nghe là **sự kiện** “vừa đặt một phòng”, không phải giá trị “đang có mấy phòng”. «AsyncStream» giữ đủ từng sự kiện, đổi lại mỗi dòng chỉ dành cho một nơi đọc. Nhiều nơi cùng cần thì mỗi nơi phải có dòng riêng.`],
       v: mix_('Vòng for await chạy mấy lượt?', [['Đặt liền nhau', ['1 phòng', '2 phòng', '3 phòng'], 2], ['Nghe bằng', ['Observations', 'AsyncStream'], 0]], (k, s) => {
         const n = k + 1, rooms_ = ['201', '301', '101'].slice(0, n);
         return { defs: [['Vừa đặt', `${n} phòng`, C.cream], ['Vòng for await', `${s ? n : 1} lượt`, C.amber, 1], ['Cộng điểm', `+${(s ? n : 1) * 80}`, s || n === 1 ? C.sage : C.red]], n: s ? 'Mỗi phòng là một sự kiện riêng, nên điểm được cộng đủ.' : n === 1 ? 'Chỉ có một thay đổi nên hai cách cho kết quả như nhau.' : `${n} thay đổi được gom thành một lượt. Vẽ huy hiệu thì đúng, cộng điểm theo số lượt thì thiếu ${(n - 1) * 80} điểm.`, o: s ? rooms_.map(r => `nhận sự kiện: đặt ${r}`).join('\n') : `nhận giá trị: rooms.count = ${n}` };
-      }, { lines: 3 }) },
+      }, { lines: 3, hint: 'Không kể lượt đầu tiên, lúc Observations đưa ra giá trị đang có.' }) },
     { t: 'Quên huỷ đăng ký thì màn hình đã đóng vẫn nghe tin', s: 'Quên huỷ đăng ký', g: 'v', src: ['ap-ncmessage', 'se-0371', 'chay'], d: [`
 Nơi phát tin giữ closure trong mảng. Màn hình đóng lại mà closure vẫn nằm đó, và khách mở lại màn hình là có thêm một closure nữa:`, swift({ title: 'Mở ba lần, đặt một phòng, in ba dòng', run: 'thêm chuyến 201\nthêm chuyến 201\nthêm chuyến 201' })`
 final class BookingNews {
@@ -845,13 +847,15 @@ news.post("201")
 let screen = TripScreen(news: news)
 news.post("301")
 print("màn hình có \(screen.trips) chuyến")`, `
+Chữ «isolated» bắt «deinit» chạy trên main actor, nơi «listeners» đang nằm. Thiếu nó thì compiler không cho gọi «stop».
+
 «NotificationCenter» kiểu mới cũng trả về một phiếu như vậy, và tự huỷ đăng ký khi phiếu mất. Trong SwiftUI bạn còn ít việc hơn. Đặt vòng «for await» trong «.task» thì View biến mất là task bị huỷ theo.`],
       v: mix_('Khách mở màn chuyến đi vài lần rồi đặt một phòng', [['Số lần mở rồi đóng', ['1 lần', '2 lần', '3 lần'], 2], ['Khi đóng màn hình', ['không huỷ', 'phiếu tự huỷ'], 0]], (k, t) => {
         const n = k + 1, live_ = t ? 1 : n + 1;
         return { defs: [['Màn đang mở', '1 màn', C.sage], ['Màn đã đóng', `${n} màn`, C.steel], ['Còn nghe tin', `${live_} nơi`, live_ > 1 ? C.red : C.lav, 1]], n: t ? 'Mỗi màn đóng lại thì phiếu của nó mất, nên chỉ màn đang mở nhận tin.' : `${n} màn đã đóng vẫn còn tên trong sổ. Một lần đặt phòng mà danh sách cộng ${live_} chuyến.`, o: Array.from({ length: live_ }, () => 'thêm chuyến 201').join('\n') };
       }, { lines: 4 }) },
     { t: 'Chọn cách báo tin, và khi nào cứ gọi thẳng', s: 'Chọn cách báo tin', g: 't', src: ['ap-notif', 'ap-ncmessage', 'rg-observer', 'chay'], d: [`
-Tin của hệ thống, như bàn phím sắp hiện hay app sắp vào nền, đi qua «NotificationCenter». Từ iOS 26 bạn khai báo mỗi loại tin thành một kiểu, nên dữ liệu kèm theo có kiểu rõ ràng thay vì nằm trong một «[String: Any]» dễ gõ sai khoá:`, swift({ title: 'Một tin có kiểu riêng', run: 'nghe thấy phòng 201' })`
+Tin của hệ thống, như bàn phím sắp hiện hay app sắp vào nền, đi qua «NotificationCenter». Từ iOS 26 bạn khai báo mỗi loại tin thành một kiểu, nên dữ liệu kèm theo có kiểu rõ ràng. Cách cũ để dữ liệu trong từ điển «userInfo», nơi khoá dễ gõ sai và giá trị phải tự ép kiểu:`, swift({ title: 'Một tin có kiểu riêng', run: 'nghe thấy phòng 201' })`
 import Foundation
 
 final class BookingDesk {}
@@ -880,18 +884,18 @@ ${grid('Ai cần biết?|Nên dùng|Vướng ở đâu', [
 
 # Hai object nằm cạnh nhau, cái này tạo ra cái kia, thì gọi thẳng một hàm. Phát tin chỉ đáng khi số nơi nghe thay đổi được, hoặc bên phát không được phép biết bên nghe.`],
       v: ['decide', { title: 'Báo tin này bằng cách nào?', nodes: {
-        start: { q: 'Có từ hai nơi trở lên cần biết không?', y: 'view', n: 'mot' },
-        mot: { r: 'Gọi hàm, closure hoặc delegate', d: 'Một nơi nghe thì đường đi càng thẳng càng dễ đọc.' },
-        view: { q: 'Những nơi đó là View SwiftUI cần hiện giá trị mới?', y: 'obs', n: 'he' },
-        obs: { r: 'Để dữ liệu trong @Observable', d: 'View đọc giá trị trong «body» là đủ. Bạn không phải đăng ký hay huỷ gì.' },
-        he: { q: 'Tin này do hệ thống gửi, hoặc đi giữa hai module không biết nhau?', y: 'nc', n: 'ev' },
+        start: { q: 'Tin này do hệ thống gửi, hoặc đi giữa hai module không biết nhau?', y: 'nc', n: 'view' },
         nc: { r: 'NotificationCenter với tin có kiểu', d: 'Khai báo mỗi tin là một struct, và giữ phiếu đăng ký trong object đang nghe.' },
-        ev: { r: 'Tự viết nơi phát tin, trả về phiếu', d: 'Mỗi nơi nghe có một phiếu, hoặc một «AsyncStream» riêng nếu muốn dùng «for await».' } } }] }
+        view: { q: 'Nơi cần biết là View SwiftUI hiện giá trị mới?', y: 'obs', n: 'mot' },
+        obs: { r: 'Để dữ liệu trong @Observable', d: 'View đọc giá trị trong «body» là đủ. Bạn không phải đăng ký hay huỷ gì.' },
+        mot: { q: 'Chỉ một nơi cần biết, và nó ở ngay cạnh nơi gửi?', y: 'goi', n: 'ev' },
+        goi: { r: 'Gọi hàm, closure hoặc delegate', d: 'Một nơi nghe thì đường đi càng thẳng càng dễ đọc.' },
+        ev: { r: 'Tự viết nơi phát tin, trả về phiếu', d: 'Mỗi nơi nghe có một phiếu, hoặc một «AsyncStream» riêng nếu muốn dùng «for await». Chỉ cần giá trị mới nhất thì dùng «Observations».' } } }] }
   ],
   quiz: [
     { q: 'Khách mở màn chuyến đi năm lần rồi đặt một phòng. Danh sách hiện năm chuyến giống hệt nhau. Vì sao?', a: ['Server gửi cùng một tin năm lần', 'Các lần đăng ký cũ vẫn còn nghe tin', 'Nơi phát tin lặp lại tới khi có người nhận'], c: 1, g: 0, at: 5, w: 'Mỗi lần mở là một lần đăng ký mà không lần nào được huỷ. Cho màn hình giữ phiếu đăng ký thì màn đóng là phiếu mất theo.' },
-    { q: 'Trang chủ chỉ đọc «trips.rooms» trong «body». «trips» là «@Observable», và «trips.points» vừa đổi. Trang chủ lúc này thế nào?', a: ['Vẽ lại, vì hai thuộc tính cùng một object', 'Vẽ lại, nhưng muộn hơn một nhịp', 'Đứng yên, vì «body» chỉ đọc «rooms»'], c: 2, g: 1, at: 3, w: 'Với «ObservableObject» thì câu trả lời ngược lại, đổi một «@Published» là mọi View theo dõi object đều vẽ lại. Đó là một lý do nên chuyển sang «@Observable».' },
-    { q: 'App cộng 80 điểm cho mỗi phòng, nghe bằng «Observations({ trips.rooms.count })». Khách đặt hai phòng liền nhau mà chỉ được 80 điểm. Vì sao?', a: ['Hai lần đổi sát nhau được gom thành một lượt', '«Observations» chỉ chạy khi màn hình đang mở', 'Chỉ khi gán cả mảng mới thì mới tính là thay đổi'], c: 0, g: 2, at: 4, w: '«Observations» trả lời câu “đang có mấy phòng”, không phải “vừa có thêm phòng nào”. Muốn cộng đủ thì nghe từng sự kiện qua «AsyncStream».' },
+    { q: 'Huy hiệu chỉ đọc «trips.rooms» trong «body». «trips» là «@Observable», và «trips.points» vừa đổi. Huy hiệu lúc này thế nào?', a: ['Vẽ lại, vì hai thuộc tính cùng một object', 'Vẽ lại, nhưng muộn hơn một nhịp', 'Đứng yên, vì «body» chỉ đọc «rooms»'], c: 2, g: 1, at: 3, w: 'Với «ObservableObject» thì câu trả lời ngược lại, đổi một «@Published» là mọi View theo dõi object đều vẽ lại. Đó là một lý do nên chuyển sang «@Observable».' },
+    { q: 'App nghe «Observations({ trips.rooms.count })» và cộng 80 điểm mỗi khi số phòng đổi. Khách đặt hai phòng liền nhau mà chỉ được 80 điểm. Vì sao?', a: ['Hai lần đổi sát nhau được gom thành một lượt', '«Observations» chỉ chạy khi màn hình đang mở', 'Chỉ khi gán cả mảng mới thì mới tính là thay đổi'], c: 0, g: 2, at: 4, w: '«Observations» trả lời câu “đang có mấy phòng”, không phải “vừa có thêm phòng nào”. Muốn cộng đủ thì nghe từng sự kiện qua «AsyncStream».' },
     { q: 'Đồng nghiệp muốn mọi màn hình nói chuyện với nhau qua «NotificationCenter» để “đỡ dính nhau”. Bạn góp ý thế nào?', g: 2, at: 6, own: 'Phát tin làm hai bên không biết nhau, nhưng cũng làm người đọc code không biết ai nghe và nghe khi nào. Em chỉ dùng nó cho tin của hệ thống hoặc giữa hai module tách rời. Hai màn hình hiện chung dữ liệu thì để dữ liệu trong một object «@Observable». Một màn mở màn kia và đợi kết quả thì truyền closure. Đường đi càng thẳng thì tìm lỗi càng nhanh.' },
     { q: 'Màn hình đăng ký nghe tin bằng một closure có gọi «self.reload()». Đóng màn hình mà «deinit» không chạy. Vì sao?', old: 'delegate', at: 5, a: ['Closure được giữ lại, và closure giữ màn hình', '«deinit» chỉ chạy khi app vào nền', 'Màn hình đang tải nên Swift hoãn lại'], c: 0, w: 'Nơi phát tin giữ closure, closure giữ «self». Viết «[weak self]» thì màn hình được giải phóng, và phiếu đăng ký nằm trong nó cũng mất theo.' }
   ]
@@ -902,7 +906,7 @@ ${grid('Ai cần biết?|Nên dùng|Vướng ở đâu', [
   mine: 'Chọn một màn hình sửa dữ liệu trong app và ghi ra mọi việc khách làm được ở đó. Cạnh mỗi việc, ghi cách trả lại như cũ là chụp lại, làm ngược, hay không trả lại được. Việc nào thuộc nhóm cuối thì màn hình cần hỏi lại khách trước khi làm.',
   steps: [
     { t: 'Hoàn tác viết tay làm khách mất luôn mã giảm giá cũ', s: 'Hoàn tác bị sai', g: 'v', src: ['rg-command', 'chay'], d: [`
-Màn hình sửa đơn có ba nút, và khách muốn có thêm nút Hoàn tác. Cách nhanh nhất là nhớ tên việc vừa làm rồi làm ngược lại:`, swift({ title: 'Khách thử mã mới rồi bấm Hoàn tác', run: 'không có mã' })`
+Màn hình sửa đơn có hai nút, một để thêm đêm và một để nhập mã. Khách muốn có thêm nút Hoàn tác. Cách nhanh nhất là nhớ tên việc vừa làm rồi làm ngược lại:`, swift({ title: 'Khách thử mã mới rồi bấm Hoàn tác', run: 'không có mã' })`
 struct Draft {
     var nights = 1
     var breakfast = false
@@ -1049,7 +1053,7 @@ ${grid('Cách làm|Hợp với|Phải trả giá', [
   ['Làm ngược từng việc', 'Thêm và xoá phần tử, vẽ tranh', 'Mỗi việc viết hai chiều, dễ lệch'],
   ['Giữ bản gốc, chạy lại từ đầu trừ việc cuối', 'Sửa ảnh bằng bộ lọc', 'Càng nhiều việc càng chậm']], 'Ba cách hoàn tác, chọn theo cỡ dữ liệu')}
 
-Với dữ liệu cỡ một cái đơn, bạn cứ chụp lại. Mảng và chuỗi trong Swift dùng chung bộ nhớ cho tới khi có bên sửa, nên 50 bản chụp của một đơn dài không nặng gấp 50 lần. Ảnh thì khác, vì sửa màu là đổi mọi điểm ảnh. Mỗi bản chụp 12 MB thì 50 bước đã là ${calc('12 * 50', '600')} MB.
+Với dữ liệu cỡ một cái đơn, bạn cứ chụp lại. Mảng và chuỗi trong Swift dùng chung bộ nhớ cho tới khi có bên sửa. Mỗi bản chụp vì vậy chỉ tốn thêm những mảng bị sửa ở bước đó, còn mảng không đổi thì dùng chung. Ảnh thì khác, vì sửa màu là đổi mọi điểm ảnh. Mỗi bản chụp 12 MB thì 50 bước đã là ${calc('12 * 50', '600')} MB.
 
 Có những việc thì không cách nào lùi được, vì kết quả đã ra khỏi máy.`],
       v: ['sorter', { title: 'Hoàn tác được không?', ask: 'Khách làm xong rồi bấm Hoàn tác. App tự trả lại như cũ được không?', yes: 'Trả lại được', no: 'Không trả được', items: [
@@ -1089,7 +1093,9 @@ later.flush { print("gửi", $0); return true }
 print("còn chờ:", later.waiting.count)`, `
 Ở bước 3 command là closure, còn ở đây là «enum». Closure chỉ sống trong bộ nhớ và không ghi xuống đĩa được. Việc nào phải sống qua một lần tắt app thì phải là dữ liệu «Codable».
 
-! Gửi lại có thể làm server làm **hai lần**. Lần đầu server đã huỷ xong nhưng câu trả lời bị rớt, nên app tưởng chưa gửi được. Bạn gắn cho mỗi việc một mã riêng ngay từ lúc tạo, để server nhận ra mã đã làm rồi. Bài tập cuối chương làm đúng việc này.`, `
+! Gửi lại có thể làm server làm **hai lần**. Lần đầu server đã huỷ xong nhưng câu trả lời bị rớt, nên app tưởng chưa gửi được. Bạn gắn cho mỗi việc một mã riêng ngay từ lúc tạo, để server nhận ra mã đã làm rồi. Bài tập cuối chương làm đúng việc này.
+
+Server cũng có thể từ chối hẳn một việc, như thêm đêm cho phòng đã bị huỷ. Bạn phải bỏ việc đó ra khỏi hàng rồi báo cho khách. Để nó nằm ở đầu hàng thì mọi việc đứng sau sẽ kẹt lại mãi.`, `
 <p>Cách server xử lý mã đó có ở khoá Mạng, ${over('networking', 'http-2', 'chương 25')}.</p>`],
       v: sys('Khách huỷ phòng 301 lúc mất sóng', 'app queue=Hàng_chờ api', 'app-queue queue-api', {
         'Mất sóng': [
@@ -1100,7 +1106,7 @@ print("còn chờ:", later.waiting.count)`, `
           ['App mở lại, đọc hàng chờ và gửi việc đầu tiên.', 'queue>api ask huỷ 301', { kv: [['Việc đang chờ', '1']] }],
           ['Server trả lời đã làm xong.', 'api>queue ans đã huỷ', { kv: [['Việc đang chờ', '1']] }],
           ['Lúc này app mới bỏ việc ra khỏi hàng, rồi báo cho khách.', 'queue>app data đã huỷ', { kv: [['Việc đang chờ', '0', 1]] }]] }) },
-    { t: 'Dùng UndoManager có sẵn, và khi nào không cần command', s: 'UndoManager', g: 't', src: ['ap-undo', 'ap-undo-arch', 'ap-undo-env'], new: { UndoManager: 'Lớp có sẵn của Apple, giữ chồng hoàn tác và chồng làm lại cho app.' }, d: [`
+    { t: 'Dùng UndoManager có sẵn, và khi nào không cần command', s: 'UndoManager', g: 't', src: ['ap-undo', 'ap-undo-arch', 'ap-undo-clean', 'ap-undo-env', 'ap-shake'], new: { UndoManager: 'Lớp có sẵn của Apple, giữ chồng hoàn tác và chồng làm lại cho app.' }, d: [`
 Apple có sẵn lớp quản lý hai chồng đó, tên là «UndoManager». Bạn không đưa cho nó một command, mà **đăng ký cách trả lại** ngay lúc sửa. SwiftUI đưa sẵn nó qua «Environment»:`, swift({ title: 'Hàm sửa tự đăng ký cách trả lại', lib: 1 })`
 import SwiftUI
 
@@ -1122,15 +1128,22 @@ struct NightsView: View {
     @State private var form = BookingForm()
 
     var body: some View {
-        Button("\(form.nights) đêm, bấm để thêm") {
-            form.setNights(form.nights + 1, undo: undo)
+        VStack {
+            Button("\(form.nights) đêm, bấm để thêm") {
+                form.setNights(form.nights + 1, undo: undo)
+            }
+            Button("Hoàn tác") { undo?.undo() }
         }
-        Button("Hoàn tác") { undo?.undo() }
+        .onDisappear {  // màn hình đóng thì dọn chồng
+            undo?.removeAllActions(withTarget: form)
+        }
     }
 }`, `
 Khi khách hoàn tác, «UndoManager» gọi closure đó. Closure lại gọi «setNights», và hàm này lại đăng ký thêm một lần. Vì đang trong lúc hoàn tác nên lần đăng ký ấy rơi vào chồng làm lại, và bạn có luôn nút Làm lại.
 
-Dùng nó khi app có bàn phím hoặc chạy trên iPad và Mac, vì phím tắt hoàn tác của hệ thống nối thẳng vào đây. Với một biểu mẫu nhỏ có nút Hoàn tác riêng thì chồng bản chụp ở bước 3 dễ đọc và dễ test hơn.
+! «UndoManager» dùng chung cho cả cửa sổ, và nó không giữ «form» sống. Màn hình đóng mà việc cũ còn nằm trong chồng thì lần hoàn tác sau có thể gọi vào một object đã mất, và app dừng. Vì vậy màn hình gọi «removeAllActions(withTarget:)» lúc rời đi.
+
+Dùng nó khi app chạy trên iPad và Mac, vì phím tắt hoàn tác của hệ thống nối thẳng vào đây. Trên iPhone, hệ thống cũng hiện nút hoàn tác khi khách lắc máy. Với một biểu mẫu nhỏ có nút Hoàn tác riêng thì chồng bản chụp ở bước 3 dễ đọc và dễ test hơn.
 
 # Nút chỉ chạy một hàm, không cần hoàn tác, không xếp hàng, không ghi lịch sử, thì một closure là đủ. Đừng tạo «OpenRoomCommand» chỉ để gọi «open(room)». Command đáng viết khi bạn cần **giữ lại** việc đó sau khi đã bấm.`],
       v: seq('Hàm sửa tự đăng ký chính nó', 'man=Màn_hình ctrl=BookingForm ds=UndoManager', {
@@ -1146,7 +1159,7 @@ Dùng nó khi app có bàn phím hoặc chạy trên iPad và Mac, vì phím t�
   ],
   quiz: [
     { q: 'Khách thêm một đêm, bấm Hoàn tác, rồi bật ăn sáng. Lúc này nút Làm lại nên thế nào?', a: ['Bấm được, và thêm lại một đêm', 'Tắt, vì chồng làm lại đã bỏ', 'Bấm được, và tắt ăn sáng'], c: 1, g: 0, at: 3, w: 'Việc “thêm một đêm” được tạo ra cho một đơn chưa có ăn sáng. Khách đã rẽ sang hướng khác, nên áp việc cũ lên đơn mới dễ cho ra một đơn họ chưa từng thấy.' },
-    { q: 'App sửa ảnh chụp lại cả tấm ảnh 12 MB trước mỗi thao tác, rồi bị hệ thống tắt vì hết bộ nhớ. Bạn đổi thế nào?', a: ['Chuyển ảnh từ struct sang class để khỏi chép', 'Nén bản chụp cũ lại rồi vẫn giữ đủ', 'Giữ ảnh gốc và danh sách thao tác'], c: 2, g: 1, at: 4, w: 'Hoàn tác là bỏ thao tác cuối rồi chạy lại từ ảnh gốc. Nếu danh sách dài làm chậm thì cứ vài bước giữ thêm một bản chụp. Chuyển sang class thì các bước cùng trỏ vào một tấm ảnh, và bản cũ mất luôn.' },
+    { q: 'App sửa ảnh chụp lại cả tấm ảnh 12 MB trước mỗi thao tác, rồi bị hệ thống tắt vì hết bộ nhớ. Bạn đổi thế nào?', a: ['Chuyển ảnh từ struct sang class để khỏi chép', 'Nén bản chụp cũ lại rồi vẫn giữ đủ', 'Giữ ảnh gốc và danh sách thao tác'], c: 2, g: 1, at: 4, w: 'Hoàn tác là bỏ thao tác cuối rồi chạy lại từ ảnh gốc. Nếu danh sách dài làm chậm thì cứ vài bước giữ thêm một bản chụp. Nén chỉ làm mỗi bản nhẹ đi vài lần, nên sửa đủ nhiều bước thì app vẫn hết bộ nhớ. Còn chuyển sang class thì các bước cùng trỏ vào một tấm ảnh, và bản cũ mất luôn.' },
     { q: 'App cất các việc chờ gửi trong một mảng closure. Khách tắt app rồi mở lại thì mất hết. Bạn sửa thế nào?', a: ['Đổi mỗi việc thành enum «Codable» rồi lưu', 'Đánh dấu các closure là «@Sendable»', 'Giữ mảng closure trong một singleton'], c: 0, g: 2, at: 5, w: 'Closure là code kèm các biến nó đang giữ, và chỉ tồn tại trong bộ nhớ của lần chạy này. Singleton cũng mất theo khi app tắt.' },
     { q: 'Người làm sản phẩm muốn thêm nút Hoàn tác ngay sau khi khách thanh toán. Bạn trả lời thế nào?', g: 2, at: 4, own: 'Hoàn tác trong app chỉ trả lại dữ liệu còn nằm trên máy, còn tiền thì đã rời thẻ. Em thấy có hai cách. Một là hiện “Đang gửi, bấm để huỷ” trong vài giây rồi mới gửi thật, nên trong lúc đó khách đổi ý được. Hai là làm chức năng hoàn tiền, là một giao dịch mới có màn xác nhận riêng và ghi rõ mấy ngày thì tiền về. Em không gọi nó là Hoàn tác vì khách sẽ tưởng tiền về ngay.' },
     { q: 'Nút thứ nhất giữ «AddNight()», nút thứ hai giữ «HolidayPrice()» để tính tiền. Giá trị nào là command?', old: 'strategy', at: 2, a: ['«HolidayPrice», vì nó có một hàm chạy được', '«AddNight», vì nó ghi lại một việc cần làm', 'Cả hai, vì nút nào cũng giữ một giá trị'], c: 1, w: '«HolidayPrice» trả lời câu hỏi tính tiền theo cách nào, nên là strategy. Command là một việc cất đi rồi chạy sau được, kể cả khi nó chưa hoàn tác được.' }
@@ -1176,6 +1189,8 @@ print(open("phong/201/anh"))`, `
 Người thêm nhánh ảnh phòng viết xuống cuối hàm cho an toàn. Nhưng nhánh đầu tiên nhận hết mọi link bắt đầu bằng «phong», nên dòng mới chỉ nằm đó. Compiler không cảnh báo, vì với nó đây là ba câu hỏi không liên quan.
 
 Hàm này còn là nơi mọi đội cùng sửa. Đội ưu đãi và đội phòng gửi code cùng ngày thì đụng nhau, dù hai việc không dính gì tới nhau.
+
+Đoạn trên nhận sẵn phần đường dẫn cho gọn. Trong app thật, «onOpenURL» đưa cho bạn một «URL». Với link web, bạn lấy «url.pathComponents» rồi bỏ dấu «/» đứng đầu. Với link riêng của app như «khachsan://phong/201» thì chữ «phong» nằm trong «url.host()», nên bạn ghép nó vào trước.
 
 @ Đội marketing gửi email kèm link ảnh phòng mới. Khách bấm vào thì chỉ thấy trang phòng như mọi khi. Không có crash, không có dòng log nào, nên phải tới khi chiến dịch xong mới có người nhận ra.`],
       v: mix_('Link này rơi vào nhánh nào?', [['Link', ['phong/201', 'uu-dai/TET', 'phong/201/anh', 'tin-tuc/5'], 2]], k => {
@@ -1223,7 +1238,7 @@ print(links.open("phong/201"))
 print(links.open("tin-tuc/5"))`, `
 Đây là **chain of responsibility**. Trong sách, mỗi nơi nhận giữ một tham chiếu tới nơi kế tiếp và tự chuyền đi. Trong Swift, một mảng và một vòng «for» làm cùng việc đó mà dễ đọc hơn, vì cả thứ tự nằm trên một dòng.
 
-Giờ đội nào giữ tệp của đội đó. Thêm một loại link là thêm một kiểu và một phần tử trong mảng.
+Giờ đội nào giữ tệp của đội đó. Thêm một loại link là thêm một kiểu, một «case» trong «Screen» và một phần tử trong mảng. Các phần nhận cũ và vòng lặp đứng yên.
 
 ~ Khách hỏi xuất hoá đơn công ty lúc nửa đêm. Lễ tân không có quyền nên gọi ca trưởng, ca trưởng làm được thì xong ở đó, còn không thì chuyển sang kế toán buổi sáng. Khách chỉ cần hỏi một lần ở quầy.`],
       v: deps('Link đi qua từng phần nhận', 'thu=Link o1=PhotoLinks / . o2=RoomLinks o3=Không_ai_nhận', {
@@ -1259,15 +1274,17 @@ let all = checks.compactMap { $0(order) }
 print("đi hết:", all)`, `
 Chữ «lazy» làm các phép kiểm chỉ chạy khi có người hỏi tới, nên dừng ở lỗi đầu tiên là dừng thật. Bỏ «lazy» đi thì kết quả vẫn thế, nhưng cả ba phép kiểm đều đã chạy.
 
+Cách viết này chạy phép kiểm báo lỗi hai lần, một lần để tìm và một lần để lấy ra. Phép kiểm nào tốn công hoặc phải hỏi server thì bạn viết vòng «for» rồi «return» ngay khi gặp lỗi.
+
 Dừng sớm hợp khi bước sau **vô nghĩa** nếu bước trước hỏng, như chưa đăng nhập thì khỏi hỏi quyền. Đi hết hợp khi các lỗi không phụ thuộc nhau và khách sửa được cùng lúc.
 
-! Đừng nhầm với Decorator ở chương 12. Các lớp Decorator bọc nhau và lớp nào cũng gọi tiếp vào trong, nên lời gọi luôn đi tới cùng. Trong chuỗi này, một nơi có quyền giữ yêu cầu lại và không chuyển đi đâu nữa.`],
+! Đừng nhầm với Decorator ở chương 12. Các lớp Decorator bọc nhau, mỗi lớp làm thêm một việc rồi gọi tiếp vào trong, nên câu trả lời đến từ object thật. Trong chuỗi này, một nơi có quyền giữ yêu cầu lại và không chuyển đi đâu nữa.`],
       v: mix_('Biểu mẫu báo lỗi thế nào?', [['Khách điền sai', ['số khách', 'số đêm', 'thẻ'], [0, 2]], ['Cách đi', ['dừng ở lỗi đầu', 'đi hết'], 0]], (bad, all) => {
         const T = ['Tối đa 4 khách', 'Ở ít nhất 1 đêm', 'Chưa nhập thẻ'], stop = all || !bad.length ? 3 : bad[0] + 1, show = all ? bad : bad.slice(0, 1), n = bad.length;
         return { defs: ['Số khách', 'Số đêm', 'Thẻ'].map((x, i) => [x, i >= stop ? 'chưa hỏi' : bad.includes(i) ? 'sai' : 'ổn', i >= stop ? C.steel : bad.includes(i) ? C.red : C.sage, i < stop && bad.includes(i)]), n: !n ? 'Không có lỗi nào, nên hai cách đi đều hỏi đủ ba phép kiểm.' : n === 1 ? 'Chỉ có một lỗi nên khách sửa một lần là xong.' : all ? `Khách thấy đủ ${n} lỗi trong một lần bấm và sửa hết một lượt.` : `Có ${n} lỗi mà màn hình chỉ báo lỗi đầu. Khách phải bấm Đặt phòng ${n + 1} lần mới qua được.`, o: show.map(i => T[i]).join('\n') || 'gửi đơn', kv: [['Số lần khách phải bấm', String(n ? (all ? 2 : n + 1) : 1), 1]] };
       }, { lines: 3, kv: 1 }) },
-    { t: 'Đường đi của một lệnh trong UIKit', s: 'Responder chain', g: 'c', src: ['ap-responder', 'ap-sendaction', 'ap-openurl', 'chay'], new: { 'responder chain': 'Dãy object mà UIKit hỏi lần lượt khi có sự kiện, từ View đang được chạm ngược lên view controller, window rồi tới app.', window: 'Khung chứa toàn bộ View đang hiện của app, là kiểu «UIWindow» trong UIKit.', cell: 'Một ô trong danh sách của UIKit, như một dòng trong «UITableView».' }, d: [`
-UIKit dùng đúng pattern này từ ngày đầu. View, view controller, window và app đều là «UIResponder», và mỗi cái biết cái **kế tiếp** qua thuộc tính «next». Bạn thử dựng lại bằng vài class nhỏ:`, swift({ title: 'Ô nhập không biết màn hình nào chứa nó', run: 'FormScreen lưu đơn\nkhông ai nhận' })`
+    { t: 'Đường đi của một lệnh trong UIKit', s: 'Responder chain', g: 'c', src: ['ap-responder', 'ap-sendaction', 'ap-keypress', 'ap-focusstate', 'chay'], new: { 'responder chain': 'Dãy object mà UIKit hỏi lần lượt khi có sự kiện, từ View đang được chạm ngược lên view controller, window, window scene rồi tới app.', window: 'Khung chứa toàn bộ View đang hiện của app, là kiểu «UIWindow» trong UIKit.', 'window scene': 'Một bản giao diện đang mở của app, giữ một hay nhiều window. Trên iPad, app có thể mở hai bản cạnh nhau.', cell: 'Một ô trong danh sách của UIKit, như một dòng trong «UITableView».' }, d: [`
+UIKit dùng đúng pattern này từ ngày đầu. View, view controller, window, window scene và app đều là «UIResponder», và mỗi cái biết cái **kế tiếp** qua thuộc tính «next». Bạn thử dựng lại bằng vài class nhỏ:`, swift({ title: 'Ô nhập không biết màn hình nào chứa nó', run: 'FormScreen lưu đơn\nkhông ai nhận' })`
 class Responder {
     let next: Responder?
     init(next: Responder?) { self.next = next }
@@ -1297,18 +1314,18 @@ func hideKeyboard() {
         to: nil, from: nil, for: nil
     )
 }`, `
-SwiftUI không cho bạn chạm vào chuỗi này. Nó có vài chuỗi nhỏ hơn, như «OpenURLAction» đặt trong «Environment». Bạn trả về «.handled» nếu đã tự mở link, hoặc «.systemAction» để nhường cho hệ thống.`],
-      v: deps('Lệnh save đi từ ô nhập lên trên', 'view1=Ô_nhập view2=View_cha ctrl=FormVC / app2=AppDelegate app1=UIApplication man=Window', {
+View của SwiftUI không phải «UIResponder», nên nó không nhận được lệnh gửi theo cách này. Chuỗi tương tự trong SwiftUI là «onKeyPress» dành cho bàn phím rời. Trả về «.handled» thì phím dừng ở đó, trả về «.ignored» thì nó được đưa tiếp cho View khác. Còn để ẩn bàn phím, bạn gán «nil» hoặc «false» cho «@FocusState».`],
+      v: deps('Lệnh save đi từ ô nhập lên trên', 'view1=Ô_nhập view2=View_cha ctrl=FormVC / app1=UIApplication man2=WindowScene man1=Window', {
         'FormVC có hàm save': [
-          ['Khách đang gõ trong ô nhập thì bấm phím tắt lưu. UIKit hỏi ô nhập trước.', '', { hot: 'view1', dim: 'app1 app2 man', tag: { view1: ['không có save', 'idle'] } }],
-          ['Ô nhập không có hàm «save», nên UIKit hỏi «next» của nó là View cha.', 'view1>view2', { hot: 'view2', dim: 'app1 app2 man', tag: { view2: ['không có save', 'idle'] } }],
-          ['View này là View gốc của «FormVC», nên «next» là chính view controller đó. Nó có hàm «save» và nhận việc.', 'view1>view2; view2>ctrl', { hot: 'ctrl', dim: 'app1 app2 man', tag: { ctrl: ['lưu đơn', 'fin'] } }]],
+          ['Khách đang gõ trong ô nhập thì bấm phím tắt lưu. UIKit hỏi ô nhập trước.', '', { hot: 'view1', dim: 'app1 man2 man1', tag: { view1: ['không có save', 'idle'] } }],
+          ['Ô nhập không có hàm «save», nên UIKit hỏi «next» của nó là View cha.', 'view1>view2', { hot: 'view2', dim: 'app1 man2 man1', tag: { view2: ['không có save', 'idle'] } }],
+          ['View này là View gốc của «FormVC», nên «next» là chính view controller đó. Nó có hàm «save» và nhận việc.', 'view1>view2; view2>ctrl', { hot: 'ctrl', dim: 'app1 man2 man1', tag: { ctrl: ['lưu đơn', 'fin'] } }]],
         'Không ai có hàm save': [
-          ['«FormVC» cũng không có. UIKit đi tiếp lên window.', 'view1>view2; view2>ctrl; ctrl>man', { hot: 'man', dim: 'app1 app2', tag: { man: ['không có save', 'idle'] } }],
-          ['Rồi tới app, và cuối cùng là app delegate.', 'view1>view2; view2>ctrl; ctrl>man; man>app1; app1>app2', { hot: 'app2', tag: { app2: ['không có save', 'idle'] } }],
-          ['Hết chuỗi. «sendAction» trả về «false», và không có lỗi nào hiện ra.', '', { dim: 'view1 view2 ctrl man app1 app2', tag: { app2: ['false', 'bad'] } }]] }) },
+          ['«FormVC» cũng không có. UIKit đi tiếp lên window.', 'view1>view2; view2>ctrl; ctrl>man1', { hot: 'man1', dim: 'app1 man2', tag: { man1: ['không có save', 'idle'] } }],
+          ['Rồi tới window scene và app. App delegate được hỏi sau cùng, nếu nó cũng là «UIResponder».', 'view1>view2; view2>ctrl; ctrl>man1; man1>man2; man2>app1', { hot: 'app1', tag: { app1: ['không có save', 'idle'] } }],
+          ['Hết chuỗi. «sendAction» trả về «false», và không có lỗi nào hiện ra.', '', { dim: 'view1 view2 ctrl man1 man2 app1', tag: { app1: ['false', 'bad'] } }]] }) },
     { t: 'Phần nhận quá rộng, và yêu cầu không ai nhận', s: 'Nhận nhầm, bỏ sót', g: 'v', src: ['rg-chain', 'ap-testing', 'chay'], d: [`
-Chuỗi có hai lỗi riêng mà một hàm dài cũng có, chỉ là giờ khó thấy hơn. Một nơi đứng trước **nhận quá rộng** thì nơi đứng sau không bao giờ được hỏi. Còn khi **không ai nhận**, app im lặng.
+Tách thành chuỗi không làm mất hai lỗi mà hàm dài đã có, và giờ chúng còn khó thấy hơn. Một nơi đứng trước **nhận quá rộng** thì nơi đứng sau không bao giờ được hỏi. Còn khi **không ai nhận**, app im lặng.
 
 Bạn chặn cả hai bằng một bài test, mỗi link thật một dòng. Đổi thứ tự hay thêm phần nhận mới mà làm hỏng link cũ thì test báo ngay:`, swift({ title: 'Mỗi link thật là một dòng test', run: '✔ Test "Link nào mở màn đó" with 4 test cases passed.\n✔ Test run with 1 test in 0 suites passed.' })`
 import Testing
@@ -1349,26 +1366,26 @@ Ngoài test, bạn giữ thêm hai thói quen. Phần nhận **cụ thể** đ�
         return { defs: [...order.map(x => [name[x], who === x ? 'nhận' : order.indexOf(who) < order.indexOf(x) ? 'chưa hỏi' : 'nil', who === x ? (ok ? C.sage : C.red) : C.steel, who === x]), ['Khách thấy', who === 'photo' ? 'ảnh 201' : 'phòng 201', ok ? C.lav : C.red]], n: ok ? (!k ? '«PhotoLinks» không nhận link hai phần, nên chỉ có «RoomLinks» nhận. Thứ tự nào cũng đúng.' : wide ? 'Lần này đúng, nhờ «PhotoLinks» đứng trước. Chỉ cần ai đó xếp lại mảng là link ảnh hỏng.' : 'Mỗi phần chỉ nhận đúng loại link của mình, nên đứng trước hay sau đều được.') : '«RoomLinks» đứng trước và nhận mọi link bắt đầu bằng «phong», nên link ảnh mở nhầm sang trang phòng.', kv: [['Mở đúng màn hình', ok ? 'đúng' : 'sai', 1]] };
       }, { kv: 1 }) },
     { t: 'Tách thành chuỗi khi nhiều đội cùng thêm nhánh', s: 'Khi nào nên tách', g: 't', src: ['rg-chain', 'rg-decorator'], d: [`
-Chain of Responsibility đổi một hàm dài lấy nhiều tệp nhỏ. Bù lại, muốn biết một link chạy vào đâu thì bạn phải đọc cả danh sách. Bảng này giúp bạn chọn khi có một yêu cầu đi vào và nhiều đoạn code cùng quan tâm:
+Chain of Responsibility đổi một hàm dài lấy nhiều tệp nhỏ. Đổi lại, muốn biết một link chạy vào đâu thì bạn phải đọc cả danh sách. Bảng này giúp bạn chọn khi có một yêu cầu đi vào và nhiều đoạn code cùng quan tâm:
 
 ${grid('Bạn cần|Nên dùng|Ví dụ trong app', [
   ['Đúng một nơi xử lý, chưa biết trước là nơi nào', 'Chain of Responsibility', 'Mở link, xử lý thông báo đẩy'],
   ['Mọi nơi đều biết tin', 'Observer', 'Đặt xong phòng thì cập nhật huy hiệu và danh sách'],
-  ['Mọi lớp đều làm thêm một việc rồi gọi tiếp', 'Decorator', 'Ghi log, gắn token, giữ kết quả'],
+  ['Mọi lớp đều làm thêm một việc rồi gọi tiếp', 'Decorator', 'Ghi log, gắn token, đếm số lần gọi'],
   ['Biết chắc các loại từ đầu, một đội giữ hết', 'Một «enum» và một «switch»', 'Bốn loại link của app nhỏ']], 'Chọn cách chia một yêu cầu cho nhiều đoạn code')}
 
-Chuỗi đáng tách nhất khi app chia thành nhiều package. Mỗi package tự mang theo phần nhận link của nó, và app chính chỉ ghép chúng thành một mảng. Đội phòng thêm link mới mà không cần sửa tệp nào ngoài package của mình.
+Chuỗi đáng tách nhất khi app chia thành nhiều package. Mỗi package tự mang theo phần nhận link của nó, và app chính chỉ ghép chúng thành một mảng. Đội phòng thêm link mới mà không cần sửa tệp nào ngoài package của mình. Muốn được vậy thì phần nhận không trả về «enum Screen» chung nữa, vì thêm màn hình là phải mở enum đó ra sửa. Mỗi package tự mở màn hình của mình rồi trả về «true» để báo là đã nhận.
 
-# App có bốn loại link và một đội thì viết một hàm «switch» trên đường dẫn là đủ. Cả bảng nằm trong một màn hình code, compiler nhắc khi thiếu nhánh, và người mới đọc một lần là hiểu. Tách ra năm kiểu lúc này chỉ làm mọi thứ xa nhau hơn.`],
+# App có bốn loại link và một đội thì bạn đổi đường dẫn thành một «enum» trong một hàm, rồi «switch» theo enum đó là đủ. Thêm loại link mà quên mở màn hình thì compiler nhắc, còn hàm đọc đường dẫn vẫn cần bảng test ở bước 5. Tách ra năm kiểu lúc này chỉ làm mọi thứ xa nhau hơn.`],
       v: ripple('Thêm link sự kiện thì đụng tới tệp nào?', ['Thêm su-kien/12', 'Bỏ link ưu đãi'], {
         'Một hàm dài': ['OpenLink Phòng Ưu_đãi Sự_kiện', ['0 +3', '0 2'], ['Màn hình sự kiện viết xong vẫn phải chen thêm một nhánh vào hàm mà mọi đội cùng sửa.', 'Xoá màn hình ưu đãi rồi phải nhớ xoá nhánh của nó trong «OpenLink».']],
-        'Một mảng trong app': ['OpenLink RoomLinks VoucherLinks EventLinks', ['0 +3', '0 2'], ['Thêm một kiểu, rồi thêm đúng một phần tử vào mảng. Code của phần khác không bị đụng tới.', 'Xoá một kiểu và một phần tử trong mảng.']],
+        'Một mảng trong app': ['OpenLink RoomLinks VoucherLinks EventLinks', ['0 +3', '0 2'], ['Thêm một kiểu, rồi thêm một «case» và một phần tử trong «OpenLink». Các phần nhận khác không bị đụng tới.', 'Xoá một kiểu, một «case» và một phần tử trong mảng.']],
         'Mỗi package tự khai báo': ['AppParts Gói_phòng Gói_ưu_đãi Gói_sự_kiện', ['0 +3', '0 2'], ['Package sự kiện mang sẵn phần nhận link. Nơi ghép app thêm nguyên package vào, không cần biết bên trong có mấy loại link.', 'Bỏ package ra khỏi nơi ghép app là màn hình và link cùng biến mất.']] }) }
   ],
   quiz: [
     { q: 'Sau khi thêm một phần nhận vào **đầu** mảng, link ảnh phòng mở sang trang phòng. Phần nhận mới có lỗi gì?', a: ['Nó nhận mọi link bắt đầu bằng «phong»', 'Nó trả về «nil» quá sớm nên chuỗi dừng', 'Nó chạy cùng lúc với phần nhận ảnh'], c: 0, g: 0, at: 5, w: 'Trả về «nil» thì chuỗi đi tiếp chứ không dừng. Sửa cho nó chỉ nhận đúng dạng link của mình thì đứng đâu cũng được, và thêm link này vào bảng test.' },
     { q: 'Khách than rằng sửa xong lỗi số khách thì lại hiện lỗi chưa nhập thẻ. Bạn đổi phần kiểm tra thế nào?', a: ['Kiểm tra thẻ trước, số khách sau', 'Hỏi hết các phép kiểm rồi báo một lượt', 'Tự sửa số khách về mức tối đa'], c: 1, g: 1, at: 3, w: 'Đổi thứ tự chỉ đổi lỗi nào hiện trước. Các phép kiểm này không phụ thuộc nhau, nên không có lý do gì để dừng ở lỗi đầu.' },
-    { q: 'Một nút trong cell gửi lệnh bằng «sendAction» với «to: nil». Nút không biết view controller, mà hàm trong đó vẫn chạy. Vì sao?', a: ['UIKit gọi hàm đó trên mọi view controller', 'Cell tự giữ tham chiếu tới view controller', 'Lệnh đi ngược lên tới nơi có hàm đó'], c: 2, g: 2, at: 4, w: 'UIKit hỏi từng object theo «next», gặp nơi đầu tiên có hàm trùng tên thì dừng. Vì vậy hai view controller lồng nhau cùng có hàm đó thì chỉ cái gần nút hơn được gọi.' },
+    { q: 'Một nút trong cell gửi lệnh bằng «sendAction» với «to: nil». Nút không biết view controller, mà hàm trong đó vẫn chạy. Vì sao?', a: ['UIKit gọi hàm đó trên mọi view controller', 'Cell tự giữ tham chiếu tới view controller', 'Lệnh đi ngược lên tới nơi có hàm đó'], c: 2, g: 2, at: 4, w: 'UIKit hỏi từng object theo «next» và dừng ở nơi đầu tiên có hàm trùng tên. Vì vậy hai view controller lồng nhau cùng có hàm đó thì chỉ nơi được hỏi trước chạy.' },
     { q: 'Khách báo bấm link trong email thì app chỉ mở trang chủ. Bạn tìm nguyên nhân thế nào?', g: 0, at: 5, own: 'Trang chủ là nơi app rơi về khi không phần nào nhận link, nên em xem log ở cuối chuỗi để biết link thật mà app nhận được là gì. Sau đó em thêm đúng link đó vào bảng test và chạy. Nếu test hỏng thì xem từng phần nhận, phần nào đáng lẽ phải nhận mà trả về «nil». Hay gặp nhất là link có thêm dấu gạch chéo cuối, chữ hoa, hoặc tham số theo dõi của email. Sửa xong thì dòng test ở lại để lần sau không hỏng nữa.' },
     { q: 'Đặt xong phòng thì huy hiệu và danh sách cùng phải đổi. Có người viết một chuỗi, nơi nào nhận được tin thì trả về «true» và dừng. Khách thấy gì?', old: 'observer', at: 6, a: ['Cả hai cùng đổi nhưng danh sách chậm hơn', 'App dừng vì hai nơi cùng nhận một tin', 'Chỉ nơi đứng đầu chuỗi được cập nhật'], c: 2, w: 'Chuỗi tìm **một** nơi chịu làm, còn đây là tin mà nơi nào cũng cần biết. Bài này hợp với Observer, hoặc để dữ liệu trong một object «@Observable».' }
   ]
@@ -1438,7 +1455,7 @@ Vòng «for» xin một iterator mới, rồi gọi «next()» cho tới khi nh�
 
 Bạn còn được thêm «map», «filter», «reduce», «contains» và hàng chục hàm khác, vì chúng viết sẵn cho mọi «Sequence».
 
-~ Nhân viên buồng phòng cầm một tờ giấy ghi các phòng phải dọn, dọn xong phòng nào thì gạch phòng đó. Danh sách phòng thì chỉ có một, còn mỗi người cầm một tờ riêng, nên hai người dọn cùng tầng không làm lẫn việc của nhau.`],
+~ Danh sách phòng chỉ có một. Người dọn phòng cầm một tờ, người kiểm minibar cầm một tờ khác, ai đi tới đâu thì gạch trên tờ của mình. Hai người cùng đi hết các phòng mà không làm rối dấu của nhau.`],
       v: seq('for day in stay', 'man=Vòng_for hop=Stay ds=Days', [
         ['0>1 ask makeIterator()', 'Vòng «for» xin một iterator mới.', [['Đứng ở ngày', '29'], ['Còn', '3 đêm']]],
         ['0>2 ask next()', 'Hỏi phần tử đầu tiên.', [['Đứng ở ngày', '29'], ['Còn', '3 đêm']]],
@@ -1478,7 +1495,7 @@ for try await room in AllRooms() {
 }`, `
 Không ai ngoài «Pages» biết có trang. Ngày mai server đổi từ số trang sang con trỏ thì bạn sửa một tệp. Và vì trang chỉ được tải khi có người hỏi tới, một câu «break» là đủ để khỏi tải phần còn lại.
 
-! Khi cần vẽ danh sách cuộn, đừng đi hết vòng lặp rồi mới gán vào View. Làm vậy thì trang nào cũng bị tải trước khi khách thấy phòng đầu tiên. Hãy giữ iterator lại và hỏi thêm khi khách cuộn gần tới cuối.`],
+! Khi cần vẽ danh sách cuộn, đừng đi hết vòng lặp rồi mới gán vào View. Làm vậy thì trang nào cũng bị tải trước khi khách thấy phòng đầu tiên. Hãy giữ iterator lại và hỏi thêm khi khách cuộn gần tới cuối. Vì «next()» vừa sửa iterator vừa phải đợi, bạn chép nó ra một biến, gọi «next()» rồi gán lại. Nhớ chặn lần hỏi thứ hai khi lần đầu chưa xong, nếu không một phòng sẽ hiện hai lần.`],
       v: mix_('Tìm phòng đầu tiên có bồn tắm', [['Phòng đó ở', ['trang 1', 'trang 3', 'trang 8'], 0], ['Cách tải', ['tải hết rồi tìm', 'vừa đi vừa tải'], 0]], (p, lazy) => {
         const at_ = [1, 3, 8][p], n = lazy ? at_ : 10;
         return { defs: [['Server có', '10 trang', C.cream], ['Đã tải', `${n} trang`, lazy ? C.sage : C.amber, 1], ['Khách chờ', `${(n * .3).toFixed(1).replace('.', ',')} giây`, n > 5 ? C.red : C.sage]], n: lazy ? `Vòng lặp dừng ngay khi gặp phòng ở trang ${at_}, nên ${10 - at_} trang còn lại không ai tải.` : 'App tải đủ mười trang rồi mới bắt đầu tìm, dù phòng cần tìm nằm ở đâu.', kv: [['Lời gọi server', String(n), 1]] };
@@ -1551,7 +1568,7 @@ ${grid('Cách viết|Thêm phép tính|Thêm loại phần tử', [
         'enum và switch': ['Stay Total Guests Phần_mới', ['+3', '0 1 2'], ['Viết một «extension» trong tệp mới.', 'Thêm một «case», và compiler báo đỏ ở từng câu «switch» còn thiếu.']],
         'Visitor': ['Room Group Visitor_cũ Phần_mới', ['+3', '2 +3'], ['Viết một visitor mới. Các kiểu phòng đã có sẵn hàm «accept».', 'Kiểu mới thì viết thêm, nhưng visitor nào cũng phải có một hàm cho nó.']] }) },
     { t: 'Pattern nào Swift làm hộ, pattern nào vẫn phải viết tay', s: 'Khi nào viết tay', g: 't', src: ['norvig', 'ap-iterator', 'ap-layoutattr', 'ap-nscopying'], d: [`
-Ba pattern trong chương có chung một điểm. Trong sách chúng cần vài class, còn trong Swift chúng tan vào cú pháp. Bảng này giúp bạn dịch từ sách sang code mình viết hằng ngày:
+Ba pattern trong chương có chung một điểm. Trong sách chúng cần vài class, còn trong Swift chúng nằm sẵn trong cú pháp. Bảng này giúp bạn dịch từ sách sang code mình viết hằng ngày:
 
 ${grid('Trong sách|Trong Swift', [
   ['Iterator', '«Sequence», «AsyncSequence», «for-in»'],
@@ -1559,20 +1576,20 @@ ${grid('Trong sách|Trong Swift', [
   ['Visitor', '«enum» có dữ liệu và «switch»'],
   ['Strategy có một hàm', 'Closure'],
   ['Singleton', '«static let»'],
-  ['Factory Method', '«static func» hoặc «init» phụ']], 'Pattern trong sách và cú pháp Swift tương ứng')}
+  ['Factory Method', 'Hàm «make…» khai báo trong protocol, như «makeUIView»']], 'Pattern trong sách và cú pháp Swift tương ứng')}
 
-Vẫn có lúc bạn phải viết tay. UIKit chép object bằng «NSCopying», nên khi kế thừa «UICollectionViewLayoutAttributes» và thêm thuộc tính, bạn phải viết lại hàm «copy». Quên thì thuộc tính mới biến mất mỗi lần «UICollectionView» chép object đó.
+Vẫn có lúc bạn phải viết tay. UIKit chép object bằng «NSCopying», nên khi kế thừa «UICollectionViewLayoutAttributes» và thêm thuộc tính, bạn phải viết lại cả «copy(with:)» lẫn «isEqual». Quên hàm đầu thì thuộc tính mới biến mất khi object bị chép, quên hàm sau thì đổi màu nền mà ô vẫn như cũ.
 
 # Đừng viết iterator riêng cho dữ liệu đã nằm trong một mảng. Bạn trả về luôn mảng, hoặc một thuộc tính như «hotel.rooms» được tính bằng «floors.flatMap { $0 }». Iterator riêng chỉ đáng khi phần tử được **tính ra** hoặc **tải về** dần, như số đêm và trang ở trên.`],
       v: ['sorter', { title: 'Có cần viết tay không?', ask: 'Trong app Swift, việc này có cần tự viết pattern không?', yes: 'Phải viết tay', no: 'Swift lo rồi', items: [
         { txt: 'Lặp qua các phòng của mọi tầng, dữ liệu là mảng trong mảng.', yes: false, why: 'Một thuộc tính trả về «floors.flatMap { $0 }» là đủ, vì mảng vốn đã có iterator.' },
         { txt: 'Lặp qua lịch sử đặt phòng dài vài nghìn dòng, tải từng trang.', yes: true, why: 'Phần tử chưa nằm sẵn trong máy, nên bạn viết một «AsyncSequence» để giấu chuyện phân trang.' },
         { txt: 'Nhân bản một đơn gồm toàn struct và mảng.', yes: false, why: 'Gán sang biến mới là hai đơn đã tách hẳn nhau.' },
-        { txt: 'Kế thừa «UICollectionViewLayoutAttributes» và thêm một màu nền.', yes: true, why: '«UICollectionView» chép object này bằng «copy», nên bạn phải tự chép thuộc tính vừa thêm.' },
+        { txt: 'Kế thừa «UICollectionViewLayoutAttributes» và thêm một màu nền.', yes: true, why: '«UICollectionView» chép object này bằng «copy» và so bằng «isEqual», nên bạn phải viết lại cả hai cho thuộc tính vừa thêm.' },
         { txt: 'Tính thuế cho một cây phòng viết bằng enum.', yes: false, why: 'Một «extension» với một câu «switch» làm trọn việc của một visitor.' }] }] }
   ],
   quiz: [
-    { q: 'Màn lịch sử tải đủ 40 trang rồi mới hiện dòng đầu tiên. Bạn đổi thế nào cho khách thấy sớm hơn?', a: ['Trả về một mảng, tải bằng «Task» riêng', 'Dùng «AsyncSequence», hỏi thêm khi cuộn', 'Tăng số dòng mỗi trang lên gấp bốn'], c: 1, g: 0, at: 3, w: 'Tải trong «Task» riêng thì màn hình không đứng, nhưng dòng đầu tiên vẫn phải đợi trang 40. Iterator đưa ra được phần tử ngay khi trang đầu về.' },
+    { q: 'Màn lịch sử tải đủ 40 trang rồi mới hiện dòng đầu tiên. Bạn đổi thế nào cho khách thấy sớm hơn?', a: ['Trả về một mảng, tải bằng «Task» riêng', 'Dùng «AsyncSequence», hỏi thêm khi cuộn', 'Tăng số dòng mỗi trang lên gấp bốn'], c: 1, g: 0, at: 3, w: 'Tải trong «Task» riêng thì màn hình không đứng, nhưng dòng đầu tiên vẫn phải đợi trang 40. Trang to gấp bốn thì vẫn phải đợi đủ mọi trang, và trang đầu còn về chậm hơn. Iterator đưa ra được phần tử ngay khi trang đầu về.' },
     { q: '«Booking» là struct. Khách nhân bản đơn cũ rồi thêm spa, và đơn cũ cũng có spa. Vì sao?', a: ['Bên trong «Booking» có một thuộc tính là class', 'Gán struct chỉ chép khi có từ hai thuộc tính', 'Hai đơn được tạo trong cùng một màn hình'], c: 0, g: 1, at: 4, w: 'Phép gán chép địa chỉ của object bên trong, nên hai đơn cùng trỏ về một nơi. Mảng và chuỗi thì không bị vậy, vì chúng cũng là struct.' },
     { q: 'Cây hoá đơn có đúng ba loại dòng và nhiều năm nay không đổi. Tháng nào kế toán cũng xin thêm một cách tính. Nên viết cây bằng gì?', a: ['Protocol, vì mỗi loại dòng tự tính lấy', 'Class cha có sẵn mọi cách tính', 'Enum, mỗi cách tính là một extension'], c: 2, g: 2, at: 5, w: 'Loại dòng đứng yên còn phép tính tăng dần, nên bạn chọn cách làm cho phép tính dễ thêm. Nếu ngược lại, loại dòng cứ tăng mà phép tính cố định, thì protocol hợp hơn.' },
     { q: 'Người phỏng vấn hỏi: “Em đã dùng Iterator bao giờ chưa?” Bạn trả lời thế nào để không chỉ là kể định nghĩa?', g: 0, at: 2, own: 'Em dùng nó mỗi ngày qua «for-in». Vòng «for» gọi «makeIterator», rồi gọi «next» tới khi nhận «nil», nên vị trí đang đứng nằm trong iterator chứ không nằm trong mảng. Em tự viết một cái khi làm màn lịch sử đặt phòng, dữ liệu trả về theo trang. Em viết một «AsyncSequence» giữ số trang và tự tải trang kế tiếp, nên màn hình chỉ thấy từng đơn một và không biết gì về phân trang. Với dữ liệu đã là mảng thì em không viết iterator riêng.' },
@@ -1580,8 +1597,8 @@ Vẫn có lúc bạn phải viết tay. UIKit chép object bằng «NSCopying»,
   ]
 },
 {
-  id: 'it-gap', name: 'Năm pattern ít gặp: Bridge, Flyweight, Mediator…', sum: 'Nhận ra chúng qua những việc quen thuộc, như danh sách dùng lại cell, bản đồ nghìn ghim và luật khuyến mãi từ server.',
-  goals: ['Nhận ra được năm pattern ít gặp khi đọc code, và nói được mỗi cái giải quyết chuyện gì', 'Sửa được lỗi dữ liệu của dòng cũ dính sang dòng mới khi cuộn danh sách', 'Tách được hai chiều thay đổi để số kiểu không nhân lên'],
+  id: 'it-gap', name: 'Năm pattern ít khi phải tự viết: Bridge, Flyweight…', sum: 'Nhận ra chúng qua những việc quen thuộc, như danh sách dùng lại cell, bản đồ nghìn ghim và luật khuyến mãi từ server.',
+  goals: ['Nhận ra được cả năm pattern khi đọc code, và nói được mỗi cái giải quyết chuyện gì', 'Sửa được lỗi dữ liệu của dòng cũ dính sang dòng mới khi cuộn danh sách', 'Tách được hai chiều thay đổi để số kiểu không nhân lên'],
   mine: 'Mở danh sách dài nhất trong app và cuộn thật nhanh. Nhìn xem có dòng nào hiện ảnh, nhãn hay màu của dòng khác trong chốc lát không. Nếu có, tìm trong hàm gán dữ liệu cho cell những câu «if» thiếu nhánh «else».',
   steps: [
     { t: 'Bridge: ba loại tin và bốn kênh không cần mười hai class', s: 'Bridge', g: 'v', src: ['rg-bridge', 'chay', 'tinh'], new: { bridge: 'Pattern tách hai chiều thay đổi thành hai nhóm kiểu riêng, rồi nối chúng bằng một tham chiếu.' }, d: [`
@@ -1619,7 +1636,7 @@ let notices = [
 for notice in notices { notice.send() }`, `
 Khung code này giống Strategy, và thật ra «channel» ở đây cũng là một strategy. Người ta gọi là Bridge khi **cả hai bên** đều là một nhóm kiểu còn lớn thêm. Nếu chỉ có một bên thay đổi thì cứ gọi là Strategy.
 
-@ Đội marketing xin thêm kênh nhắn tin. Theo cách cũ bạn phải viết ba class gần giống nhau, và khách phát hiện tin hoá đơn trong kênh mới thiếu mất số tiền vì một class bị chép thiếu.`],
+@ Đội marketing xin thêm kênh Zalo. Theo cách cũ bạn phải viết ba class gần giống nhau, và khách phát hiện tin hoá đơn trong kênh mới thiếu mất số tiền vì một class bị chép thiếu.`],
       v: mix_('Phải viết bao nhiêu kiểu?', [['Loại tin', ['2', '3', '5'], 1], ['Kênh gửi', ['2', '4', '6'], 1], ['Cách viết', ['mỗi cặp một class', 'Bridge'], 0]], (a, b, w) => {
         const m = [2, 3, 5][a], c = [2, 4, 6][b], n = w ? m + c : m * c;
         return { defs: [['Loại tin', String(m), C.lav], ['Kênh gửi', String(c), C.lav], ['Số kiểu', String(n), w ? C.sage : n > 7 ? C.red : C.amber, 1]], n: w ? `Mỗi bên lớn lên riêng. Thêm một kênh chỉ thêm một kiểu.` : `Thêm một kênh nữa là thêm ${m} class, mỗi loại tin một cái.`, kv: [['Phép tính', `${m} ${w ? '+' : '×'} ${c} = ${n}`], ['Thêm một kênh thì viết', `${w ? 1 : m} kiểu`, 1]] };
@@ -1657,7 +1674,7 @@ print("cùng một ảnh:", pins[1].icon === pins[2].icon)`, `
 
 Bạn đã dùng nó từ lâu mà không để ý. «UIImage(named:)» tìm trong bộ đệm của hệ thống trước, nên gọi nghìn lần với cùng một tên vẫn không nạp lại tệp ảnh.
 
-~ Khách sạn 200 phòng không in 200 quyển hướng dẫn dày. Mỗi phòng có một tấm thẻ nhỏ ghi số phòng và một mã QR dẫn tới cùng một trang. Sửa giờ ăn sáng thì sửa một lần, phòng nào cũng thấy.`],
+~ Khách sạn 200 phòng không in 200 quyển hướng dẫn dày. Mỗi phòng có một tấm thẻ nhỏ ghi số phòng và một mã QR dẫn tới cùng một trang. Trang đó chỉ để đọc, nên không khách nào sửa được nội dung mà phòng khác đang xem.`],
       v: mix_('Bản đồ tốn bao nhiêu bộ nhớ cho ảnh?', [['Số ghim', ['50', '2.000', '10.000'], 1], ['Loại ảnh', ['2', '20'], 0], ['Mỗi ghim', ['ảnh riêng', 'ảnh chung'], 0]], (a, k, w) => {
         const n = [50, 2000, 10000][a], kinds = [2, 20][k], mb = (w ? kinds : n) * 40 / 1000, show = mb >= 1 ? `${mb} MB` : `${mb * 1000} KB`;
         return { defs: [['Số ghim', ['50', '2.000', '10.000'][a], C.cream], ['Ảnh trong bộ nhớ', w ? String(kinds) : ['50', '2.000', '10.000'][a], C.amber], ['Tốn', show, mb > 50 ? C.red : C.sage, 1]], n: w ? 'Bộ nhớ đi theo số **loại** ảnh, nên thêm ghim không tốn thêm ảnh nào.' : a === 0 ? 'Với 50 ghim thì chẳng đáng lo. Đây là lúc chưa cần tới pattern này.' : 'Bộ nhớ đi theo số ghim, dù hầu hết ảnh giống hệt nhau.', kv: [['Phép tính', `${w ? kinds : ['50', '2.000', '10.000'][a]} × 40 KB = ${show}`]] };
@@ -1734,7 +1751,7 @@ form.guestsChanged(to: 5)
 print(form.summary)`, `
 «BookingForm» đóng vai **mediator**. Các ô chỉ biết báo “tôi vừa đổi”, còn đổi theo ra sao là việc của mediator. Trong SwiftUI, object giữ dữ liệu của màn hình thường kiêm luôn vai này, nên bạn ít khi nghe tới tên của nó.
 
-Khác với Observer, nơi phát tin không biết ai nghe và cũng không quan tâm. Mediator thì biết rõ từng phần và **giữ luật** giữa chúng. Chương 25 có một mediator chuyên lo chuyện chuyển màn hình, tên là Coordinator.
+Ở Observer, nơi phát tin không biết ai nghe và cũng không quan tâm. Mediator thì **giữ luật** giữa các phần, như «guestsChanged» ở trên quyết định luôn giường phụ và nút Đặt. Chương 25 có một mediator chuyên lo chuyện chuyển màn hình, tên là Coordinator. Nó khác với Coordinator bọc View của UIKit đã nhắc ở chương 17.
 
 ! Mediator rất dễ phình to, vì luật nào cũng tiện tay thả vào đó. Khi nó có trên chục luật, bạn tách từng nhóm luật ra kiểu riêng, như phần kiểm tra biểu mẫu ở chương 20.`],
       v: deps('Đổi số khách thì ai gọi ai?', 'view1=Số_khách ctrl=BookingForm view2=Giường_phụ / view3=Nút_Đặt . view4=Dòng_nhắc', {
@@ -1753,8 +1770,8 @@ struct Order { let room: String; let nights: Int }
 indirect enum Rule: Decodable {
     case nights(atLeast: Int)
     case room(is: String)
-    case not(Rule)
-    case all([Rule])
+    case not(rule: Rule)
+    case all(of: [Rule])
 
     func allows(_ order: Order) -> Bool {
         switch self {
@@ -1767,9 +1784,9 @@ indirect enum Rule: Decodable {
     }
 }
 let json = """
-{"all": {"_0": [
+{"all": {"of": [
   {"nights": {"atLeast": 3}},
-  {"not": {"_0": {"room": {"is": "suite"}}}}
+  {"not": {"rule": {"room": {"is": "suite"}}}}
 ]}}
 """
 let rule = try JSONDecoder().decode(
@@ -1781,10 +1798,12 @@ let suite = Order(room: "suite", nights: 5)
 print("suite 5 đêm:", rule.allows(suite))`, `
 Câu “từ ba đêm và không phải suite” trở thành một cây có hai lá. Hàm «allows» đi từ gốc xuống, mỗi nút tự hỏi các con rồi trả lời. Cây này chính là Composite ở chương 14, và phần **đọc cây để ra kết quả** là thứ người ta gọi là **interpreter**.
 
+App chỉ hiểu những loại luật đã có lúc phát hành. Gặp loại mới thì bản cũ không đọc được cả cây, nên bạn bắt lỗi đó và hiện giá thường.
+
 ! Server vẫn phải tự kiểm lại luật khi nhận đơn. App chỉ dùng cây này để hiện giá cho nhanh, còn khách rành kỹ thuật có thể sửa bất cứ gì chạy trên máy họ.`],
       v: mix_('Đơn này có được giảm giá không?', [['Phòng', ['đơn', 'đôi', 'suite'], 1], ['Số đêm', ['1', '3', '7'], 1]], (r, k) => {
         const nights = [1, 3, 7][k], a = nights >= 3, b = r !== 2, ok = a && b;
-        return { defs: [['Cả hai đều đúng', ok ? 'giảm giá' : 'giá thường', ok ? C.sage : C.steel, 1], ['Từ 3 đêm', a ? 'đúng' : 'sai', a ? C.sage : C.red], ['Không phải suite', b ? 'đúng' : 'sai', b ? C.sage : C.red]], rods: [[0, 1], [0, 2]], n: ok ? 'Hai lá đều đúng nên nút gốc đúng.' : !a && !b ? 'Cả hai lá đều sai. Khách ở suite một đêm thì không được giảm.' : a ? 'Đủ số đêm, nhưng tuần này phòng suite không được giảm.' : `Mới ở ${nights} đêm nên lá thứ nhất sai, và nút gốc sai theo.`, o: `.all([.nights(atLeast: 3), .not(.room(is: "suite"))]) = ${ok}` };
+        return { defs: [['Cả hai đều đúng', ok ? 'giảm giá' : 'giá thường', ok ? C.sage : C.steel, 1], ['Từ 3 đêm', a ? 'đúng' : 'sai', a ? C.sage : C.red], ['Không phải suite', b ? 'đúng' : 'sai', b ? C.sage : C.red]], rods: [[0, 1], [0, 2]], n: ok ? 'Hai lá đều đúng nên nút gốc đúng.' : !a && !b ? 'Cả hai lá đều sai. Khách ở suite một đêm thì không được giảm.' : a ? 'Đủ số đêm, nhưng tuần này phòng suite không được giảm.' : `Mới ở ${nights} đêm nên lá thứ nhất sai, và nút gốc sai theo.`, o: `.all(of: [.nights(atLeast: 3), .not(rule: .room(is: "suite"))]) = ${ok}` };
       }, { lines: 1 }) },
     { t: 'Gặp dấu hiệu nào thì nghĩ tới pattern nào', s: 'Nhận ra khi đọc code', g: 't', src: ['rg-bridge', 'rg-flyweight', 'rg-mediator', 'wiki-pool', 'wiki-interp'], d: [`
 Bạn ít khi phải tự viết năm pattern này, nhưng nhận ra chúng thì đọc code người khác nhanh hơn nhiều. Bảng này đi từ điều bạn nhìn thấy tới cái tên:
@@ -1796,7 +1815,7 @@ ${grid('Bạn thấy trong code|Tên|Giải quyết chuyện gì', [
   ['Mọi phần chỉ gọi tới một object ở giữa', 'Mediator', 'Các phần gọi chéo nhau'],
   ['Cây điều kiện với một hàm «evaluate»', 'Interpreter', 'Luật đổi thường xuyên hơn app']], 'Từ dấu hiệu trong code tới tên pattern')}
 
-# Ba trong số này là để tiết kiệm bộ nhớ hoặc thời gian, nên chỉ viết sau khi đã **đo**. Mở công cụ «Instruments» của Xcode, thấy bộ nhớ tăng theo số ghim thì mới làm Flyweight. Còn một biểu mẫu ba ô hay một luật giảm giá cả năm mới đổi một lần thì viết thẳng một hàm.`],
+# Flyweight và object pool là để tiết kiệm bộ nhớ hoặc thời gian, nên bạn chỉ viết chúng sau khi đã **đo**. Mở công cụ «Instruments» của Xcode, thấy bộ nhớ tăng theo số ghim thì mới làm Flyweight. Còn một biểu mẫu ba ô hay một luật giảm giá cả năm mới đổi một lần thì viết thẳng một hàm.`],
       v: ['decide', { title: 'Đang vướng chuyện gì?', nodes: {
         start: { q: 'Bạn đo thấy app tốn bộ nhớ hoặc giật khi tạo nhiều object?', y: 'same', n: 'many' },
         same: { q: 'Các object giữ cùng một dữ liệu nặng, như ảnh?', y: 'fly', n: 'pool' },
@@ -2080,7 +2099,7 @@ print("dừng ở \(tracker.booking)")`)
 ],
 'delegate': [
   ex('Ô đếm số khách dùng được ở hai màn hình', [EASY, 0], `
-«GuestCounter» đang giữ thẳng «BookingScreen». Màn mua vé buffet cũng cần ô đếm này. Bạn viết protocol «GuestCounterDelegate» để ô đếm **không biết** tên màn hình nào, rồi dùng nó cho cả hai.`,
+«GuestCounter» đang giữ thẳng «BookingScreen». Màn mua vé buffet cũng cần ô đếm này, và vé giá 350.000đ một khách. Bạn viết protocol «GuestCounterDelegate» để ô đếm **không biết** tên màn hình nào, rồi dùng nó cho cả hai.`,
     'Protocol chỉ cần một hàm báo số khách vừa đổi. Nhớ «AnyObject» và «weak».', `
 Ô đếm chỉ báo con số. Nhân với giá bao nhiêu là việc của từng màn hình, nên giá buffet đổi thì ô đếm không phải mở ra.`,
     swift({ title: 'Đề bài', run: 'Ăn sáng 240.000đ' })`
@@ -2259,8 +2278,8 @@ do {
 }`)
 ],
 'observer': [
-  ex('Thêm widget mà không mở BookingService', [EASY, 0], `
-«BookingService» đang gọi thẳng huy hiệu và danh sách. Bạn viết «BookingNews» rồi sửa để dịch vụ này **chỉ phát một tin**. Sau đó cho widget cùng nghe, và nút “Đặt lại” cũng phải báo đủ mọi nơi.`,
+  ex('Thêm lời nhắc mà không mở BookingService', [EASY, 0], `
+«BookingService» đang gọi thẳng huy hiệu và danh sách. Bạn viết «BookingNews» rồi sửa để dịch vụ này **chỉ phát một tin**. Sau đó cho phần nhắc nhận phòng cùng nghe, và nút “Đặt lại” cũng phải báo đủ mọi nơi.`,
     '«BookingService» chỉ giữ một «BookingNews». Nơi ghép app mới là nơi gọi «listen» cho từng phần.', `
 Danh sách người nghe chuyển từ trong «BookingService» ra nơi ghép app. Thêm hay bớt một nơi nghe giờ là thêm hay bớt một dòng ở đó.`,
     swift({ title: 'Đề bài', run: 'huy hiệu +1\ndanh sách thêm 201\nhuy hiệu +1' })`
@@ -2276,7 +2295,7 @@ struct BookingService {
 let service = BookingService()
 service.book("201")
 service.bookAgain("301")`,
-    swift({ title: 'Lời giải', run: 'huy hiệu +1\ndanh sách thêm 201\nwidget: 201\nhuy hiệu +1\ndanh sách thêm 301\nwidget: 301' })`
+    swift({ title: 'Lời giải', run: 'huy hiệu +1\ndanh sách thêm 201\nnhắc nhận phòng 201\nhuy hiệu +1\ndanh sách thêm 301\nnhắc nhận phòng 301' })`
 final class BookingNews {
     private var listeners: [(String) -> Void] = []
     func listen(_ run: @escaping (String) -> Void) {
@@ -2296,21 +2315,22 @@ struct BookingService {
 let news = BookingNews()
 news.listen { _ in print("huy hiệu +1") }
 news.listen { print("danh sách thêm", $0) }
-news.listen { print("widget:", $0) }
+news.listen { print("nhắc nhận phòng", $0) }
 
 let service = BookingService(news: news)
 service.book("201")
 service.bookAgain("301")`),
   ex('Nhãn tổng tiền đứng yên', [MID, 1], `
-Khách thêm phòng vào giỏ mà nhãn tổng tiền vẫn ghi 0đ. Hàm «render» ở dưới làm giống SwiftUI, tức là vẽ, rồi vẽ lại khi giá trị **đã đọc lúc vẽ** thay đổi. Bạn tìm xem «TotalLabel» đọc giỏ hàng lúc nào, rồi sửa.`,
+Khách thêm phòng vào giỏ mà nhãn tổng tiền vẫn ghi 0đ. Hàm «render» ở dưới làm giống SwiftUI, tức là vẽ, rồi vẽ lại khi giá trị **đã đọc lúc vẽ** thay đổi. Bạn tìm xem «TotalLabel» đọc giỏ hàng lúc nào, rồi sửa. «total» ở đây giống một «@State», chỉ được tính một lần lúc tạo nhãn.`,
     '«total» được tính một lần trong «init». Lúc «render» chạy thì không ai đọc «cart.rooms» nữa.', `
 Lỗi này rất hay gặp trong SwiftUI, khi người ta chép dữ liệu vào «@State» lúc tạo View. Giữ lại cả object «Cart» và tính trong lúc vẽ thì «@Observable» mới ghi được rằng bạn đang đọc nó.`,
     swift({ title: 'Đề bài', run: 'Tổng 0đ' })`
 import Observation
 
-@Observable
+@MainActor @Observable
 final class Cart { var rooms: [Int] = [] }
 
+@MainActor
 struct TotalLabel {
     let total: Int
     init(cart: Cart) { total = cart.rooms.reduce(0, +) }
@@ -2354,7 +2374,7 @@ try? await Task.sleep(for: .milliseconds(30))`),
   ex('Hai nơi báo qua báo lại làm app dừng', [HARD, 0], `
 Đổi tổng tiền thì điểm đổi theo. Có người thêm chiều ngược lại, để đổi điểm thì tổng tiền cũng đổi. Từ đó chỉ cần gán một số là app dừng. Bạn sửa «Box» sao cho **chỉ báo khi giá trị thật sự khác**, rồi nghĩ xem có nên giữ cả hai chiều không.`,
     'Trong «didSet» có sẵn «oldValue». So với «value» trước khi báo.', `
-Chặn báo trùng làm vòng lặp dừng, và thư viện nào cũng nên làm vậy. Nhưng cách chắc hơn là chỉ có một chiều. Điểm luôn tính ra từ tổng tiền, nên bạn viết nó thành thuộc tính tính toán và bỏ hẳn chiều ngược lại.`,
+Chặn báo trùng làm vòng lặp dừng, nhưng giữ hai chiều vẫn sai. Bạn gán thử 805.000đ thì điểm làm tròn còn 80, rồi chiều ngược lại ghi đè tổng tiền thành 800.000đ. Vì vậy chỉ nên giữ một chiều, và điểm là một thuộc tính tính ra từ tổng tiền.`,
     swift({ title: 'Đề bài', crash: 1 })`
 final class Box {
     private var listeners: [(Int) -> Void] = []
@@ -2459,7 +2479,7 @@ print(editor.draft)`),
   ex('Chọn gói gia đình, hoàn tác một lần là hết', [MID, 1], `
 Nút “Gói gia đình” thêm một đêm, ăn sáng và đón sân bay. Hiện khách phải bấm Hoàn tác **ba lần** mới bỏ hết gói. Bạn viết «Edit.group» để gộp nhiều việc thành một việc, sao cho một lần hoàn tác trả đơn về như trước khi chọn gói.`,
     'Một nhóm việc cũng là một «Edit», hàm chạy của nó gọi lần lượt từng việc con.', `
-Bạn vừa ghép Command với Composite ở chương 14, vì một nhóm việc dùng được ở đâu một việc dùng được. Nhờ chụp lại cả đơn nên hoàn tác không cần biết bên trong gói có gì. Với cách làm ngược, bạn sẽ phải chạy ngược ba việc theo đúng thứ tự từ cuối lên đầu.`,
+Bạn vừa ghép Command với Composite ở chương 14, vì nơi nào nhận một việc thì cũng nhận được cả một nhóm việc. Nhờ chụp lại cả đơn nên hoàn tác không cần biết bên trong gói có gì. Với cách làm ngược, bạn sẽ phải chạy ngược ba việc theo đúng thứ tự từ cuối lên đầu.`,
     swift({ title: 'Đề bài', run: '3 bản chụp\nDraft(nights: 2, extras: ["ăn sáng"])' })`
 struct Draft { var nights = 1; var extras: [String] = [] }
 struct Edit {
@@ -2567,7 +2587,7 @@ print("server ghi \(server.nights) đêm")`)
   ex('Thêm link sự kiện mà không sửa phần cũ', [EASY, 0], `
 Khách sạn có trang sự kiện, với link dạng «su-kien/12». Bạn viết «EventLinks» rồi thêm vào chuỗi. Các phần nhận cũ và vòng lặp phải giữ nguyên. Link «su-kien/abc» không có số thì **không được nhận**.`,
     '«Int(path[1])» trả về «nil» khi chuỗi không phải số, và «map» giữ nguyên «nil» đó.', `
-Bạn chỉ viết thêm một kiểu và một phần tử trong mảng. Link sai số rơi xuống cuối chuỗi và có một dòng log, thay vì mở ra một màn hình trống.`,
+Bạn viết thêm một kiểu, một «case» trong «Screen» và một phần tử trong mảng, còn «RoomLinks» và vòng lặp đứng yên. Link sai số rơi xuống cuối chuỗi và có một dòng log, thay vì mở ra một màn hình trống.`,
     swift({ title: 'Đề bài', run: 'không ai nhận su-kien/12\nhome\nkhông ai nhận su-kien/abc\nhome' })`
 enum Screen { case room(Int), home }
 
@@ -2636,7 +2656,7 @@ print(links.open("su-kien/abc"))`),
   ex('Nút trong danh sách không cần biết màn hình', [MID, 2], `
 «Cell» đang giữ thẳng «TripScreen», nên màn hình tìm kiếm muốn dùng lại cell này thì không được. Bạn cho các object nối với nhau qua «next», để cell chỉ gửi lệnh đi và **nơi gần nhất có hàm «cancel» sẽ nhận**.`,
     'Viết một class «Responder» có «next» và một hàm «cancel» mặc định, mà hàm đó chỉ chuyển lên trên.', `
-Cell không còn nhắc tên màn hình nào, nên đặt nó vào màn hình tìm kiếm cũng chạy. Đổi lại, gõ thiếu một mắt xích «next» thì lệnh mất hút mà không có lỗi nào. Vì vậy hàm ở cuối chuỗi nên in ra một dòng, như lời giải đang làm.`,
+Cell không còn nhắc tên màn hình nào, nên đặt nó vào màn hình tìm kiếm cũng chạy. Đổi lại, nối thiếu một mắt xích «next» thì lệnh mất hút mà không có lỗi nào. Vì vậy hàm ở cuối chuỗi nên in ra một dòng, như lời giải đang làm.`,
     swift({ title: 'Đề bài', run: 'TripScreen huỷ 201' })`
 final class TripScreen {
     func cancel(_ room: String) -> String {
@@ -2979,7 +2999,7 @@ for room in rooms {
     pool.giveBack(cell)
 }`),
   ex('Thêm kênh nhắn tin bằng đúng một kiểu', [MID, 2], `
-App đang có bốn class cho hai loại tin và hai kênh. Khách sạn cần thêm kênh nhắn tin SMS, chỉ nhận tối đa 20 ký tự. Bạn tách thành hai nhóm kiểu, rồi thêm kênh mới bằng **một** kiểu.`,
+App đang có bốn class cho hai loại tin và hai kênh. Khách sạn cần thêm kênh nhắn tin SMS, chỉ nhận tối đa 20 ký tự. Bạn tách thành hai nhóm kiểu, rồi thêm kênh mới bằng **một** kiểu. Gửi thử qua SMS tin “Bớt 25% cuối tuần, tới hết tháng” để thấy nó bị cắt.`,
     'Loại tin chỉ biết tạo ra chữ. Kênh chỉ biết gửi chữ, kể cả việc cắt ngắn.', `
 Giới hạn 20 ký tự là chuyện riêng của SMS, nên nó nằm trong «SMS» và loại tin nào cũng được cắt đúng. Theo cách cũ, bạn phải chép phép cắt đó vào từng class «…BySMS».`,
     swift({ title: 'Đề bài', run: 'đẩy: Mai nhận phòng 201\nemail: Bớt 25% cuối tuần' })`
@@ -3089,8 +3109,12 @@ extension Rule {
         case .not(let kind):
             return "phòng \(kind) không được giảm"
         case .all(let rules):
-            return rules.lazy
-                .compactMap { $0.reason(for: order) }.first
+            for rule in rules {
+                if let why = rule.reason(for: order) {
+                    return why  // lý do đầu tiên là đủ
+                }
+            }
+            return nil
         }
     }
 }

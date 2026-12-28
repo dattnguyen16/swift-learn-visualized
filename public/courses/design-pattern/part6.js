@@ -1333,7 +1333,7 @@ ${grid('Pattern|Dùng khi, và Swift có sẵn gì', [
 Mười một pattern còn lại lo việc **chia việc và báo tin**:
 
 ${grid('Pattern|Dùng khi, và Swift có sẵn gì', [
-  [`**Chain of Responsibility**, ${to('chain-2', 'chương 20')}`, 'Nhiều nơi có thể nhận một việc, ai nhận được thì làm. Có sẵn responder chain và «OpenURLAction»'],
+  [`**Chain of Responsibility**, ${to('chain-2', 'chương 20')}`, 'Nhiều nơi có thể nhận một việc, ai nhận được thì làm. Có sẵn responder chain và «onKeyPress»'],
   [`**Command**, ${to('command-2', 'chương 19')}`, 'Cần hoàn tác, xếp hàng hay lưu lại một việc. Có sẵn «UndoManager», việc đơn giản thì chỉ cần một closure'],
   [`**Interpreter**, ${to('it-gap-5', 'chương 22')}`, 'Luật là dữ liệu gửi từ ngoài vào, app đọc rồi tính. Viết bằng «indirect enum» và một hàm đọc cây'],
   [`**Iterator**, ${to('swift-co-san-2', 'chương 21')}`, 'Duyệt dữ liệu mà không cần biết nó được cất thế nào. Có sẵn «for-in», «Sequence», «AsyncSequence»'],
