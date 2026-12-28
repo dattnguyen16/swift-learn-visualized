@@ -58,7 +58,7 @@ struct Room { var price: Int }
 let a = Room(price: 800_000)
 var b = a
 b.price = 500_000
-print(a.price)   // in ra 800000`, yes: true, why: '«struct» được chép khi gán, nên sửa «b» không ảnh hưởng tới «a». Nếu «Room» là «class» thì «a» cũng đổi theo.' },
+print(a.price)  // in ra 800000`, yes: true, why: '«struct» được chép khi gán, nên sửa «b» không ảnh hưởng tới «a». Nếu «Room» là «class» thì «a» cũng đổi theo.' },
         { txt: 'Một «enum» trong Swift chỉ chứa được tên các trường hợp, không kèm thêm dữ liệu.', yes: false, why: 'Mỗi trường hợp có thể mang dữ liệu riêng, như «case paid(amount: Int)». Chương 16 dùng điều này để chặn những trạng thái vô lý.' },
         { txt: 'Hai object giữ nhau bằng tham chiếu thường thì cả hai không bao giờ được giải phóng.', yes: true, why: 'Đây là vòng giữ nhau. Muốn gỡ thì một bên phải giữ bằng «weak». Chương 17 gặp lại chuyện này.' },
         { txt: 'Hàm có «async» thì chắc chắn chạy ở một thread khác.', yes: false, why: '«async» chỉ nói rằng hàm có thể tạm dừng. Nó chạy ở đâu thì tuỳ nơi khai báo, xem khoá Swift Concurrency.' }] }] },
@@ -333,7 +333,7 @@ func title(of kind: RoomKind) -> String {
     switch kind {
     case .single: "Phòng đơn"
     case .double: "Phòng đôi"
-    default: "Phòng suite"   // family rơi vào đây
+    default: "Phòng suite"  // family rơi vào đây
     }
 }
 print(title(of: .family), vnd(price(of: .family)))`, `
@@ -437,10 +437,14 @@ struct Booking {
     let nights: Int, leavesLate: Bool
 
     // kế toán vừa xin: trả muộn thì tính thêm một đêm
-    var countedNights: Int { leavesLate ? nights + 1 : nights }
+    var countedNights: Int {
+        leavesLate ? nights + 1 : nights
+    }
 
     func invoice() -> String { "Thu \(countedNights) đêm" }
-    func cleaning() -> String { "Dọn \(countedNights) buổi" }
+    func cleaning() -> String {
+        "Dọn \(countedNights) buổi"
+    }
 }
 let booking = Booking(nights: 2, leavesLate: true)
 print(booking.invoice())
@@ -459,12 +463,12 @@ Chữ S là **single responsibility principle**. Nguyên văn là mỗi kiểu c
 Cách chữa là cho mỗi nhóm một kiểu riêng. «Booking» chỉ còn giữ dữ liệu thô mà cả hai bên đều đồng ý, là số đêm khách thật sự ở. Từ dữ liệu đó, mỗi bên tự tính theo luật của mình:`, swift({ title: 'Mỗi nhóm một kiểu', run: 'Thu 3 đêm\nDọn 2 buổi' })`
 struct Booking { let nights: Int, leavesLate: Bool }
 
-struct Billing {           // kế toán quyết định
+struct Billing {  // kế toán quyết định
     func nights(of b: Booking) -> Int {
         b.leavesLate ? b.nights + 1 : b.nights
     }
 }
-struct Housekeeping {      // buồng phòng quyết định
+struct Housekeeping {  // buồng phòng quyết định
     func sessions(for b: Booking) -> Int { b.nights }
 }
 
@@ -502,7 +506,7 @@ struct Cash: PaymentMethod {
     let name = "Tiền mặt"
     func fee(for amount: Int) -> Int { 0 }
 }
-struct Checkout {    // không biết có bao nhiêu cách trả
+struct Checkout {  // không biết có bao nhiêu cách trả
     let methods: [any PaymentMethod]
     func show(_ amount: Int) {
         for method in methods {
@@ -529,7 +533,7 @@ Vẫn có một dòng phải sửa, là nơi lập danh sách «methods». Đi�
 Nghe tới đây, nhiều người đổi mọi «enum» thành protocol. Tuần sau, bộ phận chăm sóc khách xin thêm điểm thưởng cho từng cách trả tiền. Với protocol, bạn phải mở **từng kiểu** ra để thêm một hàm. Với «enum» thì chỉ viết một hàm mới:`, swift({ title: 'Thêm việc mới bằng enum', run: '16000\n80' })`
 enum Payment { case card, cash, transfer }
 
-extension Payment {          // việc cũ
+extension Payment {  // việc cũ
     func fee(for amount: Int) -> Int {
         switch self {
         case .card: amount * 2 / 100
@@ -537,7 +541,7 @@ extension Payment {          // việc cũ
         }
     }
 }
-extension Payment {      // việc mới, việc cũ giữ nguyên
+extension Payment {  // việc mới, việc cũ giữ nguyên
     func points(for amount: Int) -> Int {
         switch self {
         case .card: amount / 10_000
@@ -572,10 +576,12 @@ struct HotelAPI: RoomListing, RoomBooking {
     func book(_ room: String) -> String { "HA-\(room)" }
 }
 struct RoomList {
-    let source: any RoomListing      // chỉ xin một việc
-    var title: String { "Còn \(source.rooms().count) phòng" }
+    let source: any RoomListing  // chỉ xin một việc
+    var title: String {
+        "Còn \(source.rooms().count) phòng"
+    }
 }
-struct TwoRooms: RoomListing {      // bản giả ngắn ngủn
+struct TwoRooms: RoomListing {  // bản giả ngắn ngủn
     func rooms() -> [String] { ["101", "201"] }
 }
 print(RoomList(source: HotelAPI()).title)
@@ -625,7 +631,9 @@ protocol RoomStore {
     func available() -> [Int]
 }
 struct HotelStore: RoomStore {
-    func available() -> [Int] { [500_000, 800_000, 2_000_000] }
+    func available() -> [Int] {
+        [500_000, 800_000, 2_000_000]
+    }
 }
 struct PartnerStore: RoomStore {
     func available() -> [Int] { [900_000, 450_000] }
@@ -718,9 +726,9 @@ Protocol phải kèm «Sendable» vì Swift Testing chạy các lượt test son
 Luật “huỷ trước 7 ngày thì hoàn đủ” là phần quý nhất của app. Nó sống lâu hơn mọi thư viện mạng. Vậy mà nó đang nằm trong một hàm phải biết địa chỉ server, tên khoá JSON và cách gửi:`, swift({ title: 'Luật và cách gửi lẫn một hàm', run: 'POST https://api.example.com/refunds {"vnd": 800000}' })`
 struct CancelBooking {
     func run(paid: Int, daysLeft: Int) {
-        let back = daysLeft >= 7 ? paid : 0      // luật
+        let back = daysLeft >= 7 ? paid : 0  // luật
         let url = "https://api.example.com/refunds"
-        let body = "{\"vnd\": \(back)}"      // chi tiết
+        let body = "{\"vnd\": \(back)}"  // chi tiết
         print("POST", url, body)
     }
 }
@@ -762,7 +770,8 @@ final class SpySender: RefundSending {
     func sendRefund(_ amount: Int) { sent.append(amount) }
 }
 
-CancelBooking(sender: HotelAPI()).run(paid: 800_000, daysLeft: 10)
+CancelBooking(sender: HotelAPI())
+    .run(paid: 800_000, daysLeft: 10)
 let spy = SpySender()
 CancelBooking(sender: spy).run(paid: 800_000, daysLeft: 3)
 print(spy.sent)`, `
@@ -835,7 +844,7 @@ let rooms = [Room(number: "101"), Suite(number: "301")]
 for room in rooms { print(room.number, vnd(room.price)) }
 
 rooms[0].book(for: "Lan")
-rooms[0].book(for: "Minh")   // phòng đã có khách
+rooms[0].book(for: "Minh")  // phòng đã có khách
 print(rooms[0].guest ?? "trống")`, `
 Các sách không hoàn toàn thống nhất danh sách này, nhưng bốn tên dưới đây là hay gặp nhất. Bảng chỉ ra mỗi tên nằm ở dòng nào:
 
@@ -921,7 +930,9 @@ struct RoomStay {
     let room: String, nightly: Int
     var extras: [any Extra] = []
 
-    var total: Int { extras.reduce(nightly) { $0 + $1.price } }
+    var total: Int {
+        extras.reduce(nightly) { $0 + $1.price }
+    }
     var title: String {
         ([room] + extras.map(\.label)).joined(separator: " + ")
     }
@@ -1072,7 +1083,9 @@ struct DefaultPriceStrategy: PriceStrategy {
     }
 }
 struct PriceStrategyProvider {
-    func strategy() -> any PriceStrategy { DefaultPriceStrategy() }
+    func strategy() -> any PriceStrategy {
+        DefaultPriceStrategy()
+    }
 }
 let context = PriceContext(nightly: 800_000, nights: 2)
 let price = PriceStrategyProvider().strategy().compute(context)
@@ -1237,7 +1250,9 @@ struct Checkout {
 }
 struct Installment: PaymentMethod {
     let name = "Trả góp"
-    func fee(for amount: Int) -> Int { amount / 100 + 30_000 }
+    func fee(for amount: Int) -> Int {
+        amount / 100 + 30_000
+    }
 }
 let methods: [any PaymentMethod] = [
     Card(), Cash(), Installment()
@@ -1264,7 +1279,9 @@ struct Receptionist: HotelStaff {
         fatalError("Không biết dọn")
     }
 }
-func openDesk(_ staff: any HotelStaff) { staff.checkIn("Lan") }
+func openDesk(_ staff: any HotelStaff) {
+    staff.checkIn("Lan")
+}
 openDesk(Cleaner())`,
     swift({ title: 'Lời giải', run: 'Đón Lan\nDọn phòng 201' })`
 protocol CheckingIn { func checkIn(_ guest: String) }
@@ -1276,7 +1293,9 @@ struct Cleaner: Cleaning {
 struct Receptionist: CheckingIn {
     func checkIn(_ guest: String) { print("Đón", guest) }
 }
-func openDesk(_ staff: any CheckingIn) { staff.checkIn("Lan") }
+func openDesk(_ staff: any CheckingIn) {
+    staff.checkIn("Lan")
+}
 
 openDesk(Receptionist())
 // openDesk(Cleaner())  không build được nữa
@@ -1299,24 +1318,24 @@ Receipt(nightly: 800_000, nights: 7).save()`,
     swift({ title: 'Lời giải', run: 'true\nLƯU: Bạn ở 7 đêm, hết 5.040.000đ' })`
 struct Stay { let nightly: Int, nights: Int }
 
-struct Pricing {              // kế toán
+struct Pricing {  // kế toán
     func total(_ s: Stay) -> Int {
         let full = s.nightly * s.nights
         return s.nights >= 7 ? full * 90 / 100 : full
     }
 }
-struct ReceiptText {          // marketing
+struct ReceiptText {  // marketing
     func text(_ s: Stay, total: Int) -> String {
         "Bạn ở \(s.nights) đêm, hết \(vnd(total))"
     }
 }
-struct ReceiptStore {         // đội kỹ thuật
+struct ReceiptStore {  // đội kỹ thuật
     func save(_ text: String) { print("LƯU:", text) }
 }
 
 let stay = Stay(nightly: 800_000, nights: 7)
 let total = Pricing().total(stay)
-print(total == 5_040_000)    // test chỉ cần một phép so
+print(total == 5_040_000)  // test chỉ cần một phép so
 ReceiptStore().save(ReceiptText().text(stay, total: total))`)],
 'solid-ld': [
   ex('Sửa nguồn phòng đối tác', [EASY, 0], `
@@ -1419,7 +1438,9 @@ struct Reminder {
 }
 // phía chi tiết
 struct PushServer: Notifying {
-    func notify(_ guest: String) { print("PUSH tới", guest) }
+    func notify(_ guest: String) {
+        print("PUSH tới", guest)
+    }
 }
 // bản giả trong test
 final class SpyNotifier: Notifying {
@@ -1493,7 +1514,9 @@ struct Spa: Extra { let price = 450_000 }
 struct RoomStay {
     let nightly: Int
     var extras: [any Extra] = []
-    var total: Int { extras.reduce(nightly) { $0 + $1.price } }
+    var total: Int {
+        extras.reduce(nightly) { $0 + $1.price }
+    }
 }
 var stay = RoomStay(nightly: 800_000,
                     extras: [Breakfast(), Pickup()])

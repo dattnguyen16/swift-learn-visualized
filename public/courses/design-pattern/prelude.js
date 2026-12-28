@@ -23,3 +23,5 @@ const grid = (head, rows, cap) => { const h = head.split('|'), b = s => String(s
 const to = (id, s) => `<a href="#${id}">${s}</a>`, over = (course_, id, s) => `<a href="../${course_}/#${id}">${s}</a>`;
 // vài khối giá trị nối nhau, đứng yên: flowOf('lời tả', [['nhãn', 'chữ', màu], …])
 const flowOf = (alt, list, rods) => pic(alt, () => scene(plan(list.map(([n, v, c]) => [n, v === null ? '' : typeof v === 'function' ? v() : sign(v, c)]), { rods: rods || list.slice(1).map((_, i) => [i, i + 1]) }, {}, () => false), VB));
+// tiền trong hình và mô phỏng: tien(1250000) thành 1.250.000đ
+const tien = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.') + 'đ';

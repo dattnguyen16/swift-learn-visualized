@@ -15,7 +15,9 @@ enum VendorPay {
 }
 // ba tệp khác nhau trong app
 func payRoom() { print(VendorPay.pay(amount: 800_000)) }
-func payBreakfast() { print(VendorPay.pay(amount: 120_000)) }
+func payBreakfast() {
+    print(VendorPay.pay(amount: 120_000))
+}
 func payPickup() { print(VendorPay.pay(amount: 300_000)) }`, `
 Tên hàm đổi thì compiler chỉ ra đủ cả ba nơi. Nhưng bản 5 còn đổi **đơn vị tiền**. Số tiền giờ tính bằng phần trăm của một đồng, nên phải nhân 100. Người vội sẽ chỉ thay tên hàm cho hết lỗi đỏ:`, swift({ title: 'Build xanh, mà thu sai một trăm lần', run: 'đã thu 8.000đ' })`
 enum VendorPay {
@@ -23,7 +25,8 @@ enum VendorPay {
         "đã thu \(vnd(minorUnits / 100))"
     }
 }
-print(VendorPay.charge(minorUnits: 800_000))  // phòng 800.000đ`, `
+// phòng 800.000đ
+print(VendorPay.charge(minorUnits: 800_000))`, `
 Mỗi màn hình gọi thẳng SDK là thêm một nơi phải nhớ quy ước của hãng. Ba nơi thì còn soát được, ba mươi nơi thì sớm muộn cũng sót.
 
 @ Loại lỗi này không làm app dừng. Khách trả tiền xong, thấy chữ “Thành công”, và cuối tháng kế toán mới thấy thiếu tiền.`],
@@ -33,7 +36,7 @@ Mỗi màn hình gọi thẳng SDK là thêm một nơi phải nhớ quy ước 
         ['Bạn thay tên hàm ở cả ba nơi, nhưng quên nhân 100 ở màn gọi ăn sáng. Build xanh.', 'man1>sdk; man2!sdk; man3>sdk', { hot: 'man2', tag: { man2: ['thu 1.200đ', 'bad'] }, kv: [['Nơi biết SDK', '3'], ['Sai mà không ai báo', '1', 1]] }]]) },
     { t: 'Viết protocol theo nhu cầu của app rồi mới bọc SDK', s: 'Protocol của app trước', g: 'm', src: ['rg-adapter', 'mf-gateway', 'chay'], new: { adapter: 'Kiểu đứng giữa hai bên không khớp nhau, nhận lời gọi theo ý bên này rồi dịch sang cách gọi của bên kia.', gateway: 'Lớp bọc quanh một hệ thống bên ngoài, với giao diện do chính app đặt ra theo nhu cầu của mình.' }, d: [`
 Bạn bắt đầu từ phía app, không phải từ phía SDK. App chỉ cần nói một câu là “thu ngần này tiền”, nên protocol cũng chỉ có một hàm. Sau đó mới viết một kiểu làm theo protocol và gọi SDK ở bên trong. Kiểu ấy là **adapter**:`, swift({ title: 'VendorAdapter là nơi duy nhất biết SDK', run: 'đã thu 800.000đ' })`
-protocol Payment {                      // lời của app
+protocol Payment {  // lời của app
     func pay(_ amount: Int) -> String
 }
 
@@ -43,12 +46,12 @@ struct VendorAdapter: Payment {  // dịch sang lời của hãng
     }
 }
 
-struct PayButton {          // màn hình chỉ biết Payment
+struct PayButton {  // màn hình chỉ biết Payment
     let payment: any Payment
     func tap(_ amount: Int) { print(payment.pay(amount)) }
 }
 
-enum VendorPay {                  // SDK, không sửa được
+enum VendorPay {  // SDK, không sửa được
     static func charge(minorUnits: Int) -> String {
         "đã thu \(vnd(minorUnits / 100))"
     }
@@ -66,14 +69,16 @@ Martin Fowler gọi lớp bọc như thế là **gateway** khi bạn tự đặt
         'Lúc test': [['Test đưa vào một bản giả cũng làm theo «Payment». SDK không được gọi tới, nên không ai mất tiền.', 'test>man; man>o gọi; gia~o', { hot: 'gia', dim: 'that sdk', kv: [['Tiền bị trừ', '0đ', 1]] }]] }) },
     { t: 'Dịch cả mã lỗi và callback, không chỉ tên hàm', s: 'Dịch lỗi và callback', g: 'm', src: ['se-0300', 'chay'], new: { callback: 'Closure bạn đưa cho một hàm, để hàm đó gọi lại khi việc đã xong.', continuation: 'Vật giữ chỗ cho một hàm «async» đang đợi, gọi «resume» trên nó thì hàm chạy tiếp.' }, d: [`
 SDK thật hiếm khi trả kết quả ngay. Nó báo về bằng **callback**, kèm những mã số như 51 hay 24. Để nguyên như vậy thì màn hình lại phải học quy ước của hãng, chỉ khác là học ở phần kết quả. Adapter dịch nốt cả hai:`, swift({ title: 'Mã 51 thành notEnoughMoney, callback thành async', run: 'TX-9\nnotEnoughMoney' })`
-struct VendorPay: Sendable {      // SDK, không sửa được
+struct VendorPay: Sendable {  // SDK, không sửa được
     func charge(minorUnits: Int,
                 done: @Sendable (String?, Int) -> Void) {
         if minorUnits > 100_000_000 { done(nil, 51) }
         else { done("TX-9", 0) }
     }
 }
-enum PayError: Error { case notEnoughMoney, cancelled, other(Int) }
+enum PayError: Error {
+    case notEnoughMoney, cancelled, other(Int)
+}
 
 struct VendorAdapter {
     let sdk = VendorPay()
@@ -83,9 +88,12 @@ struct VendorAdapter {
             sdk.charge(minorUnits: amount * 100) { id, code in
                 if let id { return next.resume(returning: id) }
                 switch code {
-                case 51: next.resume(throwing: PayError.notEnoughMoney)
-                case 24: next.resume(throwing: PayError.cancelled)
-                default: next.resume(throwing: PayError.other(code))
+                case 51:
+                    next.resume(throwing: PayError.notEnoughMoney)
+                case 24:
+                    next.resume(throwing: PayError.cancelled)
+                default:
+                    next.resume(throwing: PayError.other(code))
                 }
             }
         }
@@ -112,12 +120,14 @@ protocol MapPin {
     var title: String { get }
     var at: (Double, Double) { get }
 }
-func draw(_ pin: any MapPin) { print("📍 \(pin.title) \(pin.at)") }
+func draw(_ pin: any MapPin) {
+    print("📍 \(pin.title) \(pin.at)")
+}
 
 // kiểu của app
 struct Hotel { let name: String, lat: Double, long: Double }
 
-extension Hotel: MapPin {       // extension làm adapter
+extension Hotel: MapPin {  // extension làm adapter
     var title: String { name }
     var at: (Double, Double) { (lat, long) }
 }
@@ -135,25 +145,30 @@ Swift cho bạn thêm protocol vào cả những kiểu mà bạn không có mã
       }) },
     { t: 'Chuyển sang hãng khác bằng một tệp mới', s: 'Đổi sang hãng khác', g: 'm', src: ['rg-adapter', 'ploeh', 'chay'], d: [`
 Phí của hãng cũ tăng, và sếp muốn thử một hãng khác với một phần khách. SDK mới có hàm khác hẳn, nhưng app không phải biết điều đó:`, swift({ title: 'Hai hãng, cùng một protocol', run: 'QuickPay nhận đơn 800000 VND\nQP-1' })`
-protocol Payment { func pay(_ amount: Int) throws -> String }
+protocol Payment {
+    func pay(_ amount: Int) throws -> String
+}
 enum PayError: Error { case refused }
 
 // SDK thứ hai: nhận từ điển, trả về Bool
 struct QuickPay {
     func submit(_ order: [String: String]) -> Bool {
-        print("QuickPay nhận đơn", order["amount"]!, order["cur"]!)
+        print("QuickPay nhận đơn",
+              order["amount"]!, order["cur"]!)
         return true
     }
 }
 struct QuickPayAdapter: Payment {
     func pay(_ amount: Int) throws -> String {
         let order = ["amount": String(amount), "cur": "VND"]
-        guard QuickPay().submit(order) else { throw PayError.refused }
+        guard QuickPay().submit(order)
+        else { throw PayError.refused }
         return "QP-1"
     }
 }
 
-let payment: any Payment = QuickPayAdapter()  // dòng duy nhất đổi
+// dòng duy nhất đổi
+let payment: any Payment = QuickPayAdapter()
 print(try payment.pay(800_000))`, `
 Dòng gần cuối thường nằm ở composition root mà bạn đã gặp ở chương 6. Muốn thử với một phần khách thì nơi đó chọn adapter theo một điều kiện, còn các màn hình vẫn đứng yên.
 
@@ -210,7 +225,8 @@ func keep(token: String) throws {
     add[kSecValueData as String] = data
     var status = SecItemAdd(add as CFDictionary, nil)
 
-    if status == errSecDuplicateItem {  // đã có thì phải sửa
+    // đã có thì phải sửa
+    if status == errSecDuplicateItem {
         let change = [kSecValueData as String: data]
         status = SecItemUpdate(item as CFDictionary,
                                change as CFDictionary)
@@ -249,7 +265,8 @@ struct SecretStore {
         var query = item(name), found: CFTypeRef?
         query[kSecReturnData as String] = true
         SecItemCopyMatching(query as CFDictionary, &found)
-        return (found as? Data).map { String(decoding: $0, as: UTF8.self) }
+        guard let data = found as? Data else { return nil }
+        return String(decoding: data, as: UTF8.self)
     }
     func remove(_ name: String) {
         SecItemDelete(item(name) as CFDictionary)
@@ -274,7 +291,9 @@ Nơi dùng giờ viết «try secrets.save(token, as: "token")», và không cò
 Facade còn hữu ích hơn khi phía sau là **nhiều object** phải chạy theo thứ tự. Đặt một phòng cần giữ phòng, thu tiền, rồi gửi email. Thu tiền hỏng thì phải nhả phòng ra cho người khác:`, swift({ title: 'BookingDesk giữ thứ tự, và dọn khi hỏng', run: 'giữ phòng 201\nthu 800.000đ\ngửi email cho Lan\ngiữ phòng 301\nnhả phòng 301' })`
 struct RoomStock {
     func hold(_ room: String) { print("giữ phòng \(room)") }
-    func release(_ room: String) { print("nhả phòng \(room)") }
+    func release(_ room: String) {
+        print("nhả phòng \(room)")
+    }
 }
 struct CardGate {
     struct Refused: Error {}
@@ -284,13 +303,16 @@ struct CardGate {
     }
 }
 struct Mailer {
-    func send(to guest: String) { print("gửi email cho \(guest)") }
+    func send(to guest: String) {
+        print("gửi email cho \(guest)")
+    }
 }
 
-struct BookingDesk {                    // facade
+struct BookingDesk {  // facade
     let stock = RoomStock(), gate = CardGate(), mailer = Mailer()
 
-    func book(_ room: String, for guest: String, price: Int) throws {
+    func book(_ room: String, for guest: String,
+              price: Int) throws {
         stock.hold(room)
         do { try gate.charge(price) }
         catch { stock.release(room); throw error }
@@ -323,17 +345,19 @@ Một kiểu làm cả hai việc cũng bình thường. «SecretStore» vừa �
     { t: 'Một facade cho cả app thì lại thành tệp ôm hết', s: 'Facade phình to', g: 'v', src: ['rg-facade', 'sm-large', 'chay'], d: [`
 «BookingDesk» tiện tới mức ai cũng thêm hàm vào nó. Một năm sau nó tên là «HotelManager», có bốn mươi hàm, và màn gọi taxi cũng phải kéo theo cả cổng thanh toán. Bạn tách nó **theo nơi dùng**, không theo số dòng:`, swift({ title: 'Hai facade nhỏ, mỗi màn hình cầm một', run: 'xe tới lúc 9 giờ\nđặt phòng 201' })`
 struct TaxiLine {
-    func call(at hour: Int) { print("xe tới lúc \(hour) giờ") }
+    func call(at hour: Int) {
+        print("xe tới lúc \(hour) giờ")
+    }
 }
 struct Bookings {
     func add(_ room: String) { print("đặt phòng \(room)") }
 }
 
-struct Concierge {                    // cho màn dịch vụ
+struct Concierge {  // cho màn dịch vụ
     let taxi = TaxiLine()
     func ride(at hour: Int) { taxi.call(at: hour) }
 }
-struct BookingDesk {                // cho màn đặt phòng
+struct BookingDesk {  // cho màn đặt phòng
     let bookings = Bookings()
     func book(_ room: String) { bookings.add(room) }
 }
@@ -391,9 +415,12 @@ Một câu “có” là đủ để viết. Facade cũng không khoá cửa sau
 Hàm lấy danh sách phòng ban đầu chỉ có một dòng gọi mạng. Rồi người thêm log, người thêm cache, người thêm thử lại, và mỗi người thêm một công tắc để màn hình khác tắt đi được:`, swift({ title: 'Phần gọi mạng chìm giữa bốn việc khác', run: 'gọi hue, lần 1\ngọi hue, lần 2\n["101", "201"]\n["101", "201"]' })`
 struct Server {
     var calls = 0
-    mutating func get(_ path: String, token: String) -> [String]? {
+    mutating func get(_ path: String,
+                      token: String) -> [String]? {
         calls += 1
-        return calls == 1 ? nil : ["101", "201"]  // lần đầu rớt mạng
+        return calls == 1
+            ? nil
+            : ["101", "201"]  // lần đầu rớt mạng
     }
 }
 struct RoomClient {
@@ -429,13 +456,13 @@ Bạn cho mỗi việc một kiểu riêng. Các kiểu này đều làm theo «
 protocol RoomAPI: Sendable {
     func rooms(in city: String) async throws -> [String]
 }
-struct RealAPI: RoomAPI {               // chỉ gọi mạng
+struct RealAPI: RoomAPI {  // chỉ gọi mạng
     func rooms(in city: String) async throws -> [String] {
         print("→ server: \(city)")
         return ["101", "201"]
     }
 }
-struct LoggedAPI: RoomAPI {             // chỉ ghi log
+struct LoggedAPI: RoomAPI {  // chỉ ghi log
     let inner: any RoomAPI
     func rooms(in city: String) async throws -> [String] {
         let list = try await inner.rooms(in: city)
@@ -443,7 +470,7 @@ struct LoggedAPI: RoomAPI {             // chỉ ghi log
         return list
     }
 }
-actor CachedAPI: RoomAPI {            // chỉ nhớ kết quả
+actor CachedAPI: RoomAPI {  // chỉ nhớ kết quả
     let inner: any RoomAPI
     private var saved: [String: [String]] = [:]
     init(_ inner: any RoomAPI) { self.inner = inner }
@@ -511,14 +538,17 @@ ${grid('Từ ngoài vào|Vì sao đứng ở đó', [
       }, { lines: 4 }) },
     { t: 'Token hết hạn thì xin mới rồi gửi lại', s: 'Làm mới token', g: 'm', src: ['rg-decorator', 'chay'], d: [`
 Token đăng nhập thường chỉ sống một thời gian ngắn. Khi nó hết hạn, server trả về mã 401. Nếu từng màn hình tự lo chuyện này thì bạn có mấy chục nơi phải nhớ. Một lớp bọc lo được cho tất cả:`, swift({ title: 'Màn hình không hề biết token đã hết hạn', run: 'server nhận /rooms, token cu\nxin token mới\nserver nhận /rooms, token moi\n200\nserver nhận /bookings, token moi\n200' })`
-struct Request: Sendable { let path: String; var token = "" }
+struct Request: Sendable {
+    let path: String; var token = ""
+}
 protocol HTTP: Sendable {
     func send(_ request: Request) async throws -> Int
 }
 struct Server: HTTP {
     func send(_ request: Request) async throws -> Int {
-        print("server nhận \(request.path), token \(request.token)")
-        return request.token == "moi" ? 200 : 401
+        let token = request.token
+        print("server nhận \(request.path), token \(token)")
+        return token == "moi" ? 200 : 401
     }
 }
 
@@ -535,7 +565,8 @@ actor TokenHTTP: HTTP {
 
         token = await freshToken()
         request.token = token
-        return try await inner.send(request)  // gửi lại đúng một lần
+        // gửi lại đúng một lần
+        return try await inner.send(request)
     }
     private func freshToken() async -> String {
         print("xin token mới")
@@ -559,7 +590,7 @@ import SwiftUI
 
 struct Badge: ViewModifier {
     func body(content: Content) -> some View {
-        content                        // View được bọc
+        content  // View được bọc
             .font(.caption.bold())
             .padding(8)
             .background(.orange, in: .capsule)
@@ -767,7 +798,7 @@ final class PhotoProxy {
         real = photo
         photo.show()
     }
-    func lowMemory() { real = nil }   // lần sau tải lại
+    func lowMemory() { real = nil }  // lần sau tải lại
 }
 let photo = PhotoProxy()
 photo.show()
@@ -898,7 +929,7 @@ import SwiftUI
 struct Area: Identifiable {
     let id = UUID()
     let name: String
-    var parts: [Area]?        // nil là không mở ra được
+    var parts: [Area]?  // nil là không mở ra được
 }
 struct ContentView: View {
     let areas = [
@@ -962,7 +993,7 @@ final class RoomGroup {
 let company = RoomGroup("Công ty", rooms: 3)
 let family = RoomGroup("Nhà An", rooms: 2)
 company.parts.append(family)
-family.parts.append(company)           // nối thành vòng
+family.parts.append(company)  // nối thành vòng
 print(company.total)`, `
 Mỗi lời gọi hàm chiếm một phần bộ nhớ, và phần này có hạn. Hai nhóm cứ hỏi qua hỏi lại thì hết chỗ, và app dừng với lỗi **stack overflow**. Bạn chặn từ lúc thêm, bằng cách hỏi xem nhóm sắp thêm có đang chứa mình không. Bài tập khó của chương này viết phần đó.
 
@@ -994,8 +1025,9 @@ Hai màn hình gọi thẳng «Tracker» của hãng, và mỗi nơi tự gõ t�
     'App muốn nói “khách vừa mở phòng 201”, nên protocol có thể có hàm «roomOpened(_:)» và «roomBooked(_:)».', `
 Tên sự kiện như «mo_phong» giờ chỉ nằm trong adapter, nên không còn cảnh mỗi màn hình gõ một kiểu. Muốn đổi sang hãng đo lường khác, bạn viết thêm một adapter và không động tới màn hình nào.`,
     swift({ title: 'Đề bài', run: 'Tracker: mo_phong 201\nTracker: dat_phong 201' })`
-enum Tracker {                    // SDK, không sửa được
-    static func logEvent(_ name: String, params: [String: String]) {
+enum Tracker {  // SDK, không sửa được
+    static func logEvent(_ name: String,
+                         params: [String: String]) {
         print("Tracker:", name, params["phong"] ?? "-")
     }
 }
@@ -1012,8 +1044,9 @@ struct BookingScreen {
 RoomScreen().open("201")
 BookingScreen().book("201")`,
     swift({ title: 'Lời giải', run: 'Tracker: mo_phong 201\nTracker: dat_phong 201' })`
-enum Tracker {                    // SDK, không sửa được
-    static func logEvent(_ name: String, params: [String: String]) {
+enum Tracker {  // SDK, không sửa được
+    static func logEvent(_ name: String,
+                         params: [String: String]) {
         print("Tracker:", name, params["phong"] ?? "-")
     }
 }
@@ -1022,8 +1055,12 @@ protocol Analytics {
     func roomBooked(_ room: String)
 }
 struct TrackerAdapter: Analytics {
-    func roomOpened(_ room: String) { log("mo_phong", room) }
-    func roomBooked(_ room: String) { log("dat_phong", room) }
+    func roomOpened(_ room: String) {
+        log("mo_phong", room)
+    }
+    func roomBooked(_ room: String) {
+        log("dat_phong", room)
+    }
     private func log(_ event: String, _ room: String) {
         Tracker.logEvent(event, params: ["phong": room])
     }
@@ -1044,7 +1081,7 @@ Khách đang nhận những dòng như «Lỗi 51». Bạn cho adapter ném ra m
     'Hai phần tách nhau: adapter đổi con số thành một «case», còn màn hình đổi «case» thành câu tiếng Việt.', `
 Màn hình không cần biết con số 51 từ đâu ra. Khi chuyển sang hãng khác, nơi hết tiền là mã 116 chẳng hạn, bạn chỉ sửa bảng dịch trong adapter mới.`,
     swift({ title: 'Đề bài', run: 'Lỗi 51\nLỗi 24\nLỗi 99' })`
-struct VendorPay {                // SDK, không sửa được
+struct VendorPay {  // SDK, không sửa được
     let answer: Int
     func charge(minorUnits: Int) -> Int { answer }
 }
@@ -1059,11 +1096,13 @@ for answer in [51, 24, 99] {
     PayScreen(sdk: VendorPay(answer: answer)).tap()
 }`,
     swift({ title: 'Lời giải', run: 'Thẻ không đủ tiền, bạn thử thẻ khác nhé\nBạn đã huỷ, chưa trừ tiền\nChưa trả được, bạn thử lại sau ít phút' })`
-struct VendorPay {                // SDK, không sửa được
+struct VendorPay {  // SDK, không sửa được
     let answer: Int
     func charge(minorUnits: Int) -> Int { answer }
 }
-enum PayError: Error { case notEnoughMoney, cancelled, other(Int) }
+enum PayError: Error {
+    case notEnoughMoney, cancelled, other(Int)
+}
 
 struct VendorAdapter {
     let sdk: VendorPay
@@ -1107,7 +1146,11 @@ struct VendorSheet: Sendable {  // màn hình trả tiền của SDK
     let tap: String
     func show(onDone: @Sendable (String) -> Void,
               onCancel: @Sendable () -> Void) {
-        if tap == "Huỷ" { onCancel() } else { onDone("TX-9") }
+        if tap == "Huỷ" {
+            onCancel()
+        } else {
+            onDone("TX-9")
+        }
     }
 }
 func pay(_ sheet: VendorSheet) async throws -> String {
@@ -1123,7 +1166,11 @@ struct VendorSheet: Sendable {  // màn hình trả tiền của SDK
     let tap: String
     func show(onDone: @Sendable (String) -> Void,
               onCancel: @Sendable () -> Void) {
-        if tap == "Huỷ" { onCancel() } else { onDone("TX-9") }
+        if tap == "Huỷ" {
+            onCancel()
+        } else {
+            onDone("TX-9")
+        }
     }
 }
 struct Cancelled: Error {}
@@ -1147,9 +1194,17 @@ Khách nhận phòng qua điện thoại thì lên tới nơi thấy tối om, v
     'Viết «CheckInDesk» có hàm «checkIn(_:)» gọi đủ ba phần. Hai hàm cũ chỉ còn một dòng.', `
 Bạn sửa được lỗi mà không cần dò từng nơi gọi. Tuần sau khách sạn thêm bước thứ tư, như bật máy lạnh trước, thì cũng chỉ có một hàm phải mở.`,
     swift({ title: 'Đề bài', run: 'làm thẻ 101\nbật điện 101\nxếp tủ lạnh 101\nlàm thẻ 201\nxếp tủ lạnh 201' })`
-struct KeyMaker { func make(_ room: String) { print("làm thẻ \(room)") } }
-struct Power { func on(_ room: String) { print("bật điện \(room)") } }
-struct Minibar { func fill(_ room: String) { print("xếp tủ lạnh \(room)") } }
+struct KeyMaker {
+    func make(_ room: String) { print("làm thẻ \(room)") }
+}
+struct Power {
+    func on(_ room: String) { print("bật điện \(room)") }
+}
+struct Minibar {
+    func fill(_ room: String) {
+        print("xếp tủ lạnh \(room)")
+    }
+}
 
 func arriveAtDesk(_ room: String) {
     KeyMaker().make(room)
@@ -1163,9 +1218,17 @@ func arriveByPhone(_ room: String) {
 arriveAtDesk("101")
 arriveByPhone("201")`,
     swift({ title: 'Lời giải', run: 'làm thẻ 101\nbật điện 101\nxếp tủ lạnh 101\nlàm thẻ 201\nbật điện 201\nxếp tủ lạnh 201' })`
-struct KeyMaker { func make(_ room: String) { print("làm thẻ \(room)") } }
-struct Power { func on(_ room: String) { print("bật điện \(room)") } }
-struct Minibar { func fill(_ room: String) { print("xếp tủ lạnh \(room)") } }
+struct KeyMaker {
+    func make(_ room: String) { print("làm thẻ \(room)") }
+}
+struct Power {
+    func on(_ room: String) { print("bật điện \(room)") }
+}
+struct Minibar {
+    func fill(_ room: String) {
+        print("xếp tủ lạnh \(room)")
+    }
+}
 
 struct CheckInDesk {
     func checkIn(_ room: String) {
@@ -1174,8 +1237,12 @@ struct CheckInDesk {
         Minibar().fill(room)
     }
 }
-func arriveAtDesk(_ room: String) { CheckInDesk().checkIn(room) }
-func arriveByPhone(_ room: String) { CheckInDesk().checkIn(room) }
+func arriveAtDesk(_ room: String) {
+    CheckInDesk().checkIn(room)
+}
+func arriveByPhone(_ room: String) {
+    CheckInDesk().checkIn(room)
+}
 
 arriveAtDesk("101")
 arriveByPhone("201")`),
@@ -1184,11 +1251,12 @@ SDK gửi tin bắt bạn mở kết nối, gửi, rồi đóng. Nó còn đòi 
     'Có một từ khoá của Swift chạy đoạn dọn dẹp khi thoát khỏi hàm, dù thoát bình thường hay vì lỗi.', `
 «Texting» vừa gom ba bước như facade, vừa đổi dạng số điện thoại như adapter. Nhờ «defer», đường lỗi và đường thuận lợi cùng đi qua một nhánh dọn dẹp.`,
     swift({ title: 'Đề bài', run: 'mở kết nối\ngửi +84903111222: Phòng đã sẵn sàng\nđóng kết nối\nmở kết nối\nKhông gửi được' })`
-final class TextSDK {                  // không sửa được
+final class TextSDK {  // không sửa được
     struct BadNumber: Error {}
     func open() { print("mở kết nối") }
     func push(_ text: String, _ number: String) throws {
-        guard number.hasPrefix("+84") else { throw BadNumber() }
+        guard number.hasPrefix("+84")
+        else { throw BadNumber() }
         print("gửi \(number): \(text)")
     }
     func close() { print("đóng kết nối") }
@@ -1202,13 +1270,15 @@ func notify(_ number: String, _ text: String) {
     } catch { print("Không gửi được") }
 }
 notify("+84903111222", "Phòng đã sẵn sàng")
-notify("0903111222", "Phòng đã sẵn sàng")  // dạng app đang lưu`,
+// dạng app đang lưu
+notify("0903111222", "Phòng đã sẵn sàng")`,
     swift({ title: 'Lời giải', run: 'mở kết nối\ngửi +84903111222: Phòng đã sẵn sàng\nđóng kết nối\nmở kết nối\nđóng kết nối\nKhông gửi được' })`
-final class TextSDK {                  // không sửa được
+final class TextSDK {  // không sửa được
     struct BadNumber: Error {}
     func open() { print("mở kết nối") }
     func push(_ text: String, _ number: String) throws {
-        guard number.hasPrefix("+84") else { throw BadNumber() }
+        guard number.hasPrefix("+84")
+        else { throw BadNumber() }
         print("gửi \(number): \(text)")
     }
     func close() { print("đóng kết nối") }
@@ -1229,7 +1299,8 @@ func notify(_ number: String, _ text: String) {
     catch { print("Không gửi được") }
 }
 notify("0903111222", "Phòng đã sẵn sàng")
-notify("lễ tân", "Phòng đã sẵn sàng")  // số sai, vẫn phải đóng`),
+// số sai, vẫn phải đóng
+notify("lễ tân", "Phòng đã sẵn sàng")`),
   ex('Tách HotelManager để màn gọi xe nhẹ bớt', [HARD, 2], `
 Khách chỉ bấm gọi xe, mà app mở cả cổng thanh toán lẫn máy chủ email. Bạn tách «HotelManager» theo nơi dùng, sao cho màn gọi xe **chỉ tạo đúng phần nó cần**, còn màn đặt phòng vẫn chạy như cũ.`,
     'Nhìn từng hàm và hỏi màn hình nào gọi nó. Mỗi nhóm hàm thành một kiểu riêng, giữ đúng object mà nhóm đó dùng tới.', `
@@ -1237,14 +1308,20 @@ Bạn vừa làm cho màn gọi xe mở nhanh hơn mà không tối ưu dòng n�
     swift({ title: 'Đề bài', run: 'mở cổng thanh toán\nnối máy chủ email\nxe tới lúc 9 giờ' })`
 struct CardGate {
     init() { print("mở cổng thanh toán") }
-    func charge(_ amount: Int) { print("thu \(vnd(amount))") }
+    func charge(_ amount: Int) {
+        print("thu \(vnd(amount))")
+    }
 }
 struct MailServer {
     init() { print("nối máy chủ email") }
-    func send(_ guest: String) { print("gửi email cho \(guest)") }
+    func send(_ guest: String) {
+        print("gửi email cho \(guest)")
+    }
 }
 struct TaxiLine {
-    func call(at hour: Int) { print("xe tới lúc \(hour) giờ") }
+    func call(at hour: Int) {
+        print("xe tới lúc \(hour) giờ")
+    }
 }
 struct HotelManager {
     let gate = CardGate(), mail = MailServer(), taxi = TaxiLine()
@@ -1262,14 +1339,20 @@ ServiceScreen(hotel: HotelManager()).tapRide()`,
     swift({ title: 'Lời giải', run: 'xe tới lúc 9 giờ\nmở cổng thanh toán\nnối máy chủ email\nthu 800.000đ\ngửi email cho Lan' })`
 struct CardGate {
     init() { print("mở cổng thanh toán") }
-    func charge(_ amount: Int) { print("thu \(vnd(amount))") }
+    func charge(_ amount: Int) {
+        print("thu \(vnd(amount))")
+    }
 }
 struct MailServer {
     init() { print("nối máy chủ email") }
-    func send(_ guest: String) { print("gửi email cho \(guest)") }
+    func send(_ guest: String) {
+        print("gửi email cho \(guest)")
+    }
 }
 struct TaxiLine {
-    func call(at hour: Int) { print("xe tới lúc \(hour) giờ") }
+    func call(at hour: Int) {
+        print("xe tới lúc \(hour) giờ")
+    }
 }
 struct Concierge {
     let taxi = TaxiLine()
@@ -1299,7 +1382,9 @@ protocol RoomAPI: Sendable {
     func rooms(in city: String) async -> [String]
 }
 struct RealAPI: RoomAPI {
-    func rooms(in city: String) async -> [String] { ["101", "201"] }
+    func rooms(in city: String) async -> [String] {
+        ["101", "201"]
+    }
 }
 struct HomeScreen {
     let api: any RoomAPI
@@ -1316,7 +1401,9 @@ protocol RoomAPI: Sendable {
     func rooms(in city: String) async -> [String]
 }
 struct RealAPI: RoomAPI {
-    func rooms(in city: String) async -> [String] { ["101", "201"] }
+    func rooms(in city: String) async -> [String] {
+        ["101", "201"]
+    }
 }
 struct HomeScreen {
     let api: any RoomAPI
@@ -1346,9 +1433,11 @@ Phân biệt hai loại lỗi là phần quan trọng nhất của mọi lớp t
     swift({ title: 'Đề bài', run: 'server nhận lần 1\nLỗi: NetworkDown()\nserver nhận lần 1\nLỗi: SoldOut()' })`
 struct NetworkDown: Error {}
 struct SoldOut: Error {}
-protocol BookingAPI: Sendable { func book(_ room: String) async throws }
+protocol BookingAPI: Sendable {
+    func book(_ room: String) async throws
+}
 
-actor FakeServer: BookingAPI {   // rớt mạng hai lần đầu
+actor FakeServer: BookingAPI {  // rớt mạng hai lần đầu
     var calls = 0
     func book(_ room: String) async throws {
         calls += 1
@@ -1366,9 +1455,11 @@ await tap("301", FakeServer())`,
     swift({ title: 'Lời giải', run: 'server nhận lần 1\nserver nhận lần 2\nserver nhận lần 3\nĐã đặt 201\nserver nhận lần 1\nLỗi: SoldOut()' })`
 struct NetworkDown: Error {}
 struct SoldOut: Error {}
-protocol BookingAPI: Sendable { func book(_ room: String) async throws }
+protocol BookingAPI: Sendable {
+    func book(_ room: String) async throws
+}
 
-actor FakeServer: BookingAPI {   // rớt mạng hai lần đầu
+actor FakeServer: BookingAPI {  // rớt mạng hai lần đầu
     var calls = 0
     func book(_ room: String) async throws {
         calls += 1
@@ -1382,9 +1473,11 @@ struct RetryAPI: BookingAPI {
     func book(_ room: String) async throws {
         for _ in 1...2 {
             do { return try await inner.book(room) }
-            catch is NetworkDown { continue }  // lỗi khác thì ném ra luôn
+            // lỗi khác thì ném ra luôn
+            catch is NetworkDown { continue }
         }
-        try await inner.book(room)  // lần cuối, hỏng thì báo
+        // lần cuối, hỏng thì báo
+        try await inner.book(room)
     }
 }
 func tap(_ room: String, _ api: any BookingAPI) async {
@@ -1403,13 +1496,16 @@ actor TokenBox {
 
     func fresh() async -> String {
         asked += 1
-        try? await Task.sleep(for: .milliseconds(50))  // server trả lời
+        // server trả lời
+        try? await Task.sleep(for: .milliseconds(50))
         return "moi"
     }
 }
 let box = TokenBox()
 await withTaskGroup(of: Void.self) { group in
-    for _ in 1...5 { group.addTask { _ = await box.fresh() } }
+    for _ in 1...5 {
+        group.addTask { _ = await box.fresh() }
+    }
 }
 print("đã xin token \(await box.asked) lần")`,
     swift({ title: 'Lời giải', run: 'đã xin token 1 lần' })`
@@ -1424,7 +1520,7 @@ actor TokenBox {
             try? await Task.sleep(for: .milliseconds(50))
             return "moi"
         }
-        refreshing = task           // cất trước khi đợi
+        refreshing = task  // cất trước khi đợi
         let token = await task.value
         refreshing = nil
         return token
@@ -1432,7 +1528,9 @@ actor TokenBox {
 }
 let box = TokenBox()
 await withTaskGroup(of: Void.self) { group in
-    for _ in 1...5 { group.addTask { _ = await box.fresh() } }
+    for _ in 1...5 {
+        group.addTask { _ = await box.fresh() }
+    }
 }
 print("đã xin token \(await box.asked) lần")`)
 ],
@@ -1493,7 +1591,7 @@ func open(_ id: Int, _ invoices: any Invoices) {
     do { print(try invoices.text(of: id)) }
     catch { print("Đây không phải đơn của bạn") }
 }
-open(2, AllInvoices())            // Minh đang đăng nhập
+open(2, AllInvoices())  // Minh đang đăng nhập
 open(1, AllInvoices())`,
     swift({ title: 'Lời giải', run: 'hoá đơn 2 của Minh\nĐây không phải đơn của bạn' })`
 struct NotYours: Error {}
@@ -1508,7 +1606,8 @@ struct AllInvoices: Invoices {
 struct MyInvoices: Invoices {
     let all: AllInvoices, guest: String
     func text(of id: Int) throws -> String {
-        guard all.owners[id] == guest else { throw NotYours() }
+        guard all.owners[id] == guest
+        else { throw NotYours() }
         return all.text(of: id)
     }
 }
@@ -1525,7 +1624,7 @@ open(1, mine)`),
 Ba lớp là adapter, proxy và decorator, và bạn gọi được tên từng lớp vì mỗi lớp chỉ còn một việc. Yêu cầu của quản lý thì chỉ cần xếp đúng thứ tự là xong, không phải viết thêm câu «if» nào.`,
     swift({ title: 'Đề bài', run: 'log: huỷ đơn 8\nxoá DH-8' })`
 struct Denied: Error {}
-struct OldServer {                     // không sửa được
+struct OldServer {  // không sửa được
     func remove(code: String) { print("xoá \(code)") }
 }
 protocol BookingAdmin { func cancel(_ id: Int) throws }
@@ -1542,24 +1641,24 @@ try? SmartAdmin(isStaff: false).cancel(7)
 try? SmartAdmin(isStaff: true).cancel(8)`,
     swift({ title: 'Lời giải', run: 'log: huỷ đơn 7\nlog: huỷ đơn 8\nxoá DH-8' })`
 struct Denied: Error {}
-struct OldServer {                     // không sửa được
+struct OldServer {  // không sửa được
     func remove(code: String) { print("xoá \(code)") }
 }
 protocol BookingAdmin { func cancel(_ id: Int) throws }
 
-struct ServerAdmin: BookingAdmin {       // adapter
+struct ServerAdmin: BookingAdmin {  // adapter
     func cancel(_ id: Int) {
         OldServer().remove(code: "DH-\(id)")
     }
 }
-struct GuardedAdmin: BookingAdmin {      // proxy
+struct GuardedAdmin: BookingAdmin {  // proxy
     let inner: any BookingAdmin, isStaff: Bool
     func cancel(_ id: Int) throws {
         guard isStaff else { throw Denied() }
         try inner.cancel(id)
     }
 }
-struct LoggedAdmin: BookingAdmin {       // decorator
+struct LoggedAdmin: BookingAdmin {  // decorator
     let inner: any BookingAdmin
     func cancel(_ id: Int) throws {
         print("log: huỷ đơn \(id)")
@@ -1624,14 +1723,15 @@ print(count(menu))`),
     'Enum đóng kín, nơi khác không thêm được case. Protocol thì ai cũng viết thêm kiểu làm theo được.', `
 Đội kia viết «Villa» trong tệp của họ và đặt nó cạnh các phòng thường. Đổi lại, sau này bạn thêm một phép tính mới vào «Stay» thì họ cũng phải viết theo, nên protocol này càng ít yêu cầu càng tốt.`,
     swift({ title: 'Đề bài', run: '5.500.000đ' })`
-indirect enum Stay {                     // tệp của bạn
+indirect enum Stay {  // tệp của bạn
     case room(price: Int)
     case group([Stay])
 
     var total: Int {
         switch self {
         case let .room(price): price
-        case let .group(parts): parts.reduce(0) { $0 + $1.total }
+        case let .group(parts):
+            parts.reduce(0) { $0 + $1.total }
         }
     }
 }
@@ -1701,7 +1801,8 @@ try company.add(hue)
 try hue.add(team)
 do { try team.add(company) }
 catch {
-    print("Không thêm được, \(company.name) đang chứa \(team.name)")
+    print("Không thêm được,",
+          "\(company.name) đang chứa \(team.name)")
 }
 print(company.count)`)
 ]

@@ -37,7 +37,7 @@ protocol RoomCounting {
 struct HotelAPI: RoomCounting {
     func freeRooms(on day: String) -> Int { 3 }
 }
-struct SoldOut: RoomCounting {               // bản giả
+struct SoldOut: RoomCounting {  // bản giả
     func freeRooms(on day: String) -> Int { 0 }
 }
 
@@ -73,14 +73,16 @@ Martin Fowler, người viết bài đặt ra cái tên này năm 2004, chọn �
 Nhiều người gọi mọi bản giả là mock. Gerard Meszaros tách chúng thành năm loại, vì mỗi loại trả lời một kiểu câu hỏi khác nhau. Hai loại bạn viết nhiều nhất là **stub** và **spy**, và bài test này dùng cả hai:`, swift({ title: 'Stub đưa vào tình huống, spy ghi lại', run: '✔ Test "Hết phòng thì báo và ghi lại" passed.\n✔ Test run with 1 test in 0 suites passed.' })`
 import Testing
 
-protocol RoomCounting { func freeRooms(on day: String) -> Int }
+protocol RoomCounting {
+    func freeRooms(on day: String) -> Int
+}
 protocol Tracking { func log(_ event: String) }
 
-struct StubRooms: RoomCounting {          // trả lời sẵn
+struct StubRooms: RoomCounting {  // trả lời sẵn
     let left: Int
     func freeRooms(on day: String) -> Int { left }
 }
-final class SpyTracker: Tracking {            // ghi lại
+final class SpyTracker: Tracking {  // ghi lại
     var events: [String] = []
     func log(_ event: String) { events.append(event) }
 }
@@ -96,7 +98,8 @@ struct RoomScreen {
 @Test("Hết phòng thì báo và ghi lại")
 func soldOut() {
     let spy = SpyTracker()
-    let screen = RoomScreen(rooms: StubRooms(left: 0), tracker: spy)
+    let screen = RoomScreen(rooms: StubRooms(left: 0),
+                            tracker: spy)
     #expect(screen.message(for: "30/4") == "Hết phòng")
     #expect(spy.events == ["sold_out 30/4"])
 }`, `
@@ -116,7 +119,9 @@ ${grid('Loại|Làm gì|Dùng khi bài test hỏi', [
       }, { lines: 2 }) },
     { t: 'Tạo mọi object thật ở một nơi', s: 'Nơi ghép cả app', g: 'm', src: ['ploeh', 'mf-di', 'chay'], new: { 'composition root': 'Nơi duy nhất trong app tạo các object thật rồi nối chúng lại, chạy một lần lúc app mở.' }, d: [`
 Đẩy việc tạo object ra ngoài thì phải có ai đó nhận. Nếu màn hình nào cũng đẩy cho màn hình mở ra nó, câu hỏi “server nào” sẽ trôi ngược lên mãi. Bạn cho nó dừng ở một nơi duy nhất, càng gần lúc app khởi động càng tốt. Mark Seemann gọi nơi đó là **composition root**:`, swift({ title: 'Một nơi biết các kiểu thật', run: '3\n0' })`
-protocol RoomCounting { func freeRooms(on day: String) -> Int }
+protocol RoomCounting {
+    func freeRooms(on day: String) -> Int
+}
 struct HotelAPI: RoomCounting {
     let host: String
     func freeRooms(on day: String) -> Int { 3 }
@@ -134,10 +139,16 @@ struct AppParts {
     static func live() -> AppParts {
         AppParts(rooms: HotelAPI(host: "api.example.com"))
     }
-    static func demo() -> AppParts { AppParts(rooms: DemoRooms()) }
+    static func demo() -> AppParts {
+        AppParts(rooms: DemoRooms())
+    }
 
-    func roomScreen() -> RoomScreen { RoomScreen(rooms: rooms) }
-    func cartScreen() -> CartScreen { CartScreen(rooms: rooms) }
+    func roomScreen() -> RoomScreen {
+        RoomScreen(rooms: rooms)
+    }
+    func cartScreen() -> CartScreen {
+        CartScreen(rooms: rooms)
+    }
 }
 print(AppParts.live().roomScreen().rooms.freeRooms(on: "30/4"))
 print(AppParts.demo().cartScreen().rooms.freeRooms(on: "30/4"))`, `
@@ -202,13 +213,16 @@ final class Locator {
         makers[ObjectIdentifier(type)] = make
     }
     func resolve<T>(_ type: T.Type) -> T {
-        guard let made = makers[ObjectIdentifier(type)]?() as? T else {
+        let made = makers[ObjectIdentifier(type)]?()
+        guard let made = made as? T else {
             fatalError("Chưa đăng ký \(type)")
         }
         return made
     }
 }
-protocol RoomCounting { func freeRooms(on day: String) -> Int }
+protocol RoomCounting {
+    func freeRooms(on day: String) -> Int
+}
 protocol Paying { func pay(_ amount: Int) }
 struct HotelAPI: RoomCounting {
     func freeRooms(on day: String) -> Int { 3 }
@@ -260,7 +274,9 @@ struct LoginScreen {
 }
 struct CartScreen {
     let session = SessionStore()
-    func title() -> String { "Giỏ của \(session.guest ?? "khách lạ")" }
+    func title() -> String {
+        "Giỏ của \(session.guest ?? "khách lạ")"
+    }
 }
 LoginScreen().signIn("Lan")
 print(CartScreen().title())`, `
@@ -356,7 +372,9 @@ ${grid('Cách sửa|Hợp khi|Cái giá', [
       }) },
     { t: 'Giữ một object mà không gọi .shared khắp nơi', s: 'Bớt gọi .shared', g: 'm', src: ['mf-di', 'ploeh', 'chay'], d: [`
 Có **một** object thì không sao cả. Điều gây khó là **nơi nào cũng tự lấy** được nó, nên nhìn từ ngoài không biết màn hình đang dùng những gì. Bạn giữ vế đầu và bỏ vế sau, bằng cách cho màn hình nhận object qua «init»:`, swift({ title: 'Vẫn một object, nhưng được đưa vào', run: 'Giỏ của Lan\nGiỏ của khách lạ' })`
-@MainActor protocol SessionReading { var guest: String? { get } }
+@MainActor protocol SessionReading {
+    var guest: String? { get }
+}
 
 @MainActor
 final class SessionStore: SessionReading {
@@ -372,7 +390,9 @@ struct CartScreen {
     init(session: any SessionReading = SessionStore.shared) {
         self.session = session
     }
-    func title() -> String { "Giỏ của \(session.guest ?? "khách lạ")" }
+    func title() -> String {
+        "Giỏ của \(session.guest ?? "khách lạ")"
+    }
 }
 
 SessionStore.shared.guest = "Lan"
@@ -430,7 +450,8 @@ let json = """
  {"number": "401", "kind": "family"}]
 """
 do {
-    let rooms = try JSONDecoder().decode([Room].self, from: Data(json.utf8))
+    let rooms = try JSONDecoder()
+        .decode([Room].self, from: Data(json.utf8))
     print("Hiện \(rooms.count) phòng")
 } catch {
     print("Hiện 0 phòng")
@@ -446,20 +467,28 @@ Vậy là có một quyết định cần gom lại: nhận dữ liệu này th�
       }) },
     { t: 'Một hàm chọn kiểu, có phương án cho loại lạ', s: 'Một hàm chọn kiểu', g: 'm', src: ['rg-factory', 'sm-switch', 'chay'], new: { factory: 'Hàm hoặc kiểu chỉ lo việc chọn và tạo đúng object, để nơi dùng không phải biết từng kiểu cụ thể.' }, d: [`
 Bạn gom quyết định đó vào một hàm. Hàm nhận dữ liệu thô từ server và trả về một object đã biết cách tự hiện mình:`, swift({ title: 'makeRow là nơi duy nhất nhìn vào kind', run: '101 Phòng đơn 500.000đ\n301 ★ Suite có phòng khách 2.000.000đ\n401 Phòng 1.200.000đ' })`
-struct RoomDTO { let number: String, kind: String, price: Int }
+struct RoomDTO {
+    let number: String, kind: String, price: Int
+}
 
 protocol RoomRow { var text: String { get } }
 struct SingleRow: RoomRow {
     let room: RoomDTO
-    var text: String { "\(room.number) Phòng đơn \(vnd(room.price))" }
+    var text: String {
+        "\(room.number) Phòng đơn \(vnd(room.price))"
+    }
 }
 struct SuiteRow: RoomRow {
     let room: RoomDTO
-    var text: String { "\(room.number) ★ Suite có phòng khách \(vnd(room.price))" }
+    var text: String {
+        "\(room.number) ★ Suite có phòng khách \(vnd(room.price))"
+    }
 }
-struct PlainRow: RoomRow {         // cho loại chưa biết
+struct PlainRow: RoomRow {  // cho loại chưa biết
     let room: RoomDTO
-    var text: String { "\(room.number) Phòng \(vnd(room.price))" }
+    var text: String {
+        "\(room.number) Phòng \(vnd(room.price))"
+    }
 }
 
 func makeRow(for room: RoomDTO) -> any RoomRow {
@@ -470,9 +499,11 @@ func makeRow(for room: RoomDTO) -> any RoomRow {
     }
 }
 
-let rooms = [RoomDTO(number: "101", kind: "single", price: 500_000),
-             RoomDTO(number: "301", kind: "suite", price: 2_000_000),
-             RoomDTO(number: "401", kind: "family", price: 1_200_000)]
+let rooms = [
+    RoomDTO(number: "101", kind: "single", price: 500_000),
+    RoomDTO(number: "301", kind: "suite", price: 2_000_000),
+    RoomDTO(number: "401", kind: "family", price: 1_200_000)
+]
 for room in rooms { print(makeRow(for: room).text) }`, `
 «makeRow» là một **factory**. Mọi màn hình chỉ biết «RoomRow», còn chữ «"single"» với «"suite"» nằm gọn trong một hàm. Phòng gia đình vẫn hiện ra với số phòng và giá, đủ để khách đặt, dù chưa có dòng giới thiệu riêng.
 
@@ -485,10 +516,10 @@ for room in rooms { print(makeRow(for: room).text) }`, `
     { t: 'Factory Method: framework gọi, bạn trả về object', s: 'Factory Method', g: 'c', src: ['rg-factory', 'ap-boc-uikit', 'ap-buttonstyle', 'chay'], new: { 'factory method': 'Hàm tạo object được khai báo ở kiểu chung, còn mỗi kiểu cụ thể tự quyết định tạo ra gì.' }, d: [`
 Hàm ở bước trước do chính bạn gọi. Cũng có khi ngược lại. Một quy trình đã viết sẵn, tới đúng lúc thì **nó gọi bạn** để lấy object. Hàm đó gọi là **factory method**:`, swift({ title: 'Quy trình chung, phần riêng do từng màn trả về', run: '── mở màn hình ──\n101, 201, 301\n── ghi lượt xem ──\n── mở màn hình ──\nTổng 1.600.000đ\n── ghi lượt xem ──' })`
 protocol Screen {
-    func makeBody() -> String          // factory method
+    func makeBody() -> String  // factory method
 }
 extension Screen {
-    func show() {                     // quy trình chung
+    func show() {  // quy trình chung
         print("── mở màn hình ──")
         print(makeBody())
         print("── ghi lượt xem ──")
@@ -517,23 +548,31 @@ Bản demo ở hội chợ đã lấy phòng mẫu, nhưng ai đó quên đổi 
 protocol RoomStore { func rooms() -> [String] }
 protocol Paying { func pay(_ amount: Int) -> String }
 
-protocol HotelKit {                  // abstract factory
+protocol HotelKit {  // abstract factory
     func makeStore() -> any RoomStore
     func makePayment() -> any Paying
 }
 
-struct LiveStore: RoomStore { func rooms() -> [String] { ["101", "201"] } }
+struct LiveStore: RoomStore {
+    func rooms() -> [String] { ["101", "201"] }
+}
 struct LivePayment: Paying {
-    func pay(_ amount: Int) -> String { "TRỪ THẬT \(vnd(amount))" }
+    func pay(_ amount: Int) -> String {
+        "TRỪ THẬT \(vnd(amount))"
+    }
 }
 struct LiveKit: HotelKit {
     func makeStore() -> any RoomStore { LiveStore() }
     func makePayment() -> any Paying { LivePayment() }
 }
 
-struct DemoStore: RoomStore { func rooms() -> [String] { ["Phòng mẫu"] } }
+struct DemoStore: RoomStore {
+    func rooms() -> [String] { ["Phòng mẫu"] }
+}
 struct DemoPayment: Paying {
-    func pay(_ amount: Int) -> String { "giả vờ trừ \(vnd(amount))" }
+    func pay(_ amount: Int) -> String {
+        "giả vờ trừ \(vnd(amount))"
+    }
 }
 struct DemoKit: HotelKit {
     func makeStore() -> any RoomStore { DemoStore() }
@@ -541,7 +580,8 @@ struct DemoKit: HotelKit {
 }
 
 func openApp(with kit: any HotelKit) {
-    print(kit.makeStore().rooms(), kit.makePayment().pay(500_000))
+    print(kit.makeStore().rooms(),
+          kit.makePayment().pay(500_000))
 }
 openApp(with: LiveKit())
 openApp(with: DemoKit())`, `
@@ -564,17 +604,20 @@ extension Stay {
     static func weekend(from friday: String) -> Stay {
         Stay(checkIn: friday, nights: 2, breakfast: true)
     }
-    init?(code: String) {                 // "0105-3"
+    init?(code: String) {  // "0105-3"
         let parts = code.split(separator: "-")
-        guard parts.count == 2, let nights = Int(parts[1]), nights > 0
+        guard parts.count == 2,
+              let nights = Int(parts[1]), nights > 0
         else { return nil }
-        self.init(checkIn: String(parts[0]), nights: nights, breakfast: false)
+        self.init(checkIn: String(parts[0]),
+                  nights: nights, breakfast: false)
     }
 }
 print(Stay.weekend(from: "0105").nights)
 print(Stay(code: "0105-3")?.nights ?? 0)
 print(Stay(code: "0105-x") == nil)
-print(["0105-3", "nhầm", "0205-1"].compactMap(Stay.init(code:)).count)`, `
+let codes = ["0105-3", "nhầm", "0205-1"]
+print(codes.compactMap(Stay.init(code:)).count)`, `
 Bảng này giúp bạn chọn giữa ba cách:
 
 ${grid('Cách viết|Dùng khi|Ví dụ', [
@@ -661,7 +704,8 @@ let quick = RoomSearch(city: "Đà Nẵng", checkIn: 1, checkOut: 3)
 let family = RoomSearch(city: "Đà Nẵng", checkIn: 1, checkOut: 3,
                         kids: 1, extras: [.pool])
 print("\(quick.adults) người lớn, trang \(quick.page)")
-print(family.extras.contains(.pool), family.price.contains(950_000))`, `
+print(family.extras.contains(.pool),
+      family.price.contains(950_000))`, `
 Ba thay đổi nhỏ làm nên khác biệt:
 
 - Ô nào thường giống nhau thì có **giá trị mặc định**, nên nơi gọi chỉ viết phần khác.
@@ -682,9 +726,10 @@ import Foundation
 var link = URLComponents(string: "https://api.example.com/rooms")!
 link.queryItems = [URLQueryItem(name: "city", value: "Đà Nẵng")]
 
-let wantsPool = true                    // khách vừa bật
+let wantsPool = true  // khách vừa bật
 if wantsPool {
-    link.queryItems?.append(URLQueryItem(name: "pool", value: "1"))
+    link.queryItems?.append(
+        URLQueryItem(name: "pool", value: "1"))
 }
 print(link.url!.absoluteString)`, `
 «link» là một «var» nên bạn thêm bớt thoải mái. Tới dòng «link.url» nó mới ráp các phần lại thành một «URL», và lo luôn việc mã hoá chữ có dấu. Cộng chuỗi bằng tay thì bạn phải tự nhớ dấu «?», dấu «&» và cả việc mã hoá.
@@ -692,8 +737,12 @@ print(link.url!.absoluteString)`, `
 Builder tự viết hay có dạng chuỗi lời gọi. Mỗi hàm sửa một **bản sao** rồi trả về, nên hai nhánh tách ra từ cùng một gốc không đụng nhau:`, swift({ title: 'Mỗi hàm trả về một bản sao đã sửa', run: '["city=hue"]\n["city=hue", "sort=price"]' })`
 struct RoomQuery {
     private(set) var parts: [String] = []
-    func city(_ name: String) -> Self { adding("city=\(name)") }
-    func sorted(by key: String) -> Self { adding("sort=\(key)") }
+    func city(_ name: String) -> Self {
+        adding("city=\(name)")
+    }
+    func sorted(by key: String) -> Self {
+        adding("sort=\(key)")
+    }
 
     private func adding(_ part: String) -> Self {
         var copy = self
@@ -712,7 +761,9 @@ print(cheap.parts)`, `
       }, { lines: 5 }) },
     { t: 'Kiểm đủ điều kiện một lần ở build()', s: 'Kiểm ở build()', g: 'm', src: ['rg-builder', 'chay'], d: [`
 Đơn đang điền dở thì được phép thiếu. Đơn đã gửi đi thì không. Hai trạng thái đó nên là **hai kiểu khác nhau**, và «build()» là cánh cửa duy nhất đi từ kiểu này sang kiểu kia:`, swift({ title: 'Bản nháp thì thiếu được, đơn thật thì không', run: 'Chưa đặt được: missing("ngày ở")\nLan ở phòng 201, 2 đêm' })`
-struct Booking { let guest: String, room: String, nights: Int }
+struct Booking {
+    let guest: String, room: String, nights: Int
+}
 
 struct BookingDraft {
     var guest: String?, room: String?
@@ -721,11 +772,14 @@ struct BookingDraft {
     enum Problem: Error { case missing(String), badDates }
 
     func build() throws -> Booking {
-        guard let guest else { throw Problem.missing("tên khách") }
-        guard let room else { throw Problem.missing("phòng") }
+        guard let guest
+        else { throw Problem.missing("tên khách") }
+        guard let room
+        else { throw Problem.missing("phòng") }
         guard let checkIn, let checkOut
         else { throw Problem.missing("ngày ở") }
-        guard checkOut > checkIn else { throw Problem.badDates }
+        guard checkOut > checkIn
+        else { throw Problem.badDates }
         return Booking(guest: guest, room: room,
                        nights: checkOut - checkIn)
     }
@@ -784,7 +838,9 @@ Dữ liệu mẫu như vậy gọi là **fixture**. Nhìn «sample(nights: 7, ni
 Trong «body» bạn viết mấy dòng liền nhau, không dấu phẩy, không «return», mà vẫn ra một giao diện. Phía sau là một **result builder**. Bạn tự viết được một cái nhỏ để dựng hoá đơn:`, swift({ title: 'Một result builder cho hoá đơn', run: 'Phòng 201\n2 đêm\nĂn sáng' })`
 @resultBuilder
 struct BillBuilder {
-    static func buildExpression(_ line: String) -> [String] { [line] }
+    static func buildExpression(_ line: String) -> [String] {
+        [line]
+    }
     static func buildOptional(_ lines: [String]?) -> [String] {
         lines ?? []
     }
@@ -835,7 +891,8 @@ import Foundation
 
 struct Greeter {
     func hello() -> String {
-        let hour = Calendar.current.component(.hour, from: Date())
+        let hour = Calendar.current
+            .component(.hour, from: Date())
         return hour < 12 ? "Chào buổi sáng" : "Chào buổi chiều"
     }
 }
@@ -857,7 +914,9 @@ Email gửi thừa không hiện ở kết quả hàm, nên chỉ có bản gi�
 import Testing
 
 protocol Mailing { func send(to guest: String) }
-struct RealMailer: Mailing { func send(to guest: String) {} }
+struct RealMailer: Mailing {
+    func send(to guest: String) {}
+}
 
 struct Checkout {
     let mailer: any Mailing
@@ -871,7 +930,8 @@ struct Checkout {
 @Test("Trả thẻ thì gửi một email")
 func cardMail() {
     let checkout = Checkout(mailer: RealMailer())
-    #expect(checkout.pay(100_000, guest: "Lan", byCard: true) == 102_000)
+    let paid = checkout.pay(100_000, guest: "Lan", byCard: true)
+    #expect(paid == 102_000)
 }`,
     swift({ title: 'Lời giải', run: '✔ Test "Trả thẻ thì gửi một email" passed.\n✔ Test run with 1 test in 0 suites passed.' })`
 import Testing
@@ -894,7 +954,8 @@ struct Checkout {
 func cardMail() {
     let spy = SpyMailer()
     let checkout = Checkout(mailer: spy)
-    #expect(checkout.pay(100_000, guest: "Lan", byCard: true) == 102_000)
+    let paid = checkout.pay(100_000, guest: "Lan", byCard: true)
+    #expect(paid == 102_000)
     #expect(spy.sent == ["Lan"])
 }`),
   ex('Thêm bản demo mà không đụng vào màn hình', [HARD, 2], `
@@ -912,7 +973,9 @@ struct ListScreen {
     func show() { print("Danh sách:", HotelAPI().rooms()) }
 }
 struct MapScreen {
-    func show() { print("Bản đồ có", HotelAPI().rooms().count, "phòng") }
+    func show() {
+        print("Bản đồ có", HotelAPI().rooms().count, "phòng")
+    }
 }
 ListScreen().show()
 MapScreen().show()`,
@@ -934,15 +997,25 @@ struct ListScreen {
 }
 struct MapScreen {
     let source: any RoomListing
-    func show() { print("Bản đồ có", source.rooms().count, "phòng") }
+    func show() {
+        print("Bản đồ có", source.rooms().count, "phòng")
+    }
 }
 
 struct AppParts {
     let source: any RoomListing
-    static func live() -> AppParts { AppParts(source: HotelAPI()) }
-    static func demo() -> AppParts { AppParts(source: DemoRooms()) }
-    func listScreen() -> ListScreen { ListScreen(source: source) }
-    func mapScreen() -> MapScreen { MapScreen(source: source) }
+    static func live() -> AppParts {
+        AppParts(source: HotelAPI())
+    }
+    static func demo() -> AppParts {
+        AppParts(source: DemoRooms())
+    }
+    func listScreen() -> ListScreen {
+        ListScreen(source: source)
+    }
+    func mapScreen() -> MapScreen {
+        MapScreen(source: source)
+    }
 }
 AppParts.live().listScreen().show()
 AppParts.demo().mapScreen().show()`)
@@ -960,7 +1033,7 @@ final class Cart {
     func add(_ room: String) { rooms.append(room) }
 }
 Cart.shared.add("201")
-Cart().add("301")                 // viết nhầm
+Cart().add("301")  // viết nhầm
 print(Cart.shared.rooms)`,
     swift({ title: 'Lời giải', run: '["201", "301"]' })`
 @MainActor
@@ -1046,14 +1119,19 @@ final class SessionStore {
 @MainActor
 struct CartScreen {
     let session: SessionStore
-    init(session: SessionStore = .shared) { self.session = session }
-    func title() -> String { "Giỏ của \(session.guest ?? "khách lạ")" }
+    init(session: SessionStore = .shared) {
+        self.session = session
+    }
+    func title() -> String {
+        "Giỏ của \(session.guest ?? "khách lạ")"
+    }
 }
 
 @MainActor @Suite
 struct CartTests {
     @Test func member() {
-        let screen = CartScreen(session: SessionStore(guest: "Lan"))
+        let session = SessionStore(guest: "Lan")
+        let screen = CartScreen(session: session)
         #expect(screen.title() == "Giỏ của Lan")
     }
     @Test func stranger() {
@@ -1078,7 +1156,8 @@ let json = """
  {"number": "201", "kind": "double"},
  {"number": "401", "kind": "family"}]
 """
-let rooms = try? JSONDecoder().decode([Room].self, from: Data(json.utf8))
+let rooms = try? JSONDecoder()
+    .decode([Room].self, from: Data(json.utf8))
 print("Hiện \(rooms?.count ?? 0) phòng")`,
     swift({ title: 'Lời giải', run: 'Hiện 3 phòng' })`
 import Foundation
@@ -1086,7 +1165,8 @@ import Foundation
 enum Kind: String, Decodable {
     case single, double, other
     init(from decoder: any Decoder) throws {
-        let raw = try decoder.singleValueContainer().decode(String.self)
+        let raw = try decoder.singleValueContainer()
+            .decode(String.self)
         self = Kind(rawValue: raw) ?? .other
     }
 }
@@ -1097,7 +1177,8 @@ let json = """
  {"number": "201", "kind": "double"},
  {"number": "401", "kind": "family"}]
 """
-let rooms = try? JSONDecoder().decode([Room].self, from: Data(json.utf8))
+let rooms = try? JSONDecoder()
+    .decode([Room].self, from: Data(json.utf8))
 print("Hiện \(rooms?.count ?? 0) phòng")`),
   ex('Đặt tên cho ba loại phí', [MID, 2], `
 Nơi gọi viết «Fee(percent: 0, fixed: 5_000)», và người đọc phải tự đoán đó là phí ví điện tử. Bạn cho mỗi loại phí một cái tên ngay trên kiểu «Fee», rồi sửa ba dòng in để **đọc là hiểu**.`,
@@ -1106,7 +1187,9 @@ Con số 2% và 5.000đ giờ chỉ nằm ở một nơi. Bạn không cần t�
     swift({ title: 'Đề bài', run: '16.000đ\n5.000đ\n0đ' })`
 struct Fee {
     let percent: Int, fixed: Int
-    func amount(on total: Int) -> Int { total * percent / 100 + fixed }
+    func amount(on total: Int) -> Int {
+        total * percent / 100 + fixed
+    }
 }
 print(vnd(Fee(percent: 2, fixed: 0).amount(on: 800_000)))
 print(vnd(Fee(percent: 0, fixed: 5_000).amount(on: 800_000)))
@@ -1114,7 +1197,9 @@ print(vnd(Fee(percent: 0, fixed: 0).amount(on: 800_000)))`,
     swift({ title: 'Lời giải', run: '16.000đ\n5.000đ\n0đ' })`
 struct Fee {
     let percent: Int, fixed: Int
-    func amount(on total: Int) -> Int { total * percent / 100 + fixed }
+    func amount(on total: Int) -> Int {
+        total * percent / 100 + fixed
+    }
 }
 extension Fee {
     static let card = Fee(percent: 2, fixed: 0)
@@ -1131,13 +1216,21 @@ Cả hai cách ghép đúng đều có tên, còn mọi cách ghép sai thì kh�
     swift({ title: 'Đề bài', run: 'Phòng mẫu\nGỬI EMAIL THẬT tới Lan' })`
 protocol RoomStore { func first() -> String }
 protocol Mailing { func send(to guest: String) }
-struct LiveStore: RoomStore { func first() -> String { "Phòng 201" } }
-struct DemoStore: RoomStore { func first() -> String { "Phòng mẫu" } }
+struct LiveStore: RoomStore {
+    func first() -> String { "Phòng 201" }
+}
+struct DemoStore: RoomStore {
+    func first() -> String { "Phòng mẫu" }
+}
 struct LiveMailer: Mailing {
-    func send(to guest: String) { print("GỬI EMAIL THẬT tới", guest) }
+    func send(to guest: String) {
+        print("GỬI EMAIL THẬT tới", guest)
+    }
 }
 struct DemoMailer: Mailing {
-    func send(to guest: String) { print("giả vờ gửi tới", guest) }
+    func send(to guest: String) {
+        print("giả vờ gửi tới", guest)
+    }
 }
 
 struct HotelApp {
@@ -1147,17 +1240,26 @@ struct HotelApp {
         mailer.send(to: "Lan")
     }
 }
-HotelApp(store: DemoStore(), mailer: LiveMailer()).run()  // ghép lẫn`,
+// ghép lẫn
+HotelApp(store: DemoStore(), mailer: LiveMailer()).run()`,
     swift({ title: 'Lời giải', run: 'Phòng mẫu\ngiả vờ gửi tới Lan' })`
 protocol RoomStore { func first() -> String }
 protocol Mailing { func send(to guest: String) }
-struct LiveStore: RoomStore { func first() -> String { "Phòng 201" } }
-struct DemoStore: RoomStore { func first() -> String { "Phòng mẫu" } }
+struct LiveStore: RoomStore {
+    func first() -> String { "Phòng 201" }
+}
+struct DemoStore: RoomStore {
+    func first() -> String { "Phòng mẫu" }
+}
 struct LiveMailer: Mailing {
-    func send(to guest: String) { print("GỬI EMAIL THẬT tới", guest) }
+    func send(to guest: String) {
+        print("GỬI EMAIL THẬT tới", guest)
+    }
 }
 struct DemoMailer: Mailing {
-    func send(to guest: String) { print("giả vờ gửi tới", guest) }
+    func send(to guest: String) {
+        print("giả vờ gửi tới", guest)
+    }
 }
 
 struct HotelKit {
@@ -1222,7 +1324,8 @@ print(ServiceOrder(room: "301", item: "Cà phê", count: 2, rush: true).line)`),
 struct Draft { var guest: String?, room: String? }
 
 func send(_ draft: Draft) {
-    print("GỬI \(draft.guest ?? "???"), phòng \(draft.room ?? "???")")
+    let guest = draft.guest ?? "???"
+    print("GỬI \(guest), phòng \(draft.room ?? "???")")
 }
 send(Draft(guest: "Lan"))`,
     swift({ title: 'Lời giải', run: 'Thiếu phòng\nGỬI Minh, phòng 201' })`
@@ -1264,7 +1367,9 @@ import Testing
 struct Stay {
     let guest: String, room: String, nights: Int
     let nightly: Int, breakfast: Bool, paid: Bool
-    var total: Int { nights * nightly + (breakfast ? 120_000 : 0) }
+    var total: Int {
+        nights * nightly + (breakfast ? 120_000 : 0)
+    }
     var label: String { "\(guest), phòng \(room)" }
 }
 let lan = Stay(guest: "Lan", room: "201", nights: 2,
@@ -1284,7 +1389,9 @@ import Testing
 struct Stay {
     let guest: String, room: String, nights: Int
     let nightly: Int, breakfast: Bool, paid: Bool
-    var total: Int { nights * nightly + (breakfast ? 120_000 : 0) }
+    var total: Int {
+        nights * nightly + (breakfast ? 120_000 : 0)
+    }
     var label: String { "\(guest), phòng \(room)" }
 }
 extension Stay {
@@ -1298,7 +1405,8 @@ extension Stay {
 }
 
 @Test func breakfastCosts() {
-    let stay = Stay.sample(nights: 1, nightly: 100_000, breakfast: true)
+    let stay = Stay.sample(nights: 1, nightly: 100_000,
+                           breakfast: true)
     #expect(stay.total == 220_000)
 }
 @Test func labelShowsName() {
