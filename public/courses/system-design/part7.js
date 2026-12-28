@@ -506,8 +506,469 @@ Kịch bản của cả ba gần giống nhau, và bạn có thể viết sẵn 
     { q: 'Bản app cũ hẹn tải lại bảng giá đúng 0 giờ mỗi đêm, và còn khoảng 600.000 máy đang dùng bản đó. Hãy nói bạn sửa bản mới thế nào, và làm gì ở server để bản cũ không đánh sập hệ thống lúc 0 giờ.', g: 2, at: 5, own: 'Bản mới cho mỗi máy tự chọn một phút ngẫu nhiên trong vài giờ đêm, lưu lại để đêm nào cũng dùng phút đó, và nhận khoảng giờ từ cấu hình của server để sau này còn chỉnh được. Bản cũ thì không sửa được nữa nên phải đỡ ở server. Bảng giá giống nhau cho mọi người, vậy để CDN trả lời thay, 600.000 lời gọi sẽ không chạm tới database. Nếu vẫn quá đông thì trả 503 kèm Retry-After ngẫu nhiên từ 1 tới 60 phút cho riêng lời gọi này, vì nửa đêm hiếm ai nhìn vào bảng giá. Tôi cũng theo dõi xem còn bao nhiêu máy dùng bản cũ, để biết khi nào gỡ được phần đỡ này.' },
     { q: 'Đơn hàng chia ra 8 database theo mã quán. Một quán lên truyền hình, khách đổ vào xem, và chỉ database giữ quán đó bị nghẽn. Nên làm gì trước?', old: 'chia-du-lieu', at: 4, a: ['Đặt cache ở trước cho riêng những quán đang nóng', 'Thêm database thứ chín rồi chia lại đều các quán', 'Đổi sang chia theo ngày đặt, để quán nào cũng rải đều'], c: 0, w: 'Quán đang nóng vì được đọc nhiều, nên cache gánh được gần hết. Thêm máy thì quán đó vẫn nằm trọn trên một máy, còn chia theo ngày thì mọi đơn của hôm nay lại dồn vào một chỗ.' }]
 }
+,
+{
+  id: 'theo-doi', name: 'Đo xem khách có gặp lỗi không', sum: 'Bảng theo dõi server có thể xanh hết trong khi khách không đặt nổi một món. Chương này đo từ chính app, chọn mức lỗi chấp nhận được, và lần theo một request để tìm ra khúc bị chậm.',
+  goals: ['Chọn được con số cho biết khách có làm được việc họ cần hay không, và đo nó ngay trong app', 'Đặt mức lỗi chấp nhận được, tính phần còn được phép hỏng, và biết lúc nào phải gọi người trực', 'Lần theo một lỗi khách báo, từ màn hình của app tới đúng server gây ra nó'],
+  mine: 'Chọn việc quan trọng nhất trong app của bạn, như đăng nhập hay thanh toán. Viết ra hai con số cho nó, bao nhiêu phần trăm số lần bấm là thành công và mất bao lâu. Rồi thử xem hôm nay bạn trả lời được hai con số đó không, hay phải đợi khách phàn nàn mới biết.',
+  steps: [
+    { t: 'Server báo xanh hết mà khách không đặt được món', s: 'Xanh mà vẫn hỏng', g: 'v', src: ['sre-slo', 'srw-slo', 'tinh'], d: [`
+Sáng thứ Hai, số đơn giảm gần một nửa. Người trực mở bảng theo dõi, CPU thấp, lỗi «500» gần như không có, ô nào cũng xanh. Hai tiếng sau mới có người nhận ra bản app vừa phát hành bị treo ngay ở màn hình thanh toán. Chẳng có lời gọi nào tới được server, nên cũng chẳng có gì để báo lỗi.
+
+Server chỉ đếm được những lời gọi đã tới nơi. Hãy lấy 1.000 lần khách bấm Đặt đơn của một ngày bình thường, xem chúng rơi rụng ở đâu:
+
+- 40 lần không ra khỏi điện thoại, vì khách đang ở hầm gửi xe hoặc mạng vừa chập chờn.
+- 15 lần app hết giờ chờ, trong khi server vẫn làm xong và ghi là thành công.
+- 10 lần app không đọc được phản hồi, vì server vừa đổi kiểu của một trường.
+- 5 lần app bị đóng đột ngột ở màn hình xác nhận.
+- 2 lần server trả «500».
+
+Với server, tỉ lệ thành công là ${calc('(960 - 2) / 960 * 100', '99,8')}%. Với khách thì chỉ còn ${calc('(1000 - 40 - 15 - 10 - 5 - 2) / 10', '92,8')}%. Con số đầu làm cả nhóm yên tâm, còn con số sau mới là lý do khách bỏ đi.
+
+Vì vậy hãy đo ở nơi gần khách nhất, tức là ngay trong app. Mỗi lần khách bấm Đặt đơn thì ghi lại là đã xong, hỏng ở khâu nào, hay khách tự bỏ ngang.
+
+~ Bưu cục đếm số thư đã đưa lên xe và thấy đủ một trăm phần trăm. Muốn biết thư có tới tay hay không thì phải hỏi người nhận, hoặc tự gửi vài lá thư thử rồi đợi xem.`],
+      v: ['sum', { title: '1.000 lần bấm Đặt đơn, đếm ở hai nơi', in: [['Không ra khỏi máy', [0, 20, 40, 80, 150], 2, x => `${x} lần`], ['Hết giờ chờ', [0, 15, 60, 150], 1, x => `${x} lần`], ['App đọc hỏng', [0, 10, 200, 700], 1, x => `${x} lần`]],
+        out: (a, b, d) => { const ok = 1000 - a - b - d - 7; return [['Server thấy', `${vn((998 - a) / (1000 - a) * 100)}%`, C.sage], ['Khách thấy', `${vn(ok / 10)}%`, ok < 900 ? C.coral : ok < 980 ? C.amber : C.sage], ['Khách hỏng việc', `${1000 - ok} lần`, C.stone]]; },
+        say: (a, b, d) => d >= 200 ? 'Một bản app đọc sai phản hồi có thể làm hỏng cả nghìn đơn mà server không hề biết. Nó đã trả lời đúng và ghi là thành công.' : `Dù kéo các thanh thế nào, con số của server gần như đứng yên. Còn khách thì hỏng việc ${a + b + d + 7} lần trên 1.000 lần bấm.` }] },
+    { t: 'Chọn trước một mức lỗi chấp nhận được', s: 'Mức lỗi được phép', g: 'c', src: ['sre-slo', 'sre-risk', 'srw-slo', 'tinh'], new: { SLI: 'Con số đem ra đo, như phần trăm số lần bấm Đặt đơn thành công.', SLO: 'Mức mà nhóm tự nhắm tới cho con số đó, như 99,9% trong 30 ngày.', SLA: 'Cam kết với bên ngoài, không đạt thì phải đền.', 'error budget': 'Phần được phép hỏng trong một khoảng thời gian, bằng 100% trừ đi mức nhắm tới.' }, d: [`
+Không hệ thống nào đúng được 100%, và cố cho bằng được cũng phí. Theo kinh nghiệm của Google, mỗi lần nâng độ tin cậy lên một bậc có thể tốn gấp trăm lần bậc trước. Trong khi đó khách cầm một chiếc điện thoại sóng chập chờn thì không phân biệt nổi 99,99% với 99,999%. Vì vậy nhóm chọn trước một mức rồi giữ cho đúng mức đó:
+
+- **SLI** là con số đem ra đo. Ở đây là phần trăm số lần bấm Đặt đơn thành công, đếm từ app.
+- **SLO** là mức nhóm tự nhắm tới. Phiếu yêu cầu ở chương 2 đã chốt 99,9% trong một tháng.
+- **SLA** là cam kết với bên ngoài, chẳng hạn với các quán, và không đạt thì phải đền tiền. Người ta thường cam kết thấp hơn SLO một chút để còn đường lùi.
+
+Điều hay nhất của SLO là nó **cho phép hỏng**. Mỗi tháng có ${calc('500000 * 30 / 1e6', '15')} triệu đơn, nên 0,1% là ${calc('500000 * 30 * 0.001', '15.000')} đơn. Đây là **error budget**, phần được phép tiêu trong tháng. Nó gỡ được cuộc cãi nhau muôn thuở giữa người muốn ra tính năng mới và người muốn hệ thống yên ổn. Còn nhiều thì cứ phát hành, sắp cạn thì cả nhóm dừng lại sửa cho chắc.
+
+! Chọn nhầm việc để đo thì đạt 99,99% cũng vô ích. Khách vẫn phàn nàn mà con số vẫn đẹp thì phải xem lại mình đang đo việc gì, trước khi nghĩ tới chuyện nâng mức.`],
+      v: ['sum', { title: 'Tháng này còn được hỏng bao nhiêu đơn?', in: [['Mục tiêu', [99, 99.5, 99.9, 99.95, 99.99], 2, x => `${String(x).replace('.', ',')}%`], ['Đã hỏng', [0, 1000, 6000, 14000, 40000, 100000], 2, x => `${vn(x)} đơn`]],
+        out: (goal, bad) => { const all = Math.round(15e6 * (100 - goal) / 100), left = all - bad; return [['Được phép hỏng', `${vn(all)} đơn`, C.stone], ['Còn lại', left > 0 ? `${vn(left)} đơn` : 'đã hết', left <= 0 ? C.coral : left < all * .25 ? C.amber : C.sage], ['Việc nên làm', left <= 0 ? 'dừng, sửa' : left < all * .25 ? 'cẩn thận' : 'cứ phát hành', left <= 0 ? C.coral : left < all * .25 ? C.amber : C.sage]]; },
+        say: (goal, bad) => { const all = 15e6 * (100 - goal) / 100; return goal >= 99.99 ? 'Mức 99,99% chỉ cho hỏng 1.500 đơn cả tháng. Một bản app lỗi trong vài phút là tiêu sạch.' : bad >= all ? 'Đã tiêu quá phần được phép. Tính năng mới đợi tháng sau, tháng này lo sửa.' : bad > all * .75 ? 'Sắp cạn. Vẫn phát hành được, nhưng nên mở dần cho từng nhóm nhỏ.' : 'Còn rộng rãi. Nếu tháng nào cũng còn nhiều thế này, có lẽ nhóm đang quá dè dặt.'; } }] },
+    { t: 'Chỉ gọi người trực khi khách đang mất đơn thật', s: 'Khi nào báo động', g: 'c', src: ['srw-alert', 'sre-monitor', 'chay', 'tinh'], new: { 'burn rate': 'Tốc độ tiêu phần được phép hỏng. Bằng 1 là vừa hết tháng thì vừa hết phần đó.' }, d: [`
+Nhóm nào mới làm cũng đặt báo động kiểu “CPU trên 90%” hoặc “có lỗi «500»”. Được một tuần thì không ai dậy nữa, vì máy bận mà khách vẫn mua bình thường, còn vài lỗi lẻ tẻ thì đêm nào chẳng có. Báo động nên kêu vì **khách đang khổ**, không phải vì máy đang bận.
+
+Cách tính khéo nhất là xem phần được phép hỏng đang bị tiêu nhanh tới đâu. **Burn rate** bằng 1 nghĩa là cứ đà này thì vừa hết tháng là vừa hết phần đó. Bản mới làm hỏng 6% số đơn trong khi chỉ cho phép 0,1%, vậy là nhanh gấp ${calc('6 / 0.1', '60')} lần:`, swift({ title: 'Ba mức lỗi, ba cách xử lý', run: `ngày thường: nhanh gấp 0.5, hết sau 60.0 ngày, không làm gì
+rò rỉ nhẹ: nhanh gấp 2.0, hết sau 15.0 ngày, sáng mai xem
+bản mới lỗi: nhanh gấp 60.0, hết sau 0.5 ngày, gọi người trực` })`
+// mục tiêu 99,9% nên phần được phép hỏng là 0,1%
+func report(_ name: String, failing percent: Double) {
+    let burn = percent / 0.1
+    let days = 30 / burn
+    let act = burn >= 14.4 ? "gọi người trực"
+        : burn >= 1 ? "sáng mai xem" : "không làm gì"
+    print("\(name): nhanh gấp \(burn),",
+          "hết sau \(days) ngày, \(act)")
+}
+
+report("ngày thường", failing: 0.05)
+report("rò rỉ nhẹ", failing: 0.2)
+report("bản mới lỗi", failing: 6)`, `
+Mức 14,4 là gợi ý của Google. Tiêu nhanh như vậy trong một giờ là mất ${calc('14.4 / (30 * 24) * 100', '2')}% phần của cả tháng, đủ để dựng một người dậy. Chậm hơn thì họ nhìn trong sáu giờ, và gấp 6 lần mới gọi. Chậm nữa thì chỉ ghi thành việc cho sáng hôm sau.
+
+Báo động còn phải nói được cho người đang ngái ngủ biết **khách nào đang khổ và từ bao giờ**. “6% số lần đặt đơn hỏng, chỉ ở app 5.2, bắt đầu lúc 12:05” hữu ích hơn nhiều so với “«db-7» CPU 91%”.`],
+      v: ['cols', { title: 'Phần được phép hỏng còn lại trong tháng', x: 'Ngày', at: 6, top: 104, show: v => `${Math.round(v)}%`, modes: [
+        { name: 'Ngày thường', list: Array.from({ length: 16 }, (_, i) => [`${i * 2}`, 100 - i * 2 * 100 / 60]), note: (n, v) => `Tới ngày ${n} còn ${Math.round(v)}%. Mỗi ngày chỉ 0,05% số đơn hỏng thì cuối tháng vẫn dư một nửa, không ai phải dậy.` },
+        { name: 'Rò rỉ nhẹ', list: Array.from({ length: 16 }, (_, i) => [`${i * 2}`, Math.max(0, i < 4 ? 100 - i * 2 * 100 / 60 : 90 - (i * 2 - 6) * 100 / 15)]), note: (n, v) => +n < 8 ? `Ngày ${n} chưa có gì lạ, còn ${Math.round(v)}%.` : v > 0 ? `Từ ngày 6 lỗi tăng lên 0,2%. Tới ngày ${n} còn ${Math.round(v)}%. Không cần gọi ai lúc nửa đêm, nhưng phải có người xem trong tuần.` : `Ngày ${n} đã hết sạch. Lỗi nhỏ mà kéo dài cũng tốn không kém gì lỗi lớn.` },
+        { name: 'Bản mới lỗi', list: Array.from({ length: 16 }, (_, i) => [`${i * 2}`, i < 6 ? 100 - i * 2 * 100 / 60 : 0]), note: (n, v) => v ? `Ngày ${n} còn ${Math.round(v)}%.` : 'Bản mới ra ngày 10 làm hỏng 6% số đơn. Nửa ngày là tiêu sạch phần của cả tháng, nên báo động phải kêu trong vài phút đầu.' }] }] },
+    { t: 'Bốn con số cho biết server khoẻ hay mệt', s: 'Bốn con số', g: 'c', src: ['sre-monitor'], new: { 'golden signals': 'Bốn con số nên đo ở mọi server: thời gian trả lời, số request, tỉ lệ lỗi và độ đầy.' }, d: [`
+Biết khách đang khổ rồi thì phải tìm xem tại máy nào. Sách của Google khuyên rằng nếu mỗi server chỉ đo được bốn con số, hãy đo bốn con số dưới đây. Họ gọi chúng là **golden signals**:
+
+${grid('Con số|Cho biết điều gì|Dễ hiểu nhầm ở đâu', [
+  ['**Thời gian trả lời**', 'Khách phải đợi bao lâu', 'Số trung bình giấu mất người đợi lâu nhất, nên xem p99 (chương 4)'],
+  ['**Số request**', 'Đang đông hay vắng', 'Tụt hẳn cũng đáng lo như tăng vọt'],
+  ['**Tỉ lệ lỗi**', 'Bao nhiêu lời gọi bị hỏng', 'Có lỗi nấp trong mã 200, như trả về một danh sách trống'],
+  ['**Độ đầy**', 'Còn bao nhiêu sức', 'Máy đã chậm từ trước khi đầy 100%']], 'Bốn con số nên đo ở mỗi server và chỗ dễ hiểu nhầm')}
+
+Con số thứ tư hay bị bỏ quên, mà nó lại báo sớm nhất. Nó cho biết thứ gì sắp cạn, như bộ nhớ, ổ đĩa, hay số kết nối tới database. Trong sự cố ở hình bên, kết nối đã dùng tới 78% từ lúc 11 giờ 30, còn khách thì mãi 11 giờ 50 mới bắt đầu gặp lỗi. Hai mươi phút đó đủ để tắt bớt một việc phụ.
+
+! Lời gọi hỏng thường được trả về rất nhanh. Trộn chúng với lời gọi thành công thì biểu đồ thời gian đẹp hẳn lên, đúng lúc hệ thống đang hỏng nặng nhất. Hãy đo riêng hai loại.`],
+      v: ['cols', { title: 'Một sự cố giờ trưa, nhìn qua bốn con số (số minh hoạ)', x: 'Giờ', at: 3, modes: [
+        ['Độ đầy', [45, 52, 63, 78, 91, 100, 100, 100], v => `${v}%`, 106, [90, 'sắp cạn'], (n, v) => v < 78 ? `Lúc ${n} đã dùng ${v}% số kết nối tới database.` : v < 100 ? `Lúc ${n} đã dùng ${v}% số kết nối. Đây là lúc nên ra tay, khách chưa thấy gì cả.` : `Lúc ${n} không còn kết nối nào trống. Request mới phải xếp hàng.`],
+        ['Thời gian', [180, 185, 200, 260, 700, 3200, 5000, 5000], v => v < 1000 ? `${v} ms` : `${String(v / 1000).replace('.', ',')} giây`, 5300, [1000, 'mức đã hứa'], (n, v) => v < 300 ? `Lúc ${n} p99 là ${v} ms, nhìn riêng con số này thì chưa có gì lạ.` : v <= 1000 ? `Lúc ${n} p99 lên ${v} ms, khách tinh ý mới nhận ra.` : `Lúc ${n} cứ một trăm khách thì có một người đợi ${String(v / 1000).replace('.', ',')} giây trở lên.`],
+        ['Lỗi', [0.05, 0.05, 0.06, 0.06, 0.3, 6, 22, 31], v => `${String(v).replace('.', ',')}%`, 34, null, (n, v) => v < 1 ? `Lúc ${n} tỉ lệ lỗi mới ${String(v).replace('.', ',')}%. Ai chỉ nhìn con số này thì vẫn thấy yên tâm.` : `Lúc ${n} đã có ${v}% lời gọi hỏng. Khách bắt đầu nhắn tin phàn nàn.`],
+        ['Số request', [900, 1100, 1400, 1700, 1900, 1500, 900, 700], v => vn(v), 2000, null, (n, v) => v >= 1700 ? `Lúc ${n} có ${vn(v)} request mỗi giây, giờ trưa đang lên.` : ['11:50', '12:00', '12:10'].includes(n) ? `Lúc ${n} chỉ còn ${vn(v)} request mỗi giây giữa giờ cao điểm. Đó không phải là tin vui, khách đang bỏ đi.` : `Lúc ${n} có ${vn(v)} request mỗi giây.`]
+      ].map(([name, vals, show, top, cap, note]) => ({ name, show, top, cap, note, list: vals.map((v, i) => [`${i < 6 ? 11 : 12}:${i % 6}0`, v]) })) }] },
+    { t: 'Lần theo một request qua nhiều server', s: 'Lần theo một request', g: 'c', src: ['bl-instr', 'otel', 'otel-ctx', 'w3c-trace', 'chay'], new: { trace: 'Toàn bộ chặng đường của một request qua các server, kèm thời gian ở từng chặng.' }, d: [`
+Một khách nhắn rằng lúc 12 giờ đặt đơn bị quay gần ba giây. Lời gọi đó đi qua cổng vào, phần đơn hàng, rồi phần thanh toán. Mỗi nơi ghi một cuốn nhật ký riêng, mỗi giây vài nghìn dòng, nên dò theo giờ thì không bao giờ ra.
+
+Muốn lần được thì mỗi lời gọi phải có **một mã riêng, sinh ra ngay từ trong app**. App gửi mã đó trong một header. Server nào nhận được cũng ghi nó vào từng dòng nhật ký, rồi chuyển tiếp cho server sau. Lúc cần thì gom các cuốn nhật ký lại và lọc theo mã:`, swift({ title: 'Một request, ba server, tìm khúc chậm', run: `10 ms sau “cổng nhận đặt đơn”
+10 ms sau “đơn ghi đơn 88”
+2810 ms sau “tiền gọi ngân hàng”
+10 ms sau “tiền đã giữ tiền”
+5 ms sau “đơn xong”` })`
+let logs = """
+12.120 7f3a cổng nhận đặt đơn
+12.121 91bc cổng nhận xem menu
+12.130 7f3a đơn ghi đơn 88
+12.132 91bc menu đọc cache
+12.133 91bc cổng trả lời
+12.140 7f3a tiền gọi ngân hàng
+14.950 7f3a tiền đã giữ tiền
+14.960 7f3a đơn xong
+14.965 7f3a cổng trả lời
+"""
+
+let steps = logs.split(separator: "\n")
+    .map { $0.split(separator: " ", maxSplits: 2) }
+    .filter { $0[1] == "7f3a" }
+for (now, next) in zip(steps, steps.dropFirst()) {
+    let gap = Double(next[0])! - Double(now[0])!
+    print("\(Int((gap * 1000).rounded())) ms sau “\(now[2])”")
+}`, `
+Chặng đường của một request như vậy gọi là **trace**, và khúc chậm hiện ra ngay. Các công cụ theo dõi thường vẽ nó thành những thanh ngang như hình bên. Header thì đã có chuẩn chung tên là «traceparent», nên server viết bằng ngôn ngữ nào cũng hiểu.
+
+~ Kiện hàng nào cũng có một mã vận đơn, và trạm nào cũng quét đúng mã đó. Muốn biết kiện hàng kẹt ở đâu thì tra một mã là xong, không ai phải lật sổ của từng trạm.
+
+@ Gặp lỗi không tự khỏi, app nên hiện vài ký tự đầu của mã, như “Mã hỗ trợ «7F3A-91C2»”. Khách đọc mã đó cho người chăm sóc, và bạn tìm ra đúng request của họ trong vài giây. Đừng hiện nguyên văn lỗi của server, vì khách đọc không hiểu mà kẻ xấu thì hiểu.`],
+      v: ['timeline', { title: 'Cùng chậm 2,9 giây, vì hai lý do khác nhau', unit: 'giây', tick: 1, keys: { run: 'đang làm', wait: 'đang đợi phần sau' }, modes: [
+        { name: 'Ngân hàng chậm', note: 'Bốn phần đầu đều đang ngồi đợi, chỉ ngân hàng là thật sự chậm. Có thêm bao nhiêu server cho mình thì cũng vậy, nên cách chữa là đừng bắt khách đợi bước này (chương 35).', lanes: [
+          { n: 'App', segs: [[0, 2.93, 'đợi', 'wait']] }, { n: 'Cổng vào', segs: [[.03, .02, '', 'run'], [.05, 2.85, 'đợi', 'wait']] }, { n: 'Đơn hàng', segs: [[.05, .03, '', 'run'], [.08, 2.8, 'đợi', 'wait']] }, { n: 'Thanh toán', segs: [[.08, .02, '', 'run'], [.1, 2.77, 'đợi', 'wait']] }, { n: 'Ngân hàng', segs: [[.1, 2.76, 'giữ tiền', 'run']] }] },
+        { name: 'Mình tự chậm', note: 'Lần này ngân hàng rất nhanh. Phần đơn hàng hỏi database 12 lần, câu sau đợi câu trước xong mới hỏi. Từng câu thì nhanh, cộng lại mới chậm. Gộp thành một câu là khỏi.', lanes: [
+          { n: 'App', segs: [[0, 2.93, 'đợi', 'wait']] }, { n: 'Cổng vào', segs: [[.03, .02, '', 'run'], [.05, 2.85, 'đợi', 'wait']] }, { n: 'Đơn hàng', segs: [[.05, .05, '', 'run'], [.1, 2.78, 'đợi', 'wait']] }, { n: 'Database', segs: Array.from({ length: 12 }, (_, i) => [.1 + i * .2, .17, '', 'run']) }, { n: 'Ngân hàng', segs: [[2.55, .3, '', 'run']] }] }] }] },
+    { t: 'Gửi số liệu từ app mà không hao pin, không lộ thông tin', s: 'Gửi số liệu từ app', g: 'm', src: ['ap-metrickit', 'ap-taskmetrics', 'and-vitals', 'okhttp-events', 'msd-qos', 'tinh'], new: { MetricKit: 'Khung có sẵn của Apple, gửi cho app báo cáo về lúc bị treo, bị đóng, thời gian mở app và mức dùng pin.', 'Android vitals': 'Bảng số liệu của Google Play về độ ổn định và mức dùng pin của app trên máy thật.' }, d: [`
+Cả iPhone lẫn Android đều đo sẵn vài việc cho bạn, nên hãy dùng chúng trước khi tự viết:
+
+${grid('Muốn biết|iPhone|Android', [
+  ['App có bị treo hay bị đóng đột ngột không', '**MetricKit**, báo cáo tới ngay khi có', '**Android vitals** trên trang quản lý của Google Play'],
+  ['Mở app mất bao lâu, tốn pin ra sao', '**MetricKit**, mỗi ngày một báo cáo', '**Android vitals**'],
+  ['Một lời gọi chậm ở khúc nào', '«URLSessionTaskMetrics»', '«EventListener» của OkHttp']], 'Ba điều muốn biết và công cụ có sẵn trên iPhone, Android')}
+
+Google Play còn làm app khó được tìm thấy hơn, nếu tính trung bình mỗi ngày có quá 1,09% người dùng bị đóng app đột ngột. Riêng việc của bạn, như bao nhiêu lần bấm Đặt đơn thành công, thì phải tự gửi. Giả sử mỗi khách tạo 200 sự kiện một ngày thì cả app là ${calc('2e6 * 200 / 1e6', '400')} triệu. Gửi từng cái một thì vừa hao pin, vừa tự làm server mình quá tải. Phần này cũng cần thiết kế đàng hoàng:
+
+- **Gom lại rồi mới gửi.** Cất vào một tệp trong máy, đủ 50 sự kiện hoặc lúc app sắp ra nền thì gửi một lần. Mất mạng thì để lần sau.
+- **Việc quan trọng thì gửi đủ và gửi ngay**, như một lần đặt đơn hỏng. Chuyện lặt vặt như cuộn danh sách thì lấy mẫu 1% số máy là đủ.
+- **Nhường đường khi đông.** Server báo bận hoặc khách bật tiết kiệm dữ liệu thì số liệu là việc đầu tiên phải dừng.
+- **Không ghi thông tin riêng.** Đừng ghi số điện thoại, địa chỉ hay chữ khách gõ vào ô tìm kiếm. Bản app, loại máy và loại mạng là đủ để tìm ra nhóm khách đang khổ.
+
+# App nhỏ chưa cần trace hay burn rate. Vài năm đầu chỉ cần một công cụ báo lỗi đóng app, và một con số là tỉ lệ đặt đơn thành công, tách theo từng bản app. Đặt thêm một báo động cho lúc con số đó tụt là đủ.`],
+      v: ['sum', { title: 'Phần gửi số liệu nặng tới đâu? (hai triệu khách mỗi ngày)', in: [['Mỗi khách', [50, 200, 1000], 1, x => `${vn(x)} sự kiện`], ['Gom', [1, 10, 50], 0, x => x === 1 ? 'gửi từng cái' : `${x} cái một lần`], ['Lấy mẫu', [1, 10, 100], 2, x => `${x}% số máy`]],
+        out: (n, batch, take) => { const calls = 2e6 * n * take / 100 / batch / 86400; return [['Lời gọi mỗi giây', vn(calls), calls > 2000 ? C.coral : calls > 200 ? C.amber : C.sage], ['Dữ liệu mỗi ngày', bytes(2e6 * n * take / 100 * 300), C.stone], ['Mỗi máy bật sóng', `${vn(Math.ceil(n / batch))} lần`, n / batch > 50 ? C.coral : C.sage]]; },
+        say: (n, batch, take) => batch === 1 ? 'Số liệu đang gọi server nhiều hơn cả khách. Trung bình cả app chỉ có 463 request mỗi giây.' : take < 100 ? `Chỉ ${take}% số máy gửi. Với hai triệu khách thì vẫn thừa để vẽ biểu đồ, nhưng đừng lấy mẫu những lần đặt đơn hỏng.` : 'Gom lại thì số lần bật sóng giảm hẳn, mà không mất một sự kiện nào.' }] },
+    { t: 'Trong lúc có sự cố, ai làm việc gì', s: 'Khi có sự cố', g: 'm', src: ['sre-incident', 'sre-postmortem'], new: { postmortem: 'Bản kể lại một sự cố: diễn biến, nguyên nhân, việc sẽ làm để không lặp lại, và không trách ai.' }, d: [`
+12 giờ 05, điện thoại người trực đổ chuông. Trong nửa tiếng sau đó, nhiều khi hệ thống hỏng nặng thêm chỉ vì năm người cùng sửa một lúc mà không ai nói với ai. Sách của Google kể đúng một chuyện như vậy, rồi khuyên chia vai ngay từ phút đầu:
+
+- **Một người chỉ huy.** Người này không sửa gì cả, chỉ giữ bức tranh chung và quyết định.
+- **Một nhóm sửa.** Chỉ nhóm này được đụng vào hệ thống.
+- **Một người báo tin** cho bộ phận chăm sóc khách hàng và cho sếp, để nhóm sửa khỏi phải trả lời tin nhắn.
+
+Sự cố kéo dài nhiều giờ thì thêm một người lo chuyện đổi ca và ghi lại những việc phải làm sau.
+
+Việc đầu tiên là **làm cho khách hết khổ**, chưa phải là tìm nguyên nhân. Vừa đưa bản mới lên thì quay về bản cũ, vừa bật tính năng nào thì tắt tính năng đó. Riêng app đã nằm trong máy khách thì không quay về bản cũ được, nên mới cần công tắc tắt từ xa ở chương 42.
+
+Xong xuôi thì viết **postmortem**. Kể lại diễn biến theo từng phút, nguyên nhân, và những việc sẽ làm, việc nào cũng có tên người và hạn. Điều quan trọng nhất là không tìm người để trách. Ai cũng sợ bị trách thì lần sau sẽ không còn ai kể thật.`],
+      v: ['sorter', { title: '12:07, 6% số đơn đang hỏng', ask: 'Việc này nên làm ngay hay để sau?', yes: 'Làm ngay', no: 'Để sau', items: [
+        { txt: 'Tắt tính năng vừa bật cho 10% khách lúc sáng.', yes: true, why: 'Tắt mất vài giây. Đúng là nó thì khách hết khổ, không phải thì cũng loại được một khả năng.' },
+        { txt: 'Tìm xem ai đã viết dòng code gây lỗi.', yes: false, why: 'Biết tên cũng không cứu được đơn nào. Trong postmortem cũng chỉ cần hỏi vì sao lỗi lọt qua được các bước kiểm tra.' },
+        { txt: 'Nhắn cho chăm sóc khách hàng biết là đang có sự cố.', yes: true, why: 'Họ đang nhận hàng trăm cuộc gọi. Có câu trả lời thống nhất thì khách bớt bấm lại.' },
+        { txt: 'Khởi động lại cả 12 server cùng một lúc.', yes: false, why: 'Cache và kết nối mất sạch, rồi cả triệu app ùa vào. Có phải khởi động lại thì làm từng máy một.' },
+        { txt: 'Đưa bản server của hôm qua chạy lại.', yes: true, why: 'Bản hôm qua đã chạy tốt. Tìm lỗi của bản mới thì để khi khách hết khổ.' },
+        { txt: 'Viết lại hàm tính phí giao cho dễ đọc hơn.', yes: false, why: 'Sửa code lúc đang vội dễ sinh lỗi thứ hai. Ghi lại thành việc trong postmortem.' }] }] }],
+  quiz: [
+    { q: 'Sau khi phát hành app 5.2, biểu đồ lỗi của server đẹp như cũ nhưng số đơn giảm một nửa. Nên xem gì trước?', a: ['Tỉ lệ bấm Đặt đơn thành công, đo từ app 5.2', 'Mức CPU của từng server trong hai giờ vừa qua', 'Số lỗi «500» của hôm nay so với cả tuần trước'], c: 0, g: 0, at: 1, w: 'App hỏng trước khi gọi được server thì server chỉ thấy vắng khách. Tách con số theo từng bản app là nhìn ra ngay bản nào có vấn đề.' },
+    { q: 'Mục tiêu là 99,9% số đơn thành công trong 30 ngày. Từ 10 giờ sáng nay có 5% số đơn bị hỏng, và vẫn đang tiếp diễn. Nên làm gì?', a: ['Ghi lại để họp cuối tuần, vì vẫn còn 95% số đơn thành công', 'Đợi hết tháng rồi cộng lại, xem tổng có quá 0,1% hay không', 'Gọi người trực ngay, vì chưa tới một ngày là hết phần được phép'], c: 2, g: 1, at: 3, w: 'Lỗi 5% là nhanh gấp 50 lần mức cho phép, nên phần của 30 ngày sẽ hết trong khoảng 14 giờ. Đợi tới cuối tháng thì con số chắc chắn đã hỏng, mà hàng trăm nghìn khách cũng đã bỏ đi.' },
+    { q: 'Khách báo đặt đơn bị quay mãi. Cổng vào, phần đơn hàng và phần thanh toán đều ghi hàng nghìn dòng nhật ký mỗi giây. Phải có sẵn điều gì thì mới tìm ra request của khách này?', a: ['Đồng hồ của mọi server khớp nhau tới từng mili giây', 'Một mã do app sinh ra, có mặt trong mọi dòng nhật ký', 'Nhật ký ghi lại đầy đủ nội dung của mọi request'], c: 1, g: 2, at: 5, w: 'Đồng hồ khớp nhau thì trong một mili giây vẫn có nhiều request lẫn vào nhau. Còn ghi hết nội dung thì vừa tốn chỗ, vừa cất luôn địa chỉ và số điện thoại của khách vào nơi nhiều người đọc được.' },
+    { q: 'Sếp muốn đặt mục tiêu 100% số lần đặt đơn thành công, vì “lỗi nào cũng là mất khách”. Bạn trả lời thế nào, và đề nghị con số nào?', g: 1, at: 2, own: 'Tôi đồng ý là lỗi nào cũng đáng tiếc, nhưng 100% là mức không đạt được, vì chỉ riêng chuyện khách mất sóng đã nằm ngoài tay mình. Đặt 100% thì ngày nào cũng trượt, và con số không còn giúp quyết định gì nữa. Tôi đề nghị 99,9% trong 30 ngày, đo từ app. Với 15 triệu đơn mỗi tháng thì được phép hỏng 15.000 đơn, và phần đó dùng để quyết định khi nào phát hành, khi nào dừng lại sửa. Nếu nhiều tháng liền còn dư mà khách vẫn hài lòng thì mới bàn chuyện nâng lên, kèm số tiền phải bỏ thêm cho mỗi số 9.' },
+    { q: 'App gửi số liệu 10 giây một lần, mỗi lần chỉ 1 KB, mà khách kêu hao pin. Vì sao có 1 KB mà lại tốn đến vậy?', old: 'chay-nen', at: 2, a: ['Điện thoại phải nén rồi mã hoá lại từng KB trước khi gửi', 'Mỗi lần gửi là một lần bật sóng, rồi sóng còn thức thêm một lúc', 'Hệ điều hành ghi từng KB xuống bộ nhớ trước khi đưa ra mạng'], c: 1, w: 'Pin tốn theo số lần bật sóng nhiều hơn là theo số KB. Gom lại vài phút gửi một lần, hoặc đi kèm một lời gọi khác khi sóng đang bật sẵn, thì cùng lượng dữ liệu mà nhẹ hơn hẳn.' }]
+}
+,
+{
+  id: 'chiu-hong', name: 'Mất một máy, mất cả một vùng', sum: 'Máy cháy, toà nhà mất điện, hay một lệnh gõ nhầm làm đứt cả mạng. Chương này tính cần để dư bao nhiêu máy, đặt chúng ở đâu, và đọc lại sáu sự cố thật.',
+  goals: ['Tính được cả hệ thống còn chạy bao nhiêu phần trăm thời gian, khi việc đặt đơn phải đi qua nhiều phần', 'Chọn chỗ đặt bản dự phòng và số máy để dư, sao cho mất cả một toà nhà vẫn phục vụ được', 'Nhìn ra những phần phụ thuộc ngầm vào nhau, và thử cho hỏng trước khi sự cố thật xảy ra'],
+  mine: 'Vẽ lại đường đi của lần bấm quan trọng nhất trong app của bạn, rồi đánh dấu những phần mà hễ hỏng là khách chịu chết. Sau đó hỏi cả nhóm một câu. Nếu hệ thống đăng nhập sập, những ai còn vào được để sửa nó?',
+  steps: [
+    { t: 'Phần nào cũng tốt 99,9% mà ghép lại chỉ còn 99,3%', s: 'Ghép lại thì tụt', g: 'v', src: ['sre-avail', 'sre-risk', 'tinh'], d: [`
+Một lần đặt đơn đi qua bảy phần: load balancer, server, đăng nhập, menu, đơn hàng, database và cổng thanh toán. Phần nào cũng chạy tốt 99,9% thời gian, đúng bằng mức đã hứa ở chương 2. Nghe thì yên tâm, nhưng cả bảy phải cùng chạy thì khách mới đặt được. Nhân bảy lần 99,9% với nhau chỉ còn ${calc('0.999 ** 7 * 100', '99,3')}%, tức là mỗi tháng hỏng chừng ${calc('(1 - 0.999 ** 7) * 30 * 24', '5')} giờ thay vì 43 phút.
+
+Có ba cách kéo con số đó lên lại:
+
+- **Bớt phần bắt buộc.** Phần tính voucher hỏng thì vẫn cho đặt đơn, chỉ là tạm thời không giảm giá. Cách này rẻ nhất, và phải bàn với người làm sản phẩm chứ không tự quyết được.
+- **Thêm bản dự phòng.** Hai máy làm cùng một việc, máy nào cũng tốt 99,9%, thì cơ hội cả hai cùng hỏng một lúc chỉ còn một phần triệu.
+- **Hồi lại nhanh hơn.** Cùng một lỗi mà sửa trong mười phút thay vì hai tiếng thì con số cả tháng khác hẳn. Muốn nhanh thì phải biết ngay (chương 39) và có sẵn đường quay về bản cũ (chương 42).
+
+! Phép tính ở cách thứ hai chỉ đúng khi hai máy hỏng **không liên quan gì tới nhau**. Cắm chung một nguồn điện hoặc chạy chung một bản code lỗi thì chúng hỏng cùng lúc, và một phần triệu kia chỉ là con số đẹp trên giấy.
+
+~ Lá thư nào cũng phải qua bảy trạm, và trạm nào cũng chỉ làm thất lạc một phần nghìn. Tính cả chặng đường thì cứ 1.000 lá lại mất bảy.`],
+      v: ['sum', { title: 'Ghép nhiều phần lại thì còn bao nhiêu?', in: [['Phần bắt buộc', [1, 3, 5, 7, 10, 20], 3, x => `${x} phần`], ['Mỗi máy', [99, 99.5, 99.9, 99.99], 2, x => `tốt ${String(x).replace('.', ',')}%`], ['Mỗi phần có', [1, 2, 3], 0, x => `${x} máy`]],
+        out: (n, p, k) => { const all = (1 - (1 - p / 100) ** k) ** n, off = (1 - all) * 43200; return [['Cả hệ thống', all > .99999 ? '99,999% trở lên' : `${vn(Math.round(all * 1e5) / 1e3)}%`, off <= 43.3 ? C.sage : off < 300 ? C.amber : C.coral], ['Hỏng mỗi tháng', off < 1 ? 'dưới 1 phút' : off < 100 ? `${Math.round(off)} phút` : `${vn(Math.round(off / 6) / 10)} giờ`, C.stone], ['Mức đã hứa', off <= 43.3 ? 'giữ được' : 'trượt', off <= 43.3 ? C.sage : C.coral]]; },
+        say: (n, p, k) => k > 1 ? 'Thêm một máy dự phòng cho mỗi phần là con số vọt lên. Nhưng chỉ đúng khi hai máy không cùng hỏng một lúc, và bước sau nói về chuyện đó.' : n === 1 ? 'Chỉ có một phần thì cả hệ thống tốt đúng bằng phần đó.' : `Càng nhiều phần bắt buộc thì càng tụt. Thử bớt từ ${n} xuống ${Math.max(1, n - 2)} phần xem được thêm bao nhiêu.` }] },
+    { t: 'Bản dự phòng phải nằm ngoài tầm của tai nạn', s: 'Hỏng cùng một lúc', g: 'c', src: ['bl-static', 'aws-az', 'gc-regions', 'cf-nov25'], new: { 'availability zone': 'Một hoặc vài toà nhà đặt máy có nguồn điện và mạng riêng, để nơi này hỏng thì nơi kia vẫn chạy.', region: 'Một khu vực địa lý gồm vài availability zone gần nhau, như Singapore hay Tokyo.' }, d: [`
+Có hai server thì yên tâm, cho tới hôm cả toà nhà mất điện. Máy nào rồi cũng có lúc hỏng, nên điều cần hỏi là **những gì có thể hỏng cùng một lúc**. Bản dự phòng phải nằm ngoài phạm vi đó thì mới cứu được mình:
+
+${grid('Hỏng tới đâu|Thường vì sao|Bản dự phòng phải ở đâu', [
+  ['**Một máy**', 'Cháy ổ đĩa, hết bộ nhớ, treo', 'Máy khác'],
+  ['**Một toà nhà**', 'Mất điện, hỏng máy lạnh, đứt cáp', 'Toà nhà khác trong cùng khu vực'],
+  ['**Cả một vùng**', 'Động đất, hoặc phần quản lý chung của vùng bị lỗi', 'Vùng khác, cách hàng nghìn cây số'],
+  ['**Mọi nơi**', 'Cùng một bản code hay tệp cấu hình lỗi được phát tới tất cả', 'Không nơi nào cứu được, chỉ có cách phát từ từ']], 'Bốn phạm vi hỏng, nguyên nhân thường gặp và chỗ đặt bản dự phòng')}
+
+Các nhà cung cấp máy chủ gọi nơi có điện và mạng riêng là **availability zone**, còn vài zone gần nhau thì gộp thành một **region**. Các zone của AWS trong cùng một region cách nhau nhiều cây số nhưng không quá 100 km. Khoảng cách đó đủ xa để một trận lụt không ngập cả hai, mà vẫn đủ gần để hỏi nhau chỉ mất một, hai mili giây. Nhờ gần như vậy mà database chép kịp sang toà nhà bên kia trước khi báo cho khách là xong.
+
+! Hàng cuối bảng mới là hàng đáng sợ nhất. Tháng 11/2025, một tệp cấu hình to gấp đôi bình thường được phát tới mọi máy của Cloudflare, và phần mềm đọc tệp thì sập ngay. Có bao nhiêu trung tâm dữ liệu cũng vô ích, vì tất cả cùng nhận một tệp lỗi.
+
+~ Bưu cục cẩn thận chép thêm một cuốn sổ dự phòng, rồi cất vào cùng ngăn tủ với cuốn chính. Cháy tủ thì mất cả hai.`],
+      v: sys('Hai bản dự phòng, ba kiểu tai nạn', 'app lb api1 db1 / . . api2 db2', 'app-lb lb-api1 lb-api2 api1-db1 api2-db2', {
+        'Chung một toà nhà': [['Hai server, hai database, đều đặt trong toà A. Ngày thường thì chẳng có gì phải lo.', 'app>lb ask đặt đơn; lb>api1 ask; api1>db1 data ghi đơn', { name: { api1: 'Toà A, máy 1', api2: 'Toà A, máy 2', db1: 'Toà A', db2: 'Toà A, dự phòng' } }], ['Toà A mất điện. Bốn máy tắt cùng một lúc, có dự phòng cũng như không.', 'lb>app bad 503', { cut: ['lb-api1', 'lb-api2'], dim: 'api1 api2 db1 db2', tag: { api1: ['mất điện', 'bad'], api2: ['mất điện', 'bad'] }, name: { api1: 'Toà A, máy 1', api2: 'Toà A, máy 2', db1: 'Toà A', db2: 'Toà A, dự phòng' }, kv: [['Khách đặt được', 'không', 1]] }]],
+        'Hai toà nhà': [['Vẫn bốn máy, nhưng một nửa đặt ở toà B cách đó vài chục cây số.', 'app>lb ask đặt đơn; lb>api1 ask; api1>db1 data ghi đơn', { name: { api1: 'Toà A', api2: 'Toà B', db1: 'Toà A', db2: 'Toà B, dự phòng' } }], ['Toà A mất điện. Load balancer dồn khách sang toà B, và database bên đó lên thay.', 'app>lb ask đặt đơn; lb>api2 ask; api2>db2 data', { cut: ['lb-api1'], dim: 'api1 db1', tag: { api1: ['mất điện', 'bad'], db2: ['lên thay', 'fin'] }, name: { api1: 'Toà A', api2: 'Toà B', db1: 'Toà A', db2: 'Toà B, máy chính' }, kv: [['Khách đặt được', 'có']] }]],
+        'Cấu hình lỗi': [['Một tệp cấu hình mới được phát tới cả hai toà nhà trong cùng một phút.', 'lb>api1 amber tệp mới; lb>api2 amber tệp mới', { dim: 'db1 db2', name: { lb: 'Nơi phát tệp', api1: 'Toà A', api2: 'Toà B', db1: 'Toà A', db2: 'Toà B' } }], ['Tệp bị lỗi nên phần mềm ở đâu đọc nó cũng sập. Hai toà nhà cách nhau bao xa cũng vậy.', 'lb>app bad 503', { cut: ['lb-api1', 'lb-api2'], dim: 'db1 db2', tag: { api1: ['sập', 'bad'], api2: ['sập', 'bad'] }, name: { api1: 'Toà A', api2: 'Toà B', db1: 'Toà A', db2: 'Toà B' }, kv: [['Khách đặt được', 'không', 1]] }]] }) },
+    { t: 'Máy dự phòng phải chạy sẵn từ trước', s: 'Để dư máy từ trước', g: 'c', src: ['bl-static', 'aws-oct25', 'tinh'], new: { 'static stability': 'Thiết kế để lúc một nơi hỏng thì phần còn lại vẫn chạy mà không phải làm gì thêm.', 'control plane, data plane': 'Control plane là phần tạo máy và đổi cấu hình. Data plane là phần phục vụ khách hằng ngày.' }, d: [`
+Giờ trưa cần 10 server. Chia ra hai toà nhà, mỗi nơi 5 máy. Mất một nơi thì 5 máy còn lại phải gánh việc của 10, và chúng sẽ đổ theo như ở chương 38. Nhiều người tính rằng lúc đó sẽ bật thêm 5 máy nữa.
+
+Đừng trông vào việc này. Tháng 10/2025, một region của AWS gặp sự cố. Những máy đang chạy từ trước vẫn chạy bình thường, nhưng trong hơn mười tiếng, khách của họ gần như **không bật được máy mới**. Ai định đợi có chuyện mới thêm máy thì hôm đó chỉ biết ngồi nhìn.
+
+Đó là vì hai việc này do hai phần khác nhau lo. **Data plane** phục vụ khách hằng ngày, máy đang chạy thì cứ thế mà chạy. **Control plane** lo tạo máy và đổi cấu hình. Nó phức tạp hơn và phải hỏi nhiều nơi hơn, nên cũng dễ hỏng hơn.
+
+Thiết kế sao cho lúc có chuyện **không phải làm thêm gì** gọi là **static stability**. Cần 10 máy thì chia ba toà nhà, mỗi nơi chạy sẵn 5. Mất một nơi vẫn còn đủ 10, mà máy nào cũng đã phục vụ khách từ trước nên chắc chắn là dùng được. Amazon cũng chia ba như vậy, chấp nhận trả thêm 50% số máy. Đổi lại, ngày thường máy nào cũng chỉ làm khoảng hai phần ba sức.
+
+App cũng nên sống theo cách này. Mở lên mà không hỏi được cấu hình mới thì dùng tiếp bản đã lưu lần trước, đừng đứng đợi.`],
+      v: ['cols', { title: 'Muốn mất một toà nhà vẫn đủ máy, phải thuê bao nhiêu?', x: 'Số toà nhà', at: 1, show: v => `${v} máy`, modes: [10, 30, 100].map(need => ({ name: `Cần ${need} máy`, top: need * 2.1, list: [2, 3, 4, 5, 6].map(k => [`${k}`, k * Math.ceil(need / (k - 1))]), note: (k, v) => `Chia ${k} toà nhà, mỗi nơi ${v / k} máy, tổng cộng ${v}. Mất một nơi vẫn còn ${v - v / k} máy. Phải trả thêm ${Math.round((v / need - 1) * 100)}% so với ${need} máy.${+k === 2 ? ' Hai nơi thì nơi nào cũng phải đủ sức gánh hết, nên tốn gấp đôi.' : ''}` })) }] },
+    { t: 'Có cần thêm một vùng thứ hai không', s: 'Vùng thứ hai', g: 'c', src: ['gc-dr', 'aws-oct25', 'cf-fb', 'tinh'], new: { DNS: 'Danh bạ của Internet, nơi app tra tên miền để biết địa chỉ của server.', 'RTO, RPO': 'RTO là được phép ngừng tối đa bao lâu. RPO là được phép mất tối đa bao nhiêu phút dữ liệu.', 'active-passive, active-active': 'Một vùng phục vụ còn vùng kia nằm chờ, hoặc cả hai vùng cùng phục vụ một lúc.' }, d: [`
+Trước khi bàn tới vùng thứ hai, hãy hỏi người làm sản phẩm hai câu. Được phép ngừng bao lâu, và được phép mất bao nhiêu phút dữ liệu? Dân trong nghề gọi hai con số này là **RTO** và **RPO**. Càng nhỏ thì càng đắt:
+
+${grid('Vùng thứ hai có gì|Mất vùng chính thì sao|Cái giá', [
+  ['**Chỉ cất bản sao lưu**', 'Dựng lại từ đầu, mất vài giờ. Mất dữ liệu kể từ lần cất gần nhất', 'Tiền chỗ chứa'],
+  ['**Một dàn nhỏ chạy chờ** (active-passive)', 'Chuyển sang trong vài phút tới nửa giờ. Mất phần chưa kịp chép', 'Thêm database và vài server ngồi chờ'],
+  ['**Một dàn đầy đủ** (active-active)', 'Khách của vùng kia không hay biết gì', 'Gấp đôi máy, và hai nơi có thể cùng sửa một đơn (chương 33)']], 'Ba cách dùng vùng thứ hai, chuyện gì xảy ra khi mất vùng chính và cái giá phải trả')}
+
+Thử tính lúc trưa, 28 đơn mỗi giây. Nhật ký ghi được cất đi 5 phút một lần thì có thể mất tới ${calc('28 * 300', '8.400')} đơn. Bản sao ở vùng kia chậm một giây thì mất chừng 28 đơn.
+
+Khách được chuyển sang vùng mới bằng cách đổi địa chỉ trong DNS. App hỏi lại địa chỉ khi bản cũ hết hạn, nên hạn này phải đặt ngắn **từ trước**, chừng một phút. Đợi tới lúc có chuyện mới rút ngắn thì không kịp nữa.
+
+@ Khi mất cả vùng, app không nhận được «503» nào hết, vì chẳng còn ai trả lời. Nó chỉ thấy hết giờ hoặc không tìm ra địa chỉ, giống hệt lúc khách mất sóng. Vì thế hãy để sẵn một tệp tình trạng nhỏ ở một nhà cung cấp khác. Có mạng mà gọi server không được thì app đọc tệp đó, rồi nói rõ “Hệ thống đang gặp sự cố, đơn của bạn vẫn được giữ trong máy”. Và nhớ giãn các lần thử lại. Hôm Facebook sập, app và người dùng thử lại dồn dập tới mức máy chủ DNS khắp nơi phải trả lời gấp 30 lần ngày thường.`],
+      v: ['decide', { title: 'App của bạn cần vùng thứ hai tới mức nào?', nodes: {
+        start: { q: 'Ngừng nửa ngày, vài năm một lần, thì công việc của bạn có chịu nổi không?', y: 'save', n: 'q2' },
+        q2: { q: 'Ngừng nửa giờ thì chịu được chứ?', y: 'wait', n: 'q3' },
+        q3: { q: 'Có chia được khách để mỗi người chỉ thuộc về một vùng không?', y: 'split', n: 'hard' },
+        save: { r: 'Cất bản sao lưu ở vùng khác', d: 'Rẻ nhất và hợp với phần lớn app. Nhớ tập khôi phục vài tháng một lần, để biết chắc nửa ngày là đủ.' },
+        wait: { r: 'Một dàn nhỏ chạy chờ', d: 'Database chép sang liên tục, server chạy cầm chừng. Lúc chuyển thì phải thêm máy, nên hãy giữ sẵn một phần sức.' },
+        split: { r: 'Hai vùng cùng chạy, chia theo khách', d: 'Khách ở đâu thì dữ liệu ở đó, nên không có chuyện hai nơi cùng sửa một đơn. App giao đồ ăn hợp với cách này, vì quán và khách luôn ở cùng một thành phố.' },
+        hard: { r: 'Rất đắt, nên hỏi lại yêu cầu', d: 'Hai vùng cùng sửa một dữ liệu thì phải đợi nhau hoặc phải gộp (chương 33). Thường chỉ ngân hàng và những dịch vụ toàn cầu mới thật sự cần.' } } }] },
+    { t: 'Sáu sự cố thật, năm vụ bắt đầu từ một thay đổi', s: 'Sáu sự cố thật', g: 'c', src: ['aws-s3-17', 'aws-kinesis', 'slack-outage', 'fb-outage', 'cf-fb', 'aws-oct25', 'cf-nov25'], d: [`
+Dưới đây là sáu vụ lớn mà chính công ty gặp nạn đã kể lại. Đọc bảng xong bạn sẽ trả lời được một câu mà người phỏng vấn hay hỏi, là hệ thống lớn thường chết vì điều gì:
+
+${grid('Sự cố|Bắt đầu từ đâu|Vì sao lan rộng, lâu hồi', [
+  ['**AWS S3**, 2/2017', 'Gõ sai một tham số, gỡ nhầm quá nhiều server', 'Phần mục lục phải khởi động lại từ đầu, việc mà nhiều năm rồi chưa ai làm'],
+  ['**Kinesis**, 11/2020', 'Thêm một ít server', 'Server nào cũng nối với mọi server khác, nên thêm máy là tất cả cùng vượt giới hạn của hệ điều hành'],
+  ['**Slack**, 1/2021', 'Ngày đầu tiên khách đi làm lại sau kỳ nghỉ', 'Mạng nghẽn nên server ngồi đợi, CPU thấp. Máy tự động tưởng là vắng khách và tắt bớt server'],
+  ['**Facebook**, 10/2021', 'Một lệnh bảo trì làm đứt hết mạng nội bộ', 'Công cụ để sửa cũng chạy trên mạng đó, kỹ sư phải tới tận nơi'],
+  ['**AWS**, 10/2025', 'Hai chương trình tự động cùng sửa một bản ghi DNS, để lại bản ghi trống', 'Nhiều dịch vụ khác dựa vào database đó, kể cả phần tạo máy mới'],
+  ['**Cloudflare**, 11/2025', 'Đổi quyền trong một database, làm tệp cấu hình to gấp đôi', 'Tệp được phát tới mọi máy vài phút một lần']], 'Sáu sự cố thật, điểm bắt đầu và lý do lan rộng')}
+
+Không vụ nào bắt đầu từ một máy bị cháy. Năm trên sáu vụ bắt đầu từ **một thay đổi**, do người gõ hoặc do chương trình tự làm. Từ đó rút ra ba việc nên làm:
+
+- Thay đổi nào cũng phải **đi từ từ**, kể cả một dòng cấu hình. Phát cho 1% số máy trước, đợi vài phút rồi mới đi tiếp.
+- Đụng giới hạn thì phải **hỏng nhẹ**. Tệp to quá cỡ thì dùng lại tệp cũ và báo động, đừng sập cả chương trình.
+- **Công cụ để sửa** không được dựa vào chính phần đang hỏng.`],
+      v: ['cols', { title: 'Mỗi vụ kéo dài bao lâu? (theo báo cáo gốc)', x: 'Sự cố', at: 1, show: v => `${String(v).replace('.', ',')} giờ`, list: [['S3', 4.3], ['Kinesis', 17.1], ['Slack', 3.7], ['Facebook', 5.5], ['AWS', 14.5], ['Cloudflare', 5.8]], note: n => ({
+        S3: 'Từ lúc gõ lệnh tới lúc chạy lại bình thường. Trang báo tình trạng của AWS cũng dựa vào S3, nên hai tiếng đầu họ phải báo tin qua Twitter.',
+        Kinesis: 'Tính từ báo động đầu tiên. Hàng nghìn server phải bật lại, mà mỗi giờ chỉ dám thêm vài trăm.',
+        Slack: 'Tính từ lúc khách bắt đầu gặp lỗi nặng. Bảng theo dõi cũng mất theo, vì nó nằm sau chính đoạn mạng bị nghẽn.',
+        Facebook: 'Quãng thời gian tên miền của họ biến mất khỏi Internet, do Cloudflare ghi lại từ bên ngoài.',
+        AWS: 'Database hồi sau gần ba tiếng. Phần tạo máy mới thì mất thêm hơn mười tiếng, vì hàng việc thử lại dài hơn số việc làm xong.',
+        Cloudflare: 'Phần chính chạy lại sau khoảng ba tiếng, còn lại là dọn dẹp. Lúc đầu họ tưởng đang bị tấn công, vì hệ thống cứ sống rồi lại chết theo từng lần phát tệp.' })[n] }] },
+    { t: 'Tập cho hỏng, trước khi nó hỏng thật', s: 'Tập cho hỏng', g: 'm', src: ['chaosmonkey', 'fb-outage', 'gc-dr', 'chay'], new: { 'chaos engineering': 'Cố ý làm hỏng một phần của hệ thống, có chuẩn bị, để xem phần còn lại phản ứng ra sao.' }, d: [`
+Bản dự phòng chưa dùng thử lần nào thì chỉ là niềm tin. Netflix viết hẳn một chương trình tắt ngẫu nhiên các server đang phục vụ khách thật, để không ai dám viết code dựa vào một máy duy nhất. Facebook thì thỉnh thoảng tắt cả một trung tâm dữ liệu. Nhờ vậy mà tháng 10/2021 họ biết cách mở lại từ từ, không bị sập thêm lần nữa. Việc này gọi là **chaos engineering**.
+
+Bạn có thể bắt đầu trên giấy. Ghi mỗi phần cần những phần nào, rồi hỏi xem tắt một phần thì mất theo những gì:`, swift({ title: 'Tắt một phần thì mất theo những gì?', run: `tắt cache, mất theo: xem menu
+tắt đăng nhập, mất theo: bảng theo dõi, công cụ sửa lỗi, đặt đơn
+tắt database, mất theo: bảng theo dõi, công cụ sửa lỗi, đăng nhập, đặt đơn` })`
+let needs = [
+    "đặt đơn": ["đăng nhập", "database"],
+    "xem menu": ["cache"],
+    "đăng nhập": ["database"],
+    "bảng theo dõi": ["đăng nhập"],
+    "công cụ sửa lỗi": ["đăng nhập"],
+]
+
+func lost(without part: String) -> String {
+    var gone: Set = [part], before = 0
+    while gone.count > before {
+        before = gone.count
+        for (name, list) in needs
+        where !gone.isDisjoint(with: list) {
+            gone.insert(name)
+        }
+    }
+    return gone.subtracting([part]).sorted()
+        .joined(separator: ", ")
+}
+
+for part in ["cache", "đăng nhập", "database"] {
+    print("tắt \(part), mất theo: \(lost(without: part))")
+}`, `
+Hai dòng cuối là lời cảnh báo. Database hỏng thì người trực không đăng nhập được vào công cụ để sửa chính database đó. Nên có một lối vào riêng cho lúc nguy cấp, và thử nó mỗi quý.
+
+Sau đó mới tập thật, trên bản thử nghiệm trước. Chọn một phần, viết ra dự đoán app sẽ hiện gì, tắt nó đi, rồi ghi lại chỗ nào khác dự đoán. Trong app cũng nên có một màn hình ẩn dành cho người phát triển, để làm cho từng lời gọi bị chậm hoặc bị lỗi theo ý mình.
+
+# App nhỏ chỉ cần một region, server và database có bản dự phòng ở toà nhà thứ hai, bản sao lưu cất ở nơi khác, và mỗi quý một lần tập khôi phục. Như vậy đã đủ cho mức 99,9%. Hai region chạy cùng lúc tốn gấp đôi, mà còn đẻ thêm những kiểu hỏng mà nhóm nhỏ không kham nổi.`],
+      v: ['sorter', { title: 'Cả hệ thống đặt đơn vừa sập', ask: 'Phần này còn dùng được không?', yes: 'Còn dùng được', no: 'Sập theo', items: [
+        { txt: 'Công cụ đưa bản cũ trở lại, đòi đăng nhập bằng tài khoản của chính app.', yes: false, why: 'Cần dùng nhất thì lại không vào được. Facebook năm 2021 gặp đúng cảnh này với các công cụ nội bộ.' },
+        { txt: 'Trang báo tình trạng đặt ở một nhà cung cấp khác.', yes: true, why: 'Nó không dùng chung gì với phần đang hỏng. Sau vụ năm 2017, AWS cũng cho trang của họ chạy ở nhiều region.' },
+        { txt: 'Bảng theo dõi đọc số liệu từ database đang hỏng.', yes: false, why: 'Lúc cần nhìn nhất thì màn hình trắng. Số liệu theo dõi phải cất ở nơi khác.' },
+        { txt: 'Đơn đang giao và menu vừa xem trong điện thoại khách.', yes: true, why: 'Màn hình đọc từ kho trong máy (chương 12), nên khách vẫn xem được địa chỉ quán và số điện thoại shipper.' },
+        { txt: 'Phòng chat của nhóm kỹ thuật, chạy trên cùng dàn server.', yes: false, why: 'Mất luôn chỗ để bàn nhau cách sửa. Hãy hẹn trước một kênh dự phòng.' },
+        { txt: 'Tờ giấy in số điện thoại của mọi người trực.', yes: true, why: 'Nghe buồn cười nhưng rất chắc. Giấy không cần đăng nhập.' }] }] }],
+  quiz: [
+    { q: 'Mỗi lần mở trang chủ, server phải hỏi được cả năm phần thì mới trả lời, phần nào cũng tốt 99,9%. Muốn trang chủ hỏng ít đi mà không tốn thêm máy thì nên làm gì?', a: ['Nâng thời gian chờ mỗi phần lên gấp đôi để bớt bị hết giờ', 'Gộp cả năm lời hỏi vào một request để đỡ tốn lượt đi về', 'Cho trang chủ hiện ra khi thiếu phần gợi ý và phần voucher'], c: 2, g: 0, at: 1, w: 'Bớt hai phần bắt buộc thì từ 99,5% lên 99,7%, mà không mua thêm máy nào. Gộp lời hỏi thì nhanh hơn, nhưng cả năm phần vẫn phải cùng chạy.' },
+    { q: 'Giờ trưa cần 12 server. Nhóm đặt 6 máy ở toà A, 6 máy ở toà B, và tin rằng mất một toà vẫn ổn. Điều gì sẽ xảy ra khi toà A mất điện lúc 12 giờ?', a: ['Load balancer tắt theo, vì nó mất một nửa số server', 'Sáu máy ở toà B nhận gấp đôi việc rồi quá tải theo', 'Khách đợi lâu hơn một chút rồi mọi thứ trở lại như cũ'], c: 1, g: 1, at: 3, w: 'Muốn chịu được thì mỗi toà phải có đủ 12 máy, hoặc chia ba toà mỗi nơi 6 máy. Trông vào việc bật thêm máy đúng lúc đó cũng không chắc, vì phần tạo máy có thể đang hỏng cùng.' },
+    { q: 'Nhóm vừa chép database sang một region khác, chậm hơn bản chính một giây. Có người xoá nhầm bảng khách hàng ở bản chính. Bản ở region kia giúp được gì?', a: ['Không giúp được gì, vì lệnh xoá cũng được chép sang sau một giây', 'Giúp được, vì nó nằm khác region nên không nhận lệnh xoá đó', 'Giúp được một nửa, vì nó còn giữ những khách mới trong ngày'], c: 0, g: 1, at: 4, w: 'Bản sao đặt xa tới đâu cũng chỉ cứu được khi hỏng máy hay mất vùng. Dữ liệu bị sửa sai thì phải có bản sao lưu để quay về lúc trước đó.' },
+    { q: 'Cả nhóm sắp tập dượt lần đầu, định tắt hẳn phần đăng nhập trong mười phút ở bản thử nghiệm. Trước khi tắt, bạn sẽ viết ra những gì?', g: 2, at: 6, own: 'Tôi viết dự đoán trước, để tập xong có cái mà so. Khách đang đăng nhập vẫn xem được menu và đơn cũ, vì dữ liệu nằm trong máy. Khách có access token còn hạn vẫn đặt được đơn. Ai hết hạn đúng lúc đó thì app giữ đơn trong hàng chờ và nói là đang bận, chứ không đá ra màn hình đăng nhập. Tôi cũng ghi xem người trực còn vào được bảng theo dõi và công cụ sửa lỗi hay không. Cuối cùng là lúc nào thì dừng tập, ai bấm nút bật lại, và ai ghi chép những chỗ khác với dự đoán.' },
+    { q: 'Mạng nội bộ chập chờn, cả 12 server cùng trượt bài kiểm tra sức khoẻ trong một phút. Load balancer nên làm gì?', old: 'them-server', at: 4, a: ['Ngừng chuyển khách cho tới khi có server qua được bài kiểm tra', 'Cứ chia đều cho cả 12 máy, vì khó có chuyện tất cả cùng hỏng', 'Khởi động lại cả 12 máy cùng lúc để chúng nối lại mạng'], c: 1, w: 'Tất cả cùng trượt thì thường là bài kiểm tra có vấn đề. Cứ chuyển khách tới thì may ra vẫn chạy, còn ngừng hẳn thì chắc chắn sập. Cách xử lý này gọi là fail open.' }]
+}
+,
+{
+  id: 'bao-mat', name: 'Server không nên tin hẳn vào app', sum: 'Ai cũng mở được app của bạn ra xem, sửa lại, rồi gọi thẳng vào server. Chương này kể những lỗi hay gặp nhất, cách chặn, và cách giữ ít dữ liệu riêng của khách hơn.',
+  goals: ['Chỉ ra những gì server phải tự kiểm tra, dù app đã kiểm tra rồi', 'Biết khoá nào không được để trong app, và cách phân biệt app thật với chương trình giả làm app', 'Chọn dữ liệu nào cần giữ, cất ở đâu, trong bao lâu, và xoá sao cho hết'],
+  mine: 'Cài một chương trình xem lời gọi mạng cho máy của chính bạn, mở app của bạn lên rồi xem nó gửi đi những gì. Tìm một lời gọi có mã số, giá tiền hoặc quyền, và hỏi backend xem server có kiểm tra lại con số đó không.',
+  steps: [
+    { t: 'Đổi một con số là xem được đơn của người khác', s: 'Xem trộm đơn', g: 'v', src: ['ow-bola', 'owasp', 'chay'], new: { OWASP: 'Tổ chức phi lợi nhuận về an toàn phần mềm, vài năm một lần công bố danh sách lỗi hay gặp nhất.' }, d: [`
+Khách số 7 mở đơn 88 của mình và app gọi «GET /orders/88». Người này tò mò, đặt một chương trình đứng giữa điện thoại và mạng để xem app gọi những gì. Ai chịu khó tìm hiểu một buổi cũng làm được. Rồi họ tự gửi lại lời gọi đó, chỉ sửa 88 thành 89. Nếu server trả về địa chỉ nhà của khách số 9 thì bạn vừa dính lỗi đứng đầu danh sách của **OWASP**, một tổ chức phi lợi nhuận về an toàn phần mềm.
+
+Lỗi này rất dễ lọt. Màn hình của app chỉ hiện đơn của chính khách, nên lúc thử chẳng ai thấy gì sai. Bắt đăng nhập cũng không giúp được, vì khách số 7 có đăng nhập đàng hoàng. Server biết đây là ai, nhưng quên hỏi **người này có được xem đơn này không**. Chữa thì chỉ cần thêm một điều kiện:`, pg({ title: 'Khách số 7 hỏi đơn 89', run: '89 | 5 Lý Thái Tổ' })`
+create table orders
+  (id int primary key, user_id int, address text);
+insert into orders values
+  (88, 7, '12 Hàng Bông'), (89, 9, '5 Lý Thái Tổ');
+
+-- quên kiểm tra, nên lộ địa chỉ của khách số 9
+select id, address from orders where id = 89;
+
+-- có kiểm tra thì không tìm thấy gì
+select id, address from orders
+where id = 89 and user_id = 7;`, `
+Con số 7 phải lấy từ token, đừng lấy từ nội dung lời gọi, vì phần đó khách cũng sửa được. Không tìm thấy thì trả «404», giống hệt khi đơn không tồn tại, để người dò không biết là có đơn 89 thật.
+
+API nào nhận mã thì API đó phải kiểm tra, kể cả lúc huỷ đơn hay tải hoá đơn. Những API của trang quản trị cũng vậy. App của khách không có nút nào gọi «DELETE /shops/5», nhưng ai đoán ra địa chỉ đó thì vẫn gọi được, nên server phải xem vai trò của người gọi. Hãy viết một bài kiểm thử có hai tài khoản, cho tài khoản này gọi thử đơn của tài khoản kia, rồi chạy nó mỗi lần sửa code.
+
+! Đổi mã đơn thành một chuỗi dài ngẫu nhiên thì khó đoán hơn, nhưng đó chỉ là lớp che thêm. Mã vẫn lộ qua ảnh chụp màn hình hay đường dẫn chia sẻ, nên server vẫn phải kiểm tra.
+
+~ Bưu cục chỉ hỏi số bưu kiện rồi đưa hàng, không ai xem giấy tờ. Ai đoán trúng số thì người đó ôm hàng về.`],
+      v: seq('Khách số 7 hỏi đơn 89', 'user=Khách_số_7 api=Server db=Database', {
+        'Quên kiểm tra': [['0>1 ask cho xem đơn 89', 'Lời gọi kèm token của khách số 7. Token còn hạn, nên server cho qua.'], ['1>2 ask tìm đơn 89', 'Server chỉ hỏi theo mã đơn, không nhắc gì tới người đang hỏi.'], ['2>1 data đơn của khách 9', 'Database tìm thấy và đưa ra. Nó không biết ai đang hỏi.'], ['1>0 bad địa chỉ khách 9', 'Khách số 7 đọc được địa chỉ của người lạ. Viết một vòng lặp từ 1 tới 100.000 là có địa chỉ của tất cả mọi người.']],
+        'Có kiểm tra': [['0>1 ask cho xem đơn 89', 'Vẫn lời gọi đó, vẫn token đó.'], ['1 amber token này là khách 7', 'Server lấy số khách từ token, không lấy từ nội dung lời gọi.'], ['1>2 ask đơn 89 của khách 7', 'Câu hỏi giờ có thêm điều kiện chủ đơn.'], ['1>0 ans 404', 'Không có đơn nào như vậy. Khách số 7 cũng không biết được là có đơn 89 hay không.']] }) },
+    { t: 'Con số nào app gửi lên, server cũng phải xem lại', s: 'Xem lại mọi con số', g: 'c', src: ['owasp', 'ow-prop', 'ow-ssrf'], new: { SSRF: 'Lỗi khiến server đi tải hộ kẻ xấu một địa chỉ mà chúng không tự vào được.' }, d: [`
+App của bạn không cho gõ số lượng âm và cũng không cho sửa giá. Nhưng người ta đâu cần dùng app. Họ gửi thẳng cho server bất cứ nội dung nào họ thích:
+
+${grid('App gửi lên|Kẻ xấu sửa thành|Server phải làm gì', [
+  ['Tổng tiền 45.000', 'Tổng tiền 1.000', 'Tự cộng lại từ giá trong menu'],
+  ['Tên mới trong hồ sơ', 'Tên mới, kèm thêm một trường «role: admin»', 'Chỉ nhận đúng những trường cho phép sửa'],
+  ['Vị trí của shipper', 'Toạ độ ngay cửa nhà khách', 'So với vị trí 4 giây trước, xem có đi nhanh tới vậy được không'],
+  ['Đường dẫn ảnh đại diện', 'Địa chỉ một máy nội bộ của công ty', 'Chỉ tải ảnh từ những nơi có trong danh sách']], 'Bốn con số app gửi lên, cách kẻ xấu sửa chúng và việc server phải làm')}
+
+Dòng cuối gọi là **SSRF**. Kẻ xấu không vào được mạng nội bộ của bạn, nhưng server của bạn thì vào được. Nhờ server “tải giúp tấm ảnh” là họ mượn được chân của nó.
+
+App vẫn nên kiểm tra, vì khách gõ sai thì biết ngay, khỏi đợi mạng. Có điều phép kiểm tra đó là để khách đỡ mất công, còn phép kiểm tra để giữ tiền thì phải nằm ở server. Dữ liệu từ đối tác cũng vậy. Lời báo “đã trả tiền” phải có chữ ký đúng của cổng thanh toán thì mới tin (chương 35).
+
+~ Người gửi tự ghi cân nặng lên kiện hàng, nhưng nhân viên bưu cục vẫn đặt nó lên cân rồi mới tính cước.`],
+      v: ['sorter', { title: 'App gửi lên, server dùng luôn được không?', ask: 'Server có dùng thẳng giá trị này được không?', yes: 'Dùng luôn', no: 'Phải xem lại', items: [
+        { txt: 'Ghi chú “ít đá, nhiều sữa” của khách.', yes: true, why: 'Đó là ý của khách, sai thì cũng chỉ khách chịu. Chỉ cần cắt bớt nếu quá dài.' },
+        { txt: 'Dòng “khách này là số 7” trong nội dung lời gọi.', yes: false, why: 'Ai cũng ghi được số 7. Số khách phải lấy từ token mà chính server đã cấp.' },
+        { txt: 'Ngôn ngữ hiển thị là tiếng Việt.', yes: true, why: 'Có gửi sai thì màn hình của chính họ hiện tiếng khác. Không ai thiệt.' },
+        { txt: '“Đơn này đã thanh toán xong.”', yes: false, why: 'Phải hỏi cổng thanh toán, hoặc đợi lời báo có chữ ký của họ. App chỉ biết là khách đã bấm nút.' },
+        { txt: 'Khoảng cách giao hàng là 1,2 km.', yes: false, why: 'Khoảng cách quyết định phí giao. Server tự tính từ địa chỉ quán và địa chỉ khách.' },
+        { txt: 'Khách muốn xem danh sách quán trong khung 5 km.', yes: true, why: 'Menu và quán thì ai cũng xem được. Chỉ đặt trần cho con số, để không ai xin cả nghìn cây số.' }] }] },
+    { t: 'Khoá để trong app thì ai cũng lấy ra được', s: 'Khoá trong app', g: 'c', src: ['and-secret', 'chay'], d: [`
+Nhóm muốn app tự gọi dịch vụ gửi tin nhắn cho nhanh, nên để luôn khoá của dịch vụ đó trong code. Ai cũng nghĩ app đã dịch thành mã máy rồi thì chắc không đọc được. Đoạn code dưới đây đóng vai người tải app về. Nó mở tệp chạy của chính nó ra và tìm:`, swift({ title: 'Tìm khoá trong tệp chạy của app', run: 'tìm thấy KHOA-TIN-NHAN-7F3A91C2' })`
+let key = "KHOA-TIN-NHAN-7F3A91C2"
+
+// đóng vai người tải app về rồi mở tệp ra xem
+let path = CommandLine.arguments[0]
+let app = FileManager.default.contents(atPath: path)!
+
+if let spot = app.range(of: Data("KHOA-".utf8)) {
+    let text = app[spot.lowerBound...].prefix(key.count)
+    let found = String(decoding: text, as: UTF8.self)
+    print("tìm thấy", found)
+}`, `
+Chuỗi ký tự nằm nguyên trong tệp, chẳng cần công cụ gì đặc biệt. Đảo chữ hay mã hoá nó cũng chỉ làm người ta tốn thêm một buổi, vì app phải tự giải được thì họ cũng làm theo được. Vậy nên hãy chia khoá ra làm hai loại:
+
+- **Khoá tiêu được tiền hoặc đọc được dữ liệu của mọi người** thì chỉ nằm ở server. App gọi server của bạn, server mới gọi dịch vụ kia, và ở giữa có chỗ để đếm và chặn.
+- **Khoá buộc phải nằm trong app**, như khoá của bộ bản đồ, thì vào trang quản lý của nhà cung cấp mà giới hạn. Chỉ cho đúng app của bạn dùng, và đặt trần số lần gọi mỗi ngày.
+
+! Lỡ phát hành rồi thì xoá khoá khỏi code là chưa đủ. Bản app cũ vẫn nằm trong máy của mọi người. Phải huỷ khoá đó ở nhà cung cấp và cấp khoá mới, dù app cũ sẽ mất tính năng ấy.`],
+      v: seq('Kẻ xấu muốn gửi tin rác bằng tiền của bạn', 'user=Kẻ_xấu api=Server pay=Dịch_vụ_tin_nhắn', {
+        'Khoá nằm trong app': [['0 amber mở app, lấy khoá', 'Kẻ xấu tải app về và tìm ra khoá trong tệp chạy.'], ['0>2 bad gửi 50.000 tin', 'Họ gọi thẳng dịch vụ bằng khoá của bạn. Server của bạn không hề biết.'], ['2>1 bad hoá đơn cuối tháng', 'Dịch vụ thấy khoá đúng nên cứ gửi. Bạn chỉ biết khi hoá đơn tới.']],
+        'Khoá nằm ở server': [['0>1 ask gửi tin tới số này', 'Muốn gửi tin thì phải đi qua server, và phải có tài khoản.'], ['1 amber tài khoản này: 3 lần', 'Server đếm được, và quá ba lần trong mười phút thì dừng.'], ['1>0 ans 429', 'Kẻ xấu vẫn phá được đôi chút, nhưng chậm và rẻ hơn nhiều. Bạn còn biết là tài khoản nào.']] }) },
+    { t: 'Nhờ Apple và Google xác nhận đây là app thật', s: 'App thật hay giả', g: 'c', src: ['ap-attest', 'ap-attest-server', 'ap-devicecheck', 'and-integrity', 'ow-flow'], new: { 'App Attest': 'Dịch vụ của Apple giúp server biết lời gọi đến từ bản app thật trên một máy thật.', 'Play Integrity': 'Dịch vụ tương tự của Google trên Android.', DeviceCheck: 'Dịch vụ của Apple giữ hộ hai ô đánh dấu cho mỗi máy, cài lại app vẫn còn.' }, d: [`
+Voucher 50.000 đồng cho khách mới vừa mở được một giờ thì 8.000 tài khoản mới đã nhận sạch. Không có lỗi nào trong code cả. Có người viết chương trình tạo tài khoản hàng loạt, và server không phân biệt nổi chương trình đó với app của bạn. Để một mật khẩu chung trong app cũng vô ích, vì bước trước đã cho thấy ai cũng lấy ra được.
+
+Trên iPhone, **App Attest** cho app sinh ra **một chìa khoá riêng nằm trong con chip bảo mật** của máy. Không ai đọc được chìa đó, kể cả app. Apple xác nhận chìa này thuộc về bản app thật, và từ đó server chỉ cần xem chữ ký là biết lời gọi có đáng tin không. Hình bên cho thấy ba bên nói gì với nhau. Android có **Play Integrity** làm việc tương tự.
+
+Có điều xoá app rồi cài lại thì chìa cũ mất, máy lại thành máy mới. Muốn nhớ “máy này đã nhận voucher rồi” thì dùng **DeviceCheck**. Apple giữ hộ bạn hai ô đánh dấu cho mỗi chiếc máy, cài lại app vẫn còn. Phía Google có ba ô như vậy trong Play Integrity, hiện vẫn đang thử nghiệm.
+
+Đừng bắt mọi lời gọi đi qua bước này. Hãy để dành cho những việc đáng để gian lận, như đăng ký tài khoản, xin mã xác nhận, nhận voucher.
+
+! Kết quả chỉ là một dấu hiệu để cân nhắc. Có máy không hỗ trợ, và Apple nói rõ là App Attest không chỉ đích danh được một máy đã bị can thiệp hệ điều hành. Hãy cộng nó với những dấu hiệu khác, chẳng hạn bốn mươi tài khoản mới cùng đặt giao tới một địa chỉ.
+
+@ Khi máy của khách không qua được bước này, app đừng hiện “ứng dụng giả mạo”. Người đó có thể là khách thật dùng máy cũ. Cứ để họ xem menu và đặt đơn như thường, riêng voucher thì mời nhắn cho bộ phận chăm sóc.`],
+      v: seq('Xin voucher trên iPhone', 'app=App auth=Apple api=Server', {
+        'Lần đầu trên máy này': [['0 amber sinh chìa khoá riêng', 'Chip bảo mật tạo một cặp chìa. App chỉ được giữ cái tên của nó, không đọc được chìa.'], ['2>0 ans chuỗi ngẫu nhiên', 'Server đưa một chuỗi chỉ dùng một lần, để không ai chép lại câu trả lời cũ mà gửi.'], ['0>1 ask chứng nhận chìa này', 'App nhờ Apple xác nhận chìa khoá thuộc về bản app thật.'], ['1>0 ans giấy chứng nhận', 'Apple ký lên một tờ giấy có gắn dấu của chuỗi ngẫu nhiên kia, nên không ai dùng lại tờ cũ được.'], ['0>2 data giấy chứng nhận', 'Server kiểm tra chữ ký của Apple rồi nhớ chìa của máy này.']],
+        'Những lần sau': [['2>0 ans chuỗi mới', 'Mỗi lần xin voucher, server lại đưa một chuỗi khác.'], ['0 amber ký bằng chìa trong máy', 'Chip ký lên lời gọi. Không cần hỏi Apple nữa nên rất nhanh.'], ['0>2 data xin voucher + chữ ký', 'Server so chữ ký với chìa đã nhớ. Khớp thì đúng là chiếc máy đó, đúng là app thật.'], ['2>0 ans được voucher', 'Trước khi phát, server hỏi thêm DeviceCheck xem máy này đã được đánh dấu là nhận rồi chưa.']] }) },
+    { t: 'Khách để quên điện thoại trên taxi', s: 'Khi mất điện thoại', g: 'm', src: ['ap-fileprot', 'ap-keychain-first', 'and-keystore', 'and-boot', 'and-pin'], new: { 'certificate pinning': 'App chỉ chấp nhận đúng một vài chứng chỉ đã ghi sẵn, chứ không theo danh sách của hệ điều hành.' }, d: [`
+Người nhặt được máy có đọc được đơn hàng, địa chỉ nhà và token của khách không? Phần lớn việc này hệ điều hành đã lo. Máy có đặt mật mã thì tệp của app được mã hoá sẵn, còn token đã nằm trong Keychain hoặc Keystore từ chương 10. Phần bạn phải chọn là **mở khoá tới mức nào thì đọc được**.
+
+Mặc định trên cả iPhone lẫn Android, app đọc được tệp của mình kể từ lần mở khoá đầu tiên sau khi bật máy, rồi cứ thế cho tới lúc tắt. iPhone có thêm mức cao hơn, hễ màn hình khoá là không đọc được nữa. Nghe an toàn hơn thật, nhưng những việc chạy nền ở chương 22 sẽ hỏng, vì lúc chúng chạy thì máy thường đang khoá. Vì vậy hãy để đơn hàng ở mức mặc định. Mức cao chỉ dành cho những gì thật nhạy cảm mà chỉ cần khi có người đang nhìn màn hình, như ảnh căn cước shipper chụp lúc đăng ký.
+
+Ngoài ra còn mấy việc nhỏ hay bị quên:
+
+- **Đăng xuất là phải xoá.** Đơn cũ, ảnh và hàng chờ gửi của tài khoản trước không được ở lại cho người sau.
+- **Nhật ký không ghi thông tin riêng.** Token, số điện thoại, địa chỉ đều không được có mặt trong đó.
+- **Cho đăng xuất từ xa.** Khách vào bằng máy khác, chọn chiếc máy đã mất, và server huỷ refresh token của nó.
+
+! Có người khuyên dùng **certificate pinning** cho chắc. Tài liệu của Android lại khuyên không nên. Hôm nào server đổi chứng chỉ mà app chưa kịp cập nhật thì mọi máy đều mất kết nối, và bạn không có cách nào sửa từ xa.`],
+      v: ['tabs', { title: 'Máy đang ở trạng thái nào?', tabs: [
+        { name: 'Vừa bật máy', s: { 'Đơn hàng': 'chưa đọc được', 'Ảnh căn cước': 'chưa đọc được', 'Việc chạy nền': 'chưa thấy đơn' }, n: 'Máy vừa bật lại và chưa ai nhập mật mã. Cả hai mức đều chưa mở được, nên đây là lúc an toàn nhất.' },
+        { name: 'Màn hình khoá', s: { 'Đơn hàng': 'đọc được', 'Ảnh căn cước': 'không đọc được', 'Việc chạy nền': 'cập nhật được' }, n: 'Máy đã được mở khoá ít nhất một lần. Việc chạy nền vẫn cập nhật được đơn, vì đơn nằm ở mức mặc định. Ảnh căn cước thì đã khoá lại.' },
+        { name: 'Đang mở', s: { 'Đơn hàng': 'đọc được', 'Ảnh căn cước': 'đọc được', 'Việc chạy nền': 'cập nhật được' }, n: 'Máy đang mở thì app đọc được hết. Người đang cầm máy cũng xem được hết, nên trước khi cho đổi mật khẩu hay rút tiền, app nên hỏi lại khuôn mặt hoặc vân tay.' }] }] },
+    { t: 'Chỉ giữ những gì cần, và xoá cho hết', s: 'Giữ ít và xoá hết', g: 'm', src: ['ap-delete', 'ap-privacy', 'gc-delete', 'tinh'], d: [`
+Dữ liệu không giữ thì không bao giờ lộ. Với từng loại, hãy trả lời được hai câu là cần để làm gì, và giữ tới bao giờ:
+
+${grid('Dữ liệu|Cần để làm gì|Giữ tới bao giờ', [
+  ['**Địa chỉ giao hàng**', 'Shipper tìm đường', 'Giao xong thì shipper không xem được nữa'],
+  ['**Đường đi của shipper**', 'Vẽ bản đồ, xử lý khiếu nại', '30 ngày, sau đó chỉ giữ tổng số cây số'],
+  ['**Hoá đơn**', 'Pháp luật bắt lưu', 'Đúng số năm luật định, tách khỏi phần còn lại'],
+  ['**Chữ gõ vào ô tìm kiếm**', 'Làm gợi ý tốt hơn', 'Bỏ mã khách ngay lúc ghi lại']], 'Bốn loại dữ liệu, mục đích và thời hạn giữ')}
+
+Riêng vị trí của shipper, giữ 30 ngày là ${calc('18 * 30', '540')} GB, còn giữ cả năm là ${calc('18 * 365 / 1000', '6,6')} TB. Giữ lâu vừa tốn tiền, vừa thành một cuốn nhật ký đi lại của 20.000 người mà bạn phải canh.
+
+App nào cho tạo tài khoản thì App Store bắt buộc phải cho khách **xoá tài khoản ngay trong app**. Xoá thật thì khó hơn ta tưởng, vì qua các chương trước dữ liệu đã được chép đi khắp nơi. Hãy vẽ một sơ đồ những nơi có dữ liệu của khách, rồi phát lệnh xoá tới từng nơi qua hàng đợi (chương 31).
+
+Bản sao lưu thì không gỡ ra từng dòng được. Google Cloud cũng để các bản sao lưu cũ tự hết hạn sau một thời gian. Trong lúc đó bạn giữ riêng một danh sách mã khách đã xoá, để lỡ phải khôi phục thì xoá lại lần nữa.`],
+      v: sys('Lan bấm “Xoá tài khoản”', 'app api db file / . queue find log', 'app-api api-db db-file api-queue queue-find queue-log', {
+        'Chỉ xoá ở database': [['Server xoá Lan khỏi database rồi báo là xong.', 'app>api ask xoá tài khoản; api>db data xoá Lan', { dim: 'queue', name: { file: 'Bản sao lưu', find: 'Kho tìm kiếm', log: 'Kho phân tích' }, tag: { db: ['đã xoá', 'fin'] } }], ['Tên và địa chỉ của Lan vẫn nằm ở ba nơi khác. Vài hôm sau có người tìm “Lan” trong trang quản trị và vẫn thấy.', '', { dim: 'queue app', name: { file: 'Bản sao lưu', find: 'Kho tìm kiếm', log: 'Kho phân tích' }, tag: { db: ['đã xoá', 'fin'], file: ['còn Lan', 'bad'], find: ['còn Lan', 'bad'], log: ['còn Lan', 'bad'] }, kv: [['Còn sót ở', '3 nơi', 1]] }]],
+        'Xoá theo sơ đồ': [['Server xoá ở database và bỏ một việc “xoá Lan” vào hàng đợi, trong cùng một transaction.', 'app>api ask xoá tài khoản; api>db data xoá Lan; api>queue data xoá Lan', { name: { file: 'Bản sao lưu', find: 'Kho tìm kiếm', log: 'Kho phân tích' }, tag: { db: ['đã xoá', 'fin'] } }], ['Từng nơi nhận việc và tự xoá phần của mình. Nơi nào đang hỏng thì việc vẫn nằm đợi trong hàng.', 'queue>find data xoá Lan; queue>log data', { name: { file: 'Bản sao lưu', find: 'Kho tìm kiếm', log: 'Kho phân tích' }, tag: { db: ['đã xoá', 'fin'], find: ['đã xoá', 'fin'], log: ['đã xoá', 'fin'] } }], ['Bản sao lưu tự hết hạn sau 30 ngày. Từ giờ tới đó, danh sách mã đã xoá lo việc xoá lại nếu phải khôi phục.', '', { dim: 'app queue', name: { file: 'Bản sao lưu', find: 'Kho tìm kiếm', log: 'Kho phân tích' }, tag: { db: ['đã xoá', 'fin'], find: ['đã xoá', 'fin'], log: ['đã xoá', 'fin'], file: ['đợi hết hạn', 'amber'] }, kv: [['Còn sót ở', '1 nơi, có ngày hết']] }]] }) },
+    { t: 'Việc nào nên làm ngay trong máy, khỏi gửi đi', s: 'Trong máy hay gửi đi', g: 'm', src: ['ap-fm', 'ap-privacy'], new: { 'Foundation Models, Apple Intelligence': 'Bộ mô hình ngôn ngữ của Apple chạy ngay trong máy, và khung lập trình để app dùng nó.' }, d: [`
+Bạn muốn app đọc số nhà từ tấm ảnh khách chụp, hoặc tóm tắt 200 nhận xét về một quán. Nhiều điện thoại bây giờ đủ sức làm cả hai mà không cần hỏi server. Làm ở đâu thì tuỳ câu trả lời cho năm câu hỏi:
+
+${grid('Câu hỏi|Làm trong máy|Gửi lên server', [
+  ['Dữ liệu có rời khỏi máy không', 'Không', 'Có, nên phải nói rõ với khách và lo cả chuyện xoá'],
+  ['Mất mạng thì sao', 'Vẫn chạy', 'Không chạy'],
+  ['Máy cũ, máy yếu', 'Có thể không làm được', 'Máy nào cũng như nhau'],
+  ['Muốn sửa cách làm', 'Đợi khách cập nhật app', 'Đổi trong vài phút'],
+  ['Có gian lận được không', 'Được, vì app có thể bị sửa', 'Khó hơn nhiều']], 'So sánh làm việc trong máy với gửi lên server, theo năm câu hỏi')}
+
+Từ bảng này có thể rút ra một cách chọn. Dữ liệu riêng tư mà kết quả chỉ một mình khách dùng, như ảnh trong máy hay gợi ý gõ chữ, thì làm trong máy. Kết quả dính tới tiền hoặc tới người khác, như phí giao hàng hay việc duyệt ảnh món ăn, thì để server làm.
+
+Hai nơi cũng làm chung được. Khung **Foundation Models** của Apple cho app dùng một mô hình ngôn ngữ chạy sẵn trong máy, nhưng chỉ máy nào hỗ trợ **Apple Intelligence** mới có. App thử trong máy trước, máy không có thì hỏi khách có đồng ý gửi lên server không.
+
+# App chỉ hiện những thông tin ai cũng xem được và không có tài khoản thì bỏ qua được App Attest lẫn chuyện xoá dữ liệu. App nội bộ dùng trong công ty cũng chưa cần tới App Attest. Nhưng hễ có tài khoản thì phải kiểm tra quyền như ở bước 1 ngay từ ngày đầu, dù app mới có mười khách.`],
+      v: ['decide', { title: 'Làm trong máy hay gửi lên server?', nodes: {
+        start: { q: 'Kết quả có quyết định tiền bạc, hoặc ảnh hưởng tới người khác không?', y: 'srv', n: 'q2' },
+        q2: { q: 'Dữ liệu đầu vào có riêng tư không, như ảnh, giọng nói, danh bạ?', y: 'q3', n: 'q4' },
+        q3: { q: 'Phần lớn máy của khách có đủ sức làm không?', y: 'dev', n: 'ask' },
+        q4: { q: 'Có phải chạy được cả khi mất mạng không?', y: 'dev', n: 'srv2' },
+        srv: { r: 'Server làm', d: 'App có thể tính trước cho khách xem ngay, nhưng con số cuối cùng là của server. Phí giao hàng là một ví dụ.' },
+        dev: { r: 'Làm trong máy', d: 'Dữ liệu không đi đâu cả nên khỏi phải lo giữ và xoá. Nhớ thử trên chiếc máy yếu nhất mà app còn hỗ trợ.' },
+        ask: { r: 'Trong máy trước, server sau', d: 'Máy nào làm được thì làm luôn. Máy nào không được thì hỏi khách trước khi gửi, và server xử lý xong là bỏ ngay.' },
+        srv2: { r: 'Server làm cho gọn', d: 'Sửa một lần là mọi khách đều có bản mới, và app nhẹ hơn. Tóm tắt nhận xét công khai về một quán thuộc loại này.' } } }] }],
+  quiz: [
+    { q: 'Người kiểm thử đăng nhập bằng tài khoản của mình rồi gửi «PATCH /orders/89» để đổi địa chỉ giao của một đơn không phải của họ. Server trả «200». Phải sửa ở đâu?', a: ['Trong app, ẩn nút đổi địa chỉ với những đơn của người khác', 'Trong database, đổi mã đơn thành chuỗi dài ngẫu nhiên', 'Ở server, thêm điều kiện đơn phải là của chủ token này'], c: 2, g: 0, at: 1, w: 'Lời gọi này không đi qua màn hình nào của app, nên ẩn nút cũng vô ích. Mã ngẫu nhiên thì khó đoán hơn, nhưng ai có được mã vẫn sửa được đơn.' },
+    { q: 'App gửi tổng tiền kèm theo đơn. Có người đặt mười món mà chỉ bị trừ 1.000 đồng. Cách sửa nào chắc chắn?', a: ['Mã hoá tổng tiền trong app trước khi gửi lên server', 'Để server tự cộng lại từ giá trong menu của quán', 'Kiểm tra tổng tiền thêm một lần trước khi bấm Đặt'], c: 1, g: 0, at: 2, w: 'App mã hoá được thì người ta cũng lấy cách mã hoá đó từ app ra mà dùng. Con số tổng tiền của app chỉ nên dùng để so. Nếu lệch với server thì báo khách là giá vừa đổi.' },
+    { q: 'Khoá của dịch vụ gửi tin nhắn nằm trong app, và hoá đơn tháng này tăng gấp hai mươi lần. Việc nào phải làm trước nhất?', a: ['Huỷ khoá đó ở nhà cung cấp, cấp khoá mới và để ở server', 'Phát hành gấp bản app mới đã xoá dòng code có chứa khoá', 'Xáo trộn các chuỗi trong app để lần sau khó tìm ra hơn'], c: 0, g: 1, at: 3, w: 'Khoá cũ còn sống thì người ta còn dùng được, kể cả khi mọi khách đã cập nhật app. Huỷ khoá sẽ làm bản cũ mất tính năng gửi tin, nhưng để lâu thì còn mất tiền nhiều hơn.' },
+    { q: 'Một khách bấm “Xoá tài khoản”. Kể những nơi còn dữ liệu của họ, và bạn xử lý từng nơi ra sao.', g: 2, at: 6, own: 'Tôi xoá ở database chính trước, và trong cùng transaction đó bỏ một việc vào hàng đợi. Các nơi khác nhận việc rồi tự xoá, gồm cache, kho tìm kiếm, kho ảnh, kho phân tích và những đối tác đã nhận dữ liệu. Hoá đơn thì luật bắt giữ, nên tôi tách riêng và bỏ những gì không bắt buộc. Bản sao lưu để tự hết hạn, kèm danh sách mã đã xoá phòng khi phải khôi phục. Trong app thì xoá kho dữ liệu, ảnh và token, huỷ hàng chờ gửi, rồi huỷ device token để máy không nhận thông báo nữa. Khách được báo rõ mất bao lâu thì xoá xong.' },
+    { q: 'Đối thủ đặt một đơn lúc 8 giờ sáng, thấy mã 10.204. Tối đặt đơn nữa, thấy mã 10.950. Họ biết được điều gì, và nên đổi cách cấp mã ra sao?', old: 'chia-du-lieu', at: 5, a: ['Biết số khách đang mở app, nên thêm một số bí mật vào mã', 'Biết hôm đó có khoảng 746 đơn, nên dùng mã không đếm được', 'Biết địa chỉ của các đơn ở giữa, nên mã hoá cột địa chỉ'], c: 1, w: 'Mã tăng dần thì trừ cho nhau là ra số đơn. Muốn thấy địa chỉ thì họ còn phải gọi được những đơn đó, và bước 1 của chương này đã chặn rồi.' }]
+}
 );
 
+three('bao-mat-5', 'Đơn hàng', 'Ảnh căn cước', 'Việc chạy nền');
 
 Object.assign(EX, {
 'thu-lai': [
@@ -881,5 +1342,335 @@ Một cách làm:
 - **Sau đó** ghi lại dòng thời gian, và hẹn một buổi cố tình tắt cache lúc vắng khách để lần sau không phải mò.
 
 Người chấm muốn thấy bạn giảm tải trước khi làm việc khác, biết việc cũ nào nên bỏ, có con số để quyết định lên hay lùi, và không quên 300.000 cái app đang gọi lại.`),
+],
+'theo-doi': [
+  ex('Tháng này còn được hỏng bao nhiêu đơn', [EASY, 1], `
+Mục tiêu là 99,9% trong 30 ngày, cả tháng dự kiến 15 triệu đơn. Hôm nay là ngày 18 và đã có 11.000 đơn hỏng. Đoạn code chỉ in ra tỉ lệ thành công, nhìn vào thì ai cũng thấy ổn. Hãy in thêm số đơn còn được phép hỏng, và ngày sẽ hết nếu cứ đà này.`,
+    'Phần được phép của cả tháng là 15 triệu chia cho 1.000. Trừ đi số đã hỏng, rồi chia cho số đơn hỏng trung bình mỗi ngày.', `
+99,88% nghe rất gần 99,9%, nhưng cứ đà này thì ngày 24 là hết phần được phép, sớm gần một tuần. Biết từ ngày 18 thì nhóm còn kịp hoãn một bản phát hành rủi ro. Một con số tỉ lệ không trả lời được câu “có nên lo không”, còn ngày hết hạn thì ai nghe cũng hiểu.`, swift({ now: 'thành công 99.88%' })`
+let orders = 9_000_000, failed = 11_000, today = 18
+
+let ok = Double(orders - failed) / Double(orders) * 100
+print("thành công \((ok * 100).rounded() / 100)%")`, swift({ run: `thành công 99.88%
+còn được hỏng 4000 đơn, hết vào ngày 24` })`
+let orders = 9_000_000, failed = 11_000, today = 18
+
+let ok = Double(orders - failed) / Double(orders) * 100
+print("thành công \((ok * 100).rounded() / 100)%")
+
+let left = 15_000_000 / 1000 - failed
+let perDay = Double(failed) / Double(today)
+let last = today + Int(Double(left) / perDay)
+print("còn được hỏng \(left) đơn, hết vào ngày \(last)")`),
+  ex('Con số chung giấu mất bản app bị lỗi', [MID, 0], `
+App gửi về kết quả của 1.000 lần bấm Đặt đơn. Tính chung thì 95,2% thành công, hơi thấp nhưng chưa ai hốt hoảng. Hãy tách theo bản app để xem có gì bị giấu không.`,
+    '«Dictionary(grouping:by:)» gom các lần bấm theo bản app. Sau đó tính tỉ lệ cho từng nhóm.', `
+App 5.2 chỉ thành công 62%, nhưng mới có 100 trên 1.000 lần bấm đến từ bản này nên con số chung bị bản cũ che mất. Bản mới lúc nào cũng ít người dùng trong mấy ngày đầu, và đó lại đúng là lúc cần nhìn kỹ nó nhất. Vì thế mọi con số gửi từ app đều phải kèm bản app. Loại máy, phiên bản hệ điều hành và loại mạng cũng nên có.`, swift({ now: 'tất cả: 95.2%' })`
+struct Tap { var app: String, ok: Bool }
+
+var taps: [Tap] = []
+taps += (1...900).map { Tap(app: "5.1", ok: $0 > 10) }
+taps += (1...100).map { Tap(app: "5.2", ok: $0 > 38) }
+
+func rate(_ taps: [Tap]) -> Double {
+    let ok = taps.count { $0.ok }
+    return (Double(ok) / Double(taps.count) * 1000).rounded() / 10
+}
+
+print("tất cả: \(rate(taps))%")`, swift({ run: `tất cả: 95.2%
+5.1: 98.9%
+5.2: 62.0%` })`
+struct Tap { var app: String, ok: Bool }
+
+var taps: [Tap] = []
+taps += (1...900).map { Tap(app: "5.1", ok: $0 > 10) }
+taps += (1...100).map { Tap(app: "5.2", ok: $0 > 38) }
+
+func rate(_ taps: [Tap]) -> Double {
+    let ok = taps.count { $0.ok }
+    return (Double(ok) / Double(taps.count) * 1000).rounded() / 10
+}
+
+print("tất cả: \(rate(taps))%")
+let groups = Dictionary(grouping: taps, by: \.app)
+for (app, list) in groups.sorted(by: { $0.key < $1.key }) {
+    print("\(app): \(rate(list))%")
+}`),
+  ex('Lấy mẫu mà không làm đứt trace', [MID, 2], `
+Ghi lại trace của mọi request thì quá tốn, nên mỗi server chỉ giữ 10%. Nhưng mỗi server tự bốc thăm, thành ra gần như không request nào được giữ đủ ở cả ba nơi. Sửa hàm «keep» để ba server luôn chọn giống nhau mà không cần hỏi nhau. Hàm «scramble» có sẵn, biến một chuỗi thành một con số trông như ngẫu nhiên.`,
+    'Cả ba server đều biết một điều giống nhau về request này, đó là mã của nó.', `
+Tự bốc thăm thì cơ hội cả ba cùng giữ là 0,1 × 0,1 × 0,1, tức một phần nghìn. Tính từ mã thì server nào cũng ra cùng một kết quả, nên giữ là giữ trọn cả chặng đường. Một cách khác là cổng vào quyết định rồi ghi luôn vào header, và «traceparent» có sẵn một ô để làm việc đó.
+
+Request bị lỗi hoặc quá chậm thì nên giữ hết, vì đó mới là những request bạn sẽ tìm.`, swift({ now: 'giữ đủ cả ba nơi: 7 trên 10000' })`
+struct Server {
+    var dice: Dice
+    mutating func keep(_ id: String) -> Bool {
+        Int.random(in: 0..<10, using: &dice) == 0
+    }
+}
+
+var gate = Server(dice: Dice(state: 1))
+var order = Server(dice: Dice(state: 2))
+var pay = Server(dice: Dice(state: 3))
+
+let whole = (1...10_000).count { n in
+    let id = "req-\(n)"
+    let kept = [gate.keep(id), order.keep(id), pay.keep(id)]
+    return !kept.contains(false)
+}
+print("giữ đủ cả ba nơi: \(whole) trên 10000")`, swift({ run: 'giữ đủ cả ba nơi: 1019 trên 10000' })`
+struct Server {
+    func keep(_ id: String) -> Bool {
+        scramble(id) % 10 == 0
+    }
+}
+
+let gate = Server(), order = Server(), pay = Server()
+
+let whole = (1...10_000).count { n in
+    let id = "req-\(n)"
+    let kept = [gate.keep(id), order.keep(id), pay.keep(id)]
+    return !kept.contains(false)
+}
+print("giữ đủ cả ba nơi: \(whole) trên 10000")`),
+  ex('Thiết kế thư viện gửi số liệu cho app', [HARD, 0], `
+Đây là một đề phỏng vấn mobile hay gặp. Hãy thiết kế một thư viện để mọi nhóm trong công ty gọi khi muốn ghi lại sự kiện, như “đã xem món” hay “đặt đơn hỏng”. App có hai triệu người dùng mỗi ngày. Nói rõ người gọi viết gì, sự kiện nằm ở đâu trước khi gửi, gửi khi nào, và làm sao để thư viện này không bao giờ làm hỏng app.`,
+    'Nghĩ về ba tình huống. App bị đóng ngay sau khi ghi, khách mất mạng cả ngày, và server số liệu bị sập.', `
+Một cách làm:
+
+- **Người gọi viết đúng một dòng**, kiểu «track(.orderFailed(reason: .timeout))». Tên sự kiện là một «enum» có sẵn chứ không phải chuỗi tự gõ, để không ai viết sai tên hay lỡ tay gửi số điện thoại.
+- **Ghi xuống đĩa trước.** Hàm trả về ngay, việc ghi chạy trên một luồng riêng. App bị đóng thì lần mở sau gửi tiếp. Mỗi sự kiện có mã riêng để server bỏ được bản trùng.
+- **Gửi theo gói.** Đủ 50 sự kiện, đủ 60 giây, hoặc lúc app ra nền. Đi kèm khi sóng đang bật, và lùi lại khi khách bật tiết kiệm dữ liệu.
+- **Hai mức ưu tiên.** Đặt đơn hỏng thì gửi ngay và gửi đủ. Cuộn, chạm thì lấy mẫu, và tỉ lệ lấy từ cấu hình của server.
+- **Có trần.** Tệp chờ tối đa 5 MB, đầy thì bỏ sự kiện cũ và ít quan trọng trước, rồi ghi lại đã bỏ bao nhiêu.
+- **Không làm hại app.** Lỗi trong thư viện chỉ được làm mất số liệu, không được làm đóng app. Server báo bận thì backoff, và có công tắc tắt hẳn từ xa.
+- **Kiểm thử** bằng cách đóng app giữa lúc ghi, tắt mạng, và cho server trả «503», rồi đếm xem tới nơi bao nhiêu sự kiện, có cái nào trùng không.
+
+Người chấm muốn nghe bạn nói về lúc app bị đóng, lúc mất mạng, và cách giữ cho số liệu không bao giờ quan trọng hơn việc của khách.`),
+],
+'chiu-hong': [
+  ex('Bớt phần bắt buộc thì được thêm bao nhiêu', [EASY, 0], `
+Đặt đơn đang bắt buộc phải có đủ sáu phần. Đoạn code nhân chúng lại và cho thấy mỗi tháng hỏng tới 756 phút. Hãy chọn ra ba phần mà thiếu chúng khách vẫn đặt được đơn, rồi tính lại.`,
+    'Voucher và gợi ý thì dễ thấy. Còn phần thứ ba, hãy nghĩ xem khách có thể trả tiền theo cách nào khác.', `
+Từ hơn 12 giờ hỏng mỗi tháng xuống còn chừng 69 phút, mà không mua thêm máy nào. Bỏ voucher và gợi ý thì ai cũng nghĩ ra. Phần đáng tiền là cổng thanh toán. Khi nó hỏng, app chuyển sang cho khách trả tiền lúc nhận hàng, và quán vẫn bán được.
+
+Đây là quyết định về sản phẩm nhiều hơn là về kỹ thuật, nên phải hỏi trước, đừng đợi tới lúc sập mới bàn.`, swift({ now: '98.2%, mỗi tháng hỏng 756 phút' })`
+let parts = [
+    "server": 0.9999, "database": 0.9995,
+    "đăng nhập": 0.999, "cổng thanh toán": 0.999,
+    "voucher": 0.995, "gợi ý món": 0.99,
+]
+let optional: Set<String> = []
+
+let must = parts.filter { !optional.contains($0.key) }
+let all = must.values.sorted().reduce(1, *)
+let minutes = Int(((1 - all) * 43_200).rounded())
+print("\((all * 1000).rounded() / 10)%,",
+      "mỗi tháng hỏng \(minutes) phút")`, swift({ run: '99.8%, mỗi tháng hỏng 69 phút' })`
+let parts = [
+    "server": 0.9999, "database": 0.9995,
+    "đăng nhập": 0.999, "cổng thanh toán": 0.999,
+    "voucher": 0.995, "gợi ý món": 0.99,
+]
+let optional: Set = [
+    "voucher", "gợi ý món",
+    "cổng thanh toán",     // hỏng thì trả khi nhận hàng
+]
+
+let must = parts.filter { !optional.contains($0.key) }
+let all = must.values.sorted().reduce(1, *)
+let minutes = Int(((1 - all) * 43_200).rounded())
+print("\((all * 1000).rounded() / 10)%,",
+      "mỗi tháng hỏng \(minutes) phút")`),
+  ex('Mất toà nhà đông máy nhất vào giờ trưa', [MID, 1], `
+Ba toà nhà đang có 4, 4 và 7 server. Giờ trưa có 2.200 request mỗi giây, và một server chỉ nên nhận tối đa 240 (chương 24). Đoạn code cộng hết lại rồi báo là đủ. Hãy sửa để nó thử cho mất từng toà nhà một.`,
+    'Với mỗi toà nhà, lấy tổng số máy trừ đi số máy ở đó, rồi xem mỗi máy còn lại phải nhận bao nhiêu.', `
+Có 15 máy, thừa cả năm máy so với mức cần, mà vẫn không chịu được khi mất toà đông nhất. Chia lại thành 5, 5, 5 thì cũng 15 máy đó mà mất toà nào cũng còn 10, mỗi máy nhận 220. Số máy dư chỉ có ích khi chúng được **chia đều**. Vì vậy đừng hỏi “có bao nhiêu máy”, mà hỏi “sau khi mất nơi đông nhất thì còn bao nhiêu”.`, swift({ now: 'mỗi máy 147, đủ' })`
+let buildings = ["A": 4, "B": 4, "C": 7]
+let load = 2200, limit = 240
+
+let machines = buildings.values.reduce(0, +)
+let each = Int((Double(load) / Double(machines)).rounded())
+print("mỗi máy \(each),", each <= limit ? "đủ" : "quá tải")`, swift({ run: `mất A: mỗi máy 200, đủ
+mất B: mỗi máy 200, đủ
+mất C: mỗi máy 275, quá tải` })`
+let buildings = ["A": 4, "B": 4, "C": 7]
+let load = 2200, limit = 240
+
+let machines = buildings.values.reduce(0, +)
+for (name, count) in buildings.sorted(by: <) {
+    let left = Double(machines - count)
+    let each = Int((Double(load) / left).rounded())
+    print("mất \(name): mỗi máy \(each),",
+          each <= limit ? "đủ" : "quá tải")
+}`),
+  ex('Bật lại từ đầu thì phần nào trước', [MID, 2], `
+Cả hệ thống vừa tắt hẳn và phải bật lại. Phần nào cũng chỉ chạy được khi những phần nó cần đã chạy. Đoạn code bật theo thứ tự chữ cái nên hỏng ngay từ phần đầu. Hãy bật theo đúng thứ tự, và in ra những phần không bao giờ bật được.`,
+    'Lặp lại một việc: tìm một phần chưa bật mà mọi phần nó cần đều đã bật. Hết phần như vậy thì dừng.', `
+Đăng nhập cần kho khoá để lấy mật khẩu của database. Kho khoá lại đòi người mở phải đăng nhập. Ngày thường cả hai đang chạy nên không ai thấy gì lạ. Chỉ tới lúc tắt hết rồi bật lại từ đầu thì hai bên mới đứng chờ nhau mãi mãi.
+
+Cách gỡ là cho kho khoá một lối mở riêng, chẳng hạn một chiếc chìa cất trong két do hai người giữ. Tìm ra vòng tròn này trên giấy thì mất mười phút. Tìm ra nó lúc 3 giờ sáng thì mất cả đêm.`, swift({ now: `bật database
+đăng nhập hỏng, vì chưa có kho khoá` })`
+let needs: [String: [String]] = [
+    "database": [],
+    "kho khoá": ["đăng nhập"],
+    "đăng nhập": ["database", "kho khoá"],
+    "xem menu": ["database"],
+]
+var on: Set<String> = []
+
+for part in ["database", "đăng nhập", "kho khoá"] {
+    let missing = needs[part]!.filter { !on.contains($0) }
+    guard missing.isEmpty else {
+        print("\(part) hỏng, vì chưa có", missing[0])
+        break
+    }
+    on.insert(part)
+    print("bật", part)
+}`, swift({ run: `bật database
+bật xem menu
+chờ nhau mãi: kho khoá, đăng nhập` })`
+let needs: [String: [String]] = [
+    "database": [],
+    "kho khoá": ["đăng nhập"],
+    "đăng nhập": ["database", "kho khoá"],
+    "xem menu": ["database"],
+]
+var on: Set<String> = []
+
+func ready(_ on: Set<String>) -> String? {
+    needs.keys.sorted().first { part in
+        !on.contains(part) && on.isSuperset(of: needs[part]!)
+    }
+}
+
+while let part = ready(on) {
+    on.insert(part)
+    print("bật", part)
+}
+let stuck = needs.keys.filter { !on.contains($0) }.sorted()
+print("chờ nhau mãi:", stuck.joined(separator: ", "))`),
+  ex('Đọc một bản báo cáo sự cố rồi đề nghị cách sửa', [HARD, 2], `
+Đây là báo cáo của một app giao đồ ăn khác:
+
+“12:02, một người đổi cấu hình để app hiện tấm quảng cáo mới, phát cho 100% khách. 12:04, app trên mọi iPhone tắt ngay khi mở, vì đường dẫn ảnh trong cấu hình bị trống. 12:10, muốn sửa cấu hình thì phải mở app quản trị, mà app quản trị cũng đọc cấu hình đó nên tắt theo. 12:40, có người sửa thẳng trong database. 13:30, vẫn còn nhiều khách không mở được app, vì cấu hình lỗi đã lưu trong máy và app tắt trước khi kịp tải bản mới.”
+
+Hãy chỉ ra những phần phụ thuộc ngầm, và đề nghị ít nhất bốn thay đổi để lần sau không như vậy nữa.`,
+    'Đi từng mốc giờ một. Ở mốc nào cũng hỏi xem có gì đáng lẽ phải chặn được chuyện này lại.', `
+Một cách làm:
+
+- **12:02, phát cho mọi người trong một lần.** Cấu hình cũng là một bản phát hành. Phát cho 1% trước, đợi mười phút, nhìn số lần app bị đóng đột ngột rồi mới đi tiếp. Nơi nhận cấu hình nên kiểm tra luôn, đường dẫn ảnh trống thì không cho lưu.
+- **12:04, một trường trống làm app tắt.** App phải coi cấu hình như dữ liệu lạ từ ngoài vào. Trường nào đọc không được thì bỏ qua, và dùng giá trị viết sẵn trong app.
+- **12:10, công cụ sửa cũng tắt theo.** Đây là phụ thuộc ngầm thứ nhất. App quản trị không được đọc chung cấu hình với app của khách, và phải có một cách sửa không cần tới app nào.
+- **13:30, cấu hình lỗi nằm lại trong máy.** Đây là phụ thuộc ngầm thứ hai, vì muốn sửa thì app phải mở được, mà app thì tắt vì chính cấu hình đó. Cách gỡ là đếm số lần app bị đóng ngay sau khi mở. Hai lần liên tiếp thì xoá cấu hình đã lưu và chạy bằng giá trị viết sẵn.
+- **Tập thử.** Mỗi quý đưa một cấu hình hỏng vào bản thử nghiệm, xem app có mở được không.
+
+Người chấm muốn nghe bạn tách hai chuyện, ngăn lỗi xảy ra và hồi lại khi nó đã xảy ra. Nhiều người chỉ nói tới việc kiểm tra kỹ hơn trước khi phát, trong khi khách khổ lâu nhất là vì app không tự thoát ra được.`),
+],
+'bao-mat': [
+  ex('Khách số 7 huỷ được đơn của khách số 9', [EASY, 0], `
+Câu lệnh huỷ đơn chỉ nhìn mã đơn, nên khách số 7 vừa huỷ mất bữa trưa của khách số 9. Sửa lại để ai cũng chỉ huỷ được đơn của mình.`,
+    'Câu «update» cũng có «where» như câu «select». Số khách lấy từ token.', `
+Thêm một điều kiện là xong. Không dòng nào bị sửa thì server trả «404», khỏi cần hỏi database thêm câu nào. Để ý là phép kiểm tra và phép sửa nằm trong **cùng một câu lệnh**. Tách làm hai câu, xem trước rồi mới sửa, thì giữa hai câu có thể có chuyện khác chen vào (chương 34).`, pg({ now: '89 | đã huỷ' })`
+create table orders
+  (id int primary key, user_id int, state text);
+insert into orders values
+  (88, 7, 'đang làm'), (89, 9, 'đang làm');
+
+-- khách số 7 gửi lời huỷ đơn 89
+update orders set state = 'đã huỷ' where id = 89;
+
+select id, state from orders where id = 89;`, pg({ run: '89 | đang làm' })`
+create table orders
+  (id int primary key, user_id int, state text);
+insert into orders values
+  (88, 7, 'đang làm'), (89, 9, 'đang làm');
+
+-- khách số 7 gửi lời huỷ đơn 89
+update orders set state = 'đã huỷ'
+where id = 89 and user_id = 7;
+
+select id, state from orders where id = 89;`),
+  ex('Khách tự phong mình làm quản trị', [MID, 0], `
+Màn hình hồ sơ chỉ cho sửa tên. Server nhận gói dữ liệu rồi chép hết vào hồ sơ, nên có người gửi kèm thêm «role» và tự thành quản trị. Sửa để server chỉ nhận đúng những gì khách được phép đổi.`,
+    'Khai báo một kiểu riêng cho lời xin sửa, trong đó chỉ có những trường cho phép.', `
+Kiểu «Edit» không có trường «role» nên bộ đọc JSON bỏ qua nó. Mai này ai thêm trường mới vào «Profile», chẳng hạn hạn mức nợ, thì trường đó cũng tự động không sửa được từ ngoài.
+
+Làm ngược lại, tức là nhận hết rồi chặn riêng «role», thì hôm nay cũng đúng. Có điều chỉ cần một người quên bổ sung danh sách chặn là lỗi quay lại. Cho phép từng trường luôn chắc hơn cấm từng trường.`, swift({ now: 'An Bùi, quản trị' })`
+struct Profile: Codable { var name: String, role: String }
+
+var me = Profile(name: "An", role: "khách")
+let body = Data("""
+{"name": "An Bùi", "role": "quản trị"}
+""".utf8)
+
+me = try JSONDecoder().decode(Profile.self, from: body)
+print("\(me.name), \(me.role)")`, swift({ run: 'An Bùi, khách' })`
+struct Profile: Codable { var name: String, role: String }
+struct Edit: Decodable { var name: String? }
+
+var me = Profile(name: "An", role: "khách")
+let body = Data("""
+{"name": "An Bùi", "role": "quản trị"}
+""".utf8)
+
+let edit = try JSONDecoder().decode(Edit.self, from: body)
+me.name = edit.name ?? me.name
+print("\(me.name), \(me.role)")`),
+  ex('Một máy nhận voucher cho cả chục tài khoản', [MID, 1], `
+Voucher dành cho khách mới, mỗi tài khoản một lần. Có người tạo ba tài khoản trên cùng một máy và nhận đủ ba phần. DeviceCheck cho server đánh dấu từng máy, và trong code này «device» đóng vai chiếc máy mà Apple nhận ra giúp. Hãy sửa để mỗi máy cũng chỉ nhận được một lần, mà không từ chối oan chị Lan.`,
+    'Nhớ thêm những máy đã được đánh dấu. «Set.insert» trả về «inserted» cho biết có phải lần đầu không.', `
+Đếm theo máy thì tạo bao nhiêu tài khoản cũng vậy. Kẻ gian giờ phải có nhiều máy thật, nên mỗi phần voucher tốn công hơn hẳn. Mục đích là làm cho việc gian lận **không còn đáng công**, chứ không ai chặn được tuyệt đối.
+
+Vẫn có lúc oan, như hai vợ chồng dùng chung một máy, hoặc khách mua lại máy cũ. Vì vậy lời từ chối nên kèm một lối để nhắn cho bộ phận chăm sóc.`, swift({ now: `mới1: nhận
+mới2: nhận
+mới3: nhận
+Lan: nhận` })`
+struct Claim { let account: String, device: String }
+
+let claims = [
+    Claim(account: "mới1", device: "máy A"),
+    Claim(account: "mới2", device: "máy A"),
+    Claim(account: "mới3", device: "máy A"),
+    Claim(account: "Lan", device: "máy B"),
+]
+var accounts: Set<String> = []
+
+for c in claims {
+    let ok = accounts.insert(c.account).inserted
+    print("\(c.account): \(ok ? "nhận" : "từ chối")")
+}`, swift({ run: `mới1: nhận
+mới2: từ chối
+mới3: từ chối
+Lan: nhận` })`
+struct Claim { let account: String, device: String }
+
+let claims = [
+    Claim(account: "mới1", device: "máy A"),
+    Claim(account: "mới2", device: "máy A"),
+    Claim(account: "mới3", device: "máy A"),
+    Claim(account: "Lan", device: "máy B"),
+]
+var accounts: Set<String> = [], marked: Set<String> = []
+
+for c in claims {
+    let ok = accounts.insert(c.account).inserted
+        && marked.insert(c.device).inserted
+    print("\(c.account): \(ok ? "nhận" : "từ chối")")
+}`),
+  ex('Thiết kế đường dẫn “xem shipper tới đâu rồi”', [HARD, 2], `
+Khách đặt đồ ăn tặng bạn, và muốn gửi cho bạn một đường dẫn để cùng xem shipper đang ở đâu. Người nhận không có tài khoản và mở bằng trình duyệt. Hãy thiết kế tính năng này sao cho không làm lộ dữ liệu của khách, của shipper và của quán.`,
+    'Đặt mình vào vai người lạ nhặt được đường dẫn này một tuần sau. Họ nên thấy gì?', `
+Một cách làm:
+
+- **Đường dẫn không chứa mã đơn.** Nó chứa một chuỗi ngẫu nhiên dài, và server giữ bảng nối chuỗi đó với đơn. Chuỗi này chỉ mở được đúng một trang, không gọi được API nào khác.
+- **Chỉ hiện những gì cần.** Vị trí shipper, giờ tới dự kiến, tên quán. Không hiện địa chỉ khách, số điện thoại, giá tiền hay món đã đặt.
+- **Bảo vệ cả shipper.** Trang chỉ hiện vị trí trong lúc shipper đang giao đơn này. Trước và sau đó thì không, và cũng không cho xem lại đường đi cũ.
+- **Tự hết hạn.** Giao xong 15 phút thì đường dẫn chỉ còn hiện “Đơn đã giao”. Khách cũng có nút thu hồi trong app.
+- **Chống dò.** Chuỗi đủ dài để không đoán được, giới hạn số lần mở từ một địa chỉ mạng, và báo cho máy tìm kiếm đừng ghi lại trang này.
+- **Không tốn sức server.** Trang hỏi lại 5 giây một lần và dùng chung một bản cache cho mọi người xem, nên gửi cho cả nhóm chat trăm người cũng không sao.
+- **Nhật ký của server** đừng ghi nguyên đường dẫn, vì ai đọc được nhật ký là mở được trang.
+
+Người chấm muốn thấy bạn nghĩ tới người thứ ba là shipper, và nói được đường dẫn này chết lúc nào. Nhiều bài làm rất kỹ phần vẽ bản đồ mà quên hẳn hai chuyện đó.`),
 ],
 });

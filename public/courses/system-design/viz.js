@@ -191,21 +191,22 @@ VIZ.bucket = (el, c) => {
 };
 
 /* Biểu đồ cột, kéo thanh trượt để xem từng cột. x: tên trục ngang, show: cách ghi số, cap: [giá trị, chữ] là vạch ngang,
-   modes: [{ name, list: [[nhãn, giá trị]], note: lời hoặc (nhãn, giá trị, vị trí) => lời }], at: cột mở đầu. Mỗi mode ghi riêng x và at cũng được */
+   modes: [{ name, list: [[nhãn, giá trị]], note: lời hoặc (nhãn, giá trị, vị trí) => lời }], at: cột mở đầu, top: giá trị cao nhất của trục.
+   Mỗi mode ghi riêng x, at, show, cap và top cũng được */
 VIZ.cols = (el, c) => {
-  const modes = c.modes || [c], f = c.show || vn, W = 540, H = 214, top = c.top || Math.max(...modes.flatMap(m => m.list.map(x => x[1])), c.cap?.[0] || 0) * 1.04, Y = v => H / 2 - H * v / top; let m = 0, k = modes[0].at ?? c.at ?? 0;
+  const modes = c.modes || [c], W = 540, H = 214, all = c.top || Math.max(...modes.flatMap(m => m.list.map(x => x[1])), c.cap?.[0] || 0) * 1.04; let m = 0, k = modes[0].at ?? c.at ?? 0;
   const v = lay(el, c, (c.modes ? bar(pick('m', modes.map(x => x.name))) : '') + slider(c.x, modes[0].list.length - 1, k, 0) + NOTE);
   const draw = () => {
-    const { list, note, x: ax = c.x } = modes[m], w = W / list.length, gap = Math.min(9, w * .16), X = i => -W / 2 + i * w, [name, val] = list[k], skip = Math.ceil(list.length / 13), far = W / 2 - 44;
+    const { list, note, x: ax = c.x, show: f = c.show || vn, cap = c.cap, top = all } = modes[m], Y = v => H / 2 - H * v / top, w = W / list.length, gap = Math.min(9, w * .16), X = i => -W / 2 + i * w, [name, val] = list[k], skip = Math.ceil(list.length / 13), far = W / 2 - 44;
     if (c.modes) press(el, 'm', m); $(el, '.lab').firstChild.data = `${ax}: `; $(el, '.row b').textContent = name; $(el, 'input').setAttribute('aria-label', ax); $(el, 'input').setAttribute('aria-valuetext', `${name}, ${f(val)}`);
     v.innerHTML = scene([.25, .5, .75, 1].map(q => `<path d="M${-W / 2} ${Y(top * q)}H${W / 2}" stroke="var(--line)" stroke-width="1"/>`).join('') +
       list.map(([n, y], i) => { const t = Math.min(Y(y), H / 2 - 1.5), r = Math.min(4, (H / 2 - t) / 2, w / 4), a = r1(X(i) + gap), b = r1(X(i + 1) - gap), on_ = i === k;
-        return `<path d="M${a} ${H / 2}V${r1(t + r)}q0 ${-r} ${r} ${-r}H${r1(b - r)}q${r} 0 ${r} ${r}V${H / 2}Z" fill="${c.cap ? y > c.cap[0] ? C.coral : C.sage : on_ ? C.coral : C.stone}" ${on_ ? `stroke="${OL}" stroke-width="1.800"` : ''}/>` + (i % skip && !on_ ? '' : txt(n, 12, { x: X(i) + w / 2, y: H / 2 + 19, c: on_ ? 'var(--ink)' : 'var(--soft)', b: on_ ? 800 : 500, w: w * skip })); }).join('') +
+        return `<path d="M${a} ${H / 2}V${r1(t + r)}q0 ${-r} ${r} ${-r}H${r1(b - r)}q${r} 0 ${r} ${r}V${H / 2}Z" fill="${cap ? y > cap[0] ? C.coral : C.sage : on_ ? C.coral : C.stone}" ${on_ ? `stroke="${OL}" stroke-width="1.800"` : ''}/>` + (i % skip && !on_ ? '' : txt(n, 12, { x: X(i) + w / 2, y: H / 2 + 19, c: on_ ? 'var(--ink)' : 'var(--soft)', b: on_ ? 800 : 500, w: w * skip })); }).join('') +
       `<path d="M${-W / 2} ${H / 2}H${W / 2}" stroke="var(--soft)" stroke-width="2"/>` +
-      (c.cap ? `<path d="M${-W / 2} ${Y(c.cap[0])}H${W / 2}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${-W / 2 + pillW(c.cap[1], {}) * K() / 2} ${Y(c.cap[0]) - 17})">${pill(c.cap[1], { c: 'bad' })}</g>` : '') +
+      (cap ? `<path d="M${-W / 2} ${Y(cap[0])}H${W / 2}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${-W / 2 + pillW(cap[1], {}) * K() / 2} ${Y(cap[0]) - 17})">${pill(cap[1], { c: 'bad' })}</g>` : '') +
       `<g transform="translate(${Math.max(-far, Math.min(far, X(k) + w / 2))} ${Math.min(Y(val), H / 2) - 17})">${pill(f(val), { c: 'act' })}</g>` + txt(ax, 13, { y: H / 2 + 41, c: 'var(--soft)', b: 500 }), `-306 ${-H / 2 - 42} 612 ${H + 100}`);
     $(el, '.note').innerHTML = inline(typeof note === 'function' ? note(name, val, k) : note);
-    tell(el, `Biểu đồ cột theo ${ax.toLowerCase()}${modes[m].name ? `, ${modes[m].name}` : ''}: ${list.map(([n, y]) => `${n} là ${f(y)}`).join('; ')}.${c.cap ? ` Vạch ngang ở mức ${f(c.cap[0])}: ${c.cap[1]}.` : ''}`);
+    tell(el, `Biểu đồ cột theo ${ax.toLowerCase()}${modes[m].name ? `, ${modes[m].name}` : ''}: ${list.map(([n, y]) => `${n} là ${f(y)}`).join('; ')}.${cap ? ` Vạch ngang ở mức ${f(cap[0])}: ${cap[1]}.` : ''}`);
   };
   $(el, 'input').oninput = e => { k = +e.target.value; draw(); };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; const s = $(el, 'input'), n = modes[m].list.length; s.max = n - 1; s.value = k = Math.min(modes[m].at ?? k, n - 1); draw(); }); draw();
