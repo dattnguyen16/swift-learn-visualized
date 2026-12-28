@@ -78,7 +78,7 @@ ${grid('Đề có ý này|Phần đáng đào sâu|Xem lại', [
 
 ! Đừng chọn phần mình thích mà đề không cần. Đề theo dõi shipper mà nói mười phút về đăng nhập thì dù nói hay, người chấm cũng không có ô nào để ghi điểm.`],
       v: ['sorter', { title: 'Đề là “theo dõi shipper trên bản đồ”', ask: 'Còn mười tám phút. Phần này có đáng đào sâu không?', yes: 'Đáng', no: 'Nói một câu thôi', items: [
-        { txt: 'Vị trí đi từ máy shipper tới màn hình khách trong vài giây.', yes: true, why: 'Đây là lời hứa chính của đề. Có đủ chuyện để nói, từ kênh mở cho tới lúc nối lại.' },
+        { txt: 'Vị trí đi từ máy shipper tới màn hình khách trong vài giây.', yes: true, why: 'Đây là yêu cầu chính của đề. Có đủ chuyện để nói, từ kênh mở cho tới lúc nối lại.' },
         { txt: 'Khách đăng nhập bằng số điện thoại.', yes: false, why: 'App nào cũng có và đề này không làm nó khó hơn. Vẽ một ô, nói “đã có sẵn” rồi đi tiếp.' },
         { txt: 'App shipper gửi vị trí cả ngày mà máy vẫn còn pin.', yes: true, why: 'Đúng phần việc của dev mobile, và ít người vẽ ra được. Nói tốt phần này thì rất nổi bật.' },
         { txt: 'Chia thư mục và đặt tên lớp trong dự án.', yes: false, why: 'Không yêu cầu nào của đề phụ thuộc vào nó. Người hỏi tin là bạn làm được.' },
@@ -126,7 +126,7 @@ Mục nào dưới 2 điểm thì học lại chương ghi ở cột cuối trư
   quiz: [
     { q: 'Tới phút 25, bạn vẫn đang vẽ thêm màn hình và đặt tên lớp. Bây giờ nên làm gì?', a: ['Để ô trống cho phần còn lại, rồi chuyển sang phần khó nhất', 'Vẽ nốt cho đủ, vì bản vẽ dở dang trông thiếu chuyên nghiệp', 'Quay lại hỏi thêm yêu cầu để chắc là mình vẽ đúng hướng'], c: 0, g: 0, at: 2, w: 'Còn hai mươi phút thì vẫn đủ cho hai phần đào sâu. Một ô trống kèm câu “phần này làm như thường lệ” chẳng mất gì, còn thiếu phần khó thì người chấm không có gì để ghi.' },
     { q: 'Bạn vẽ một kho dữ liệu, và người hỏi: “Sao em không dùng Cassandra?”. Bạn chưa từng dùng nó. Trả lời sao thì tốt?', a: ['Nói nó chậm hơn kho mình chọn, để giữ vững bản vẽ', 'Đổi luôn sang nó, vì chắc người hỏi đang muốn vậy', 'Nói là chưa dùng, kể tính chất mình cần rồi so theo đó'], c: 2, g: 1, at: 3, w: 'Đoán bừa thì chỉ cần một câu hỏi tiếp theo là lộ. Kể được mình cần ghi nhanh cỡ nào, đọc theo cột nào thì hai bên bàn tiếp được, kể cả khi bạn chưa thuộc tên.' },
-    { q: 'Hai bạn vẽ hai bản gần giống nhau và đều chạy được. An nói kỹ lúc suôn sẻ. Bình nói lúc suôn sẻ trong mười phút, rồi nói tới lúc mất phản hồi, lúc quá tải và cách mở dần. Người chấm sẽ xếp thế nào?', a: ['Như nhau, vì hai bản vẽ cuối cùng cho ra cùng một hệ thống', 'Bình cao hơn, vì lo được lúc trục trặc và lúc đưa ra cho khách', 'An cao hơn, vì đi kỹ vào phần mà mọi khách đều gặp hằng ngày'], c: 1, g: 2, at: 5, w: 'Người chấm chấm cách nghĩ hơn là hình vẽ cuối cùng. Phần suôn sẻ làm kỹ mấy cũng chỉ cho thấy mức mid, vì lúc trục trặc mới là lúc cần kinh nghiệm.' },
+    { q: 'Hai bạn vẽ hai bản gần giống nhau và đều chạy được. An nói kỹ lúc suôn sẻ. Bình nói lúc suôn sẻ trong mười phút, rồi nói tới lúc mất phản hồi, lúc quá tải và cách mở dần. Người chấm sẽ xếp thế nào?', a: ['Như nhau, vì hai bản vẽ cuối cùng cho ra cùng một hệ thống', 'Bình cao hơn, vì lo được lúc trục trặc và lúc đưa ra cho khách', 'An cao hơn, vì đi kỹ vào phần mà mọi khách đều gặp hằng ngày'], c: 1, g: 2, at: 5, w: 'Phiếu chấm coi trọng cách nghĩ hơn hình vẽ cuối cùng. Phần suôn sẻ làm kỹ mấy cũng chỉ cho thấy mức mid, vì lúc trục trặc mới là lúc cần kinh nghiệm.' },
     { q: 'Đề là “app chấm công bằng vị trí cho 5.000 công nhân xây dựng”. Bạn chọn đào sâu hai phần nào, và vì sao lại là hai phần đó?', g: 0, at: 4, own: 'Tôi chọn phần chấm công lúc mất mạng trước, vì công trường hay mất sóng mà mất một lần chấm là mất tiền công. Tôi sẽ nói về hàng chờ gửi, khoá chống trùng, và giờ nào được tính khi đồng hồ máy bị sai. Phần thứ hai là chống gian lận vị trí, vì đây là lý do công ty mua app này. Tôi sẽ nói server xem lại những gì, dùng xác nhận app thật của Apple và Google, và khi nghi ngờ thì chuyển cho người duyệt chứ không tự trừ công. Số người chỉ có 5.000 nên tôi không đào phần chịu tải, một server và một database là thừa.' },
     { q: 'Bạn nói “em cache menu 60 giây” rồi dừng. Người hỏi vẫn nhìn bạn, chờ thêm. Câu đó còn thiếu gì?', old: 've-so-do', at: 4, a: ['Tên phần mềm cache, phiên bản và cỡ máy sẽ dùng', 'Điều phải chịu khi chọn cách này, và vì sao chịu được', 'Danh sách những công ty lớn cũng đang làm như vậy'], c: 1, w: 'Một câu trọn vẹn sẽ là “giá có thể cũ tối đa một phút, em chấp nhận vì lúc đặt đơn server vẫn tính lại giá”. Có nửa sau thì người nghe mới biết bạn đã cân nhắc.' }]
 }
@@ -1489,7 +1489,7 @@ ${grid('Khối|Vì sao phải có|Học ở', [
   ['**Kho trong máy**', 'Mất mạng vẫn mở được đơn, còn thao tác thì xếp hàng chờ gửi', to('mat-mang-3', 'chương 16')],
   ['**CDN, kho ảnh**', '6 TB ảnh được xem mỗi ngày', to('cache-server-4', 'chương 26')],
   ['**Load balancer**', '2.200 lời gọi mỗi giây, và thay được server ngay giữa trưa', to('them-server-1', 'chương 24')],
-  ['**Cache**', 'Menu bị hỏi 880 lần mỗi giây, vị trí shipper đổi 5.000 lần', to('cache-server-2', 'chương 26')],
+  ['**Cache**', 'Mỗi giây menu bị hỏi 880 lần, vị trí shipper đổi 5.000 lần', to('cache-server-2', 'chương 26')],
   ['**Bản dự phòng**', 'Máy chính chết thì có máy lên thay', to('ban-sao-5', 'chương 25')],
   ['**Cổng thanh toán**', '40% đơn trả bằng thẻ hoặc ví', to('thanh-toan-2', 'chương 35')],
   ['**Hàng đợi, worker**', 'Khách khỏi phải đợi hoá đơn và thông báo', to('hang-doi-2', 'chương 31')],
@@ -1823,7 +1823,7 @@ Server trong đoạn dưới chấm điểm lại mỗi lần app xin một tran
 
 Hãy sửa để thứ tự được chốt lúc mở bảng tin. Cursor phải cho biết đang đọc danh sách nào và tới vị trí thứ mấy. Danh sách hết hạn rồi mà app vẫn xin trang kế thì sao?`,
     'Cất mảng đã xếp vào một từ điển theo mã danh sách. Trang kế chỉ đọc từ mảng đó, không chấm lại.', `
-Trang 2 đọc tiếp đúng danh sách của lượt xem đó, nên không lặp cũng không sót. Đổi lại server phải cất 200 mã cho mỗi lượt xem. Mỗi mã 8 byte thì ba triệu lượt mở trong 30 phút đông nhất cũng chỉ hết ${calc('3e6 * 200 * 8 / 1e9', '4,8')} GB, đủ nằm trong bộ nhớ của một máy Redis.
+Trang 2 đọc tiếp đúng danh sách của lượt xem đó, nên không lặp cũng không sót. Đổi lại server phải cất 200 mã cho mỗi lượt xem. Nửa tiếng giờ trưa có chừng ${calc('2e6 * 5 * 0.4 / 4 / 1e6', '1')} triệu lượt mở, mỗi mã 8 byte, nên tất cả chỉ hết ${calc('1e6 * 200 * 8 / 1e9', '1,6')} GB, đủ nằm trong bộ nhớ của một máy Redis.
 
 Danh sách hết hạn thì server báo cho app biết. App đừng tự lấy lại từ đầu rồi nối vào cuối, vì như vậy lại sinh ra bài trùng. Nó nên mời khách tải lại bảng tin.`,
     swift({ now: `trang 1: ["A", "B", "C"]

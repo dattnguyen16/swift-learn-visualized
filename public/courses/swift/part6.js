@@ -204,7 +204,7 @@ Trước khi tự viết macro, bạn hãy thử hàm, generics và property wra
     { q: 'Macro chạy lúc nào?', a: ['Lúc biên dịch', 'Lúc mở app', 'Mỗi lần gọi'], c: 0, w: 'Khi app đã biên dịch xong thì chỉ còn lại code mà macro sinh ra.' },
     { q: 'Bạn gắn «@Observable» vào class «Till». Những dòng bạn đã viết trong class có bị xoá không?', a: ['Không, macro chỉ thêm code vào', 'Có, macro viết lại cả class theo mẫu', 'Có, mỗi property bị thay bằng một method'], c: 0, w: 'Muốn biết nó thêm gì, bạn mở Expand Macro ra xem. Có một loại macro hiếm gặp được thay cả phần thân của hàm, nên khi dùng macro lạ thì bạn càng nên xem trước.' },
     { q: 'Nên thử gì trước khi tự viết macro?', a: ['Hàm và generics', 'Viết macro luôn', 'Chép tay mãi mãi'], c: 0, w: 'Hai cách này đơn giản hơn nhiều và ai đọc cũng hiểu.' },
-    { q: 'Hàm «log» có tham số «line: Int = #line». Bạn gọi «log("mở cửa")» ở dòng 120, còn hàm «log» nằm ở dòng 5. «line» là bao nhiêu?', a: ['5', '120', '0'], c: 1, w: 'Giá trị mặc định được điền vào ở nơi gọi, nên macro cũng được mở ra ở đó. Nếu viết «#line» trong thân hàm thì lúc nào bạn cũng nhận được dòng nằm trong «log».' }]
+    { q: 'Hàm «log» có tham số «line: Int = #line». Bạn gọi «log("mở cửa")» ở dòng 120, còn hàm «log» nằm ở dòng 5. «line» là bao nhiêu?', a: ['0', '5', '120'], c: 2, w: 'Giá trị mặc định được điền vào ở nơi gọi, nên macro cũng được mở ra ở đó. Nếu viết «#line» trong thân hàm thì lúc nào bạn cũng nhận được dòng nằm trong «log».' }]
 },
 {
   id: 'dong-thoi', name: 'Làm quen với concurrency', sum: 'Làm quen async/await, async let và actor, trước khi học kỹ ở khoá Swift Concurrency.',
@@ -271,7 +271,7 @@ print(await till.cash)`, `
         { name: 'actor', s: { r: '100' }, n: 'Các việc xếp hàng vào từng cái một nên không mất lần cộng nào.' }] }] }],
   quiz: [
     { q: '«await» làm gì với thread đang chạy?', a: ['Có thể nhả nó ra cho việc khác chạy', 'Bắt nó đứng yên chờ cho tới khi xong việc', 'Tạo thêm một thread mới để chạy hàm đó'], c: 0, w: 'Vì vậy app không bị đứng trong lúc chờ mạng.' },
-    { q: 'Hai việc độc lập, 3 giây và 2 giây, chạy bằng «async let» mất khoảng?', a: ['5 giây', '3 giây', '2,5 giây'], c: 1, w: 'Hai việc chạy cùng lúc nên chỉ mất thời gian của việc lâu hơn.' },
+    { q: 'Hai việc độc lập, 3 giây và 2 giây, chạy bằng «async let» mất khoảng?', a: ['2,5 giây', '3 giây', '5 giây'], c: 1, w: 'Hai việc chạy cùng lúc nên chỉ mất thời gian của việc lâu hơn.' },
     { q: 'Dữ liệu nhiều task cùng sửa nên đặt trong gì?', a: ['struct', 'actor', 'enum'], c: 1, w: 'Nếu là struct thì mỗi nơi có một bản riêng, không dùng chung được.' },
     { q: 'Cần lấy thông tin khách rồi dùng mã khách để lấy đơn hàng. Dùng «async let» cho cả hai có nhanh hơn không?', a: ['Không được, vì việc sau cần kết quả của việc trước', 'Có, vì hai việc chạy cùng lúc thì luôn nhanh hơn', 'Có, nhưng chỉ trên máy có từ hai nhân trở lên'], c: 0, w: 'Việc sau phải có kết quả của việc trước nên chỉ còn cách làm lần lượt. «async let» chỉ có ích khi các việc độc lập với nhau.' }]
 },

@@ -247,7 +247,7 @@ Lần đầu bốc trong khoảng 0 tới 5 giây là theo đúng lời khuyên 
 - Nối được rồi thì đưa số lần thử về 0, nhưng đợi kênh chạy yên vài giây đã. Kênh vừa mở lại đứt ngay thì không tính là nối được.
 - Máy vừa có sóng trở lại, hoặc khách vừa mở app lên, thì bỏ qua khoảng đợi mà nối luôn. Lúc đó chỉ có một máy quay lại chứ không phải cả trăm nghìn.
 
-Hình bên mô phỏng 100.000 app trong một phút, với một server nhận nổi 10.000 app mỗi giây. Hình giả định rằng từ chối một app tốn bằng một phần mười việc nhận nó. Vì vậy khi quá nhiều app gõ cửa cùng lúc, server chỉ lo từ chối cũng hết sức.`],
+Trong hình là mô phỏng 100.000 app trong một phút, với một server nhận nổi 10.000 app mỗi giây. Hình giả định rằng từ chối một app tốn bằng một phần mười việc nhận nó. Vì vậy khi quá nhiều app gõ cửa cùng lúc, server chỉ lo từ chối cũng hết sức.`],
       v: ['burst', { title: '100.000 app nối lại sau khi server khởi động lại', n: 1e5, cap: 1e4, secs: 60, modes: [
         { name: 'Nối lại ngay', next: k => k ? 1 : 0, note: 'Giây nào cả 100.000 app cũng gõ cửa. Server dành hết sức để từ chối nên không nhận được ai, và một phút sau vẫn y như vậy.' },
         { name: 'Đợi gấp đôi', next: k => k ? Math.min(60, 2 ** (k - 1)) : 0, note: 'Số lần thử giảm mười lần, nhưng tất cả vẫn đến trong cùng một giây. Giữa hai đợt thì server ngồi không, tới đợt thì lại nghẽn.' },
@@ -310,7 +310,7 @@ Load balancer đứng trước cũng phải hợp với kênh sống lâu. Slack
   goals: ['Kể được đường đi của một thông báo, và chỉ ra những nơi nó có thể mất hoặc tới trễ', 'Đặt được mã gộp, hạn dùng và độ ưu tiên cho từng loại thông báo', 'Thiết kế được phần server: cất địa chỉ của từng máy, không gửi trùng, và gửi cho hàng triệu người mà không tự làm mình sập'],
   mine: 'Mở phần nhận thông báo trong app của bạn. Có dòng nào lấy nội dung thông báo ghi thẳng vào dữ liệu, như cộng thêm một vào số tin chưa đọc không? Thử bật chế độ máy bay, gửi ba thông báo rồi tắt đi, và xem màn hình có còn đúng không.',
   steps: [
-    { t: 'Gửi ba thông báo mà khách chỉ thấy một', s: 'Thông báo bị mất', g: 'v', src: ['ap-apns', 'fcm-collapse', 'ap-pushserver'], new: { APNs: 'Dịch vụ của Apple, nhận thông báo từ server của bạn rồi chuyển xuống máy.', FCM: 'Dịch vụ tương tự của Google, dùng cho Android và gửi được cả sang iOS.' }, d: [`
+    { t: 'Gửi ba thông báo mà khách chỉ thấy một', s: 'Thông báo bị mất', g: 'v', src: ['ap-apns', 'fcm-collapse', 'ap-pushserver'], new: { APNs: 'Dịch vụ của Apple, nhận thông báo từ server của bạn rồi chuyển xuống máy.', FCM: 'Dịch vụ của Google làm cùng việc với APNs, dùng cho Android và gửi được cả sang iOS.' }, d: [`
 Khách xuống hầm gửi xe và mất sóng mười phút. Trong lúc đó quán bắt đầu nấu, nấu xong, rồi shipper tới cửa, và server gửi đủ ba thông báo. Lên khỏi hầm, điện thoại rung đúng một lần rồi hiện “shipper đã tới”.
 
 Không bên nào làm sai cả. Thông báo phải đi nhờ dịch vụ của hãng làm hệ điều hành, là **APNs** của Apple hoặc **FCM** của Google. Khi máy đang mất sóng, APNs cất giúp cho tới lúc máy trở lại, nhưng **mỗi app chỉ được cất một thông báo**, thường là cái gửi sau cùng. FCM rộng rãi hơn, giữ được 100 tin. Quá số đó thì nó bỏ hết và báo cho app tự hỏi lại từ đầu.
@@ -473,7 +473,7 @@ Muốn hiện thông báo thì phải xin quyền, và iOS **chỉ hỏi khách 
   goals: ['Ước lượng được sóng di động phải thức bao lâu, và gom lời gọi lại cho đỡ tốn pin', 'Chọn được cách chạy nền cho từng việc trên iOS và Android, và nói được giới hạn của cách đó', 'Xếp được các lời gọi theo mức gấp, để việc không ai đợi khỏi chiếm chỗ của việc đang có người đợi'],
   mine: 'Liệt kê những việc app của bạn làm khi khách không mở app. Với từng việc, hãy thử nghĩ nếu cả ngày hôm nay hệ điều hành không cho nó chạy lần nào thì khách thấy gì sai. Việc nào khách sẽ thấy sai thì cần thêm một đường dự phòng lúc mở app.',
   steps: [
-    { t: 'Khoá màn hình là code của bạn ngừng chạy', s: 'App bị dừng', g: 'v', src: ['ap-vitri', 'ap-bgtask', 'and-doze'], new: { doze: 'Chế độ của Android khi máy nằm yên: cắt mạng của app và dồn việc hẹn giờ lại thành từng đợt.' }, d: [`
+    { t: 'Khoá màn hình là code của bạn ngừng chạy', s: 'App bị dừng', g: 'v', src: ['ap-vitri', 'ap-bgtask', 'and-doze'], new: { Doze: 'Chế độ của Android khi máy nằm yên: cắt mạng của app và dồn việc hẹn giờ lại thành từng đợt.' }, d: [`
 App của shipper có một bộ hẹn giờ, cứ năm phút thì tải lại danh sách đơn. Ngồi ở bàn thử thì chạy rất đều. Ra đường, shipper khoá màn hình rồi bỏ máy vào túi. Gần một tiếng sau mở ra, danh sách vẫn là của lúc trước khi khoá.
 
 Code không có lỗi. Trên iPhone, app rời màn hình một lúc ngắn là bị hệ điều hành **cho dừng**. Nó vẫn nằm trong bộ nhớ nhưng không dòng code nào được chạy, bộ hẹn giờ cũng vậy. Khi máy thiếu bộ nhớ, app còn bị tắt hẳn mà không được báo trước.

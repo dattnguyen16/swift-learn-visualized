@@ -221,7 +221,6 @@ sources({
   'do-ham': ['do/goi-ham.mjs', 'số đo trên Node.js 22, mở script này để đo lại'],
   'az-micro': ['https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices', 'Azure Architecture Center, Microservices'],
   'az-gateway': ['https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway', 'Azure Architecture Center, API Gateways'],
-  'bl-challenge': ['https://aws.amazon.com/builders-library/challenges-with-distributed-systems/', 'Amazon Builders’ Library, Challenges with Distributed Systems'],
   'k8s-svc': ['https://kubernetes.io/docs/concepts/services-networking/service/', 'Kubernetes, Service'],
   'slack-duplo': ['https://slack.engineering/stabilize-modularize-modernize-scaling-slacks-mobile-codebases-2/', 'Slack, Scaling Slack’s Mobile Codebases, phần 2'],
   'and-mod': ['https://developer.android.com/topic/modularization', 'Android, Guide to App Modularization'],

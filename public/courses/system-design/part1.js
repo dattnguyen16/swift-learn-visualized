@@ -245,7 +245,7 @@ Nếu vẽ trước rồi mới hỏi, bạn rất dễ vẽ đúng cho một h�
         { name: 'Quán của nhà', s: { 'đơn mỗi ngày': '60', 'phía server': '1 máy nhỏ', 'lo nhất': 'báo đơn mới' }, n: 'Khoảng 60 đơn một ngày. Một máy nhỏ chạy cả năm không mệt, nên bản vẽ chỉ có app, một server và một database.' },
         { name: 'Chuỗi 50 cửa hàng', s: { 'đơn mỗi ngày': '15.000', 'phía server': '1 máy vừa', 'lo nhất': 'menu từng nơi' }, n: `Mỗi giây chưa tới một đơn (${calc('15000 / 86400', '0,17')} đơn mỗi giây). Máy vẫn dư sức, còn phần khó nằm ở dữ liệu: mỗi cửa hàng một menu, một giờ mở cửa.` },
         { name: 'Sàn cả nước', s: { 'đơn mỗi ngày': '500.000', 'phía server': 'nhiều máy', 'lo nhất': 'giờ cao điểm' }, n: 'Nửa triệu đơn một ngày, dồn vào bữa trưa và bữa tối. Đây là bài toán mà khoá này theo tới cùng.' }] }] },
-    { t: 'Việc phải làm và mức phải đạt', s: 'Hai loại yêu cầu', g: 'k', src: ['msd', 'hi-delivery', 'cs2023'], new: { 'functional requirement': 'Việc mà hệ thống phải làm được cho người dùng, ví dụ khách đặt được đơn.', 'non-functional requirement': 'Mức mà hệ thống phải đạt khi làm việc đó, ví dụ đặt xong trong 1 giây.' }, d: [`
+    { t: 'Việc phải làm và mức phải đạt', s: 'Hai loại yêu cầu', g: 'k', src: ['msd', 'hi-delivery', 'cs2023'], new: { 'functional requirement': 'Việc mà hệ thống phải làm được cho người dùng, ví dụ khách đặt được đơn.', 'non-functional requirement': 'Mức mà hệ thống phải đạt khi làm việc của nó, ví dụ đặt đơn xong trong 1 giây.' }, d: [`
 Yêu cầu có hai loại, và chúng quyết định hai phần khác nhau của bản vẽ:
 
 - **Việc phải làm** (functional requirement) trả lời câu “người dùng làm được gì”. Khách đặt được đơn, shipper nhận được đơn. Loại này quyết định bản vẽ có những khối nào.
@@ -420,7 +420,7 @@ ${grid('Con số|Cỡ|Dùng khi', [
   ['Hai máy trong cùng một trung tâm dữ liệu', 'Dưới 1 ms', 'Server gọi database vài lần vẫn ổn'],
   ['Hai trung tâm dữ liệu gần nhau', '1 tới 2 ms', 'Đặt thêm bản dự phòng gần như không chậm đi'],
   ['Hai châu lục', '50 tới 150 ms', 'Lý do phải đặt dữ liệu gần khách'],
-  ['Tìm một đơn khi có mục lục', 'Khoảng 0,2 ms', 'Đo trên 2 triệu đơn, chương 23'],
+  ['Tìm một đơn khi có mục lục', 'Khoảng 0,1 ms', 'Đo trên 2 triệu đơn, chương 23'],
   ['Tìm một đơn khi phải đọc hết bảng', 'Khoảng 40 ms', 'Cùng bảng đó, thiếu mục lục'],
   ['Một máy chủ lớn thuê được ngay', '512 GB bộ nhớ, 128 nhân ảo', 'Trước khi nghĩ tới chia ra nhiều máy'],
   ['Chạy được 99,9% thời gian', 'Hỏng tối đa 43 phút mỗi tháng', 'Bàn về độ bền']], 'Các con số nên thuộc và lúc cần dùng')}
@@ -460,7 +460,7 @@ Tính xong, bạn thử nhìn ngược lại xem có hợp lý không. Nếu k�
     { t: 'Số trung bình giấu mất người chờ lâu nhất', s: 'Trung bình giấu gì', g: 'v', src: ['sre-slo', 'tinh'], new: { latency: 'Độ trễ, là thời gian từ lúc gửi yêu cầu tới lúc nhận xong câu trả lời.' }, d: [`
 Bảng theo dõi ghi “thời gian phản hồi trung bình 95 ms”, ai nhìn cũng yên tâm. Cùng lúc đó, khách nhắn vào trang của bạn rằng app quay mãi không xong. Cả hai đều đúng.
 
-Hình bên là 100 lần gọi API, xếp từ nhanh tới chậm. Có 95 lần chỉ mất khoảng 50 ms, còn 5 lần mất cả giây. Cộng hết lại rồi chia cho 100 thì được 95 ms, một con số **không giống với bất cứ ai**. Người nhanh thì nhanh hơn số đó một nửa, người chậm thì chậm gấp mười.
+Trong hình là 100 lần gọi API, xếp từ nhanh tới chậm. Có 95 lần chỉ mất khoảng 50 ms, còn 5 lần mất cả giây. Cộng hết lại rồi chia cho 100 thì được 95 ms, một con số **không giống với bất cứ ai**. Người nhanh thì nhanh hơn số đó một nửa, người chậm thì chậm gấp mười.
 
 Thời gian từ lúc gửi tới lúc nhận xong gọi là **độ trễ**, tiếng Anh là latency. Nó gần như lúc nào cũng có hình dạng này: phần lớn nhanh, và một cái đuôi dài phía sau. Mạng chập chờn, server bận, đơn hàng nhiều món hơn bình thường, việc nào cũng góp thêm vào đuôi.
 
@@ -560,7 +560,7 @@ Khi bàn về mục tiêu với cả nhóm, bạn nói “**p95 đo ở app** c�
   quiz: [
     { q: 'Bảng theo dõi ghi độ trễ trung bình 120 ms, vậy mà khách vẫn phàn nàn phải chờ vài giây. Nên xem thêm số nào?', a: ['p99 trong cùng khoảng thời gian', 'Tổng số người dùng trong ngày', 'Độ trễ trung bình của tháng trước'], c: 0, g: 0, at: 1, w: 'Số trung bình bị phần đông nhanh kéo xuống nên che mất cái đuôi. p99 cho thấy đúng nhóm khách đang phải chờ.' },
     { q: 'Màn hình chính gọi 20 API cùng lúc và đợi đủ mới hiện. Mỗi API có 1% số lần bị chậm. Khoảng bao nhiêu phần lượt mở sẽ chậm?', a: ['Khoảng 1%', 'Khoảng 18%', 'Khoảng 50%'], c: 1, g: 1, at: 3, w: `Khả năng cả 20 đều nhanh là 0,99 nhân với chính nó 20 lần, được ${calc('0.99 ** 20', '0,82')}. Vậy ${calc('1 - 0.99 ** 20', '18%')} số lượt mở gặp ít nhất một lần chậm.` },
-    { q: 'Server chạy ở 90% công suất và chưa ai kêu ca. Chiều nay khách tăng thêm 8% thì app chậm hẳn đi. Vì sao tăng ít mà chậm nhiều?', a: ['Càng gần đầy thì hàng chờ dài ra càng nhanh', 'Khách mới thường gửi những request nặng hơn', 'Máy tự giảm tốc độ để khỏi bị nóng quá mức'], c: 0, g: 2, at: 4, w: `Từ 90% lên khoảng 97%, thời gian chờ tăng từ 10 lần lên hơn ${calc('1 / (1 - 0.9 * 1.08)', '36')} lần thời gian làm một việc. Phần cuối của công suất đắt nhất.` },
+    { q: 'Server chạy ở 90% công suất và chưa ai kêu ca. Chiều nay khách tăng thêm 8% thì app chậm hẳn đi. Vì sao tăng ít mà chậm nhiều?', a: ['Càng gần đầy thì hàng chờ dài ra càng nhanh', 'Khách mới thường gửi những request nặng hơn', 'Máy tự giảm tốc độ để khỏi bị nóng quá mức'], c: 0, g: 2, at: 4, w: `Từ 90% lên khoảng 97%, thời gian chờ tăng từ 10 lần lên gần ${calc('1 / (1 - 0.9 * 1.08)', '36')} lần thời gian làm một việc. Phần cuối của công suất đắt nhất.` },
     { q: 'Nhóm bạn định đặt mục tiêu “độ trễ trung bình ở server dưới 300 ms”. Bạn đề nghị viết lại thế nào, và giải thích ra sao?', g: 0, at: 5, own: 'Nên viết thành “p95 đo ở app của màn hình đơn hàng dưới 1 giây”. Số trung bình che mất những người chờ lâu nhất, nên phải dùng p95 hoặc p99. Đo ở server thì bỏ sót mạng di động, mở kết nối, giải mã và vẽ màn hình, là những đoạn khách phải chờ thật. Nêu tên màn hình thì mới biết sửa ở đâu.' },
     { q: 'Tính ra trung bình 463 request mỗi giây. Khi chọn cỡ máy thì nên dựa vào con số nào?', old: 'uoc-luong', at: 2, a: ['Số lúc cao điểm, gấp vài lần trung bình', 'Đúng 463, vì đó là số của cả ngày', 'Số lúc nửa đêm, để đỡ tốn tiền thuê'], c: 0, w: 'Với app giao đồ ăn, giờ trưa lên khoảng 2.200 request mỗi giây. Cộng thêm điều vừa học ở chương này thì còn phải chừa thêm khoảng trống nữa.' }
   ]
@@ -774,7 +774,7 @@ Một bài làm tốt có thể như sau:
 - **Mức phải đạt:** hai người không bao giờ cùng giữ một sân một giờ. 95% lượt mở lịch trong ngày xong dưới 1 giây.
 - **Để ngoài:** trả tiền trong app, vì phường thu tiền tại sân. Xếp hạng đội bóng, vì không ai cần nó để đặt được sân.
 
-Để ý mức đầu tiên. Nó không phải là tốc độ, mà là độ đúng, và nó quyết định cách ghi dữ liệu nhiều hơn mọi con số khác. Chương 34 sẽ dạy cách làm.`)],
+Mức đầu tiên nói về độ đúng chứ không phải tốc độ, và nó quyết định cách ghi dữ liệu nhiều hơn mọi con số khác. Chương 34 sẽ dạy cách làm.`)],
 'uoc-luong': [
   ex('Quên giờ cao điểm', [EASY, 0], `
 Hàm đang trả về số request trung bình mỗi giây, trong khi nhóm cần con số lúc đông nhất. Biết 40% số request trong ngày dồn vào hai giờ trưa, bạn sửa lại.`,

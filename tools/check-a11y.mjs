@@ -53,7 +53,7 @@ async function keys() {
   }
   // làm câu ôn bằng phím
   for (const [i, q] of c.quiz.entries()) { const f = p.locator('fieldset').nth(i); await f.locator('button').first().focus(); await p.keyboard.press('Enter'); if (q.own) await p.keyboard.press('Space'); }
-  say('làm hết câu ôn bằng bàn phím', await p.locator('.score .big').count() === 1);
+  if (c.quiz.length) say('làm hết câu ôn bằng bàn phím', await p.locator('.score .big').count() === 1);
   // phóng chữ 200% và giãn dòng theo 1.4.4, 1.4.12, khung hẹp 320 theo 1.4.10
   await p.setViewportSize({ width: 320, height: 640 }); await p.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}' });
   for (const h of pages.slice(0, 12)) { await p.evaluate(h => new Promise(r => { location.hash = h; setTimeout(r, 30); }), h); const w = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); say(`giãn chữ ở khung 320 thì tràn ngang ${w}px tại ${h}`, w <= 1); }

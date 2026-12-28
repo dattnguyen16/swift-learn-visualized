@@ -52,7 +52,6 @@ export default function strict({ INFO, COURSE, chapters, renderBody, md, SRC, CA
       if (/(?:điều nào|cách nào|câu nào|phương án nào|ý nào)[^?]{0,40} (?:không|sai|ngoại trừ|trừ)(?!\p{L})/iu.test(q.q)) say(w, 'câu hỏi ở dạng phủ định, viết lại thành câu khẳng định');
       if (new Set(q.a).size !== q.a.length) say(w, 'có hai đáp án giống nhau');
       for (const a of q.a) if (/^(?:luôn luôn|không bao giờ)|(?:luôn luôn|không bao giờ|tuyệt đối)(?!\p{L})/iu.test(a)) say(w, `đáp án có từ tuyệt đối: "${a}"`);
-      const opens = q.a.map(a => a.replace(/[«»*]/g, '').split(' ').slice(0, 2).join(' ')); if (opens.filter(o => o === opens[0]).length === 2 && new Set(opens).size === 2 && false) say(w, 'hai đáp án mở đầu giống nhau');
     });
     c.ex.forEach((e, i) => { if (e.g !== undefined) tests.add(e.g); check(`${c.no} bài ${i + 1}`, md(e.d) + md(e.hint) + md(e.why)); });
     if (look || !c.no) continue;
@@ -76,6 +75,7 @@ export default function strict({ INFO, COURSE, chapters, renderBody, md, SRC, CA
   }
   // lời giải bài tập cũng ghi được nguồn, bằng ${srcLine(['mã'])}
   const sol = chapters.flatMap(c => c.ex.map(e => e.why || '')).join(' ').replace(/&amp;/g, '&'); for (const k in SRC) if (SRC[k][0] && sol.includes(`href="${SRC[k][0]}"`)) used.add(k);
+  const twice = Object.keys(SRC).filter((k, i, all) => SRC[k][0] && all.findIndex(x => SRC[x][0] === SRC[k][0]) < i); if (twice.length) say('sources.js', `ghi hai lần cùng một link: ${twice.join(', ')}`);
   const spare = Object.keys(SRC).filter(k => SRC[k][0] && !used.has(k)); if (spare.length) console.log(`  sources.js còn nguồn chưa dùng ở đâu: ${spare.join(', ')}`);
   if (count.mc >= 20 && count.fact / count.mc > .3) say('Câu ôn', `${Math.round(count.fact / count.mc * 100)}% câu trắc nghiệm chỉ hỏi định nghĩa, cần tối đa 30%`);
   const mean = all.reduce((a, b) => a + b, 0) / all.length;

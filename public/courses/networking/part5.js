@@ -554,7 +554,7 @@ Trong code, lỗi phổ biến nhất là **mở kết nối mới cho mỗi yê
         { txt: 'Cache trang trong 60 giây.', yes: true, why: 'Phần lớn lượt vào không còn phải đợi server xử lý nữa.' },
         { txt: 'Hạ TTL của DNS.', yes: false, why: 'Cách này còn làm chậm hơn, vì người dùng phải hỏi DNS thường xuyên hơn.' }] }] }],
   quiz: [
-    { q: 'curl báo tcp 0,060 và tls 0,110. Bắt tay TLS mất bao lâu?', a: ['110 ms', '50 ms', '170 ms'], c: 1, w: 'Các số này cộng dồn nên bạn phải lấy số sau trừ số trước.' },
+    { q: 'curl báo tcp 0,060 và tls 0,110. Bắt tay TLS mất bao lâu?', a: ['50 ms', '110 ms', '170 ms'], c: 0, w: 'Các số này cộng dồn nên bạn phải lấy số sau trừ số trước.' },
     { q: 'Lần đầu mở trang HTTPS qua TCP, ít nhất mấy lượt đi về trước khi có HTML (không tính DNS)?', a: ['1', '3', '6'], c: 1, w: 'Bắt tay TCP mất một lượt, TLS một lượt, còn yêu cầu và trả lời thêm một lượt.' },
     { q: 'Người dùng ở xa thấy chậm, người ở gần thấy nhanh. Nên làm gì?', a: ['Tối ưu câu truy vấn', 'Dùng CDN', 'Tăng RAM server'], c: 1, w: 'Nguyên nhân là RTT, nên phải rút ngắn khoảng cách.' },
     { q: 'Trang đầu tiên mở mất 900 ms, còn bấm sang trang thứ hai cùng web chỉ mất 250 ms. Phần lớn thời gian tiết kiệm được nhờ đâu?', a: ['Server đã nhớ ra bạn nên trả lời sớm', 'Khỏi phải hỏi DNS và bắt tay lại', 'Trang thứ hai lúc nào cũng nhẹ hơn'], c: 1, w: 'Kết nối vẫn còn mở nên chỉ tốn một lượt đi về cho HTTP, còn tệp CSS thì đã có trong cache. Vì vậy lần đầu và lần sau là hai con số khác nhau, bạn cần xem cả hai.' },

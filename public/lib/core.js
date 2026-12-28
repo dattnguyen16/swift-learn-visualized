@@ -118,6 +118,16 @@ function renderCode(n) {
 const inline = s => esc(s)
   .replace(/«([^»]+)»/g, (_, x) => `<code${x.length < 17 ? ' class="nb"' : ''}>${cut(x).replace(/ (-[a-z][\w-]*)/g, ' <span class="nb">$1</span>')}</code>`)   // mã ngắn và tham số dòng lệnh không bị ngắt giữa chừng
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+// ba đáp án đều là con số thì trả về giá trị của chúng, để xếp từ nhỏ tới lớn cho dễ dò. Có đáp án không phải là số thì trả về null
+const PER = { '%': 1, RTT: 1, GHz: 1, KB: 1e3, MB: 1e6, GB: 1e9, Mbps: 1e6, Gbps: 1e9, ms: 1e-3, 'giây': 1, 'phút': 60, 'giờ': 3600 };
+function amounts(a) {
+  const out = a.map(x => {
+    const [, n, unit] = x.match(/^(?:Khoảng )?([\d.,]+) ?([^\s,]*)(?: số lần)?(?:, vì .+)?$/u) || [];
+    if (!n || (unit && !PER[unit])) return NaN;
+    return +(/^\d{1,3}(\.\d{3})+$/.test(n) ? n.replace(/\./g, '') : n.replace(',', '.')) * (PER[unit] || 1);
+  });
+  return out.some(Number.isNaN) ? null : out;
+}
 // liên kết trong bảng: cột đã có đầu đề "Chương" nên chỉ hiện số, trên điện thoại thì hiện đủ
 const chap = (n, to) => `<a href="#${to}"><span class="vh">Chương </span>${n}</a>`;
 function md(text) {

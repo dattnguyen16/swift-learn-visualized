@@ -59,7 +59,7 @@ Có khoảng 4,3 tỉ địa chỉ IPv4, không đủ cho mọi thiết bị. V�
         { txt: '«10.255.0.3»', yes: true, why: 'Cả dải bắt đầu bằng 10 là riêng.' }] }] }],
   quiz: [
     { q: 'Trong «10.1.2.3/16», phần mạng là gì?', a: ['10', '10.1', '10.1.2'], c: 1, w: '16 bit chính là hai byte đầu.' },
-    { q: 'Mạng /28 có bao nhiêu máy dùng được?', a: ['16', '14', '28'], c: 1, w: 'Còn 4 bit cho phần máy, tức 16 địa chỉ, trừ đi địa chỉ mạng và broadcast.' },
+    { q: 'Mạng /28 có bao nhiêu máy dùng được?', a: ['14', '16', '28'], c: 0, w: 'Còn 4 bit cho phần máy, tức 16 địa chỉ, trừ đi địa chỉ mạng và broadcast.' },
     { q: 'Địa chỉ nào không đi được trên Internet?', a: ['172.20.0.1', '1.1.1.1', '203.0.114.9'], c: 0, w: 'Địa chỉ này nằm trong 172.16.0.0/12, một dải riêng.' },
     { q: 'Prefix càng lớn thì mạng càng thế nào?', a: ['Lớn', 'Nhỏ', 'Nhanh'], c: 1, w: 'Phần mạng chiếm nhiều bit hơn nên phần máy còn ít bit hơn.' },
     { q: 'Máy 10.0.0.20/24 và máy 10.0.1.20/24 cắm chung một switch, không có router. Chúng ping được nhau không?', a: ['Được, vì hai máy cắm chung một switch', 'Không, vì mỗi máy coi máy kia ở mạng khác', 'Được, nhưng gói phải đi vòng nên chậm hơn'], c: 1, w: 'Máy gửi quyết định dựa vào prefix của chính nó, không dựa vào dây cắm ở đâu. Thấy máy kia ở mạng khác, nó đi tìm gateway, mà ở đây không có.' }]

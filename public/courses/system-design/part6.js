@@ -247,7 +247,7 @@ Có một kỹ sư chuyên đi tìm lỗi trong các hệ thống nhiều máy k
         { txt: 'Khối giao hàng ghi mã đơn 88 vào bảng của mình để nhớ đang giao đơn nào.', yes: 1, why: 'Chỉ giữ mã số thôi. Cần thêm gì về đơn 88 thì hỏi khối đơn hàng.' },
         { txt: 'Khối báo cáo nối bảng đơn, bảng khách và bảng quán trong một câu SQL.', yes: 0, why: 'Ba khối khác không dám đổi bảng của mình nữa. Báo cáo nên đọc từ bản chép riêng, như chương 28.' },
         { txt: 'Khối quán đổi cách lưu giờ mở cửa, và không khối nào khác phải sửa theo.', yes: 1, why: 'Đây chính là dấu hiệu cho thấy ranh giới đang làm tốt việc của nó.' }] }] },
-    { t: 'Tách ra rồi thì lời gọi hàm phải đi qua mạng', s: 'Cái giá của mạng', g: 'c', src: ['az-micro', 'bl-challenge', 'do-ham', 'hi-numbers'], new: { microservices: 'Phía server chia thành nhiều chương trình nhỏ, mỗi chương trình có dữ liệu riêng và tự phát hành.', federation: 'Chia dữ liệu theo việc: bảng của phần nào thì nằm ở database của phần đó.' }, d: [`
+    { t: 'Tách ra rồi thì lời gọi hàm phải đi qua mạng', s: 'Cái giá của mạng', g: 'c', src: ['az-micro', 'bl-kho', 'do-ham', 'hi-numbers'], new: { microservices: 'Phía server chia thành nhiều chương trình nhỏ, mỗi chương trình có dữ liệu riêng và tự phát hành.', federation: 'Chia dữ liệu theo việc: bảng của phần nào thì nằm ở database của phần đó.' }, d: [`
 Giờ ta đưa khối voucher ra thành một server riêng, có database riêng. Nhiều server nhỏ như vậy gọi là **microservices**. Nhóm voucher tự phát hành lúc nào cũng được, và phần của họ có sập thì đơn hàng vẫn chạy.
 
 Đổi lại, mỗi lần hỏi voucher là một lần đi qua mạng. Trên máy đo thử, gọi một hàm mất 11 phần tỷ giây, còn hỏi cùng việc đó qua HTTP mất 0,08 ms. Hai chương trình nằm chung một máy mà đã lâu gấp hơn ${calc('80000 / 11', '7.000', { cut: 1 })} lần. Chậm hơn còn chịu được. Khó hơn là có thêm những chuyện trước đây không thể xảy ra:
@@ -545,7 +545,7 @@ Có một cách làm rất tiện là **lúc xem thì lỏng, lúc chốt thì c
     { q: 'Cáp giữa hai trung tâm dữ liệu đứt. Phần nhận đơn được thiết kế để giữ cho khớp. Shipper ở phía không hỏi được máy chính bấm “Nhận đơn 88” thì app nên hiện gì?', a: ['Đã nhận đơn, rồi báo lại nếu có người trùng', 'Đơn này đã có người khác nhận mất rồi', 'Chưa nhận được, bạn thử lại sau ít phút'], c: 2, g: 1, at: 3, w: 'Server không biết đơn còn trống hay không nên chỉ có thể từ chối. Nói “đã có người nhận” là đoán bừa, và shipper sẽ bỏ qua một đơn có thể vẫn còn.' },
     { q: 'Cụm etcd đang có ba máy. Nhóm bạn thêm máy thứ tư cho chắc chắn hơn. Được gì?', a: ['Vẫn chỉ chịu được một máy hỏng như trước', 'Giờ chịu được hai máy hỏng cùng một lúc', 'Mỗi lần ghi nhanh hơn vì có thêm máy đỡ'], c: 0, g: 2, at: 5, w: 'Bốn máy thì quá nửa là ba, nên hỏng hai là dừng. Thêm máy còn làm ghi chậm đi, vì phải đợi nhiều máy hơn. Muốn chịu được hai máy hỏng thì phải lên năm.' },
     { q: 'Chị chủ quán phàn nàn: “Khách bảo huỷ rồi mà máy tôi vẫn hiện đang nấu, làm tôi mất một tô phở.” Hãy giải thích cho chị bằng lời dễ hiểu, rồi nêu hai cách sửa kèm giá phải trả của từng cách.', g: 0, at: 1, own: 'Máy của khách và máy của quán giữ hai bản riêng. Khách huỷ thì bản của khách đổi ngay, còn máy quán phải đợi lần hỏi sau mới biết. Cách một là báo cho quán ngay khi có người huỷ, bằng WebSocket hoặc push, và cho máy quán đọc trạng thái đơn từ database chính. Giá là máy chính bận hơn và phải giữ kết nối tới từng quán. Cách hai là chốt ở lúc quan trọng, nghĩa là quán bấm “Bắt đầu nấu” thì server kiểm tra ở bản thật rồi mới cho nấu, đồng thời khách không huỷ được nữa sau lúc đó. Giá là quán phải bấm thêm một lần, và mất mạng thì phải gọi điện cho khách.' },
-    { q: 'App vừa nhận tin đơn 88 “đang giao”, phiên bản 7. Một giây sau lại nhận tin “đang nấu”, phiên bản 6. App nên hiện gì?', old: 'xung-dot', at: 2, a: ['Hiện “đang giao”, vì phiên bản 7 mới hơn', 'Hiện “đang nấu”, vì tin này tới sau cùng', 'Hỏi khách xem đơn đang ở bước nào rồi'], c: 0, w: 'Tới sau chưa chắc đã mới hơn, vì hai tin đến từ hai bản sao khác nhau. Số phiên bản do máy chính tăng mỗi lần sửa nên so được, còn thứ tự tới nơi thì không nói lên điều gì.' }]
+    { q: 'App vừa nhận tin đơn 88 “đang giao”, phiên bản 7. Một giây sau lại nhận tin “đang nấu”, phiên bản 6. App nên hiện gì?', old: 'xung-dot', at: 2, a: ['Hiện “đang giao”, vì phiên bản 7 mới hơn', 'Hiện “đang nấu”, vì tin này tới sau cùng', 'Hiện vòng xoay cho tới khi có phiên bản 8'], c: 0, w: 'Tới sau chưa chắc đã mới hơn, vì hai tin đến từ hai bản sao khác nhau. Số phiên bản do máy chính tăng mỗi lần sửa nên so được, còn thứ tự tới nơi thì không nói lên điều gì.' }]
 }
 ,
 {
@@ -690,7 +690,7 @@ Có những việc không nằm gọn trong một database. Chẳng hạn mỗi 
 
 «NX» nghĩa là chỉ ghi khi chưa ai giữ khoá, còn «PX 30000» cho khoá tự hết hạn sau 30 giây. Phải có hạn, vì máy giữ khoá mà chết thì không ai mở ra được nữa.
 
-Nhưng chính cái hạn ấy lại sinh ra một chuyện khó thấy. Máy 1 lấy khoá, đang làm thì **bị đứng hình 40 giây**, do máy quá tải hoặc ngôn ngữ đang dọn bộ nhớ. Khoá hết hạn, máy 2 vào làm. Rồi máy 1 tỉnh dậy, vẫn tưởng mình giữ khoá, và ghi đè lên bản của máy 2. Kiểm tra lại giờ trước khi ghi cũng không cứu được, vì nó có thể đứng ngay sau lúc kiểm tra.
+Nhưng chính cái hạn ấy lại sinh ra một chuyện khó thấy. Máy 1 lấy khoá, đang làm thì **bị đứng hình 40 giây**, do máy quá tải hoặc ngôn ngữ đang dọn bộ nhớ. Khoá hết hạn, máy 2 vào làm. Rồi máy 1 tỉnh dậy, vẫn tưởng mình giữ khoá, và ghi đè lên bản của máy 2. Kiểm tra lại giờ trước khi ghi cũng không cứu được, vì máy có thể đứng hình ngay sau lúc kiểm tra.
 
 Cách chữa là phát kèm khoá một con số tăng dần, gọi là **fencing token**, và để nơi lưu dữ liệu xem số đó:`, swift({ title: 'Kho tệp từ chối người cầm số cũ', run: `máy 2: đã ghi bản mới
 máy 1: từ chối, số 33 đã cũ` })`
@@ -907,7 +907,7 @@ Cách làm này gọi là **saga**. Hoàn tiền không phải là xoá đi lầ
 - Có một bước mà **qua rồi thì không quay lại nữa**, ở đây là lúc quán bắt đầu nấu. Sau bước đó, việc nào hỏng thì phải làm lại tới khi được.
 - Chính việc hoàn cũng có thể hỏng, nên nó phải nằm trong hàng đợi và làm lại được nhiều lần.
 
-Để một nơi đứng ra ra lệnh từng bước thì gọi là **orchestration**, còn mỗi phần tự nghe tin rồi tự làm thì gọi là **choreography**. Với chuyện tiền bạc nên chọn cách đầu, vì luôn có một chỗ để hỏi đơn 88 đang ở bước nào.
+Để một nơi đứng ra chỉ huy từng bước thì gọi là **orchestration**, còn mỗi phần tự nghe tin rồi tự làm thì gọi là **choreography**. Với chuyện tiền bạc nên chọn cách đầu, vì luôn có một chỗ để hỏi đơn 88 đang ở bước nào.
 
 ! **Two-phase commit** nghe có vẻ gọn hơn, vì mọi database cùng ghi hoặc cùng huỷ. Nhưng trong lúc đợi thì nơi nào cũng phải giữ khoá, máy điều phối mà chết thì tất cả đứng im, và ngân hàng thì không đời nào cho bạn giữ khoá trong sổ của họ.
 

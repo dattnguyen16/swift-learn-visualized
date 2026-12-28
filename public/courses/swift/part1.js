@@ -223,10 +223,10 @@ print("Không bao giờ tới đây")`, frames: [
         { l: [4], s: { v: 255, add: '&+ 1', wrap: 1 }, o: '0', n: '«&+» cố ý cho quay vòng nên kết quả là 0. Bản thân «counter» vẫn là 255.' },
         { l: [5], s: { v: 255, add: '+ 1', bad: 1 }, n: 'Còn dấu «+» bình thường thì **crash** ngay tại đây, vẫn tốt hơn là tính sai tiền.' }] }] }],
   quiz: [
-    { q: '«let a = 10, b = 4». «a / b» bằng mấy?', a: ['2.5', '2', '3'], c: 1, w: 'Hai «Int» chia cho nhau thì kết quả cũng là «Int», phần dư bị bỏ đi.' },
+    { q: '«let a = 10, b = 4». «a / b» bằng mấy?', a: ['2', '2.5', '3'], c: 0, w: 'Hai «Int» chia cho nhau thì kết quả cũng là «Int», phần dư bị bỏ đi.' },
     { q: 'Có «cups: Int» và «price: Double». Viết thế nào để nhân?', a: ['cups * price', 'Double(cups) * price', '(Double) cups * price'], c: 1, w: 'Muốn đổi kiểu, bạn gọi tên kiểu mới như gọi một hàm.' },
     { q: '«0..<3» gồm những số nào?', a: ['0, 1, 2', '0, 1, 2, 3', '1, 2'], c: 0, w: 'Dấu «<» cho biết số cuối không được tính vào.' },
-    { q: '«let done = 3, total = 10» (đều là «Int»). «done / total * 100» bằng mấy?', a: ['30', '0', '0.3'], c: 1, w: '«3 / 10» là phép chia số nguyên nên ra 0, và 0 nhân 100 vẫn là 0. Bạn đổi thành «done * 100 / total» thì ra 30.' }]
+    { q: '«let done = 3, total = 10» (đều là «Int»). «done / total * 100» bằng mấy?', a: ['0', '0.3', '30'], c: 0, w: '«3 / 10» là phép chia số nguyên nên ra 0, và 0 nhân 100 vẫn là 0. Bạn đổi thành «done * 100 / total» thì ra 30.' }]
 },
 {
   id: 'chuoi', name: 'Chuỗi và ký tự', sum: 'Ghép, tách, thay và tìm chữ trong chuỗi, và lý do Swift không cho viết s[0].',
@@ -355,7 +355,7 @@ let price = /(\d+k/`, `
     { q: 'Cách nào ghép số vào chuỗi?', a: ['"Có " + 3 + " ly"', '"Có \\(3) ly"', '"Có $3 ly"'], c: 1, w: 'Dấu «+» không cộng được chuỗi với số nên viết như vậy là lỗi biên dịch. Còn «$3» thì Swift in ra y nguyên.' },
     { q: 'Vì sao «name[0]» bị báo lỗi?', a: ['Vì ký tự dài ngắn khác nhau nên không nhảy thẳng tới được', 'Vì vị trí trong chuỗi được đánh số từ 1 chứ không phải từ 0', 'Vì «name» là «let» nên không lấy từng ký tự ra được'], c: 0, w: 'Nếu bạn chỉ cần ký tự đầu thì dùng «name.first».' },
     { q: 'Khách gõ “ olong ” vào ô tìm kiếm mà không ra món Olong. Bạn sửa thế nào?', a: ['Bỏ khoảng trắng hai đầu, đổi cả hai bên về chữ thường rồi so', 'Đổi phép so «==» thành «contains» để tìm cả đoạn nằm bên trong', 'Hiện thông báo để khách tự gõ lại cho đúng tên món'], c: 0, w: 'Khoảng trắng và chữ hoa đều được tính khi so chuỗi. Đổi sang «contains» vẫn không khớp, vì trong «"Olong"» không có đoạn chữ «" olong "» nào.' },
-    { q: 'Dòng nhập là «"Olong,,35"», cột giữa để trống. «split(separator: ",")» cho ra mấy phần?', a: ['3', '2', '1'], c: 1, w: '«split» bỏ các phần rỗng, nên giá 35 bị dồn lên cột thứ hai và chương trình đọc nhầm. Thêm «omittingEmptySubsequences: false» thì đủ ba phần.' }]
+    { q: 'Dòng nhập là «"Olong,,35"», cột giữa để trống. «split(separator: ",")» cho ra mấy phần?', a: ['1', '2', '3'], c: 1, w: '«split» bỏ các phần rỗng, nên giá 35 bị dồn lên cột thứ hai và chương trình đọc nhầm. Thêm «omittingEmptySubsequences: false» thì đủ ba phần.' }]
 },
 {
   id: 'optional', name: 'Optional', sum: 'Khi một giá trị có thể không có, và những cách lấy nó ra an toàn.',

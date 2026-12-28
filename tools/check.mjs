@@ -29,7 +29,7 @@ for (const f of [...fs.readdirSync(`${SITE}/lib`).map(x => `lib/${x}`), ...(pick
 }
 
 for (const id of pick.length ? pick : IDS) {
-  const no = [], say = (where, what) => no.push(`${where}: ${what}`), { INFO, COURSE, EX, SCENES, VIZ, LANGS, ICON, SNIPPETS, chapters, renderBody, renderCode, md } = loadCourse(id), loaded = { INFO, COURSE, SNIPPETS, chapters, renderBody, md, SRC: loadCourse.last.SRC, CALCS: loadCourse.last.CALCS };
+  const no = [], say = (where, what) => no.push(`${where}: ${what}`), { INFO, COURSE, EX, SCENES, VIZ, LANGS, ICON, SNIPPETS, chapters, renderBody, renderCode, md, amounts } = loadCourse(id), loaded = { INFO, COURSE, SNIPPETS, chapters, renderBody, md, SRC: loadCourse.last.SRC, CALCS: loadCourse.last.CALCS };
 
   /* Khai báo và trang chủ */
   if (INFO.id !== id) say('course.js', `id là "${INFO.id}", phải trùng tên thư mục "${id}"`);
@@ -66,6 +66,7 @@ for (const id of pick.length ? pick : IDS) {
       if (me > 25 && me > most * 1.6) say(at, `câu ôn ${i + 1}: đáp án đúng dài ${me} chữ, câu sai dài nhất chỉ ${most}. Rút gọn lại, phần giải thích để vào w`);
       const spot = `${q.q} ${q.w}`.match(/(?:cách|câu|đáp án|lựa chọn|phương án) (?:đầu tiên|đầu|thứ nhất|thứ hai|thứ ba|cuối cùng|cuối|trên|dưới)(?!\p{L})/iu)?.[0];
       if (spot) say(at, `câu ôn ${i + 1} viết "${spot}", mà đáp án bị xáo mỗi lần mở. Gọi thẳng tên đáp án đó`);
+      const size = amounts(q.a); if (size?.some((x, j) => j && x < size[j - 1])) say(at, `câu ôn ${i + 1}: ba đáp án đều là số nên hãy viết từ nhỏ tới lớn, trang sẽ giữ đúng thứ tự đó`);
       asked.all++; asked.long += me > most; asked.short += me < least;
     });
     c.steps.forEach((s, k) => {

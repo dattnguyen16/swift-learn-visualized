@@ -140,7 +140,7 @@ Thực tế sẽ lâu hơn một chút, vì gói nào cũng phải mang thêm ph
     { q: 'Byte «10000001» bằng bao nhiêu?', a: ['65', '129', '256'], c: 1, w: 'Trong byte này chỉ có hai bit đang bật, một bit giá trị 128 và một bit giá trị 1.' },
     { q: 'Vì sao một số trong địa chỉ IPv4 không bao giờ vượt quá 255?', a: ['Vì nhà mạng quy định giới hạn đó', 'Vì mỗi số là một byte', 'Vì 256 đã dành cho router'], c: 1, w: 'Bật hết tám bit thì được 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255.' },
     { q: '«ff» trong hex bằng bao nhiêu?', a: ['15', '30', '255'], c: 2, w: 'Mỗi chữ «f» là bốn bit bật hết, nên «ff» là cả tám bit đều bằng 1.' },
-    { q: 'Gói cước 200 Mbps tải tối đa bao nhiêu mỗi giây?', a: ['200 MB', '25 MB', '20 MB'], c: 1, w: 'Bạn chia 200 cho 8 thì được 25.' },
+    { q: 'Gói cước 200 Mbps tải tối đa bao nhiêu mỗi giây?', a: ['20 MB', '25 MB', '200 MB'], c: 1, w: 'Bạn chia 200 cho 8 thì được 25.' },
     { q: 'Bạn sao lưu 1 GB lên cloud qua đường tải lên 20 Mbps. Mất chừng bao lâu?', a: ['Khoảng 50 giây', 'Khoảng 7 phút', 'Khoảng 1 giờ'], c: 1, w: '1 GB là 8.000 megabit, chia cho 20 được 400 giây. Nếu bạn ra 50 giây thì là quên nhân 8.' }]
 },
 {
@@ -319,6 +319,6 @@ Thông lượng bị giới hạn bởi **chặng chậm nhất** trên đườn
     { q: 'Ping tới server ở Mỹ là 180 ms. Nâng gói cước từ 100 Mbps lên 1 Gbps thì sao?', a: ['Còn khoảng 18 ms', 'Gần như không đổi', 'Giảm chừng một nửa'], c: 1, w: 'Gần hết thời gian đó là tín hiệu chạy đường dài, không phụ thuộc vào băng thông.' },
     { q: 'Hai đường cùng có ping trung bình 40 ms. Đường A dao động 1 ms, đường B dao động 35 ms. Gọi video nên chọn đường nào?', a: ['A', 'B', 'Như nhau, vì trung bình bằng nhau'], c: 0, w: 'Đường B lúc nhanh lúc chậm vì hàng đợi trên đó lúc vơi lúc đầy. App phải giữ sẵn nhiều tiếng hơn để bù, nên cuộc gọi vừa trễ vừa dễ rè.' },
     { q: 'Gói 1.500 byte lên đường 100 Mbps mất bao lâu để đẩy hết lên dây?', a: ['0,12 ms', '1,2 ms', '15 ms'], c: 0, w: '1.500 × 8 = 12.000 bit, chia cho 100.000.000 bit mỗi giây.' },
-    { q: 'Đường Internet của tiệm là 1 Gbps, laptop bắt Wi-Fi được 200 Mbps, còn server chỉ gửi được 500 Mbps. Laptop tải nhanh nhất được bao nhiêu?', a: ['1 Gbps', '500 Mbps', '200 Mbps'], c: 2, w: 'Chặng chậm nhất trên đường quyết định tốc độ.' },
+    { q: 'Đường Internet của tiệm là 1 Gbps, laptop bắt Wi-Fi được 200 Mbps, còn server chỉ gửi được 500 Mbps. Laptop tải nhanh nhất được bao nhiêu?', a: ['200 Mbps', '500 Mbps', '1 Gbps'], c: 0, w: 'Chặng chậm nhất trên đường quyết định tốc độ.' },
     { q: 'Màn hình gọi 20 API nối tiếp nhau tới server ở Mỹ, với ping 180 ms. Cách nào giảm thời gian chờ nhiều nhất?', a: ['Nén dữ liệu trả về', 'Gộp thành một lần gọi', 'Dùng gói cước nhanh hơn'], c: 1, w: 'Mỗi lần gọi nối tiếp mất ít nhất một lượt đi về, nên 20 × 180 ms là 3,6 giây chỉ để chờ. Gộp lại thì chỉ còn một lượt.' }]
 });

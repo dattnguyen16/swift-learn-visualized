@@ -224,7 +224,7 @@ Tên header «Idempotency-Key» hiện mới nằm trong bản nháp của IETF,
     { t: 'Server phải ghi khoá và đơn cùng một lúc', s: 'Ghi cùng một lúc', g: 'c', src: ['bl-idem', 'dr-idem', 'chay'], new: { transaction: 'Một nhóm lệnh ghi vào database mà hoặc xảy ra hết, hoặc không lệnh nào xảy ra.' }, d: [`
 Bạn không phải viết phần này, nhưng nên hiểu để hỏi đúng câu khi làm việc với backend. Cách dễ nghĩ ra nhất là tìm khoá trong bảng, chưa có thì tạo đơn. Cách đó hở ở hai điểm.
 
-Điểm thứ nhất là hai yêu cầu cùng khoá tới gần như một lúc. Cả hai đều tìm, cả hai đều thấy chưa có, và cả hai cùng tạo đơn. Điểm thứ hai là server tạo đơn xong thì chết, chưa kịp ghi khoá, nên lần gửi lại lại tạo thêm đơn.
+Điểm thứ nhất là hai yêu cầu cùng khoá tới gần như một lúc. Cả hai đều tìm, cả hai đều thấy chưa có, và cả hai cùng tạo đơn. Điểm thứ hai là server tạo đơn xong thì chết, chưa kịp ghi khoá, nên lần gửi sau tạo thêm một đơn nữa.
 
 Database có sẵn công cụ cho cả hai. **Transaction** gom vài lệnh ghi thành một, hoặc xảy ra hết hoặc không gì cả. Còn cột khoá được khai báo là duy nhất, nên hai người không thể cùng ghi một khoá. Đây là hai máy chủ cùng nhận khoá «9f2c»:`, pg({ title: 'Hai máy cùng ghi một khoá', run: `A: BEGIN
 A: INSERT 0 1
