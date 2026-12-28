@@ -86,25 +86,60 @@ VIZ.grade = (el, c) => {
   el.querySelectorAll('fieldset').forEach((f, i) => f.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; got = c.rows.map((_, j) => j === i ? +b.dataset.k : got[j]); keep(id, got); draw(); }); draw();
 };
 
+/* Cột chồng theo từng giây. B: [[phần dưới, phần trên, …], …], paint: màu của từng phần,
+   o: { top: giá trị cao nhất, x, y: tên hai trục, cap: [mức, 'chữ'], at: [giây, 'chữ'] để dựng một vạch đứng } */
+const stacks = (B, paint, o) => {
+  const W = 540, H = 214, w = W / B.length, Y = v => H / 2 - H * v / o.top, X = t => -W / 2 + t * w;
+  const col = (b, t) => { let lo = 0; return b.map((v, i) => { const a = lo; lo += v; return v > 0 ? `<rect x="${r1(X(t) + .8)}" y="${r1(Y(lo))}" width="${r1(w - 1.6)}" height="${r1(Math.max(1, Y(a) - Y(lo) - (a ? 1 : 0)))}" rx="1.500" fill="${paint[i]}"/>` : ''; }).reverse().join(''); };
+  return scene([.25, .5, .75, 1].map(f => `<path d="M${-W / 2} ${Y(o.top * f)}H${W / 2}" stroke="var(--line)" stroke-width="1"/>${txt(vn(o.top * f), 12, { x: -W / 2 - 8, y: Y(o.top * f) + 4, a: 'end', c: 'var(--soft)', b: 500 })}`).join('') + B.map(col).join('') +
+    `<path d="M${-W / 2} ${H / 2}H${W / 2}" stroke="var(--soft)" stroke-width="2"/>` +
+    (o.cap ? `<path d="M${-W / 2} ${Y(o.cap[0])}H${W / 2}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${W / 2 - 92} ${Y(o.cap[0]) - 16})">${pill(o.cap[1], { c: 'bad', k: .9 })}</g>` : '') +
+    (o.at ? `<path d="M${r1(X(o.at[0]))} ${H / 2}V${-H / 2 - 8}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${r1(X(o.at[0]) + pillW(o.at[1], {}) * K() / 2 - 14)} ${-H / 2 - 22})">${pill(o.at[1], { c: 'bad' })}</g>` : '') +
+    Array.from({ length: Math.floor(B.length / 10) + 1 }, (_, i) => txt(i * 10, 12, { x: X(i * 10), y: H / 2 + 18, c: 'var(--soft)', b: 500 })).join('') + txt(o.x, 13, { y: H / 2 + 38, c: 'var(--soft)', b: 500 }) + (o.y ? txt(o.y, 12, { x: -W / 2 - 42, y: -H / 2 - 16, a: 'start', c: 'var(--soft)', b: 500 }) : ''), `-330 ${-H / 2 - 40} 640 ${H + 100}`);
+};
+
 /* Nhiều máy cùng thử lại: mỗi cột là một giây, phần xanh là số máy vào được, phần đỏ là số lần bị từ chối.
    n: số máy, cap: số máy server nhận được mỗi giây, no: giá của một lần từ chối so với một lần nhận, secs: số giây vẽ,
    modes: [{ name, next: (số lần đã thử, ngẫu nhiên) => số giây chờ, note }] */
 VIZ.burst = (el, c) => {
-  const many = 2000, each = c.n / many, cap = c.cap, no = c.no ?? .1, secs = c.secs, W = 540, H = 214, w = W / secs, Y = v => H / 2 - H * v / c.n, X = t => -W / 2 + t * w;
+  const many = 2000, each = c.n / many, cap = c.cap, no = c.no ?? .1, secs = c.secs;
   const run = m => { const rnd = dice(c.seed || 5), at_ = Array.from({ length: many }, () => m.next(0, rnd)), tries = Array(many).fill(0), out = []; let left = many;
     for (let t = 0; t < secs; t++) { const now = at_.map((x, i) => [x, i]).filter(([x]) => x < t + 1).sort((a, b) => a[0] - b[0]), all = now.length, ok = Math.min(all, Math.max(0, Math.round((cap / each - no * all) / (1 - no))));
       now.forEach(([x, i], k) => { at_[i] = k < ok ? Infinity : Math.max(t + 1, x + m.next(++tries[i], rnd)); }); left -= ok; out.push([ok * each, (all - ok) * each, left * each]); }
     return out; };
   const v = lay(el, c, bar(pick('m', c.modes.map(m => m.name))) + NOTE + '<div class="facts"></div>'), K_ = c.modes.map(run);
   const show = k => { const m = c.modes[k], B = K_[k], top = Math.max(...B.map(b => b[0] + b[1])), all = B.reduce((a, b) => a + b[0] + b[1], 0), done = B.findIndex(b => b[2] < 1); press(el, 'm', k);
-    v.innerHTML = scene([.25, .5, .75, 1].map(f => `<path d="M${-W / 2} ${Y(c.n * f)}H${W / 2}" stroke="var(--line)" stroke-width="1"/>${txt(vn(c.n * f), 12, { x: -W / 2 - 8, y: Y(c.n * f) + 4, a: 'end', c: 'var(--soft)', b: 500 })}`).join('') +
-      B.map(([ok, bad], t) => (bad ? `<rect x="${r1(X(t) + .8)}" y="${r1(Y(ok + bad))}" width="${r1(w - 1.6)}" height="${r1(Math.max(1, Y(ok) - Y(ok + bad) - (ok ? 1 : 0)))}" rx="1.500" fill="${C.coral}"/>` : '') + (ok ? `<rect x="${r1(X(t) + .8)}" y="${r1(Y(ok))}" width="${r1(w - 1.6)}" height="${r1(Math.max(1, H / 2 - Y(ok)))}" rx="1.500" fill="${C.sage}"/>` : '')).join('') +
-      `<path d="M${-W / 2} ${H / 2}H${W / 2}" stroke="var(--soft)" stroke-width="2"/><path d="M${-W / 2} ${Y(cap)}H${W / 2}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${W / 2 - 92} ${Y(cap) - 16})">${pill(`server nhận nổi ${vn(cap)}`, { c: 'bad', k: .9 })}</g>` +
-      Array.from({ length: Math.floor(secs / 10) + 1 }, (_, i) => txt(i * 10, 12, { x: X(i * 10), y: H / 2 + 18, c: 'var(--soft)', b: 500 })).join('') + txt('giây kể từ lúc đứt', 13, { y: H / 2 + 38, c: 'var(--soft)', b: 500 }) + txt('số lần thử trong mỗi giây', 12, { x: -W / 2 - 42, y: -H / 2 - 16, a: 'start', c: 'var(--soft)', b: 500 }), `-330 ${-H / 2 - 40} 640 ${H + 100}`);
+    v.innerHTML = stacks(B.map(b => b.slice(0, 2)), [C.sage, C.coral], { top: c.n, cap: [cap, `server nhận nổi ${vn(cap)}`], x: 'giây kể từ lúc đứt', y: 'số lần thử trong mỗi giây' });
     $(el, '.note').innerHTML = inline(m.note); $(el, '.facts').innerHTML = kv([['Giây đông nhất', `${vn(top)} lần thử`, top > cap * 3], ['Tổng số lần thử', vn(all)], ['Vào được hết sau', done < 0 ? `chưa xong sau ${secs} giây` : `${done + 1} giây`, done < 0]]);
     tell(el, `Biểu đồ mô phỏng ${vn(c.n)} máy nối lại trong ${secs} giây, cột xanh là vào được, cột đỏ là bị từ chối. ${m.name}: giây đông nhất có ${vn(top)} lần thử, tổng cộng ${vn(all)} lần, ${done < 0 ? `sau ${secs} giây vẫn còn ${vn(B.at(-1)[2])} máy chưa vào được` : `sau ${done + 1} giây thì mọi máy đều vào được`}.`);
   };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => show(+b.dataset.m)); show(0);
+};
+
+/* Hệ thống không tự hồi. Cache trống thì câu hỏi dồn xuống database, xếp hàng quá 1 giây thì bỏ, mà bỏ thì cache không đầy lại.
+   Cùng phép tính với đoạn Swift ở chương 38. at: [giây xảy ra, 'chữ'], cold: cache trống từ đầu, load: [các mức khách mỗi giây],
+   modes: [{ name, limit: số câu được xếp hàng, door: giây => phần khách được vào, note: (số giây để hồi, khách mỗi giây) => lời }] */
+VIZ.fall = (el, c) => {
+  const cap = 1000, items = 10000, secs = 60, [when, mark] = c.at; let m = 0, k = c.from || 0;
+  const run = (views, { limit = Infinity, door = () => 1 }) => {
+    let full = c.cold ? 0 : .9, back = 0; const q = [], size = () => q.reduce((a, x) => a + x[1], 0);
+    const B = Array.from({ length: secs }, (_, t) => {
+      if (t === when) full = 0;
+      const come = views * door(t), miss = Math.trunc(come * (1 - full)), hit = come - miss, add = Math.min(miss, Math.max(0, limit - size())); if (add) q.push([t, add]);
+      let left = cap, good = 0; while (left && q.length) { const n = Math.min(left, q[0][1]); if (t - q[0][0] <= 1) good += n; left -= n; q[0][1] -= n; if (!q[0][1]) q.shift(); }
+      full = Math.min(.9, full + good / items); if (!back && t > when && full === .9 && !q.length && door(t) === 1) back = t - when;
+      const ok = Math.min(come, hit + good); return [ok, come - ok, views - come];
+    });
+    return { B, back, left: size(), full };
+  };
+  const v = lay(el, c, bar(pick('m', c.modes.map(x => x.name))) + (c.load.length > 1 ? slider('Khách', c.load.length - 1, k, 0) : '') + NOTE + '<div class="facts"></div>');
+  const draw = () => { const views = c.load[k], x = c.modes[m], { B, back, left, full } = run(views, x), fail = B.reduce((a, b) => a + b[1], 0), t = `${vn(views)} mỗi giây`; press(el, 'm', m);
+    if (c.load.length > 1) { $(el, '.row b').textContent = t; $(el, 'input').setAttribute('aria-valuetext', t); }
+    v.innerHTML = stacks(B, [C.sage, C.coral, C.stone], { top: views, at: [when, mark], x: 'giây, mỗi cột là số khách mở menu trong giây đó' });
+    $(el, '.note').innerHTML = inline(x.note(back, views)); $(el, '.facts').innerHTML = kv([['Hồi sau', back ? `${back} giây` : 'mãi không hồi', !back], ['Khách bị lỗi', vn(fail)], ['Cache lúc cuối', `${Math.round(full * 100)}%`], ['Còn xếp hàng', vn(left)]]);
+    tell(el, `Biểu đồ mô phỏng ${secs} giây, ${t}, ${mark} ở giây ${when}. Cột xanh là khách mở được menu, cột đỏ là khách bị lỗi${B.some(b => b[2]) ? ', cột xám là khách được mời quay lại sau' : ''}. ${x.name}: ${back ? `sau ${back} giây thì mọi khách lại mở được` : `tới giây ${secs} vẫn còn ${vn(B.at(-1)[1])} khách bị lỗi mỗi giây`}.`); };
+  if (c.load.length > 1) $(el, 'input').oninput = e => { k = +e.target.value; draw(); };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; draw(); }); draw();
 };
 
 // các phần nằm trong app
@@ -115,14 +150,19 @@ Object.assign(KIT, { ui: ['phone', 'Màn hình'], wait: ['queue', 'Hàng chờ g
    Ngoặc vuông là khúc đang đọc. +88 là thẻ mới, !88 là thẻ sai, =88 là thẻ cần nhìn, -88 là thẻ bị xoá hay bị sót. Dấu _ thay cho khoảng trắng */
 const CARD = { '+': [C.sage, 'mới'], '!': [C.red, 'sai'], '=': [C.amber, 'đang xét'], '-': [null, 'thiếu'] };
 const cards = s => { let on = false; const seen = {}; return s.split(/\s+/).filter(Boolean).map(w => { if (w[0] === '[') on = true; const t = w.replace(/^\[|\]$/g, ''), kind = CARD[t[0]] ? t[0] : '', x = { t: (kind ? t.slice(1) : t).replaceAll('_', ' '), kind, on }; if (w.endsWith(']')) on = false; seen[x.t] = (seen[x.t] || 0) + 1; return { ...x, k: `${x.t}#${seen[x.t]}` }; }); };
-VIZ.strips = (el, c) => {
-  const modes = c.modes || [{ frames: c.frames }], all = modes.flatMap(m => m.frames), many = all.length > modes.length, hasKv = all.some(f => f[2]), rows = all.flatMap(f => f[1].map(cards)), most = Math.max(4, ...rows.map(r => r.length)), long = Math.max(2, ...rows.flat().map(x => x.t.length));
-  const step = Math.max(long * 8 + 16, Math.min(52, 380 / most)), L = most * step + 14, D = 54, G = 24, n = c.lanes.length, H = Math.max(78, Math.max(...c.lanes.map(l => l.length)) * 8.4 + 22);
-  const box_ = lay(el, c, (c.modes ? bar(pick('m', modes.map(m => m.name))) : '') + NOTE + (hasKv ? '<div class="facts"></div>' : '') + (many ? STEPS : '')), paint = live(box_, fit(H, L, Math.max(n, 2) * (D + G) - G, 58));
-  const draw = ([say, list, facts]) => {
-    const R = list.map(cards), X = i => 12 + step * (i + .5), Y = i => i * (D + G);
+const laneBoard = (lanes, rows) => {
+  const most = Math.max(4, ...rows.map(r => r.length)), long = Math.max(2, ...rows.flat().map(x => x.t.length));
+  const step = Math.max(long * 8 + 16, Math.min(52, 380 / most)), L = most * step + 14, D = 54, G = 24, n = lanes.length, H = Math.max(78, Math.max(...lanes.map(l => l.length)) * 8.4 + 22);
+  const X = i => 12 + step * (i + .5), Y = i => i * (D + G);
+  return { vb: fit(H, L, Math.max(n, 2) * (D + G) - G, 58), put: (paint, R) => {
     const spans = R.map((r, i) => { const a = r.findIndex(x => x.on), b = r.findLastIndex(x => x.on); return a < 0 ? '' : `<path d="${poly([P(X(a) - step / 2, Y(i) + 3, 0), P(X(b) + step / 2, Y(i) + 3, 0), P(X(b) + step / 2, Y(i) + D - 3, 0), P(X(a) - step / 2, Y(i) + D - 3, 0)], 6)}" fill="${C.peach}" fill-opacity=".55" stroke="${C.coral}" stroke-width="1.800"/>`; }).join('');
-    paint(lanesOf(c.lanes, { H, L, D, G }) + spans, R.flatMap((r, i) => r.map((x, k) => { const s = key(x.t, CARD[x.kind]?.[0] || C.cream, step - 8, 34); return [`${i}-${x.k}`, ...P(X(k), Y(i) + D / 2, 0), x.kind === '-' ? ghost(s, .32) : s]; })));
+    paint(lanesOf(lanes, { H, L, D, G }) + spans, R.flatMap((r, i) => r.map((x, k) => { const s = key(x.t, CARD[x.kind]?.[0] || C.cream, step - 8, 34); return [`${i}-${x.k}`, ...P(X(k), Y(i) + D / 2, 0), x.kind === '-' ? ghost(s, .32) : s]; }))); } };
+};
+VIZ.strips = (el, c) => {
+  const modes = c.modes || [{ frames: c.frames }], all = modes.flatMap(m => m.frames), many = all.length > modes.length, hasKv = all.some(f => f[2]), B = laneBoard(c.lanes, all.flatMap(f => f[1].map(cards)));
+  const box_ = lay(el, c, (c.modes ? bar(pick('m', modes.map(m => m.name))) : '') + NOTE + (hasKv ? '<div class="facts"></div>' : '') + (many ? STEPS : '')), paint = live(box_, B.vb);
+  const draw = ([say, list, facts]) => {
+    const R = list.map(cards); B.put(paint, R);
     $(el, '.note').innerHTML = inline(say); if (hasKv) $(el, '.facts').innerHTML = kv(facts || []);
     tell(el, R.map((r, i) => `${c.lanes[i]}: ${r.map(x => x.t + (x.kind ? ` (${CARD[x.kind][1]})` : '')).join(', ') || 'trống'}${r.some(x => x.on) ? `, đang đọc ${r.filter(x => x.on).map(x => x.t).join(', ')}` : ''}`).join('. ') + '.');
   };
@@ -130,6 +170,25 @@ VIZ.strips = (el, c) => {
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(+b.dataset.m)); start(0);
 };
 const strips = (title, lanes, frames) => ['strips', { title, lanes: lanes.split(' ').map(l => l.replaceAll('_', ' ')), ...(Array.isArray(frames) ? { frames } : { modes: Object.entries(frames).map(([name, f]) => ({ name, frames: f })) }) }];
+
+/* Tự bấm gọi để xem việc giới hạn số lần gọi chạy ra sao. modes: [{ name, cap: số lượt, per: số lượt được thêm mỗi giây, hoặc every: cứ mấy giây thì đầy lại, at: giây mở đầu, note }] */
+VIZ.bucket = (el, c) => {
+  const most = 12, B = laneBoard(['Còn được gọi', 'Mười hai lần gần nhất'], [Array(Math.max(...c.modes.map(m => m.cap))).fill({ t: '1' }), Array(most).fill({ t: '429' })]);
+  const box_ = lay(el, c, bar(pick('m', c.modes.map(m => m.name))) + NOTE + '<div class="facts"></div>' + bar('<button type="button" class="go" data-c="1">Gọi 1 lần</button><button type="button" class="go" data-c="5">Gọi dồn 5 lần</button><button type="button" data-w>Đợi 1 giây</button>')), paint = live(box_, B.vb);
+  let m, left, now, log, id;
+  const draw = say => {
+    const R = [Array.from({ length: Math.floor(left + 1e-9) }, (_, i) => ({ t: '1', kind: '=', k: `t${i}` })), log.slice(-most)], ok = log.filter(x => x.ok), near = ok.filter(x => x.at > now - 2).length;
+    B.put(paint, R); $(el, '.note').innerHTML = inline(say);
+    $(el, '.facts').innerHTML = kv([['Giây thứ', now], ['Được nhận', ok.length], ['Nhận trong 2 giây', near, near > m.cap], ['Bị từ chối', log.length - ok.length]]);
+    tell(el, `Còn được gọi ${Math.floor(left + 1e-9)} lần. Mười hai lần gần nhất: ${log.slice(-most).map(x => x.t).join(', ') || 'chưa gọi lần nào'}.`);
+  };
+  const start = i => { m = c.modes[i]; press(el, 'm', i); left = m.cap; now = m.at || 0; log = []; id = 0; draw(m.note); };
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const n = +b.dataset.c; let ok = 0;
+    for (let i = 0; i < n; i++) { const yes = left >= 1 - 1e-9; if (yes) { left--; ok++; } log.push({ t: yes ? '200' : '429', kind: yes ? '+' : '!', ok: yes, at: now, k: `c${id++}` }); }
+    draw(ok === n ? `Server nhận ${n === 1 ? 'lần này' : `cả ${n} lần`}.` : ok ? `Chỉ ${ok} lần đầu được nhận, còn lại nhận mã «429».` : 'Hết lượt rồi, server trả «429» mà không làm gì thêm.'); });
+  $(el, '[data-w]').onclick = () => { now++; const old = left; left = m.per ? Math.min(m.cap, left + m.per) : now % m.every ? left : m.cap; draw(left > old + .5 ? (m.per ? 'Một giây trôi qua, có thêm lượt gọi mới.' : 'Sang kỳ mới, số lượt đầy lại trong một nhịp.') : left > old ? 'Một giây trôi qua, lượt mới đang đầy dần.' : m.per ? 'Đã đầy, đợi thêm cũng không được cộng nữa.' : 'Chưa hết kỳ nên chưa có lượt mới.'); };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(+b.dataset.m)); start(0);
+};
 
 /* Biểu đồ cột, kéo thanh trượt để xem từng cột. x: tên trục ngang, show: cách ghi số, cap: [giá trị, chữ] là vạch ngang,
    modes: [{ name, list: [[nhãn, giá trị]], note: lời hoặc (nhãn, giá trị, vị trí) => lời }], at: cột mở đầu. Mỗi mode ghi riêng x và at cũng được */

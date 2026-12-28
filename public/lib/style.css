@@ -238,4 +238,4 @@ main{padding-inline:14px}.scene{margin:0 -14px}.steps a{padding:0 2px;flex:1 1 2
 .mine{background:var(--field)}
 .tree li a>.ic{width:14px;height:14px;margin-left:auto;flex:none;color:light-dark(#c2643f,#e08a62)}
 .grade{display:grid;gap:12px}.grade fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}.grade legend{font-weight:700;font-size:13.500px;padding:0 0 4px}.grade .bar{gap:6px}.grade .bar button{flex:1 1 70px;min-height:34px;padding:4px 8px;font-size:12.500px}.grade p{font-size:12.800px;line-height:1.5;color:var(--soft)}
-@media(pointer:coarse){.quiz textarea{font-size:16px}.src a{display:inline-block;padding-block:3px}}
+@media(pointer:coarse){.quiz textarea{font-size:16px}.src{line-height:2.1}.src a{padding-block:5px}}

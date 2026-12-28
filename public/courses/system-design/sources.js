@@ -243,5 +243,20 @@ sources({
   'st-intent': ['https://docs.stripe.com/payments/paymentintents/lifecycle', 'Stripe, How PaymentIntents Work'],
   'st-asyncpay': ['https://docs.stripe.com/payments/payment-intents/verifying-status', 'Stripe, Payment Status Updates'],
   'st-webhook': ['https://docs.stripe.com/webhooks', 'Stripe, Receive Events in Your Webhook Endpoint'],
-  'st-ledger': ['https://stripe.com/blog/ledger-stripe-system-for-tracking-and-validating-money-movement', 'Stripe, Ledger']
+  'st-ledger': ['https://stripe.com/blog/ledger-stripe-system-for-tracking-and-validating-money-movement', 'Stripe, Ledger'],
+  'ap-timeres': ['https://developer.apple.com/documentation/foundation/urlsessionconfiguration/timeoutintervalforresource', 'Apple, timeoutIntervalForResource'],
+  'ap-wait': ['https://developer.apple.com/documentation/foundation/urlsessionconfiguration/waitsforconnectivity', 'Apple, waitsForConnectivity'],
+  'ap-qa1941': ['https://developer.apple.com/library/archive/qa/qa1941/_index.html', 'Apple, Handling “The Network Connection Was Lost” Errors'],
+  'okhttp-client': ['https://github.com/square/okhttp/blob/master/okhttp/src/commonJvmAndroid/kotlin/okhttp3/OkHttpClient.kt', 'OkHttp, OkHttpClient'],
+  'grpc-dl': ['https://grpc.io/docs/guides/deadlines/', 'gRPC, Deadlines'],
+  'stripe-rate': ['https://stripe.com/blog/rate-limiters', 'Stripe, Scaling Your API with Rate Limiters'],
+  'rfc-share': ['https://www.rfc-editor.org/rfc/rfc6269', 'RFC 6269, Issues with IP Address Sharing'],
+  'cf-count': ['https://blog.cloudflare.com/counting-things-a-lot-of-different-things/', 'Cloudflare, How We Built Rate Limiting'],
+  'dr-rate': ['https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/', 'IETF, bản nháp RateLimit Header Fields'],
+  'redis-rate': ['https://redis.io/docs/latest/develop/use-cases/rate-limiter/', 'Redis, Rate Limiter'],
+  'ux-metastable': ['https://www.usenix.org/conference/osdi22/presentation/huang-lexiang', 'USENIX OSDI 2022, Metastable Failures in the Wild'],
+  'sre-cron': ['https://sre.google/sre-book/distributed-periodic-scheduling/', 'Google SRE Book, Distributed Periodic Scheduling with Cron'],
+  'aws-oct25': ['https://aws.amazon.com/message/101925/', 'AWS, báo cáo sự cố DynamoDB tháng 10/2025'],
+  'aws-kinesis': ['https://aws.amazon.com/message/11201/', 'AWS, báo cáo sự cố Kinesis tháng 11/2020'],
+  'fb-outage': ['https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/', 'Engineering at Meta, More Details About the October 4 Outage']
 });
