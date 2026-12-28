@@ -687,10 +687,10 @@ Init dài gây hai việc phiền cùng lúc. Nơi gọi phải điền cả nh�
       v: ['sorter', { title: 'Bạn có thấy ngay chỗ sai không?', ask: 'Dòng gọi này điền đúng ý khách chưa?', yes: 'Đúng', no: 'Sai', items: [
         { txt: 'Khách muốn hồ bơi. Code gọi «breakfast: false, pool: false, pets: true».', yes: 0, why: 'Bật nhầm ô cuối. Ba «Bool» đứng cạnh nhau thì đổi chỗ vẫn build xanh.' },
         { txt: 'Khách tới ngày 5 và ở 2 đêm. Code gọi «checkIn: 5, checkOut: 2».', yes: 0, why: '«checkOut» là ngày trả phòng, phải là 7. Hai ô cùng kiểu «Int» nên compiler không phân biệt được.' },
-        { txt: 'Khách đi 2 người lớn, 1 trẻ em. Code gọi «adults: 2, kids: 1».', yes: 1, why: 'Đúng rồi. Nhưng bạn vẫn phải đọc kỹ mới dám chắc, vì chín ô khác cũng nằm trên dòng đó.' },
+        { txt: 'Khách đi 2 người lớn, 1 trẻ em. Code gọi «adults: 2, kids: 1».', yes: 1, why: 'Đúng rồi. Nhưng bạn vẫn phải đọc kỹ mới dám chắc, vì mười ô khác cũng nằm trên dòng đó.' },
         { txt: 'Khách không giới hạn giá. Code gọi «minPrice: 0, maxPrice: 0».', yes: 0, why: 'Server hiểu là giá cao nhất bằng 0, nên không phòng nào khớp.' }] }] },
     { t: 'Giá trị mặc định đã lo được phần lớn', s: 'Giá trị mặc định', g: 'm', src: ['sb-init', 'rg-builder', 'chay'], d: [`
-Sách giới thiệu pattern Builder chủ yếu để thoát khỏi init dài. Nhiều ngôn ngữ cần nó vì tham số không có giá trị mặc định. Swift thì có, và struct còn tự sinh ra «init» cho phép bỏ qua những ô đã có sẵn giá trị:`, swift({ title: 'Chỉ viết những gì khách nhắc tới', run: '2 người lớn, trang 1\ntrue true' })`
+Trong sách, pattern Builder dùng một chuỗi bước để dựng ra nhiều dạng khác nhau của một object. Về sau nhiều người viết nó chủ yếu để thoát khỏi init dài, vì ngôn ngữ của họ không cho tham số có giá trị mặc định. Swift thì cho, và struct còn tự sinh ra «init» bỏ qua được những ô đã có sẵn giá trị:`, swift({ title: 'Chỉ viết những gì khách nhắc tới', run: '2 người lớn, trang 1\ntrue true' })`
 struct RoomSearch {
     let city: String
     let checkIn: Int, checkOut: Int
@@ -708,8 +708,8 @@ print(family.extras.contains(.pool),
       family.price.contains(950_000))`, `
 Ba thay đổi nhỏ làm nên khác biệt:
 
-- Ô nào thường giống nhau thì có **giá trị mặc định**, nên nơi gọi chỉ viết phần khác.
-- Hai ô giá gom thành **một khoảng** «0...10_000_000». Không còn cách nào điền ngược nhỏ với lớn mà vẫn chạy.
+- Ô nào thường giống nhau thì có **giá trị mặc định**, nên nơi gọi chỉ viết phần khác. Ô đó phải là «var», vì viết «let adults = 2» thì Swift coi con số đã chốt và bỏ nó khỏi «init».
+- Hai ô giá gom thành **một khoảng** «0...10_000_000». Viết ngược nhỏ với lớn thì app dừng ngay tại dòng đó, nên con số do khách tự nhập thì bạn so trước rồi mới tạo khoảng.
 - Ba «Bool» gom thành **một tập hợp**. Khách xin hồ bơi thì viết «[.pool]», không phải nhắc tới hai tiện ích kia.
 
 ! Ô bắt buộc thì đừng cho mặc định chỉ để gọi cho nhanh. «checkIn» mà mặc định là hôm nay thì có ngày khách đặt nhầm phòng tối nay.`],
@@ -734,26 +734,37 @@ if wantsPool {
 print(link.url!.absoluteString)`, `
 «link» là một «var» nên bạn thêm bớt thoải mái. Tới dòng «link.url» nó mới ráp các phần lại thành một «URL», và lo luôn việc mã hoá chữ có dấu. Cộng chuỗi bằng tay thì bạn phải tự nhớ dấu «?», dấu «&» và cả việc mã hoá.
 
-Builder tự viết hay có dạng chuỗi lời gọi. Mỗi hàm sửa một **bản sao** rồi trả về, nên hai nhánh tách ra từ cùng một gốc không đụng nhau:`, swift({ title: 'Mỗi hàm trả về một bản sao đã sửa', run: '["city=hue"]\n["city=hue", "sort=price"]' })`
+Builder tự viết hay có dạng chuỗi lời gọi. Mỗi hàm sửa một **bản sao** rồi trả về, nên hai nhánh tách ra từ cùng một gốc không đụng nhau:`, swift({ title: 'Mỗi hàm trả về một bản sao đã sửa', run: 'city=hue\ncity=hue&sort=price' })`
+import Foundation
+
 struct RoomQuery {
-    private(set) var parts: [String] = []
+    private var items: [URLQueryItem] = []
     func city(_ name: String) -> Self {
-        adding("city=\(name)")
+        adding("city", name)
     }
     func sorted(by key: String) -> Self {
-        adding("sort=\(key)")
+        adding("sort", key)
     }
 
-    private func adding(_ part: String) -> Self {
+    func build() -> URL? {  // tới đây mới ráp lại
+        var link = URLComponents(
+            string: "https://api.example.com/rooms")
+        link?.queryItems = items
+        return link?.url
+    }
+
+    private func adding(_ name: String,
+                        _ value: String) -> Self {
+        let item = URLQueryItem(name: name, value: value)
         var copy = self
-        copy.parts.append(part)
+        copy.items.append(item)
         return copy
     }
 }
 let base = RoomQuery().city("hue")
 let cheap = base.sorted(by: "price")
-print(base.parts)
-print(cheap.parts)`, `
+print(base.build()?.query() ?? "")
+print(cheap.build()?.query() ?? "")`, `
 ~ Khách gọi món ở nhà hàng khách sạn cũng dựng dần như vậy. Người phục vụ ghi từng món vào phiếu, bớt món này thêm món kia. Bếp chưa nấu gì cả, tới khi khách nói “cứ vậy nhé” thì phiếu mới xuống bếp.`],
       v: mix_('Khách bật tắt bộ lọc', [['Thành phố', ['Huế', 'Đà Nẵng'], 1], ['Bộ lọc đang bật', ['hồ bơi', 'bữa sáng', 'dưới 1 triệu'], [0]]], (c, k) => {
         const q = [`city=${encodeURIComponent(['Huế', 'Đà Nẵng'][c])}`, ...k.map(i => ['pool=1', 'breakfast=1', 'max=1000000'][i])];
@@ -763,6 +774,12 @@ print(cheap.parts)`, `
 Đơn đang điền dở thì được phép thiếu. Đơn đã gửi đi thì không. Hai trạng thái đó nên là **hai kiểu khác nhau**, và «build()» là cánh cửa duy nhất đi từ kiểu này sang kiểu kia:`, swift({ title: 'Bản nháp thì thiếu được, đơn thật thì không', run: 'Chưa đặt được: missing("ngày ở")\nLan ở phòng 201, 2 đêm' })`
 struct Booking {
     let guest: String, room: String, nights: Int
+
+    fileprivate init(guest: String, room: String, nights: Int) {
+        self.guest = guest
+        self.room = room
+        self.nights = nights
+    }
 }
 
 struct BookingDraft {
@@ -794,7 +811,9 @@ draft.checkIn = 1
 draft.checkOut = 3
 let done = try draft.build()
 print("\(done.guest) ở phòng \(done.room), \(done.nights) đêm")`, `
-«BookingDraft» toàn Optional, còn «Booking» không có Optional nào. Hàm gửi đơn nhận «Booking» thì khỏi phải kiểm lại, vì muốn có một «Booking» bắt buộc phải qua «build()». Mọi điều kiện nằm ở một nơi, và câu lỗi nói đúng phần còn thiếu.
+«BookingDraft» toàn Optional, còn «Booking» không có Optional nào. Struct vốn tự sinh một «init» mà cả app gọi được, nên ở đây bạn tự viết «init» mang chữ «fileprivate» và để «BookingDraft» chung tệp. Từ đó các tệp khác chỉ còn một đường lấy «Booking» là gọi «build()».
+
+Hàm gửi đơn nhận «Booking» thì khỏi phải kiểm lại. Mọi điều kiện nằm ở một nơi, và câu lỗi nói đúng phần còn thiếu.
 
 @ Cách này hợp với những luồng nhiều màn hình, như đặt phòng ba bước hay đăng ký tài khoản. Bản nháp đi qua từng màn, còn đơn thật chỉ ra đời ở nút cuối cùng.`],
       v: mix_('Bấm nút Đặt phòng', [['Đã điền', ['tên khách', 'phòng', 'ngày ở'], [0, 1]], ['Ngày trả phòng', ['sau ngày nhận', 'trước ngày nhận'], 0]], (k, late) => {
@@ -830,11 +849,11 @@ func longStay() {
 }`, `
 Dữ liệu mẫu như vậy gọi là **fixture**. Nhìn «sample(nights: 7, nightly: 100)» là biết bài test nói về số đêm và giá. Ngày mai «Booking» thêm ô thứ sáu, bạn sửa đúng một nơi là «sample», không phải sửa bốn mươi bài test.
 
-! Đừng để bài test dựa vào giá trị mặc định của «sample». Bài nào kiểm tên khách thì tự truyền tên vào. Nếu không, có người đổi “Lan” thành “Minh” là bài đó hỏng mà không ai hiểu vì sao. Martin Fowler gọi đây là nhược điểm lớn nhất của cách này.`],
+! Đừng để bài test dựa vào giá trị mặc định của «sample». Bài nào kiểm tên khách thì tự truyền tên vào. Nếu không, có người đổi “Lan” thành “Minh” là bài đó hỏng mà không ai hiểu vì sao. Martin Fowler cũng kể đây là một nhược điểm của cách này.`],
       v: ripple('Booking thay đổi thì sửa bao nhiêu tệp test?', ['Thêm ô email', 'Đổi giá phòng mẫu'], {
         'Mỗi test tự điền đủ': ['Booking Test_giá Test_huỷ Test_email Test_giỏ', ['0 1 2 3 4', '1 2 3 4'], ['Năm ô thành sáu ô, nên nơi nào gọi «init» cũng build đỏ.', 'Giá phòng nằm rải ở bốn tệp test, dù chỉ một tệp quan tâm tới giá.']],
         'Có hàm sample': ['Booking sample Test_giá Test_huỷ Test_email Test_giỏ', ['0 1', '1'], ['Thêm một tham số có mặc định vào «sample». Các bài test không hay biết gì.', 'Sửa một con số. Bài nào kiểm giá đã tự truyền giá của nó nên không hỏng.']] }) },
-    { t: 'ViewBuilder của SwiftUI cũng là một builder', s: 'Result builder', g: 'c', src: ['sb-builder', 'chay'], new: { 'result builder': 'Tính năng của Swift gom những dòng viết liền nhau trong một closure thành một giá trị.' }, d: [`
+    { t: 'ViewBuilder của SwiftUI cũng là một builder', s: 'Result builder', g: 'c', src: ['sb-builder', 'ap-tn3211', 'chay'], new: { 'result builder': 'Tính năng của Swift gom những dòng viết liền nhau trong một closure thành một giá trị.' }, d: [`
 Trong «body» bạn viết mấy dòng liền nhau, không dấu phẩy, không «return», mà vẫn ra một giao diện. Phía sau là một **result builder**. Bạn tự viết được một cái nhỏ để dựng hoá đơn:`, swift({ title: 'Một result builder cho hoá đơn', run: 'Phòng 201\n2 đêm\nĂn sáng' })`
 @resultBuilder
 struct BillBuilder {
@@ -858,7 +877,9 @@ print(bill {
     "2 đêm"
     if breakfast { "Ăn sáng" }
 })`, `
-Compiler đổi mỗi dòng thành một lời gọi «buildExpression», đổi «if» thành «buildOptional», rồi đưa tất cả vào «buildBlock». «@ViewBuilder» làm y như vậy với View. Nhờ thế mà trong «body» bạn viết được «if», còn viết «print(…)» trơ trọi thì compiler thắc mắc vì nó không phải là View.
+Compiler đổi mỗi dòng thành một lời gọi «buildExpression», đổi «if» không có «else» thành «buildOptional», rồi đưa tất cả vào «buildBlock». Muốn viết cả «else» thì builder phải có thêm «buildEither».
+
+«@ViewBuilder» có sẵn những hàm tương ứng cho View, và từ Xcode 27 bạn còn gặp nó dưới tên «@ContentBuilder». Nhờ thế mà trong «body» bạn viết được «if», còn viết «print(…)» trơ trọi thì compiler báo lỗi vì nó không phải là View.
 
 <p>Khoá Swift có một bước riêng về cú pháp này ở ${over('swift', 'toan-tu-4', 'chương 27')}. Trong app, bạn dùng result builder có sẵn là chính, còn tự viết thì hiếm.</p>
 
@@ -1317,9 +1338,9 @@ struct ServiceOrder {
 print(ServiceOrder(room: "201", item: "Phở").line)
 print(ServiceOrder(room: "301", item: "Cà phê", count: 2, rush: true).line)`),
   ex('Chặn đơn thiếu trước khi gửi', [MID, 1], `
-«send» nhận bản nháp nên gửi luôn cả đơn thiếu phòng. Bạn thêm «build() throws -> Booking» cho «Draft», rồi cho «send» **chỉ nhận «Booking»**. Đơn thiếu phòng phải in ra “Thiếu phòng” thay vì được gửi đi.`,
-    'Khi «send» đã đòi «Booking», compiler sẽ bắt bạn gọi «build()» trước. Lỗi thì bắt bằng «do»/«catch».', `
-«send» không còn dòng kiểm nào mà vẫn an toàn hơn trước. Điều kiện nằm trong kiểu dữ liệu, nên người viết màn hình mới cũng không quên được.`,
+«send» nhận bản nháp nên gửi luôn cả đơn thiếu phòng. Bạn thêm «build() throws(Missing) -> Booking» cho «Draft», rồi cho «send» **chỉ nhận «Booking»**. Đơn thiếu phòng phải in ra “Thiếu phòng” thay vì được gửi đi.`,
+    'Khi «send» đã đòi «Booking», compiler sẽ bắt bạn gọi «build()» trước. Viết «throws(Missing)» là báo rằng hàm chỉ ném đúng kiểu lỗi này, nên «switch error» liệt kê được từng «case».', `
+«send» không còn dòng kiểm nào mà vẫn an toàn hơn trước. Điều kiện nằm trong kiểu dữ liệu, nên người viết màn hình mới cũng không quên được. Trong app thật, bạn thêm «init» mang chữ «fileprivate» cho «Booking» như ở bước 4, để tệp khác không tạo thẳng được đơn thật.`,
     swift({ title: 'Đề bài', run: 'GỬI Lan, phòng ???' })`
 struct Draft { var guest: String?, room: String? }
 

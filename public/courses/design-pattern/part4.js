@@ -100,18 +100,18 @@ let rules: [(name: String, rule: PriceRule)] = [
 ]
 let stay = Stay(nights: 7, base: 800_000)
 for (name, rule) in rules { print(name, vnd(rule(stay))) }`, `
-«discount» nhận vào một cách tính và trả ra một cách tính mới. Từ khoá «@escaping» báo rằng closure sẽ được giữ lại để gọi sau khi hàm đã chạy xong. Ngày vàng chỉ có một hôm nên bạn viết luôn tại chỗ, khỏi đặt tên.
+«discount» nhận vào một cách tính và trả ra một cách tính mới. Cách tính mới giữ cách tính cũ để gọi về sau, nên phải có chữ «@escaping» như ở chương 12. Ngày vàng chỉ có một hôm nên bạn viết luôn tại chỗ, khỏi đặt tên.
 
 Closure có hai điểm yếu so với một kiểu riêng. Swift không so sánh được hai closure với nhau, nên bạn không hỏi được khách đang chọn cách nào. Và closure cũng chỉ có một việc để làm, nên khi cách tính cần thêm tên hay lời giải thích để in lên hoá đơn thì struct tiện hơn.
 
-! Trong app mới, hàm «normal» thuộc main actor. Nếu «PriceRule» là closure «@Sendable» để tính ở luồng khác, compiler báo «loses global actor». Bạn viết «nonisolated» trước «func», vì phép nhân này không đụng gì tới màn hình.`],
+! Trong app mới, hàm «normal» thuộc main actor. Nếu «PriceRule» là closure «@Sendable» để tính ở thread khác, compiler báo «loses global actor». Bạn viết «nonisolated» trước «func», vì phép nhân này không đụng gì tới màn hình.`],
       v: ['sorter', { title: 'Closure hay một kiểu riêng?', ask: 'Trường hợp này nên viết bằng gì?', yes: 'Closure', no: 'Kiểu riêng', items: [
         { txt: 'Xếp danh sách phòng theo giá, dùng ở đúng một màn hình.', yes: true, why: 'Chỉ cần một phép so hai phòng, viết ngay tại chỗ là dễ đọc nhất.' },
         { txt: 'Mỗi cách tính giá phải in tên và điều kiện áp dụng lên hoá đơn.', yes: false, why: 'Ngoài phép tính còn có tên và lời giải thích đi kèm, nên một hàm không chở hết.' },
         { txt: 'Màn hình phải tô đậm cách xếp mà khách đang chọn.', yes: false, why: 'Bạn cần so xem cách đang chọn có phải là nút này không, mà closure thì không so sánh được.' },
         { txt: 'Cổng thanh toán có hàm trả tiền, hoàn tiền và xem lịch sử.', yes: false, why: 'Ba hàm phải đi cùng một hãng. Tách thành ba closure rời thì dễ lẫn hãng này với hãng kia.' },
         { txt: 'Giá ngày vàng, chạy đúng một ngày rồi bỏ.', yes: true, why: 'Một dòng tại nơi ghép là đủ, hôm sau xoá đi cũng không để lại tệp nào.' }] }] },
-    { t: 'Class cha giữ quy trình, class con điền vài bước', s: 'Template Method', g: 'c', src: ['rg-template-method', 'ap-uivc', 'chay'], new: { 'template method': 'Hàm ở class cha giữ nguyên thứ tự các bước, và chừa vài bước cho class con ghi đè.', hook: 'Hàm mà class cha để trống hoặc làm sẵn việc mặc định, để class con ghi đè khi muốn chen việc của mình vào.' }, d: [`
+    { t: 'Class cha giữ quy trình, class con điền vài bước', s: 'Template Method', g: 'c', src: ['rg-template-method', 'ap-uivc', 'ap-vwa', 'chay'], new: { 'template method': 'Hàm ở class cha giữ nguyên thứ tự các bước, và chừa vài bước cho class con ghi đè.', hook: 'Hàm mà class cha để trống hoặc làm sẵn việc mặc định, để class con ghi đè khi muốn chen việc của mình vào.' }, d: [`
 Có khi các cách làm **giống nhau gần hết**, chỉ khác một hai bước. Hoá đơn nào cũng có đầu trang, tổng tiền và chân trang, riêng hoá đơn công ty thêm mã số thuế ở cuối. Class cha giữ quy trình chung và gọi xuống class con ở những bước được phép khác:`, swift({ title: 'Class con chỉ viết phần chân trang', run: '["KHÁCH SẠN HẢI ÂU", "Tổng 800.000đ"]\n["KHÁCH SẠN HẢI ÂU", "Tổng 800.000đ", "MST 0100000000"]' })`
 class Receipt {
     let total: Int
@@ -131,7 +131,7 @@ print(Receipt(total: 800_000).lines())
 print(CompanyReceipt(total: 800_000).lines())`, `
 «lines()» là **template method**. Nó mang chữ «final» nên class con không đổi được thứ tự các bước. «footer()» là một **hook**, class cha để trống sẵn cho class con chen vào.
 
-Trong UIKit bạn gặp hook suốt ngày. Khi màn hình sắp hiện hay vừa ẩn đi, «UIViewController» tự gọi «viewWillAppear» hoặc «viewDidDisappear» của chính nó, để class con của bạn ghi đè và làm thêm việc.
+Trong UIKit bạn gặp hook suốt ngày. Khi màn hình sắp hiện hay vừa ẩn đi, «UIViewController» tự gọi «viewWillAppear» hoặc «viewDidDisappear» của chính nó, để class con của bạn ghi đè và làm thêm việc. Khác với «footer()» để trống, hai hàm này có sẵn việc bên trong, nên khi ghi đè bạn phải gọi cả bản của class cha, như «super.viewWillAppear(animated)».
 
 ${grid('So về|Template Method|Strategy', [
   ['Phần khác nhau nằm ở', 'Hàm mà class con ghi đè', 'Object hoặc closure được đưa vào'],
@@ -223,7 +223,7 @@ struct Booking {
 var booking = Booking(isPaid: true, isStaying: true)
 booking.cancel()
 print(booking.label)`, `
-Ba biến, mỗi biến hai giá trị, nên có ${calc('2 * 2 * 2', '8')} tổ hợp. Khách sạn chỉ dùng bốn trong số đó, gồm đang giữ chỗ, đã trả tiền, đang ở và đã huỷ. Bốn tổ hợp còn lại không có nghĩa gì, nhưng compiler vẫn cho bạn tạo ra.
+Ba biến, mỗi biến hai giá trị, nên có ${calc('2 * 2 * 2', '8')} tổ hợp. Khách sạn chỉ dùng bốn trong số đó, gồm đang giữ chỗ, đã trả tiền, đang ở và đã huỷ. Ba tổ hợp nữa là vô lý. Tổ hợp cuối cùng, đã trả rồi huỷ, thì có thật ngoài đời, nhưng ba biến này không nói được tiền đã hoàn chưa. Compiler vẫn cho bạn tạo ra cả tám.
 
 Vì vậy hàm nào đụng tới đơn cũng phải tự nhớ tắt biến này, bật biến kia. Thêm một biến nữa thì số tổ hợp thành ${calc('2 * 2 * 2 * 2', '16')}, còn số trạng thái có nghĩa chỉ tăng thêm một.
 
@@ -234,42 +234,51 @@ Vì vậy hàm nào đụng tới đơn cũng phải tự nhớ tắt biến nà
         return { defs: [['isPaid', String(p), p ? C.sage : C.steel], ['isStaying', String(s), s ? C.sage : C.steel], ['isCancelled', String(c), c ? C.sage : C.steel], ['Nghĩa là', name, ok ? C.lav : C.red, 1]], rods: [[0, 1], [1, 2], [2, 3]], n: why, kv: [['Tổ hợp có thể tạo', '8'], ['Tổ hợp có nghĩa', '4']] };
       }, { kv: 1 }) },
     { t: 'Một enum mang theo dữ liệu thay cho cả bó biến Bool', s: 'Enum mang dữ liệu', g: 'm', src: ['rg-state', 'sb-enum', 'chay'], new: { 'state pattern': 'Cho mỗi trạng thái một phần code riêng, để object cư xử khác nhau tuỳ nó đang ở trạng thái nào.' }, d: [`
-Đơn lúc nào cũng ở **đúng một** trạng thái, và «enum» sinh ra để nói điều đó. Mỗi «case» còn mang theo được dữ liệu chỉ có nghĩa trong trạng thái ấy:`, swift({ title: 'Đơn chỉ ở một trong bốn trạng thái', run: 'giữ chỗ, còn 15 phút\nđã trả, mã A7' })`
-enum Booking {
+Đơn lúc nào cũng ở **đúng một** trạng thái, và «enum» sinh ra để nói điều đó. Mỗi «case» còn mang theo được dữ liệu chỉ có nghĩa trong trạng thái ấy:`, swift({ title: 'Đơn chỉ ở một trong bốn trạng thái', run: 'giữ chỗ, còn 15 phút\nđã trả tiền' })`
+enum Status {
     case held(minutesLeft: Int)
-    case paid(code: String)
+    case paid
     case staying(room: String)
     case cancelled(reason: String)
+}
+struct Booking {
+    let guest: String
+    var paymentCode: String?
+    var status: Status
 
     var label: String {
-        switch self {
+        switch status {
         case .held(let left): "giữ chỗ, còn \(left) phút"
-        case .paid(let code): "đã trả, mã \(code)"
+        case .paid: "đã trả tiền"
         case .staying(let room): "đang ở phòng \(room)"
         case .cancelled(let reason): "đã huỷ vì \(reason)"
         }
     }
 }
-var booking = Booking.held(minutesLeft: 15)
+var booking = Booking(guest: "Lan",
+                      status: .held(minutesLeft: 15))
 print(booking.label)
-booking = .paid(code: "A7")
+booking.paymentCode = "A7"
+booking.status = .paid
 print(booking.label)`, `
 Gán trạng thái mới là trạng thái cũ mất hẳn, nên không còn biến nào để quên tắt. Câu “đang ở, đã huỷ” giờ không viết ra được nữa.
 
-Dữ liệu cũng gọn theo. Trước đây «Booking» phải có «roomNumber» kiểu «String?», và ở đâu bạn cũng phải hỏi xem nó có «nil» không. Giờ thì số phòng chỉ tồn tại khi khách đang ở, và lúc đó chắc chắn có.`],
+Dữ liệu cũng gọn theo. Với cách cũ, «Booking» phải có thêm «roomNumber» kiểu «String?», và ở đâu bạn cũng phải hỏi xem nó có «nil» không. Giờ thì số phòng chỉ tồn tại khi khách đang ở, và lúc đó chắc chắn có.
+
+Ngược lại, dữ liệu đi kèm một «case» sẽ mất theo «case» đó. Tên khách thì trạng thái nào cũng cần, nên nó nằm ở struct bên ngoài. Mã thanh toán cũng vậy, vì huỷ đơn rồi app vẫn phải có nó để hoàn tiền.`],
       v: ['sorter', { title: 'Câu này có tạo ra được bằng enum không?', ask: 'Với enum ở trên, tạo ra đơn thế này được không?', yes: 'Tạo được', no: 'Không tạo được', items: [
         { txt: 'Đơn đang giữ chỗ, còn 3 phút.', yes: true, why: 'Viết là «.held(minutesLeft: 3)», đúng với những gì enum cho phép.' },
         { txt: 'Khách đang ở nhưng đơn chưa có số phòng.', yes: false, why: '«.staying» bắt buộc phải kèm «room». Bỏ trống thì code không build được.' },
-        { txt: 'Đơn vừa đã trả tiền vừa đã huỷ.', yes: false, why: 'Biến kiểu «Booking» chỉ giữ được một «case» tại một lúc.' },
-        { txt: 'Đơn đã trả tiền, mã thanh toán là chuỗi rỗng.', yes: true, why: 'Enum chặn tổ hợp sai, không chặn được nội dung sai. Muốn chặn nốt thì bạn kiểm tra ngay lúc nhận mã từ server.' }] }] },
+        { txt: 'Đơn vừa đã trả tiền vừa đã huỷ.', yes: false, why: 'Biến «status» chỉ giữ được một «case» tại một lúc.' },
+        { txt: 'Khách đang ở, số phòng là chuỗi rỗng.', yes: true, why: 'Enum chặn tổ hợp sai, không chặn được nội dung sai. Muốn chặn nốt thì bạn kiểm tra ngay lúc nhận số phòng từ server.' }] }] },
     { t: 'Viết bảng chuyển để từ chối việc sai lúc', s: 'Bảng chuyển', g: 'c', src: ['rg-state', 'chay'], new: { 'state machine': 'Mô hình gồm một số trạng thái cố định và danh sách những đường được phép đi từ trạng thái này sang trạng thái khác.' }, d: [`
 Enum mới nói đơn có thể **ở đâu**, chưa nói đơn được **đi đâu**. Đơn đang giữ chỗ không thể nhảy thẳng sang đang ở. Bạn viết mọi đường được phép vào một câu «switch»:`, swift({ title: 'Cả bảng nằm trong một hàm', run: 'held → paid\npaid → staying\nkhông cho cancel khi đang staying\nstaying → done' })`
 enum Event { case pay, checkIn, checkOut, cancel }
 
-enum Booking {
+enum Status {
     case held, paid, staying, done, cancelled
 
-    func next(after event: Event) -> Booking? {
+    func next(after event: Event) -> Status? {
         switch (self, event) {
         case (.held, .pay): .paid
         case (.paid, .checkIn): .staying
@@ -279,16 +288,16 @@ enum Booking {
         }
     }
 }
-var booking = Booking.held
+var status = Status.held
 for event in [Event.pay, .checkIn, .cancel, .checkOut] {
-    if let next = booking.next(after: event) {
-        print("\(booking) → \(next)")
-        booking = next
+    if let next = status.next(after: event) {
+        print("\(status) → \(next)")
+        status = next
     } else {
-        print("không cho \(event) khi đang \(booking)")
+        print("không cho \(event) khi đang \(status)")
     }
 }`, `
-Một object chỉ được đi theo những đường có sẵn như vậy gọi là **state machine**. Người mới vào đội đọc năm dòng «case» là biết hết đời sống của một đơn, thay vì đi gom từng câu «if» ở mười tệp.
+Một object chỉ được đi theo những đường có sẵn như vậy gọi là **state machine**. Người mới vào đội đọc bốn dòng «case» là biết hết đời sống của một đơn, thay vì đi gom từng câu «if» ở mười tệp.
 
 Hàm này không gọi mạng và không vẽ gì, nên bài test của nó chỉ là những cặp vào và ra. Bạn sẽ viết những bài test đó ở phần bài tập.
 
@@ -298,7 +307,7 @@ Hàm này không gọi mạng và không vẽ gì, nên bài test của nó ch�
         { 'held pay': 'Khách trả tiền xong, đơn chuyển sang đã trả.', 'paid checkIn': 'Đã trả tiền nên lễ tân đưa chìa khoá.', 'staying checkOut': 'Khách trả phòng, đơn kết thúc.', 'held cancel': 'Chưa trả tiền nên huỷ là xong, không phải hoàn gì.', 'paid cancel': 'Huỷ được, và app phải nhớ hoàn tiền cho khách.' },
         (at_, e) => `Trong bảng không có dòng nào cho “${e.toLowerCase()}” khi đơn đang là “${at_.toLowerCase()}”, nên hàm trả về «nil» và đơn giữ nguyên.`) },
     { t: 'Mỗi trạng thái một kiểu, và khác Strategy ở đâu', s: 'State và Strategy', g: 'm', src: ['rg-state', 'chay'], d: [`
-Cuốn Gang of Four viết **State** theo cách khác, vì ngôn ngữ thời đó không có enum mang dữ liệu. Mỗi trạng thái là một kiểu, và mỗi việc trả về trạng thái tiếp theo:`, swift({ title: 'Trạng thái này tự tạo ra trạng thái kia', run: 'đã huỷ, hoàn 800.000đ' })`
+Cuốn Gang of Four viết **State** theo cách khác, vì C++ và Smalltalk, hai ngôn ngữ dùng trong sách, không có enum mang dữ liệu. Mỗi trạng thái là một kiểu, và mỗi việc trả về trạng thái tiếp theo:`, swift({ title: 'Trạng thái này tự tạo ra trạng thái kia', run: 'đã huỷ, hoàn 800.000đ' })`
 protocol BookingState {
     var label: String { get }
     func pay() -> any BookingState
@@ -325,20 +334,25 @@ struct Cancelled: BookingState {
     var label: String { "đã huỷ, hoàn \(vnd(refund))" }
 }
 
-var state: any BookingState = Held()
-state = state.pay()
-state = state.cancel()
-state = state.pay()  // đã huỷ nên không có tác dụng
-print(state.label)`, `
+struct Booking {
+    private(set) var state: any BookingState = Held()
+    mutating func pay() { state = state.pay() }
+    mutating func cancel() { state = state.cancel() }
+}
+var booking = Booking()
+booking.pay()
+booking.cancel()
+booking.pay()  // đã huỷ nên không có tác dụng
+print(booking.state.label)`, `
 Nhìn khung code thì State giống hệt Strategy, đều là một biến giữ một protocol. Bảng này giúp bạn phân biệt khi đọc code của người khác:
 
 ${grid('Câu hỏi|Strategy|State', [
   ['Object trong biến trả lời điều gì?', 'Việc này làm **bằng cách nào**', 'Lúc này **được làm gì**'],
-  ['Ai đổi nó?', 'Nơi dùng, từ bên ngoài', 'Chính trạng thái đang giữ'],
+  ['Ai chọn object kế tiếp?', 'Nơi dùng, từ bên ngoài', 'Chính trạng thái đang giữ'],
   ['Các kiểu có biết nhau không?', 'Không', 'Có, «Held» tự tạo ra «Paid»']], 'Phân biệt Strategy với State')}
 
 Trong Swift bạn cứ bắt đầu bằng enum, vì cả bảng chuyển nằm ở một nơi. Khi mỗi trạng thái có vài chục dòng code riêng và nhiều người cùng sửa, lúc đó tách thành từng kiểu mới đáng.`],
-      v: deps('Ai đổi object đang nằm trong biến?', 'man=Màn_hình . o=Booking / that1=Held that2=Paid that3=Cancelled', {
+      v: deps('Ai chọn object kế tiếp cho biến?', 'man=Màn_hình . o=Booking / that1=Held that2=Paid that3=Cancelled', {
         'State': [
           ['Đơn vừa tạo. Biến «state» trong «Booking» đang giữ «Held».', 'man>o; o>that1', { hot: 'that1', dim: 'that2 that3' }],
           ['Màn hình chỉ gọi «pay()». Chính «Held» tạo ra «Paid» rồi trả về, nên hai kiểu này biết nhau.', 'man>o; that1>that2', { hot: 'that2', dim: 'that3', tag: { that2: ['vừa tạo', 'fin'] } }],
@@ -346,8 +360,8 @@ Trong Swift bạn cứ bắt đầu bằng enum, vì cả bảng chuyển nằm 
         'Strategy': [
           ['Cũng một biến giữ protocol, nhưng người chọn là màn hình. Nó gán «Normal» vào «Quote».', 'man>that1; o>that1', { hot: 'that1', dim: 'that2 that3', name: { o: 'Quote', that1: 'Normal', that2: 'Holiday', that3: 'Discount' } }],
           ['Khách đổi sang ngày lễ, màn hình gán «Holiday». «Normal» không biết gì về chuyện đó.', 'man>that2; o>that2', { hot: 'that2', dim: 'that1 that3', name: { o: 'Quote', that1: 'Normal', that2: 'Holiday', that3: 'Discount' } }]] }) },
-    { t: 'Màn hình tải dữ liệu có sáu trạng thái, không phải hai', s: 'Trạng thái màn hình', g: 'c', src: ['rg-state', 'chay'], d: [`
-Màn hình danh sách cũng là một state machine. Với ba biến «isLoading», «error», «rooms», app rất dễ hiện vòng xoay đè lên thông báo lỗi. Viết thành enum thì bạn phải trả lời từng tình huống một:`, swift({ title: 'Mỗi dòng case là một màn hình phải vẽ', run: 'vòng xoay\n2 phòng\n2 phòng, vạch đang tải\n2 phòng, dữ liệu lúc nãy\nHết phòng, thử ngày khác\nMất mạng [Thử lại]' })`
+    { t: 'Màn hình tải dữ liệu có bảy trạng thái, không phải hai', s: 'Trạng thái màn hình', g: 'c', src: ['rg-state', 'chay'], d: [`
+Màn hình danh sách cũng là một state machine. Với ba biến «isLoading», «error», «rooms», app rất dễ hiện vòng xoay đè lên thông báo lỗi. Viết thành enum thì bạn phải trả lời từng tình huống một:`, swift({ title: 'Mỗi dòng case là một màn hình phải vẽ', run: 'vòng xoay\n2 phòng\n2 phòng, vạch đang tải\n2 phòng, dữ liệu lúc nãy\nHết phòng, thử ngày khác\nChưa làm mới được [Thử lại]\nMất mạng [Thử lại]' })`
 enum RoomList {
     case loading
     case loaded([String], Refresh)
@@ -358,6 +372,7 @@ enum RoomList {
     var screen: String {
         switch self {
         case .loading: "vòng xoay"
+        case .loaded([], .failed): "Chưa làm mới được [Thử lại]"
         case .loaded([], _): "Hết phòng, thử ngày khác"
         case .loaded(let rooms, .idle): "\(rooms.count) phòng"
         case .loaded(let rooms, .running):
@@ -372,17 +387,19 @@ let two = ["101", "201"]
 let states: [RoomList] = [
     .loading, .loaded(two, .idle), .loaded(two, .running),
     .loaded(two, .failed), .loaded([], .idle),
-    .failed("Mất mạng")
+    .loaded([], .failed), .failed("Mất mạng")
 ]
 for state in states { print(state.screen) }`, `
-Hai trạng thái hay bị bỏ quên là **danh sách rỗng** và **làm mới mà hỏng**. Khi khách kéo xuống để làm mới, danh sách cũ phải nằm yên trên màn hình. Nếu bạn quay về «.loading», cả danh sách biến mất rồi hiện lại, và khách mất luôn vị trí đang xem.`, `
-<p>Khoá SwiftUI có một bước vẽ bốn trạng thái cơ bản bằng View thật, ở ${over('swiftui', 'tai-du-lieu-1', 'chương 25')}. Ở đây bạn thêm hai trạng thái cho lúc làm mới.</p>`],
-      v: mix_('Khách đang thấy gì?', [['Trạng thái', ['đang tải', 'có phòng', 'kéo làm mới', 'làm mới hỏng', 'hết phòng', 'mất mạng'], 0]], i => {
+Hai trạng thái hay bị bỏ quên là **danh sách rỗng** và **làm mới mà hỏng**. Khi khách kéo xuống để làm mới, danh sách cũ phải nằm yên trên màn hình. Nếu bạn quay về «.loading», cả danh sách biến mất rồi hiện lại, và khách mất luôn vị trí đang xem.
+
+Hai chuyện đó còn xảy ra cùng lúc được. Danh sách đang rỗng mà làm mới hỏng thì đừng báo “Hết phòng” nữa, vì có thể vừa có phòng trống mà app chưa lấy được.`, `
+<p>Khoá SwiftUI có một bước vẽ bốn trạng thái cơ bản bằng View thật, ở ${over('swiftui', 'tai-du-lieu-1', 'chương 25')}. Ở đây bạn thêm ba trạng thái cho lúc làm mới.</p>`],
+      v: mix_('Khách đang thấy gì?', [['Trạng thái', ['đang tải', 'có phòng', 'kéo làm mới', 'làm mới hỏng', 'hết phòng', 'hết phòng, làm mới hỏng', 'mất mạng'], 0]], i => {
         const row_ = (y, c, k = 1) => `<g opacity="${k}" transform="translate(-15 ${y})"><rect width="30" height="13" rx="3" fill="#f6e6da"/><circle cx="7" cy="6.500" r="3.600" fill="${c}"/><path d="M14 4.500h11M14 8.700h7" stroke="${OL}" stroke-width="1.600" stroke-linecap="round"/></g>`;
         const spin = (y, r) => `<circle cx="0" cy="${y}" r="${r}" fill="none" stroke="${C.peach}" stroke-width="3"/><path d="M0 ${y - r}a${r} ${r} 0 0 1 ${r} ${r}" fill="none" stroke="${C.coral}" stroke-width="3" stroke-linecap="round"/>`, line = (y, s, c) => txt(s, 5.600, { y, c: c || OL, w: 34 }), btn = y => `<rect x="-12" y="${y}" width="24" height="10" rx="4" fill="${C.coral}"/>${txt('Thử lại', 5.400, { y: y + 7, c: '#fff', w: 20 })}`;
-        const list_ = k => row_(-56, C.sage, k) + row_(-39, C.amber, k), inner = [spin(-44, 8), list_(1), `<rect x="-15" y="-71" width="30" height="3" rx="1.500" fill="${C.peach}"/><rect x="-15" y="-71" width="16" height="3" rx="1.500" fill="${C.coral}"/>` + list_(1), line(-64, 'dữ liệu lúc nãy', '#a3412a') + list_(.75), line(-46, 'Hết phòng') + line(-38, 'thử ngày khác'), line(-50, 'Mất mạng') + btn(-42)][i];
-        const S = ['.loading', '.loaded(rooms, .idle)', '.loaded(rooms, .running)', '.loaded(rooms, .failed)', '.loaded([], .idle)', '.failed("Mất mạng")'][i];
-        return { defs: [['Màn hình', () => at(0, 26, 0, phone(inner, 2.1)), 0, 1]], o: S, n: ['Lần đầu mở màn hình, chưa có gì để hiện.', 'Tải xong và có hai phòng.', 'Khách kéo xuống để làm mới. Danh sách cũ nằm yên, chỉ có một vạch chạy ở trên cùng.', 'Làm mới mà mất mạng. Danh sách cũ vẫn dùng được, nên app chỉ ghi rõ đây là dữ liệu lúc nãy.', 'Tải xong nhưng không còn phòng nào. Bỏ quên trạng thái này thì khách thấy một màn trắng.', 'Lần đầu tải mà hỏng thì chưa có gì để giữ, nên app đưa ra nút thử lại.'][i] };
+        const list_ = k => row_(-56, C.sage, k) + row_(-39, C.amber, k), inner = [spin(-44, 8), list_(1), `<rect x="-15" y="-71" width="30" height="3" rx="1.500" fill="${C.peach}"/><rect x="-15" y="-71" width="16" height="3" rx="1.500" fill="${C.coral}"/>` + list_(1), line(-64, 'dữ liệu lúc nãy', '#a3412a') + list_(.75), line(-46, 'Hết phòng') + line(-38, 'thử ngày khác'), line(-58, 'Chưa làm') + line(-50, 'mới được') + btn(-42), line(-50, 'Mất mạng') + btn(-42)][i];
+        const S = ['.loading', '.loaded(rooms, .idle)', '.loaded(rooms, .running)', '.loaded(rooms, .failed)', '.loaded([], .idle)', '.loaded([], .failed)', '.failed("Mất mạng")'][i];
+        return { defs: [['Màn hình', () => at(0, 26, 0, phone(inner, 2.1)), 0, 1]], o: S, n: ['Lần đầu mở màn hình, chưa có gì để hiện.', 'Tải xong và có hai phòng.', 'Khách kéo xuống để làm mới. Danh sách cũ nằm yên, chỉ có một vạch chạy ở trên cùng.', 'Làm mới mà mất mạng. Danh sách cũ vẫn dùng được, nên app chỉ ghi rõ đây là dữ liệu lúc nãy.', 'Tải xong nhưng không còn phòng nào. Bỏ quên trạng thái này thì khách thấy một màn trắng.', 'Lần trước không có phòng, lần này lại chưa lấy được. App nói thật là chưa làm mới được, thay vì khẳng định đã hết phòng.', 'Lần đầu tải mà hỏng thì chưa có gì để giữ, nên app đưa ra nút thử lại.'][i] };
       }, { lines: 1 }) },
     { t: 'Thêm trạng thái mới, compiler chỉ ra nơi còn thiếu', s: 'Thêm trạng thái mới', g: 't', src: ['sb-enum', 'rg-state', 'chay'], d: [`
 Khách sạn cần thêm trạng thái “đang hoàn tiền”. Bạn thêm một «case» rồi build, và mọi câu «switch» còn thiếu đều báo đỏ:`, swift({ title: 'Compiler đi tìm giúp bạn', bad: 'switch must be exhaustive' })`
@@ -414,9 +431,9 @@ ${grid('Bạn đang có|Nên viết', [
   ],
   quiz: [
     { q: 'Màn hình có hai biến «isLoading» và «errorText». Thỉnh thoảng vòng xoay quay mãi ngay dưới dòng báo lỗi. Bạn sửa tận gốc thế nào?', a: ['Tắt «isLoading» trong mọi khối «catch»', 'Gộp hai biến thành một enum', 'Đặt thời gian chờ tối đa mười giây'], c: 1, g: 0, at: 2, w: 'Tắt biến trong từng «catch» thì hôm nay chạy đúng, nhưng người thêm lời gọi thứ hai sẽ lại quên. Enum chỉ giữ được một trạng thái nên lỗi này không tạo ra được nữa.' },
-    { q: 'Khách bấm “Huỷ đơn” đúng lúc lễ tân vừa bấm “Nhận phòng” trên máy của mình. Theo bảng chuyển ở bước 3 thì sao?', a: ['Việc huỷ bị từ chối vì khách đang ở', 'Đơn chuyển sang đã huỷ và hoàn tiền', 'Đơn quay về trạng thái giữ chỗ'], c: 0, g: 1, at: 3, w: 'Từ «staying» không có đường nào tới «cancelled». Server cũng phải giữ bảng này, vì chỉ server mới thấy đủ việc của cả hai máy.' },
+    { q: 'Server vừa ghi khách đã nhận phòng thì yêu cầu huỷ từ máy khách mới tới. Theo bảng chuyển ở bước 3, server làm gì?', a: ['Từ chối việc huỷ vì khách đang ở', 'Chuyển đơn sang đã huỷ và hoàn tiền', 'Đưa đơn quay về trạng thái giữ chỗ'], c: 0, g: 1, at: 3, w: 'Từ «staying» không có đường nào tới «cancelled». Server cũng phải giữ bảng này, vì chỉ server mới thấy đủ việc của mọi máy, kể cả máy của lễ tân.' },
     { q: 'Trong một app gọi điện, kiểu «Ringing» tự tạo ra «Connected» khi có người nhấc máy, rồi trả nó về cho object đang giữ. Đây là pattern nào?', a: ['Strategy', 'Factory Method', 'State'], c: 2, g: 2, at: 4, w: 'Các strategy không biết nhau và do nơi dùng chọn. Ở đây trạng thái này quyết định trạng thái kế tiếp, nên đó là State.' },
-    { q: 'Đồng nghiệp nói: “Ba biến Bool là đủ rồi, thêm enum chỉ rườm rà.” Bạn trả lời thế nào?', g: 0, at: 1, own: 'Ba biến Bool cho tám tổ hợp, trong khi đơn chỉ có bốn trạng thái có nghĩa. Bốn tổ hợp thừa vẫn build được, nên hàm nào cũng phải tự nhớ tắt biến này bật biến kia. Với enum thì tổ hợp vô lý không viết ra được, dữ liệu đi kèm đúng trạng thái, và khi thêm trạng thái mới compiler chỉ ra nơi còn thiếu. Nếu chỉ có một biến Bool thì em vẫn giữ Bool.' },
+    { q: 'Đồng nghiệp nói: “Ba biến Bool là đủ rồi, thêm enum chỉ rườm rà.” Bạn trả lời thế nào?', g: 0, at: 1, own: 'Ba biến Bool cho tám tổ hợp, trong khi đơn chỉ có bốn trạng thái. Những tổ hợp thừa, như vừa đang ở vừa đã huỷ, vẫn build được, nên hàm nào cũng phải tự nhớ tắt biến này bật biến kia. Với enum thì chúng không viết ra được, dữ liệu đi kèm đúng trạng thái, và khi thêm trạng thái mới compiler chỉ ra nơi còn thiếu. Nếu chỉ có một biến Bool thì em vẫn giữ Bool.' },
     { q: 'Server vừa thêm trạng thái «no_show». Trên app bản cũ, cả danh sách đơn biến mất. Bạn phòng chuyện này thế nào?', old: 'factory', at: 1, a: ['Đọc cả danh sách bằng «try?»', 'Đưa giá trị lạ về «case unknown»', 'Yêu cầu server bỏ trạng thái mới'], c: 1, w: 'App bản cũ còn nằm trên máy khách nhiều tháng, nên enum đọc từ server cần một nhánh cho giá trị chưa biết. Dùng «try?» thì danh sách vẫn mất, chỉ là không ai biết vì sao.' }
   ]
 },
@@ -1908,19 +1925,26 @@ for choice in choices { print(vnd(choice.fee(km: 20))) }`),
   ex('Tự chọn giá có lợi nhất và in lý do lên hoá đơn', [HARD, 1], `
 App tự áp cách tính rẻ nhất cho khách. Kế toán yêu cầu hoá đơn phải ghi **tên** của cách tính đã dùng. Code đang cất các cách tính bằng closure, nên chỉ in được số tiền. Bạn đổi sang cách viết khác để in được cả hai.`,
     'Closure không tự nói được tên mình. Hãy viết một struct có «name» và giữ closure ở bên trong, rồi dùng «min(by:)».', `
-Đây là cách ở giữa. Mỗi cách tính vẫn viết gọn trên một dòng, nhưng đã có tên để in ra và để viết test. Khi cách tính cần thêm nhiều dữ liệu riêng, bạn chuyển tiếp sang protocol.`,
-    swift({ title: 'Đề bài', run: 'Khách trả 5.040.000đ' })`
+Đây là cách ở giữa. Mỗi cách tính vẫn viết gọn trên một dòng, nhưng đã có tên để in ra và để viết test. Khi cách tính cần thêm nhiều dữ liệu riêng, bạn chuyển tiếp sang protocol.
+
+App tự chọn cách rẻ nhất, nên mỗi cách tính phải tự kiểm điều kiện của mình. Quên câu kiểm số đêm thì khách ở một đêm cũng được bớt 10%.`,
+    swift({ title: 'Đề bài', run: 'Khách trả 5.040.000đ\nKhách trả 800.000đ' })`
 struct Stay { let nights: Int, base: Int }
 
 let rules: [(Stay) -> Int] = [
     { $0.nights * $0.base },
-    { $0.nights * $0.base * 90 / 100 },
-    { ($0.nights - 1) * $0.base + 300_000 }
+    {
+        let percent = $0.nights >= 7 ? 90 : 100
+        return $0.nights * $0.base * percent / 100
+    },
+    { $0.nights * $0.base - ($0.nights >= 3 ? 500_000 : 0) }
 ]
-let stay = Stay(nights: 7, base: 800_000)
-let best = rules.map { $0(stay) }.min()!
-print("Khách trả", vnd(best))`,
-    swift({ title: 'Lời giải', run: 'Khách trả 5.040.000đ (Ở từ 7 đêm)' })`
+for nights in [7, 1] {
+    let stay = Stay(nights: nights, base: 800_000)
+    let best = rules.map { $0(stay) }.min()!
+    print("Khách trả", vnd(best))
+}`,
+    swift({ title: 'Lời giải', run: 'Khách trả 5.040.000đ (Ở từ 7 đêm)\nKhách trả 800.000đ (Giá thường)' })`
 struct Stay { let nights: Int, base: Int }
 struct Rule {
     let name: String
@@ -1930,21 +1954,27 @@ struct Rule {
 let rules = [
     Rule(name: "Giá thường") { $0.nights * $0.base },
     Rule(name: "Ở từ 7 đêm") {
-        $0.nights * $0.base * 90 / 100
+        let percent = $0.nights >= 7 ? 90 : 100
+        return $0.nights * $0.base * percent / 100
     },
-    Rule(name: "Đêm cuối giá rẻ") {
-        ($0.nights - 1) * $0.base + 300_000
+    Rule(name: "Ở từ 3 đêm") {
+        $0.nights * $0.base - ($0.nights >= 3 ? 500_000 : 0)
     }
 ]
-let stay = Stay(nights: 7, base: 800_000)
-let best = rules.min { $0.price(stay) < $1.price(stay) }!
-print("Khách trả \(vnd(best.price(stay))) (\(best.name))")`)
+for nights in [7, 1] {
+    let stay = Stay(nights: nights, base: 800_000)
+    let best = rules.min { $0.price(stay) < $1.price(stay) }!
+    let price = vnd(best.price(stay))
+    print("Khách trả \(price) (\(best.name))")
+}`)
 ],
 'state': [
   ex('Bấm Đặt phòng hai lần chỉ tạo một đơn', [EASY, 0], `
 Khách sốt ruột bấm nút “Đặt phòng” hai lần và server nhận hai đơn. Nút đang dùng hai biến «Bool», và cuối cùng còn ở trạng thái vừa đang gửi vừa đã xong. Bạn đổi «BookButton» thành **enum** ba trạng thái, và chỉ gửi đơn khi nút đang sẵn sàng.`,
     'Ba trạng thái là «ready», «sending», «done». Trong «tap()», dùng «guard case .ready = self else { return }».', `
-Bạn không phải thêm biến nào để nhớ “đã bấm rồi”. Lần bấm đầu đưa nút sang «sending», nên lần bấm sau tự rơi vào nhánh «return».`,
+Bạn không phải thêm biến nào để nhớ “đã bấm rồi”. Lần bấm đầu đưa nút sang «sending», nên lần bấm sau tự rơi vào nhánh «return».
+
+App thật cần thêm hàm «failed()» đưa nút về «ready». Thiếu nó thì rớt mạng một lần là khách không bấm lại được nữa.`,
     swift({ title: 'Đề bài', run: 'gửi đơn lên server\ngửi đơn lên server\ntrue true' })`
 struct BookButton {
     var isSending = false, isDone = false
@@ -1978,19 +2008,19 @@ button.tap()  // khách bấm thêm lần nữa
 button.finished()
 print(button)`),
   ex('Viết test cho bảng chuyển trạng thái', [MID, 1], `
-Có người thấy hai dòng «cancel» dài quá nên gộp thành «case (_, .cancel)». Từ hôm đó khách đang ở trong phòng vẫn huỷ được đơn. Bài test đang báo hỏng. Bạn sửa bảng, rồi viết thêm một bài test chắc rằng đơn đã huỷ thì **không việc nào** làm nó đổi nữa.`,
+Có người thấy dòng «cancel» dài quá nên gộp thành «case (_, .cancel)». Từ hôm đó khách đang ở trong phòng vẫn huỷ được đơn. Bài test đang báo hỏng. Bạn sửa bảng, rồi viết thêm một bài test chắc rằng đơn đã huỷ thì **không việc nào** làm nó đổi nữa.`,
     'Dấu «_» nhận mọi trạng thái. Bài test thứ hai nên chạy với từng việc, dùng «arguments: Event.allCases».', `
 Bài test thứ hai chạy đủ bốn việc trong một lần viết. Sau này ai thêm việc thứ năm thì nó tự được kiểm, vì «allCases» lấy danh sách từ chính enum.`,
-    swift({ title: 'Đề bài', run: /✘ Test "Đang ở thì không huỷ được"/, want: '✘ Test "Đang ở thì không huỷ được" recorded an issue: Expectation failed: Booking.staying.next(after: .cancel) == nil', now: 'Bảng đang cho huỷ ở mọi trạng thái nên bài test báo hỏng.' })`
+    swift({ title: 'Đề bài', run: /✘ Test "Đang ở thì không huỷ được"/, want: '✘ Test "Đang ở thì không huỷ được" recorded an issue: Expectation failed: Status.staying.next(after: .cancel) == nil', now: 'Bảng đang cho huỷ ở mọi trạng thái nên bài test báo hỏng.' })`
 import Testing
 
 enum Event: CaseIterable {
     case pay, checkIn, checkOut, cancel
 }
-enum Booking {
+enum Status {
     case held, paid, staying, done, cancelled
 
-    func next(after event: Event) -> Booking? {
+    func next(after event: Event) -> Status? {
         switch (self, event) {
         case (.held, .pay): .paid
         case (.paid, .checkIn): .staying
@@ -2001,7 +2031,7 @@ enum Booking {
     }
 }
 @Test("Đang ở thì không huỷ được") func stay() {
-    #expect(Booking.staying.next(after: .cancel) == nil)
+    #expect(Status.staying.next(after: .cancel) == nil)
 }`,
     swift({ title: 'Lời giải', run: '✔ Test "Đang ở thì không huỷ được" passed.\n✔ Test "Đơn đã huỷ thì đứng yên" with 4 test cases passed.\n✔ Test run with 2 tests in 0 suites passed.', want: 'Hai bài test đều đạt, bài thứ hai chạy bốn lần với bốn việc.' })`
 import Testing
@@ -2009,10 +2039,10 @@ import Testing
 enum Event: CaseIterable {
     case pay, checkIn, checkOut, cancel
 }
-enum Booking {
+enum Status {
     case held, paid, staying, done, cancelled
 
-    func next(after event: Event) -> Booking? {
+    func next(after event: Event) -> Status? {
         switch (self, event) {
         case (.held, .pay): .paid
         case (.paid, .checkIn): .staying
@@ -2023,11 +2053,11 @@ enum Booking {
     }
 }
 @Test("Đang ở thì không huỷ được") func stay() {
-    #expect(Booking.staying.next(after: .cancel) == nil)
+    #expect(Status.staying.next(after: .cancel) == nil)
 }
 @Test("Đơn đã huỷ thì đứng yên", arguments: Event.allCases)
 func dead(event: Event) {
-    #expect(Booking.cancelled.next(after: event) == nil)
+    #expect(Status.cancelled.next(after: event) == nil)
 }`),
   ex('Tin từ server đến sai thứ tự', [HARD, 1], `
 Điện thoại vừa có mạng trở lại và nhận ba tin một lúc, nhưng tin “trả phòng” tới trước tin “nhận phòng”. Bảng chuyển từ chối tin đến sớm rồi bỏ luôn, nên đơn dừng ở «staying» mãi. Bạn sửa «receive» để tin đến sớm được **giữ lại** và thử lại sau.`,

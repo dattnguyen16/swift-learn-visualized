@@ -19,7 +19,7 @@ func payBreakfast() {
     print(VendorPay.pay(amount: 120_000))
 }
 func payPickup() { print(VendorPay.pay(amount: 300_000)) }`, `
-Tên hàm đổi thì compiler chỉ ra đủ cả ba nơi. Nhưng bản 5 còn đổi **đơn vị tiền**. Số tiền giờ tính bằng phần trăm của một đồng, nên phải nhân 100. Người vội sẽ chỉ thay tên hàm cho hết lỗi đỏ:`, swift({ title: 'Build xanh, mà thu sai một trăm lần', run: 'đã thu 8.000đ' })`
+Tên hàm đổi thì compiler chỉ ra đủ cả ba nơi. Nhưng bản 5 còn đổi **đơn vị tiền**. Số tiền giờ tính theo đơn vị bằng một phần trăm đồng, nên phải nhân 100. Người vội sẽ chỉ thay tên hàm cho hết lỗi đỏ:`, swift({ title: 'Build xanh, mà thu sai một trăm lần', run: 'đã thu 8.000đ' })`
 enum VendorPay {
     static func charge(minorUnits: Int) -> String {
         "đã thu \(vnd(minorUnits / 100))"
@@ -102,7 +102,7 @@ struct VendorAdapter {
 print(try await VendorAdapter().pay(800_000))
 do { _ = try await VendorAdapter().pay(2_000_000) }
 catch { print(error) }`, `
-«next» ở đây là một **continuation**. Hàm «pay» dừng lại đợi, tới khi callback gọi «next.resume» thì chạy tiếp với kết quả hoặc với lỗi.
+«next» ở đây là một **continuation**. Hàm «pay» dừng lại đợi, tới khi callback gọi «next.resume» thì chạy tiếp với kết quả hoặc với lỗi. Chữ «@Sendable» trước closure báo rằng SDK có thể gọi nó từ một thread khác.
 
 ! Phải gọi «resume» **đúng một lần** trên mọi nhánh. Quên một nhánh thì nút Trả tiền quay mãi, còn gọi hai lần thì app dừng.
 
@@ -134,7 +134,7 @@ extension Hotel: MapPin {  // extension làm adapter
 draw(Hotel(name: "Hải Âu", lat: 16.06, long: 108.22))`, `
 Swift cho bạn thêm protocol vào cả những kiểu mà bạn không có mã nguồn. Nhờ vậy mà nhiều adapter trong sách chỉ còn là vài dòng «extension». Chọn cách nào thì tuỳ kiểu và protocol đó **là của ai**:
 
-- Một trong hai là của app thì cứ viết «extension».
+- Một trong hai là của app thì viết «extension» được. Riêng kiểu của SDK mà bạn phải giữ thêm dữ liệu cho nó, như mã cửa hàng, thì vẫn cần một struct bọc ngoài.
 - Cả hai đều là của người khác thì hãy bọc bằng một struct riêng.
 
 ! Trường hợp sau, Swift 6 cảnh báo ngay. Hôm nay bạn viết «extension Date: Identifiable», mai kia Apple tự thêm đúng cái đó thì có hai bản cùng tồn tại, và không ai chắc bản nào được dùng. Thêm chữ «@retroactive» chỉ tắt cảnh báo, chứ chuyện kia vẫn có thể xảy ra.`],
@@ -172,12 +172,12 @@ let payment: any Payment = QuickPayAdapter()
 print(try payment.pay(800_000))`, `
 Dòng gần cuối thường nằm ở composition root mà bạn đã gặp ở chương 6. Muốn thử với một phần khách thì nơi đó chọn adapter theo một điều kiện, còn các màn hình vẫn đứng yên.
 
-Bạn cũng có sẵn một bộ test dùng chung. Bài test viết cho «Payment» chạy được với cả hai adapter, nên hãng mới mà làm khác điều protocol yêu cầu thì lộ ra trước khi tới tay khách.`],
+Bạn viết một bộ test chung cho «Payment» như ở chương 4, rồi chạy nó với từng adapter trong môi trường thử của hãng. Hãng mới mà làm khác điều protocol yêu cầu thì lộ ra trước khi tới tay khách.`],
       v: ripple('Hãng thanh toán thay đổi thì sửa mấy tệp?', ['Đổi tên hàm', 'Thêm mã lỗi mới', 'Chuyển sang hãng khác'], {
         'Gọi thẳng SDK': ['Trả_phòng Ăn_sáng Sân_bay Hoàn_tiền', ['0 1 2 3', '0 1 2 3', '0 1 2 3'], ['Nơi nào gọi SDK thì nơi đó sửa.', 'Bốn màn hình đều «switch» theo mã số của hãng, nên cả bốn phải thêm một nhánh.', 'Viết lại cả bốn, từ tên hàm tới cách đọc kết quả, rồi test lại từ đầu.']],
         'Qua adapter': ['Trả_phòng Ăn_sáng Sân_bay Hoàn_tiền Adapter Adapter_mới', ['4', '4', '+5'], ['Sửa bên trong adapter. Protocol giữ nguyên nên các màn hình đứng yên.', 'Dịch mã mới sang một lỗi đã có tên, hoặc thêm một «case» nếu app cần xử lý riêng.', 'Viết một tệp mới, rồi đổi một dòng ở composition root. Hãng cũ vẫn còn đó phòng khi phải quay lại.']] }) },
     { t: 'SDK nào nên bọc, SDK nào dùng thẳng', s: 'Có nên bọc không', g: 't', src: ['mf-gateway', 'rg-adapter', 'yagni'], d: [`
-Bọc cũng tốn công. Bạn viết thêm một protocol, một kiểu, và người đọc phải nhảy qua một tệp nữa. Công đó đáng bỏ ra khi SDK thuộc về hãng ngoài, đi khắp app, và có thể bị thay.
+Bọc cũng tốn công. Bạn viết thêm một protocol, một kiểu, và người đọc phải nhảy qua một tệp nữa. Công đó đáng bỏ ra khi bài test cần điều khiển được SDK, hoặc khi nó đi khắp app và có thể bị thay.
 
 Một adapter chỉ có ích khi nó **che kín**. Bạn nhìn vào protocol và tìm xem còn sót kiểu nào của SDK không:
 
@@ -187,14 +187,14 @@ ${grid('Protocol viết thế này|Che kín chưa', [
   ['«pay(_ order: VendorOrder)»', 'Chưa, nơi nào gọi cũng phải «import» SDK'],
   ['Ném ra «VendorError»', 'Chưa, màn hình phải học bảng mã lỗi của hãng']], 'Bốn cách viết protocol và cách nào che được SDK')}
 
-# Thư viện chuẩn như Foundation hay SwiftUI đổi rất chậm và có mặt ở mọi dự án iOS, nên bạn gọi thẳng. SDK chỉ dùng ở đúng một tệp cũng vậy, vì tệp đó đã là nơi duy nhất biết nó rồi.`],
+# Phần chỉ tính toán hay vẽ của Apple, như «JSONDecoder», «URLComponents» hay các View, thì bạn gọi thẳng. Phần chạm ra ngoài app như mạng, Keychain hay vị trí thì xét như ở chương 7, bài test cần điều khiển được nó thì bạn đặt nó sau một protocol.`],
       v: ['decide', { title: 'Có nên viết adapter cho SDK này không?', nodes: {
-        start: { q: 'SDK này của hãng ngoài, có thể bị đổi hoặc bị thay không?', y: 'noi', n: 'thang' },
-        noi: { q: 'Nó được gọi ở hơn một tệp, hoặc sắp như vậy không?', y: 'boc', n: 'test' },
-        test: { q: 'Bài test có cần chạy mà không đụng tới nó không, như khi nó trừ tiền hay gửi tin thật?', y: 'boc', n: 'mot' },
+        start: { q: 'Bài test có cần chạy mà không đụng tới SDK thật không, như khi nó trừ tiền, gọi mạng hay đọc vị trí?', y: 'boc', n: 'hang' },
+        hang: { q: 'SDK này của hãng ngoài, có thể bị đổi hoặc bị thay không?', y: 'noi', n: 'thang' },
+        noi: { q: 'Nó được gọi ở hơn một tệp, hoặc sắp như vậy không?', y: 'boc', n: 'mot' },
         boc: { r: 'Viết protocol của app, rồi một adapter', d: 'Không để kiểu nào của SDK lọt ra ngoài adapter, kể cả mã lỗi và kiểu trả về.' },
         mot: { r: 'Dùng thẳng, giữ trong đúng một tệp', d: 'Tệp thứ hai cần tới nó là lúc viết adapter.' },
-        thang: { r: 'Dùng thẳng', d: 'Foundation, SwiftUI hay một package của chính đội bạn thì gọi thẳng cho gọn.' } } }] }
+        thang: { r: 'Dùng thẳng', d: '«JSONDecoder», các View của SwiftUI hay một package của chính đội bạn thì gọi thẳng cho gọn.' } } }] }
   ],
   quiz: [
     { q: 'SDK bản đồ được gọi ở mười hai tệp. Hãng báo ba tháng nữa sẽ ngừng bản đang dùng. Bạn làm gì trước?', a: ['Sửa lần lượt từng tệp theo tài liệu mới', 'Gom mười hai nơi về sau một protocol', 'Đợi gần hết hạn rồi sửa một thể'], c: 1, g: 0, at: 2, w: 'Khi mọi nơi đã đi qua protocol, việc lên bản mới chỉ còn nằm trong một adapter. Sửa từng tệp thì lần đổi sau bạn lại mở đủ mười hai tệp.' },
@@ -242,7 +242,7 @@ Màn đăng nhập cần cất, lớp gọi API cần đọc, màn đăng xuất
         return { defs: [['SecItemAdd trả về', old ? 'đã có rồi' : 'thành công', old ? C.peach : C.sage], ['Keychain giữ', bad ? 'mã cũ' : 'mã mới', bad ? C.red : C.sage, 1], ['Lần gọi API sau', bad ? 'bị từ chối' : 'chạy đúng', bad ? C.red : C.sage]],
           n: bad ? 'Mã cũ đã hết hạn mà app vẫn gửi nó đi. Khách vừa đăng nhập xong lại bị đẩy ra ngoài, và không dòng code nào báo lỗi.' : old ? 'Thấy «errSecDuplicateItem» thì gọi «SecItemUpdate». Mã mới thay cho mã cũ.' : 'Lần đầu thì cách nào cũng chạy, nên lúc thử trên máy mình bạn khó thấy lỗi này.' };
       }) },
-    { t: 'Gom hai mươi dòng vào ba hàm dễ gọi', s: 'Ba hàm dễ gọi', g: 'm', src: ['rg-facade', 'ap-updkey', 'ap-secadd'], new: { facade: 'Kiểu đưa ra vài hàm dễ gọi và tự lo phần rườm rà của một hay nhiều object nằm phía sau.' }, d: [`
+    { t: 'Gom hai mươi dòng vào ba hàm dễ gọi', s: 'Ba hàm dễ gọi', g: 'm', src: ['rg-facade', 'ap-updkey', 'ap-secadd', 'ap-unlocked'], new: { facade: 'Kiểu đưa ra vài hàm dễ gọi và tự lo phần rườm rà của một hay nhiều object nằm phía sau.' }, d: [`
 App chỉ cần cất, đọc và xoá. Bạn viết một kiểu có đúng ba hàm đó, rồi để phần rườm rà nằm bên trong. Kiểu ấy là **facade**:`, swift({ title: 'SecretStore, viết một lần cho cả app', lib: 1 })`
 import Foundation
 import Security
@@ -258,18 +258,25 @@ struct SecretStore {
             status = SecItemUpdate(item(name) as CFDictionary,
                                    data as CFDictionary)
         }
-        guard status == errSecSuccess
-        else { throw Failure(status: status) }
+        try check(status)
     }
-    func read(_ name: String) -> String? {
+    func read(_ name: String) throws -> String? {
         var query = item(name), found: CFTypeRef?
         query[kSecReturnData as String] = true
-        SecItemCopyMatching(query as CFDictionary, &found)
+        let status = SecItemCopyMatching(
+            query as CFDictionary, &found)
+        if status == errSecItemNotFound { return nil }
+        try check(status)
         guard let data = found as? Data else { return nil }
         return String(decoding: data, as: UTF8.self)
     }
-    func remove(_ name: String) {
-        SecItemDelete(item(name) as CFDictionary)
+    func remove(_ name: String) throws {
+        let status = SecItemDelete(item(name) as CFDictionary)
+        if status != errSecItemNotFound { try check(status) }
+    }
+    private func check(_ status: OSStatus) throws {
+        guard status == errSecSuccess
+        else { throw Failure(status: status) }
     }
     private func item(_ name: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
@@ -277,16 +284,16 @@ struct SecretStore {
          kSecAttrAccount as String: name]
     }
 }`, `
-Nơi dùng giờ viết «try secrets.save(token, as: "token")», và không còn cách nào quên nhánh “đã có rồi”.
+Nơi dùng giờ viết «try secrets.save(token, as: "token")», và không còn cách nào quên nhánh “đã có rồi”. Hàm «read» chỉ trả về «nil» khi chưa từng cất. Lỗi khác, như đọc lúc máy đang khoá, thì nó ném ra để app khỏi tưởng nhầm là khách chưa đăng nhập.
 
-@ Apple ghi rõ «SecItemAdd» bắt thread đang gọi phải đợi, nên gọi từ main thread thì màn hình có thể khựng lại. Khi mọi nơi đã đi qua «SecretStore», bạn chỉ sửa một tệp để đưa việc này xuống chạy nền.
+@ Apple ghi rõ «SecItemAdd» bắt thread đang gọi phải đợi, nên gọi từ main thread thì màn hình có thể khựng lại. Khi mọi nơi đã đi qua «SecretStore», bạn đổi nó từ «struct» thành «actor» là việc này rời khỏi main thread. Compiler sẽ chỉ ra từng nơi gọi còn thiếu «await».
 
 ~ Khách gọi lễ tân đúng một câu là cần thêm giường. Lễ tân tự báo buồng phòng, lấy chăn trong kho, rồi ghi vào hoá đơn. Khách không phải biết khách sạn có mấy bộ phận, và gọi ai trước.`],
       v: lines('Mỗi tệp phải viết bao nhiêu dòng?', [
         ['Mới có màn đăng nhập cần cất mã, nên bạn viết thẳng vào đó.', 'Đăng_nhập 20 coral', [['Nơi phải nhớ quy ước', '1']]],
         ['Lớp gọi API cần đọc mã. Bạn chép lại từ điển và thêm vài dòng để lấy dữ liệu ra.', 'Đăng_nhập 20 coral; Gọi_API 17 coral', [['Nơi phải nhớ quy ước', '2']]],
         ['Màn đăng xuất cần xoá. Gõ sai tên dịch vụ ở đây thì xoá hụt, và lỗi ấy chỉ lộ ra khi người khác đăng nhập trên cùng máy.', 'Đăng_nhập 20 coral; Gọi_API 17 coral; Đăng_xuất 9 coral', [['Nơi phải nhớ quy ước', '3', 1]]],
-        ['Gom vào «SecretStore». Tổng số dòng bớt đi một ít, nhưng đáng kể hơn là quy ước của Keychain chỉ còn nằm ở một nơi.', 'Đăng_nhập 1 sage; Gọi_API 1 sage; Đăng_xuất 1 sage; SecretStore 29 lav', [['Nơi phải nhớ quy ước', '1', 1]]]]) },
+        ['Gom vào «SecretStore». Tổng số dòng bớt đi một ít, nhưng đáng kể hơn là quy ước của Keychain chỉ còn nằm ở một nơi.', 'Đăng_nhập 1 sage; Gọi_API 1 sage; Đăng_xuất 1 sage; SecretStore 36 lav', [['Nơi phải nhớ quy ước', '1', 1]]]]) },
     { t: 'Gọi nhiều phần đúng thứ tự, hỏng thì dọn lại', s: 'Đúng thứ tự', g: 'c', src: ['rg-facade', 'chay'], d: [`
 Facade còn hữu ích hơn khi phía sau là **nhiều object** phải chạy theo thứ tự. Đặt một phòng cần giữ phòng, thu tiền, rồi gửi email. Thu tiền hỏng thì phải nhả phòng ra cho người khác:`, swift({ title: 'BookingDesk giữ thứ tự, và dọn khi hỏng', run: 'giữ phòng 201\nthu 800.000đ\ngửi email cho Lan\ngiữ phòng 301\nnhả phòng 301' })`
 struct RoomStock {
@@ -323,6 +330,8 @@ try BookingDesk().book("201", for: "Lan", price: 800_000)
 try? BookingDesk().book("301", for: "Minh", price: 2_000_000)`, `
 Màn hình chỉ gọi «book» và nhận về một trong hai kết quả, xong hoặc lỗi. Ba phần phía sau không hề biết có «BookingDesk», chúng vẫn dùng riêng được như trước.
 
+App cũng có thể bị tắt giữa chừng, và lúc đó nhánh «catch» không chạy. Vì vậy server vẫn phải đặt hạn cho việc giữ phòng, quá vài phút chưa trả tiền thì tự nhả.
+
 ! Facade gom lời gọi, nó không nên tự nghĩ thêm luật. Nếu «book» bắt đầu tính giảm giá hay kiểm hạng khách, bạn đưa phần đó về một kiểu riêng rồi để «book» gọi tới. Không thì vài tháng sau nó thành một tệp ôm hết mọi việc.`],
       v: seq('Khách bấm Đặt phòng', 'man=Màn_hình quay=BookingDesk kho=RoomStock pay=CardGate', {
         'Thuận lợi': [['0>1 ask book 201', 'Màn hình chỉ gọi một hàm.'], ['1>2 data giữ phòng', 'Giữ phòng trước, để không ai đặt mất trong lúc khách trả tiền.'], ['1>3 data thu 800.000đ', 'Thẻ qua được.'], ['3>1 ans xong', 'Phòng vẫn được giữ, giờ đã trả tiền.'], ['1>0 ans đã đặt', '«BookingDesk» gửi email rồi báo xong. Màn hình không biết bên trong có mấy bước.']],
@@ -343,31 +352,42 @@ Một kiểu làm cả hai việc cũng bình thường. «SecretStore» vừa �
         { txt: 'SDK bản đồ chỉ vẽ kiểu có «title» và «at». Bạn viết «extension» cho «Hotel» để có đủ hai thuộc tính đó.', yes: 1, why: 'Kiểu của app được sửa cho vừa protocol của SDK. Extension cũng là adapter.' },
         { txt: 'Khi khách đăng xuất, app phải xoá mã, dọn cache, huỷ thông báo và về màn đầu. Bạn viết «signOut()» gọi cả bốn phần.', yes: 0, why: 'Bốn phần độc lập, phải chạy đủ. Có một hàm chung thì không nơi nào quên dọn cache.' }] }] },
     { t: 'Một facade cho cả app thì lại thành tệp ôm hết', s: 'Facade phình to', g: 'v', src: ['rg-facade', 'sm-large', 'chay'], d: [`
-«BookingDesk» tiện tới mức ai cũng thêm hàm vào nó. Một năm sau nó tên là «HotelManager», có bốn mươi hàm, và màn gọi taxi cũng phải kéo theo cả cổng thanh toán. Bạn tách nó **theo nơi dùng**, không theo số dòng:`, swift({ title: 'Hai facade nhỏ, mỗi màn hình cầm một', run: 'xe tới lúc 9 giờ\nđặt phòng 201' })`
+«BookingDesk» tiện tới mức ai cũng thêm hàm vào nó. Một năm sau nó tên là «HotelManager», có bốn mươi hàm, và màn gọi taxi cũng phải kéo theo cả cổng thanh toán. Bạn tách nó **theo nơi dùng**, không theo số dòng:`, swift({ title: 'Hai facade nhỏ, mỗi màn hình cầm một', run: 'xe tới lúc 9 giờ\nphòng 201 thêm tiền xe\ngiữ phòng 301\nphòng 301 thêm tiền phòng' })`
 struct TaxiLine {
     func call(at hour: Int) {
         print("xe tới lúc \(hour) giờ")
     }
 }
-struct Bookings {
-    func add(_ room: String) { print("đặt phòng \(room)") }
+struct RoomStock {
+    func hold(_ room: String) { print("giữ phòng \(room)") }
+}
+struct RoomBill {
+    func add(_ item: String, to room: String) {
+        print("phòng \(room) thêm \(item)")
+    }
 }
 
 struct Concierge {  // cho màn dịch vụ
-    let taxi = TaxiLine()
-    func ride(at hour: Int) { taxi.call(at: hour) }
+    let taxi = TaxiLine(), bill = RoomBill()
+    func ride(at hour: Int, for room: String) {
+        taxi.call(at: hour)
+        bill.add("tiền xe", to: room)
+    }
 }
 struct BookingDesk {  // cho màn đặt phòng
-    let bookings = Bookings()
-    func book(_ room: String) { bookings.add(room) }
+    let stock = RoomStock(), bill = RoomBill()
+    func book(_ room: String) {
+        stock.hold(room)
+        bill.add("tiền phòng", to: room)
+    }
 }
 
 struct ServiceScreen {
     let concierge: Concierge
-    func tapRide() { concierge.ride(at: 9) }
+    func tapRide() { concierge.ride(at: 9, for: "201") }
 }
 ServiceScreen(concierge: Concierge()).tapRide()
-BookingDesk().book("201")`, `
+BookingDesk().book("301")`, `
 <p>Bạn đã gặp lối tách này ở ${to('solid-soi-5', 'chương 3')}, khi chia một protocol lớn theo nơi dùng. Dấu hiệu cũng giống nhau: màn hình nhận về một object có bốn mươi hàm mà chỉ gọi hai.</p>
 
 Tên gọi cũng nói lên nhiều điều. Những cái tên như «Manager», «Helper» hay «Service» không cho biết kiểu đó lo việc gì, nên ai có hàm lạc lõng cũng gửi vào. «Concierge» thì khác, không ai nghĩ tới chuyện đặt hàm hoàn tiền trong đó.`],
@@ -399,7 +419,7 @@ Một câu “có” là đủ để viết. Facade cũng không khoá cửa sau
         cho: { r: 'Để nguyên tại nơi đang dùng', d: 'Khi nơi thứ hai cần tới thì gom lại, lúc đó bạn cũng biết rõ nên đặt hàm thế nào.' } } }] }
   ],
   quiz: [
-    { q: 'Thẻ bị từ chối mà phòng vẫn báo “đã có người giữ”. Ba màn hình đang tự gọi giữ phòng, thu tiền và gửi email. Sửa thế nào?', a: ['Thêm lời gọi nhả phòng vào từng màn hình', 'Gom ba bước vào một hàm rồi nhả phòng ở đó', 'Cho server tự nhả mọi phòng lúc nửa đêm'], c: 1, g: 0, at: 3, w: 'Sửa từng màn thì màn thứ tư lại quên. Gom vào một hàm thì nhánh dọn dẹp chỉ viết một lần, và màn hình nào gọi cũng có. Đợi tới nửa đêm thì khách sạn mất cả buổi tối không bán được phòng.' },
+    { q: 'Thẻ bị từ chối mà phòng vẫn báo “đã có người giữ”. Ba màn hình đang tự gọi giữ phòng, thu tiền và gửi email. Sửa thế nào?', a: ['Thêm lời gọi nhả phòng vào từng màn hình', 'Gom ba bước vào một hàm rồi nhả phòng ở đó', 'Cho server tự nhả mọi phòng lúc nửa đêm'], c: 1, g: 0, at: 3, w: 'Sửa từng màn thì màn thứ tư lại quên. Gom vào một hàm thì nhánh dọn dẹp chỉ viết một lần, và màn hình nào gọi cũng có. Đợi tới nửa đêm thì khách sạn mất cả buổi tối không bán được phòng. Server vẫn nên tự nhả sau vài phút, phòng khi app bị tắt giữa chừng.' },
     { q: 'SDK có đúng một hàm, nhưng nhận ngày kiểu «"20260430"» còn app dùng «Date». Bạn viết một struct đứng giữa. Đó là gì?', a: ['Facade', 'Builder', 'Adapter'], c: 2, g: 1, at: 4, w: 'Phía sau không có gì rườm rà, chỉ là hai bên viết ngày khác nhau. Lớp đứng giữa để dịch là adapter.' },
     { q: '«AppManager» có bốn mươi hàm và màn hình nào cũng giữ nó. Bạn bắt đầu tách từ đâu?', a: ['Chia đều bốn mươi hàm ra bốn tệp', 'Nhóm hàm theo màn hình gọi chúng', 'Đổi tên nó thành «AppService»'], c: 1, g: 2, at: 5, w: 'Chia theo số lượng thì mỗi màn hình lại phải giữ cả bốn phần. Nhóm theo nơi gọi thì mỗi màn chỉ cầm đúng phần của nó, và sửa phần này không ảnh hưởng màn khác.' },
     { q: 'Người phỏng vấn hỏi: “Facade với Adapter khác nhau thế nào? Bạn cho một ví dụ trong app của mình.”', g: 1, at: 4, own: 'Adapter dùng khi hai bên không khớp nhau, ví dụ protocol của app nhận tiền bằng đồng còn SDK đòi nhân 100. Facade dùng khi phía sau quá nhiều bước, ví dụ một hàm «signOut()» xoá mã đăng nhập, dọn cache và huỷ thông báo. Bỏ adapter đi thì code không build, bỏ facade đi thì code vẫn chạy nhưng dài và dễ quên bước.' },
@@ -415,8 +435,8 @@ Một câu “có” là đủ để viết. Facade cũng không khoá cửa sau
 Hàm lấy danh sách phòng ban đầu chỉ có một dòng gọi mạng. Rồi người thêm log, người thêm cache, người thêm thử lại, và mỗi người thêm một công tắc để màn hình khác tắt đi được:`, swift({ title: 'Phần gọi mạng chìm giữa bốn việc khác', run: 'gọi hue, lần 1\ngọi hue, lần 2\n["101", "201"]\n["101", "201"]' })`
 struct Server {
     var calls = 0
-    mutating func get(_ path: String,
-                      token: String) -> [String]? {
+    mutating func rooms(_ city: String,
+                        token: String) -> [String]? {
         calls += 1
         return calls == 1
             ? nil
@@ -431,8 +451,7 @@ struct RoomClient {
         if cache, let old = saved[city] { return old }
         for attempt in 1...(retry ? 3 : 1) {
             if log { print("gọi \(city), lần \(attempt)") }
-            let path = "/rooms?city=\(city)"
-            if let list = server.get(path, token: "T1") {
+            if let list = server.rooms(city, token: "T1") {
                 if cache { saved[city] = list }
                 return list
             }
@@ -451,7 +470,7 @@ Ba công tắc cũng khó test hơn bạn nghĩ. Mỗi công tắc có hai trạ
         return { defs: [['Số việc kèm theo', String(n), C.amber], ['Đường phải test', String(paths), !split && paths > 4 ? C.red : C.sage, 1]],
           n: !n ? 'Chỉ còn phần gọi mạng, có đúng một đường chạy.' : split ? 'Mỗi lớp được test riêng với một bản giả ở trong. Mỗi lớp hai trường hợp, cộng với phần gọi mạng, nên số bài test tăng đều chứ không nhân lên.' : `Mỗi công tắc nhân đôi số đường chạy, nên ${n} công tắc cho ${paths} đường.${n > 2 ? ' Hiếm ai viết đủ từng ấy bài test, và lỗi thường nằm ở tổ hợp chưa ai thử.' : ''}` };
       }) },
-    { t: 'Mỗi lớp bọc lo một việc rồi chuyển lời gọi vào trong', s: 'Mỗi lớp một việc', g: 'm', src: ['rg-decorator', 'chay'], new: { decorator: 'Lớp bọc có cùng protocol với object bên trong, làm thêm một việc rồi chuyển lời gọi vào trong.' }, d: [`
+    { t: 'Mỗi lớp bọc lo một việc và chuyển lời gọi vào trong', s: 'Mỗi lớp một việc', g: 'm', src: ['rg-decorator', 'chay'], new: { decorator: 'Lớp bọc có cùng protocol với object bên trong, chuyển lời gọi vào trong và làm thêm một việc trước hoặc sau đó.' }, d: [`
 Bạn cho mỗi việc một kiểu riêng. Các kiểu này đều làm theo «RoomAPI», và đều giữ bên trong một «RoomAPI» khác. Kiểu như vậy là **decorator**:`, swift({ title: 'Log bọc cache, cache bọc phần gọi mạng', run: '→ server: Huế\nlog: Huế có 2 phòng\nlog: Huế có 2 phòng' })`
 protocol RoomAPI: Sendable {
     func rooms(in city: String) async throws -> [String]
@@ -465,9 +484,14 @@ struct RealAPI: RoomAPI {  // chỉ gọi mạng
 struct LoggedAPI: RoomAPI {  // chỉ ghi log
     let inner: any RoomAPI
     func rooms(in city: String) async throws -> [String] {
-        let list = try await inner.rooms(in: city)
-        print("log: \(city) có \(list.count) phòng")
-        return list
+        do {
+            let list = try await inner.rooms(in: city)
+            print("log: \(city) có \(list.count) phòng")
+            return list
+        } catch {
+            print("log: \(city) hỏng, \(error)")
+            throw error
+        }
     }
 }
 actor CachedAPI: RoomAPI {  // chỉ nhớ kết quả
@@ -485,14 +509,16 @@ actor CachedAPI: RoomAPI {  // chỉ nhớ kết quả
 let api: any RoomAPI = LoggedAPI(inner: CachedAPI(RealAPI()))
 _ = try await api.rooms(in: "Huế")
 _ = try await api.rooms(in: "Huế")`, `
-Màn hình nhận về «any RoomAPI» và không biết bên trong có mấy lớp. Bật hay tắt một việc giờ là thêm hay bớt một lớp ở nơi ghép app, không phải truyền công tắc đi khắp nơi.
+Màn hình nhận về «any RoomAPI» và không biết bên trong có mấy lớp. Bật hay tắt một việc giờ là thêm hay bớt một lớp ở nơi ghép app, không phải truyền công tắc đi khắp nơi. «LoggedAPI» ghi cả khi lời gọi hỏng rồi ném tiếp lỗi đó ra, vì lúc hỏng là lúc bạn cần đọc log nhất.
 
-~ Trời lạnh thì bạn mặc thêm áo len, mưa thì khoác thêm áo mưa. Người bên trong vẫn là bạn, áo nào cũng cởi ra được, và mặc áo mưa không làm hỏng áo len.`],
+! «CachedAPI» ở đây nhớ mãi, nên chỉ hợp với dữ liệu ít đổi như địa chỉ khách sạn. Với phòng trống hay giá, bạn cất kèm giờ lấy, quá vài phút thì hỏi lại server. Chương 26 có cách hiện bản cũ trước rồi thay bằng bản mới.
+
+~ Khách bấm số 9 để gọi đồ ăn lên phòng. Người trực ghi lời gọi vào sổ rồi chuyển cho bếp. Bếp vẫn chỉ lo nấu, còn khách không biết ở giữa có thêm một người.`],
       v: ['wraps', { title: 'App hỏi phòng ở Huế hai lần', rows: 'man boc1=LoggedAPI boc2=CachedAPI that=RealAPI', links: 'man-boc1 boc1-boc2 boc2-that', layers: ['boc1', 'boc2'], start: [true, true], out: (log, cache) => {
         const L = []; for (let i = 0; i < 2; i++) { if (!cache || !i) L.push('→ server: Huế'); if (log) L.push('log: Huế có 2 phòng'); }
         return { n: log && cache ? 'Lần hai lấy từ cache nên server chỉ bị hỏi một lần, còn log vẫn ghi đủ hai lần app hỏi.' : cache ? 'Bỏ lớp log đi. Phần gọi mạng và cache không phải sửa dòng nào.' : log ? 'Bỏ lớp cache đi thì server bị hỏi cả hai lần.' : 'Không lớp nào cả. App nói chuyện thẳng với «RealAPI», và vẫn đúng protocol đó.', o: L.join('\n'), kv: [['Lần gọi server', String(cache ? 1 : 2), 1], ['Dòng log', String(log ? 2 : 0)]] };
       } }] },
-    { t: 'Đổi thứ tự bọc thì kết quả cũng đổi', s: 'Thứ tự bọc', g: 'c', src: ['rg-decorator', 'chay'], new: { middleware: 'Hàm đứng giữa nơi gọi và nơi xử lý, làm thêm một việc rồi chuyển yêu cầu cho hàm kế tiếp.' }, d: [`
+    { t: 'Đổi thứ tự bọc thì kết quả cũng đổi', s: 'Thứ tự bọc', g: 'c', src: ['rg-decorator', 'chay'], new: { middleware: 'Hàm đứng giữa nơi gọi và nơi xử lý, chuyển yêu cầu cho hàm kế tiếp và làm thêm một việc trước hoặc sau đó.' }, d: [`
 Hai lớp log và cache, bạn cho lớp nào ở ngoài? Trong đoạn này mỗi lớp được viết gọn thành một hàm nhận vào một hàm khác. Nhiều thư viện gọi kiểu viết đó là **middleware**:`, swift({ title: 'Cùng hai lớp, hai thứ tự', run: 'log: Huế\n→ server: Huế\nlog: Huế\n---\nlog: Huế\n→ server: Huế' })`
 typealias Load = (String) -> String
 
@@ -521,13 +547,15 @@ _ = logOutside("Huế"); _ = logOutside("Huế")
 print("---")
 let logInside = cached(logged(server))
 _ = logInside("Huế"); _ = logInside("Huế")`, `
+Từ khoá «@escaping» báo rằng closure sẽ được giữ lại để gọi sau khi hàm đã chạy xong. Ở đây closure mới giữ «next» để gọi về sau.
+
 Log ở ngoài ghi mọi lần **app hỏi**. Log ở trong chỉ ghi những lần **server bị gọi**. Cả hai đều đúng, chỉ là trả lời hai câu hỏi khác nhau, nên bạn phải quyết định trước mình muốn biết điều gì.
 
 Lời gọi đi từ lớp ngoài cùng vào trong. Bảng này gợi ý một thứ tự hợp với phần lớn app:
 
 ${grid('Từ ngoài vào|Vì sao đứng ở đó', [
-  ['log', 'Muốn thấy mọi lần app hỏi'],
   ['cache', 'Đã nhớ rồi thì khỏi làm những việc phía sau'],
+  ['log', 'Ghi một dòng cho mỗi lần phải hỏi server'],
   ['thử lại', 'Chỉ thử lại phần đi ra mạng'],
   ['token', 'Lần thử nào cũng gửi kèm token mới nhất'],
   ['gọi mạng', 'Object thật, nằm trong cùng']], 'Thứ tự các lớp bọc từ ngoài vào trong và lý do')}`],
@@ -563,7 +591,8 @@ actor TokenHTTP: HTTP {
         let status = try await inner.send(request)
         guard status == 401 else { return status }
 
-        token = await freshToken()
+        // chưa ai thay token thì mới đi xin
+        if token == request.token { token = await freshToken() }
         request.token = token
         // gửi lại đúng một lần
         return try await inner.send(request)
@@ -578,7 +607,11 @@ print(try await http.send(Request(path: "/rooms")))
 print(try await http.send(Request(path: "/bookings")))`, `
 Lớp này gửi lại **đúng một lần**. Nếu lần hai vẫn là 401 thì nó trả 401 ra ngoài, và app mới đưa khách về màn đăng nhập. Viết thành vòng lặp thì app có thể hỏi server mãi không dừng.
 
-! Đoạn trên còn thiếu một chuyện. Năm lời gọi cùng nhận 401 thì cả năm cùng đi xin token, và nhiều server coi token vừa phát trước đó là hết giá trị. Bài tập khó nhất của chương này cho bạn sửa nốt.
+Câu «if» đứng trước việc xin token là vì có lời gọi nhận 401 muộn, lúc token đã được thay rồi. Khi đó token vừa gửi khác với token đang giữ, và lớp này chỉ cần gửi lại.
+
+Lớp này bọc «HTTP» chứ không bọc «RoomAPI» như ở bước 2, vì cả việc hỏi phòng lẫn huỷ đơn đều đi qua hàm «send». Việc nào lời gọi nào cũng cần, như token và log, thì bọc ở đây một lần là đủ. Cache chỉ dành cho danh sách phòng nên vẫn bọc ở «RoomAPI».
+
+! Đoạn trên còn thiếu một chuyện. Năm lời gọi nhận 401 **cùng lúc** thì cả năm cùng đi xin token, và nhiều server coi token vừa phát trước đó là hết giá trị. Bài tập khó nhất của chương này cho bạn sửa nốt.
 
 @ Không có lớp này, khách đang chọn phòng thì bị đẩy về màn đăng nhập, dù mười phút trước họ vừa đăng nhập xong.`],
       v: seq('Hỏi danh sách phòng khi token vừa hết hạn', 'man=Màn_hình boc=TokenHTTP api=Server', {
@@ -618,7 +651,7 @@ Có ba cách để một hàm làm thêm việc. Bảng này giúp bạn chọn 
 ${grid('Cách|Hợp khi|Vướng ở đâu', [
   ['Sửa thẳng vào hàm', 'Một việc, luôn đi cùng hàm này', 'Việc thứ hai, thứ ba tới là hàm phình ra'],
   ['Class con ghi đè', 'Code cũ đã có sẵn cây kế thừa', 'Muốn vừa log vừa cache thì phải viết class thứ ba'],
-  ['Lớp bọc', 'Nhiều việc, mỗi nơi cần một tổ hợp khác', 'Phải có protocol, và phải nghĩ về thứ tự']], 'Ba cách để một hàm làm thêm việc')}
+  ['Lớp bọc', 'Nhiều việc, mỗi nơi cần một tổ hợp khác', 'Phải nghĩ về thứ tự. Protocol có mười hàm thì lớp nào cũng viết đủ mười']], 'Ba cách để một hàm làm thêm việc')}
 
 Lớp bọc còn có một điểm yếu mà bạn sẽ gặp khi tìm lỗi. Bốn lớp thì trong stack trace có bốn hàm cùng tên «rooms(in:)», nên bạn nhớ đặt tên kiểu cho rõ, như «LoggedAPI» hay «CachedAPI».
 
@@ -632,9 +665,9 @@ Lớp bọc còn có một điểm yếu mà bạn sẽ gặp khi tìm lỗi. B�
         mot: { r: 'Viết vào hàm «send» chung', d: 'Việc nào lời gọi nào cũng cần thì nơi chung là hợp nhất. Khi hàm đó dài ra, bạn tách nó thành các lớp.' } } }] }
   ],
   quiz: [
-    { q: 'App đang bọc «LoggedAPI» ngoài «CachedAPI». Màn huỷ đơn cũng cần log, nhưng tuyệt đối không được dùng cache. Bạn làm gì?', a: ['Thêm tham số «skipCache» vào mọi lớp', 'Ghép cho màn đó một bộ chỉ có lớp log', 'Chép «RealAPI» ra rồi xoá phần cache'], c: 1, g: 0, at: 2, w: 'Mỗi lớp tháo lắp được, nên mỗi nơi ghép đúng những lớp nó cần. Thêm «skipCache» thì bạn đang quay lại với những công tắc ở bước đầu.' },
+    { q: 'App đang bọc cả log lẫn cache quanh «RoomAPI». Phần huỷ đơn dùng một protocol khác, cũng cần log nhưng không được cache. Bạn làm gì?', a: ['Thêm tham số «skipCache» vào mọi lớp', 'Chuyển lớp log xuống bọc quanh «HTTP»', 'Chép «LoggedAPI» ra rồi đổi tên hàm bên trong'], c: 1, g: 0, at: 4, w: 'Hỏi phòng và huỷ đơn cùng đi qua «send» của «HTTP», nên một lớp log ở đó ghi được cả hai, còn cache vẫn nằm riêng ở «RoomAPI». Chép «LoggedAPI» ra thì từ nay sửa cách ghi log phải nhớ sửa hai nơi.' },
     { q: 'Log của app ghi 10 lượt hỏi phòng, còn server nói chỉ nhận 2 lượt. Lớp log đang nằm ở đâu?', a: ['Bên ngoài lớp cache', 'Bên trong lớp cache', 'Bên trong «RealAPI»'], c: 0, g: 1, at: 3, w: 'Đứng ngoài cache thì log thấy cả những lần cache tự trả lời. Muốn hai con số khớp nhau, bạn chuyển nó vào trong cache.' },
-    { q: 'Nhãn “Còn 1 phòng” có nền cam ôm sát chữ, còn thiết kế muốn nền rộng hơn chữ một chút. Sửa thế nào?', a: ['Tăng con số trong «.padding»', 'Bọc «Text» trong một «VStack»', 'Đưa «.background» xuống sau «.padding»'], c: 2, g: 1, at: 5, w: 'Lớp viết sau bọc lấy các lớp viết trước. Nền viết trước thì phần đệm nằm ngoài nó, nên tăng số đệm chỉ làm khoảng trống quanh nhãn rộng thêm.' },
+    { q: 'Nhãn viết là «Text("Còn 1 phòng").background(.orange).padding(8)», và nền cam ôm sát chữ. Thiết kế muốn nền rộng hơn chữ một chút. Sửa thế nào?', a: ['Tăng con số trong «.padding»', 'Bọc «Text» trong một «VStack»', 'Đưa «.background» xuống sau «.padding»'], c: 2, g: 1, at: 5, w: 'Lớp viết sau bọc lấy các lớp viết trước. Nền viết trước thì phần đệm nằm ngoài nó, nên tăng số đệm chỉ làm khoảng trống quanh nhãn rộng thêm.' },
     { q: 'Đồng nghiệp hỏi: “Sao không viết «class LoggedAPI: RealAPI» rồi ghi đè hàm «rooms»?” Bạn trả lời thế nào?', g: 2, at: 6, own: 'Kế thừa thì chạy được khi chỉ thêm một việc. Nhưng muốn vừa log vừa cache lại phải viết thêm một class nữa, và mỗi việc mới làm số class tăng gấp đôi. Với lớp bọc, mỗi việc là một kiểu riêng, ghép thế nào cũng được, bỏ lớp nào cũng được. Lớp bọc còn dùng được cả khi «RealAPI» là struct hoặc thuộc thư viện ngoài.' },
     { q: 'Hàm «book()» của «BookingDesk» bắt đầu có thêm phần tính giảm giá theo hạng khách. Bạn góp ý gì?', old: 'facade', at: 3, a: ['Đưa phần giảm giá ra một kiểu riêng', 'Chuyển phần giảm giá vào «CardGate»', 'Giữ nguyên vì facade được làm mọi việc'], c: 0, w: 'Facade chỉ nên gọi các phần theo đúng thứ tự. Luật tính giá nằm riêng thì test được một mình, và màn hình khác cũng dùng lại được.' }
   ]
@@ -659,7 +692,7 @@ print("mở danh sách")
 list[0].show()`, `
 Khách thường lướt năm phòng đầu rồi bấm vào một phòng. App đã tải ${calc('200 * 3', '600')} MB cho một việc chỉ cần ${calc('5 * 3', '15')} MB.
 
-Bạn có thể bắt mỗi màn hình tự nhớ “khi nào hiện mới tạo”, nhưng thế thì màn hình nào cũng phải có thêm một biến tuỳ chọn và một câu «if». Sửa thẳng «RoomPhoto» thì gọn hơn, chỉ tiếc là class này nằm trong một thư viện mà bạn không sửa được.`],
+Bạn có thể bắt mỗi màn hình tự nhớ “khi nào hiện mới tạo”, nhưng thế thì màn hình nào cũng phải có thêm một biến Optional và một câu «if». Sửa thẳng «RoomPhoto» thì gọn hơn, chỉ tiếc là class này nằm trong một thư viện mà bạn không sửa được.`],
       v: mix_('Một lần mở danh sách tải bao nhiêu?', [['Khách lướt qua', ['5 phòng', '40 phòng', '200 phòng'], 0], ['Ảnh được tạo', ['sẵn cả danh sách', 'lúc hiện ra'], 0]], (s, lazy) => {
         const see = [5, 40, 200][s], load = lazy ? see : 200, waste = load - see;
         return { defs: [['Khách xem', `${see} ảnh`, C.amber], ['App tải', `${load * 3} MB`, waste ? C.red : C.sage, 1], ['Tải thừa', `${waste * 3} MB`, waste ? C.red : C.sage]],
@@ -669,7 +702,7 @@ Bạn có thể bắt mỗi màn hình tự nhớ “khi nào hiện mới tạo
 Bạn viết một kiểu có cùng protocol với ảnh thật, nhưng chỉ nhớ số phòng. Tới lần «show()» đầu tiên nó mới tạo ảnh thật. Kiểu đứng thay như vậy là **proxy**:`, swift({ title: 'Ba ảnh trong danh sách, chỉ một ảnh được tải', run: 'mở danh sách\ntải ảnh 101\nhiện ảnh 101\nhiện ảnh 101' })`
 protocol Photo: AnyObject { func show() }
 
-final class RoomPhoto: Photo {  // object thật, nặng 3 MB
+final class RoomPhoto {  // của thư viện, nặng 3 MB
     let room: String
     init(room: String) {
         self.room = room
@@ -677,6 +710,8 @@ final class RoomPhoto: Photo {  // object thật, nặng 3 MB
     }
     func show() { print("hiện ảnh \(room)") }
 }
+extension RoomPhoto: Photo {}
+
 final class PhotoProxy: Photo {  // nhẹ, chỉ nhớ số phòng
     let room: String
     private lazy var real = RoomPhoto(room: room)
@@ -689,16 +724,16 @@ let list: [any Photo] = ["101", "201", "301"]
 print("mở danh sách")
 list[0].show()
 list[0].show()`, `
-Danh sách vẫn cầm «any Photo», nó không biết trong tay là ảnh thật hay bản đứng thay. Dòng «lazy var» làm phần việc chính, vì Swift chỉ chạy vế phải ở lần đọc đầu tiên rồi giữ kết quả cho những lần sau.
+Class trong thư viện thì bạn không mở ra sửa được, nhưng vẫn cho nó làm theo «Photo» bằng một dòng «extension», như ở chương 10. Danh sách cầm «any Photo» và không biết trong tay là ảnh thật hay bản đứng thay. Dòng «lazy var» làm phần việc chính, vì Swift chỉ chạy vế phải ở lần đọc đầu tiên rồi giữ kết quả cho những lần sau.
 
 SwiftUI đã làm sẵn chuyện này ở hai nơi. «LazyVStack» chưa tạo một hàng khi hàng đó chưa cần vẽ lên màn hình. Còn «AsyncImage» hiện một hình tạm cho tới khi ảnh tải xong.
 
-~ Khách trả tiền phòng bằng thẻ ngân hàng. Thẻ đứng thay cho cọc tiền mặt, quầy nào nhận tiền cũng nhận thẻ, và tiền trong tài khoản chỉ bị đụng tới lúc quẹt.`],
-      v: deps('Khách cuộn danh sách', 'ds=Danh_sách boc1=Proxy_101 boc2=Proxy_201 / . that1=Ảnh_101 that2=Ảnh_201', [
-        ['Danh sách vừa mở. Nó chỉ giữ những bản đứng thay rất nhẹ, chưa có ảnh nào được tạo.', 'ds>boc1', { gone: 'that1 that2', kv: [['Ảnh đã tải', '0 MB']] }],
-        ['Hàng 101 hiện ra và gọi «show()». Bản đứng thay tạo ảnh thật rồi chuyển lời gọi vào trong.', 'ds>boc1; boc1>that1 tạo', { gone: 'that2', hot: 'that1', kv: [['Ảnh đã tải', '3 MB', 1]] }],
-        ['Khách cuộn tới hàng 201, và ảnh thứ hai giờ mới được tạo.', 'ds>boc1; boc1>that1; boc2>that2 tạo', { hot: 'that2', kv: [['Ảnh đã tải', '6 MB', 1]] }],
-        ['Khách cuộn ngược về 101. Ảnh thật đã có sẵn nên không phải tải nữa.', 'ds>boc1; boc1>that1 dùng lại; boc2>that2', { hot: 'that1', kv: [['Ảnh đã tải', '6 MB']] }]]) },
+~ Khách trả tiền phòng bằng thẻ ngân hàng. Thẻ đứng thay cho xấp tiền mặt, quầy nào nhận tiền cũng nhận thẻ, và tiền trong tài khoản chỉ bị đụng tới lúc quẹt.`],
+      v: deps('Khách cuộn danh sách', 'boc1=Proxy_101 ds=Danh_sách boc2=Proxy_201 / that1=Ảnh_101 . that2=Ảnh_201', [
+        ['Danh sách vừa mở. Nó chỉ giữ những bản đứng thay rất nhẹ, chưa có ảnh nào được tạo.', 'ds>boc1; ds>boc2', { gone: 'that1 that2', kv: [['Ảnh đã tải', '0 MB']] }],
+        ['Hàng 101 hiện ra và gọi «show()». Bản đứng thay tạo ảnh thật rồi chuyển lời gọi vào trong.', 'ds>boc1; ds>boc2; boc1>that1 tạo', { gone: 'that2', hot: 'that1', kv: [['Ảnh đã tải', '3 MB', 1]] }],
+        ['Khách cuộn tới hàng 201, và ảnh thứ hai giờ mới được tạo.', 'ds>boc1; ds>boc2; boc1>that1; boc2>that2 tạo', { hot: 'that2', kv: [['Ảnh đã tải', '6 MB', 1]] }],
+        ['Khách cuộn ngược về 101. Ảnh thật đã có sẵn nên không phải tải nữa.', 'ds>boc1; ds>boc2; boc1>that1 dùng lại; boc2>that2', { hot: 'that1', kv: [['Ảnh đã tải', '6 MB']] }]]) },
     { t: 'Hỏi quyền trước khi cho huỷ đơn', s: 'Hỏi quyền trước', g: 'm', src: ['rg-proxy', 'chay'], new: { 'protection proxy': 'Proxy kiểm tra người gọi có quyền không, đủ quyền mới chuyển lời gọi tới object thật.', 'virtual proxy': 'Proxy hoãn việc tạo object nặng cho tới lần dùng đầu tiên.' }, d: [`
 Proxy có quyền **không gọi vào trong**. Nhờ vậy bạn chặn được những người không có quyền mà không phải sửa object thật:`, swift({ title: 'Chỉ lễ tân mới huỷ được đơn', run: 'đã huỷ đơn 7\nBạn không có quyền huỷ' })`
 enum Role { case guest, staff }
@@ -729,23 +764,26 @@ Sách gọi loại này là **protection proxy**, còn loại tạo muộn ở b
         'Khách bấm': [['0>1 ask huỷ đơn 7', 'Vẫn lời gọi đó, từ máy của khách.'], ['1>0 bad không có quyền', 'Bị chặn ngay trong app. Server không bị làm phiền.']],
         'Gửi thẳng tới server': [['0 amber mở công cụ khác', 'Người này không bấm nút nào trong app. Họ dùng một công cụ gửi yêu cầu HTTP.'], ['0>2 bad huỷ đơn 7', 'Yêu cầu đi thẳng tới server, không qua «GuardedAdmin».'], ['2>0 bad 403', 'Server tự kiểm quyền thì mới chặn được. Bỏ bước này là đơn bị huỷ thật.']] }) },
     { t: 'Gọi server như gọi một object trong máy', s: 'Đại diện cho server', g: 'c', src: ['rg-proxy', 'chay'], new: { 'remote proxy': 'Object trong máy đứng thay cho một dịch vụ ở xa, tự lo phần gửi và nhận qua mạng.' }, d: [`
-Loại thứ ba bạn dùng hằng ngày mà ít ai gọi tên, đó là **remote proxy**. «RemoteRooms» trông như một object có sẵn danh sách phòng. Thật ra nó đổi lời gọi thành một yêu cầu qua mạng, rồi đổi câu trả lời về kiểu của Swift:`, swift({ title: 'Nơi gọi chỉ thấy một hàm trả về mảng', run: 'GET /rooms?city=hue\n["101", "201"]' })`
+Loại thứ ba bạn dùng hằng ngày mà ít ai gọi tên, đó là **remote proxy**. «RemoteRooms» trông như một object có sẵn danh sách phòng. Thật ra nó đổi lời gọi thành một yêu cầu qua mạng, rồi đổi câu trả lời về kiểu của Swift:`, swift({ title: 'Nơi gọi chỉ thấy một hàm trả về mảng', run: 'GET https://api.example.com/rooms?city=hue\n["101", "201"]' })`
 import Foundation
 
 protocol Rooms: Sendable {
     func free(in city: String) async throws -> [String]
 }
 struct RemoteRooms: Rooms {
-    let get: @Sendable (String) async throws -> String
+    let base = URL(string: "https://api.example.com/rooms")!
+    let get: @Sendable (URL) async throws -> String
 
     func free(in city: String) async throws -> [String] {
-        let text = try await get("/rooms?city=\(city)")
+        let url = base.appending(queryItems: [
+            URLQueryItem(name: "city", value: city)])
+        let text = try await get(url)
         return try JSONDecoder().decode([String].self,
                                         from: Data(text.utf8))
     }
 }
-let rooms: any Rooms = RemoteRooms { path in
-    print("GET \(path)")
+let rooms: any Rooms = RemoteRooms { url in
+    print("GET", url)
     return #"["101","201"]"#  // app thật gọi URLSession
 }
 print(try await rooms.free(in: "hue"))`, `
@@ -762,16 +800,20 @@ Màn hình không biết gì về đường dẫn hay JSON. Closure «get» đư
 Bốn pattern vừa học đều đặt một kiểu đứng trước object khác. Bảng này giúp bạn gọi đúng tên khi đọc code:
 
 ${grid('Pattern|Nơi gọi thấy gì|Việc chính|Đã gặp', [
-  ['Adapter', 'Protocol của app, khác hẳn object bên trong', 'Dịch cho hai bên khớp nhau', '«extension Hotel: MapPin»'],
+  ['Adapter', 'Protocol của app, khác hẳn object bên trong', 'Dịch cho hai bên khớp nhau', '«VendorAdapter»'],
   ['Facade', 'Vài hàm mới, ngắn hơn', 'Giấu nhiều bước', '«BookingDesk»'],
-  ['Decorator', 'Đúng protocol của object bên trong', 'Làm thêm một việc rồi gọi vào', '«LoggedAPI»'],
+  ['Decorator', 'Đúng protocol của object bên trong', 'Luôn gọi vào, và làm thêm một việc', '«LoggedAPI»'],
   ['Proxy', 'Đúng protocol của object bên trong', 'Quyết định có gọi vào không, và lúc nào', '«PhotoProxy»']], 'So sánh Adapter, Facade, Decorator và Proxy')}
 
-Decorator và Proxy dễ lẫn nhất, vì nhìn từ ngoài thì giống hệt nhau. Bạn xem ai tạo object bên trong. Proxy thường tự tạo và tự giữ object thật. Decorator thì nhận object từ ngoài vào, nên bạn chồng được nhiều lớp.
+Decorator và Proxy dễ lẫn nhất, vì nhìn từ ngoài thì giống hệt nhau. Bạn xem lớp bọc **có quyền không gọi vào trong**, hoặc hoãn việc đó lại không. Có quyền đó thì là proxy, còn luôn gọi vào và chỉ làm thêm một việc thì là decorator.
 
-«CachedAPI» ở chương trước nằm ngay ranh giới. Nó nhận object từ ngoài như decorator, nhưng lại có quyền không gọi vào trong như proxy, và trang «refactoring.guru» xếp cache vào proxy. Khi đọc code, câu hỏi “lớp này có thể không gọi vào trong không?” hữu ích hơn việc tranh nhau cái tên.`],
+Hai dấu hiệu hay được nhắc tới lại không chắc bằng. Proxy thường tự tạo object thật, nhưng «GuardedAdmin» vẫn nhận nó từ ngoài. Còn object thật của remote proxy nằm trên server, nên trong app bạn chỉ thấy protocol và lớp đứng thay.
+
+«CachedAPI» ở chương trước nằm ngay ranh giới. Bạn chồng nó với lớp log như một decorator, nhưng nó lại có quyền không gọi vào trong như proxy, và trang «refactoring.guru» xếp cache vào proxy. Khi đọc code, biết lớp đó có thể bỏ qua lời gọi thì có ích hơn là tranh nhau cái tên.`],
       v: ['decide', { title: 'Lớp bọc này là pattern nào?', nodes: {
-        start: { q: 'Nơi gọi có dùng đúng protocol của object bên trong không?', y: 'cung', n: 'khac' },
+        start: { q: 'Object thật nằm ở xa, như trên server, và lớp này lo việc gọi qua mạng không?', y: 'xa', n: 'dung' },
+        xa: { r: 'Remote proxy', d: 'Trong app chỉ có protocol và lớp đứng thay, như «RemoteRooms».' },
+        dung: { q: 'Nơi gọi có dùng đúng protocol của object bên trong không?', y: 'cung', n: 'khac' },
         cung: { q: 'Lớp bọc có thể không gọi vào trong, hoặc hoãn việc đó lại không?', y: 'proxy', n: 'deco' },
         proxy: { r: 'Proxy', d: 'Nó kiểm soát lúc nào và ai được gọi tới object thật, như «PhotoProxy» hay «GuardedAdmin».' },
         deco: { r: 'Decorator', d: 'Nó luôn gọi vào trong, chỉ làm thêm một việc trước hoặc sau đó, như «LoggedAPI».' },
@@ -783,9 +825,9 @@ Tạo muộn không làm việc nặng nhẹ đi, nó chỉ dời việc đó sa
 
 - Gần như chắc chắn cần ngay thì tạo sẵn.
 - Có thể cả buổi không ai dùng thì tạo muộn.
-- Sắp cần trong vài giây tới thì tạo sẵn ở chạy nền.
+- Sắp cần trong vài giây tới thì cho chạy nền để tạo sẵn.
 
-«lazy var» còn một giới hạn. Nó không quay lại trạng thái chưa tạo, nên khi máy thiếu bộ nhớ, bạn không trả ảnh lại được. Muốn làm vậy thì giữ ảnh thật trong một biến tuỳ chọn:`, swift({ title: 'Bỏ ảnh đi, lần sau cần thì tải lại', run: 'tải ảnh\nhiện ảnh\nhiện ảnh\ntải ảnh\nhiện ảnh' })`
+«lazy var» còn một giới hạn. Nó không quay lại trạng thái chưa tạo, nên khi máy thiếu bộ nhớ, bạn không trả ảnh lại được. Muốn làm vậy thì giữ ảnh thật trong một biến Optional:`, swift({ title: 'Bỏ ảnh đi, lần sau cần thì tải lại', run: 'tải ảnh\nhiện ảnh\nhiện ảnh\ntải ảnh\nhiện ảnh' })`
 final class RoomPhoto {
     init() { print("tải ảnh") }
     func show() { print("hiện ảnh") }
@@ -880,7 +922,7 @@ Kiểu chứa nhiều phần tử, mà chính nó cũng dùng được như mộ
 
 Khi nhóm tính «total», nó gọi «total» của từng phần bên trong. Phần nào lại là nhóm thì nó gọi tiếp vào trong nữa, cho tới khi gặp phòng. Cách viết này gọi là đệ quy (**recursion**).
 
-~ Quầy muốn biết cả công ty trả bao nhiêu thì hỏi trưởng đoàn. Trưởng đoàn hỏi từng trưởng nhóm, trưởng nhóm hỏi từng phòng, rồi con số được cộng ngược lên. Không ai phải biết công ty có mấy tầng.`],
+~ Quầy muốn biết cả công ty trả bao nhiêu thì hỏi từng trưởng đoàn. Trưởng đoàn hỏi từng trưởng nhóm, trưởng nhóm hỏi từng phòng, rồi con số được cộng ngược lên. Không ai phải biết công ty có mấy tầng.`],
       v: ['tree', { title: 'Lời hỏi đi xuống, con số đi lên', tree: ['Công ty', [['Đoàn Huế', [['P.301', 2000000], ['Nhóm 1', [['P.101', 500000], ['P.201', 800000]]]]], ['P.102', 500000]]], ask: ['Công ty', 'Nhóm 1'], fmt: v => `${String(v / 1e6).replace('.', ',')} triệu`,
         leaf: (n, v) => `${n} là phòng, nên trả lời ngay giá của nó, ${v}.`, node: (n, k) => `${n} chưa biết con số nào. Nó đi hỏi ${k} phần bên trong.`, done: (n, v) => `${n} đã có đủ câu trả lời, cộng lại được ${v}.` }] },
     { t: 'Viết cây bằng enum khi các loại đã cố định', s: 'Viết cây bằng enum', g: 'm', src: ['sb-enum', 'chay'], d: [`
@@ -921,7 +963,7 @@ ${grid('Sắp phải thêm|Viết bằng protocol|Viết bằng enum', [
     { t: 'Màn hình SwiftUI cũng là một cây', s: 'Cây View', g: 'c', src: ['ap-view', 'ap-layout', 'ap-listtree', 'ap-subviews'], d: [`
 Bạn viết «VStack» chứa một «Text» và một «VStack» khác, rồi lại đặt cả cụm vào một «VStack» nữa. «VStack» chứa nhiều View mà chính nó cũng là một View, nên nó là composite.
 
-Khi cần biết màn hình cao bao nhiêu, «VStack» ngoài cùng hỏi kích thước từng View con. View con nào cũng chứa View khác thì nó lại hỏi tiếp, y như cách tính tiền cả đoàn. Bên UIKit cũng vậy, mỗi «UIView» có một mảng «subviews», và mỗi phần tử trong đó lại là một «UIView».
+Khi cần biết màn hình cao bao nhiêu, «VStack» ngoài cùng hỏi kích thước từng View con. View con nào lại chứa View khác thì nó hỏi tiếp, y như cách tính tiền cả đoàn. Bên UIKit cũng vậy, mỗi «UIView» có một mảng «subviews», và mỗi phần tử trong đó lại là một «UIView».
 
 Dữ liệu của bạn có hình cây thì SwiftUI vẽ được luôn. Bạn chỉ cho «List» biết phải tìm các phần con ở thuộc tính nào:`, swift({ title: 'Danh sách mở ra được nhiều tầng', lib: 1 })`
 import SwiftUI
@@ -977,7 +1019,7 @@ Cách này làm mất thông tin phòng nào thuộc nhóm nào. Nếu câu hỏ
           n: `${['Công ty gộp phòng của đoàn Huế và phòng 102 đặt lẻ.', 'Đoàn Huế gộp phòng của trưởng đoàn với hai phòng của nhóm 1.', 'Nhóm 1 chỉ có hai phòng.'][f]} ${['Bạn nhận về đủ mọi phòng.', 'Rồi «filter» bỏ những phòng từ một triệu trở lên.', 'Rồi «max» chọn ra phòng giá cao nhất.'][q]}`,
           o: `${who}.rooms${['', '\n  .filter { $0.price < 1_000_000 }', '\n  .max { $0.price < $1.price }'][q]}\n→ ${hit.map(r => r[0]).join(', ')}` };
       }, { lines: 3 }) },
-    { t: 'Cây nối thành vòng thì app dừng', s: 'Cây nối thành vòng', g: 't', src: ['rg-composite', 'chay'], new: { 'stack overflow': 'Lỗi làm app dừng khi các hàm gọi lồng nhau quá sâu, dùng hết phần bộ nhớ dành cho lời gọi hàm.' }, d: [`
+    { t: 'Cây nối thành vòng thì app dừng', s: 'Cây nối thành vòng', g: 't', src: ['rg-composite', 'ap-badaccess', 'chay'], new: { 'stack overflow': 'Lỗi làm app dừng khi các hàm gọi lồng nhau quá sâu, dùng hết phần bộ nhớ dành cho lời gọi hàm.' }, d: [`
 Nhóm trong các bước trước là «struct», nên thêm một nhóm vào nhóm khác là thêm một bản chép, không bao giờ thành vòng. Đổi sang «class» thì khác. Chỉ cần ai đó kéo công ty thả vào một nhóm con của chính nó:`, swift({ title: 'Công ty hỏi nhà An, nhà An lại hỏi công ty', crash: 1 })`
 final class RoomGroup {
     let name: String, rooms: Int
@@ -995,7 +1037,9 @@ let family = RoomGroup("Nhà An", rooms: 2)
 company.parts.append(family)
 family.parts.append(company)  // nối thành vòng
 print(company.total)`, `
-Mỗi lời gọi hàm chiếm một phần bộ nhớ, và phần này có hạn. Hai nhóm cứ hỏi qua hỏi lại thì hết chỗ, và app dừng với lỗi **stack overflow**. Bạn chặn từ lúc thêm, bằng cách hỏi xem nhóm sắp thêm có đang chứa mình không. Bài tập khó của chương này viết phần đó.
+Mỗi lời gọi hàm chiếm một phần bộ nhớ, và phần này có hạn. Hai nhóm cứ hỏi qua hỏi lại thì hết chỗ, và app dừng. Lỗi này tên là **stack overflow**, nhưng Xcode chỉ hiện «EXC_BAD_ACCESS». Bạn nhận ra nó nhờ một hàm lặp lại hàng nghìn lần trong danh sách lời gọi.
+
+Bạn chặn từ lúc thêm, bằng cách hỏi xem nhóm sắp thêm có đang chứa mình không. Bài tập khó của chương này viết phần đó.
 
 @ Bình luận trả lời nhau quá sâu cũng là một cái cây. Server gửi về nghìn tầng thì app có thể dừng, hoặc thụt lề tới mức không còn chỗ cho chữ. Nhiều app chỉ hiện vài tầng rồi có nút “Xem thêm”.
 
@@ -1077,7 +1121,7 @@ let analytics = TrackerAdapter()
 RoomScreen(analytics: analytics).open("201")
 BookingScreen(analytics: analytics).book("201")`),
   ex('Đổi “Lỗi 51” thành câu khách hiểu được', [MID, 1], `
-Khách đang nhận những dòng như «Lỗi 51». Bạn cho adapter ném ra một lỗi do app đặt tên, rồi để màn hình viết câu cho từng trường hợp. Mã 51 là **thẻ không đủ tiền**, mã 24 là **khách tự huỷ**, còn mã khác thì mời khách thử lại sau.`,
+Khách đang nhận những dòng như «Lỗi 51». Bạn cho adapter ném ra một lỗi do app đặt tên, rồi để màn hình viết câu cho từng trường hợp. Màn hình **chỉ được biết** một protocol của app. Mã 51 là **thẻ không đủ tiền**, mã 24 là **khách tự huỷ**, còn mã khác thì mời khách thử lại sau.`,
     'Hai phần tách nhau: adapter đổi con số thành một «case», còn màn hình đổi «case» thành câu tiếng Việt.', `
 Màn hình không cần biết con số 51 từ đâu ra. Khi chuyển sang hãng khác, nơi hết tiền là mã 116 chẳng hạn, bạn chỉ sửa bảng dịch trong adapter mới.`,
     swift({ title: 'Đề bài', run: 'Lỗi 51\nLỗi 24\nLỗi 99' })`
@@ -1103,8 +1147,11 @@ struct VendorPay {  // SDK, không sửa được
 enum PayError: Error {
     case notEnoughMoney, cancelled, other(Int)
 }
+protocol Payment {
+    func pay(_ amount: Int) throws(PayError)
+}
 
-struct VendorAdapter {
+struct VendorAdapter: Payment {
     let sdk: VendorPay
     func pay(_ amount: Int) throws(PayError) {
         switch sdk.charge(minorUnits: amount * 100) {
@@ -1116,7 +1163,7 @@ struct VendorAdapter {
     }
 }
 struct PayScreen {
-    let payment: VendorAdapter
+    let payment: any Payment
     func tap() {
         do {
             try payment.pay(800_000)
@@ -1250,7 +1297,7 @@ arriveByPhone("201")`),
 SDK gửi tin bắt bạn mở kết nối, gửi, rồi đóng. Nó còn đòi số điện thoại dạng «+84…», trong khi app lưu dạng «09…». Bạn viết «Texting» có đúng một hàm «send(_:to:)» lo cả hai chuyện, và **gửi hỏng thì vẫn phải đóng kết nối**.`,
     'Có một từ khoá của Swift chạy đoạn dọn dẹp khi thoát khỏi hàm, dù thoát bình thường hay vì lỗi.', `
 «Texting» vừa gom ba bước như facade, vừa đổi dạng số điện thoại như adapter. Nhờ «defer», đường lỗi và đường thuận lợi cùng đi qua một nhánh dọn dẹp.`,
-    swift({ title: 'Đề bài', run: 'mở kết nối\ngửi +84903111222: Phòng đã sẵn sàng\nđóng kết nối\nmở kết nối\nKhông gửi được' })`
+    swift({ title: 'Đề bài', run: 'mở kết nối\nKhông gửi được\nmở kết nối\nKhông gửi được' })`
 final class TextSDK {  // không sửa được
     struct BadNumber: Error {}
     func open() { print("mở kết nối") }
@@ -1269,9 +1316,10 @@ func notify(_ number: String, _ text: String) {
         sdk.close()
     } catch { print("Không gửi được") }
 }
-notify("+84903111222", "Phòng đã sẵn sàng")
 // dạng app đang lưu
-notify("0903111222", "Phòng đã sẵn sàng")`,
+notify("0903111222", "Phòng đã sẵn sàng")
+// số sai, gửi hỏng thật
+notify("lễ tân", "Phòng đã sẵn sàng")`,
     swift({ title: 'Lời giải', run: 'mở kết nối\ngửi +84903111222: Phòng đã sẵn sàng\nđóng kết nối\nmở kết nối\nđóng kết nối\nKhông gửi được' })`
 final class TextSDK {  // không sửa được
     struct BadNumber: Error {}
@@ -1298,14 +1346,15 @@ func notify(_ number: String, _ text: String) {
     do { try Texting().send(text, to: number) }
     catch { print("Không gửi được") }
 }
+// dạng app đang lưu
 notify("0903111222", "Phòng đã sẵn sàng")
-// số sai, vẫn phải đóng
+// số sai, gửi hỏng thật
 notify("lễ tân", "Phòng đã sẵn sàng")`),
   ex('Tách HotelManager để màn gọi xe nhẹ bớt', [HARD, 2], `
 Khách chỉ bấm gọi xe, mà app mở cả cổng thanh toán lẫn máy chủ email. Bạn tách «HotelManager» theo nơi dùng, sao cho màn gọi xe **chỉ tạo đúng phần nó cần**, còn màn đặt phòng vẫn chạy như cũ.`,
     'Nhìn từng hàm và hỏi màn hình nào gọi nó. Mỗi nhóm hàm thành một kiểu riêng, giữ đúng object mà nhóm đó dùng tới.', `
-Bạn vừa làm cho màn gọi xe mở nhanh hơn mà không tối ưu dòng nào, chỉ nhờ nó thôi giữ những object không dùng. Bài test của màn này cũng hết phải dựng cổng thanh toán giả.`,
-    swift({ title: 'Đề bài', run: 'mở cổng thanh toán\nnối máy chủ email\nxe tới lúc 9 giờ' })`
+Bạn vừa làm cho màn gọi xe mở nhanh hơn mà không tối ưu dòng nào, chỉ nhờ nó thôi giữ những object không dùng. Bài test của màn này cũng không còn mở cổng thanh toán thật.`,
+    swift({ title: 'Đề bài', run: 'mở cổng thanh toán\nnối máy chủ email\nxe tới lúc 9 giờ\nghi tiền xe vào hoá đơn' })`
 struct CardGate {
     init() { print("mở cổng thanh toán") }
     func charge(_ amount: Int) {
@@ -1323,20 +1372,27 @@ struct TaxiLine {
         print("xe tới lúc \(hour) giờ")
     }
 }
+struct RoomBill {
+    func add(_ item: String) { print("ghi \(item) vào hoá đơn") }
+}
 struct HotelManager {
-    let gate = CardGate(), mail = MailServer(), taxi = TaxiLine()
+    let gate = CardGate(), mail = MailServer()
+    let taxi = TaxiLine(), bill = RoomBill()
     func book(for guest: String, price: Int) {
         gate.charge(price)
         mail.send(guest)
     }
-    func ride(at hour: Int) { taxi.call(at: hour) }
+    func ride(at hour: Int) {
+        taxi.call(at: hour)
+        bill.add("tiền xe")
+    }
 }
 struct ServiceScreen {
     let hotel: HotelManager
     func tapRide() { hotel.ride(at: 9) }
 }
 ServiceScreen(hotel: HotelManager()).tapRide()`,
-    swift({ title: 'Lời giải', run: 'xe tới lúc 9 giờ\nmở cổng thanh toán\nnối máy chủ email\nthu 800.000đ\ngửi email cho Lan' })`
+    swift({ title: 'Lời giải', run: 'xe tới lúc 9 giờ\nghi tiền xe vào hoá đơn\nmở cổng thanh toán\nnối máy chủ email\nthu 800.000đ\ngửi email cho Lan' })`
 struct CardGate {
     init() { print("mở cổng thanh toán") }
     func charge(_ amount: Int) {
@@ -1354,9 +1410,15 @@ struct TaxiLine {
         print("xe tới lúc \(hour) giờ")
     }
 }
+struct RoomBill {
+    func add(_ item: String) { print("ghi \(item) vào hoá đơn") }
+}
 struct Concierge {
-    let taxi = TaxiLine()
-    func ride(at hour: Int) { taxi.call(at: hour) }
+    let taxi = TaxiLine(), bill = RoomBill()
+    func ride(at hour: Int) {
+        taxi.call(at: hour)
+        bill.add("tiền xe")
+    }
 }
 struct BookingDesk {
     let gate = CardGate(), mail = MailServer()
@@ -1427,109 +1489,121 @@ let api = CountedAPI(RealAPI())
 await HomeScreen(api: api).open()
 print("đã gọi \(await api.count) lần")`),
   ex('Chỉ thử lại khi rớt mạng', [MID, 0], `
-Mạng ở sân bay hay rớt, nên bạn cần một lớp thử lại tối đa ba lần. Nhưng khi server nói “hết phòng” thì thử lại là vô ích, phải **báo ngay ở lần đầu**. Bạn viết «RetryAPI» làm đúng hai điều đó.`,
-    'Vòng «for» chạy ba lần. Bắt riêng «NetworkDown» để thử tiếp, các lỗi khác thì để nó đi ra ngoài.', `
-Phân biệt hai loại lỗi là phần quan trọng nhất của mọi lớp thử lại. Bỏ qua nó thì khách phải đợi gấp ba lần chỉ để nhận cùng một câu “hết phòng”.`,
-    swift({ title: 'Đề bài', run: 'server nhận lần 1\nLỗi: NetworkDown()\nserver nhận lần 1\nLỗi: SoldOut()' })`
+Mạng ở sân bay hay rớt, nên lúc hỏi danh sách phòng bạn cần một lớp thử tối đa ba lần. Nhưng khi server nói không có thành phố này thì thử lại là vô ích, phải **báo ngay ở lần đầu**. Bạn viết «RetryAPI» làm đúng hai điều đó.`,
+    'Vòng «for» thử hai lần, bắt riêng «NetworkDown» để thử tiếp, lỗi khác thì để nó đi ra ngoài. Lần thứ ba gọi ở sau vòng, nên nếu vẫn hỏng thì lỗi tới được màn hình.', `
+Phân biệt hai loại lỗi là phần quan trọng nhất của mọi lớp thử lại. Bỏ qua nó thì khách phải đợi gấp ba lần chỉ để nhận cùng một câu báo lỗi. App thật còn đợi một chút giữa hai lần thử, để mạng kịp có lại.
+
+Lớp này chỉ dùng cho **việc đọc**. Đặt phòng hay trả tiền mà tự gửi lại thì khách có thể bị tính hai lần, vì có khi server đã ghi xong rồi câu trả lời mới rớt. Bài tập khó ở chương 19 gắn mã cho từng việc để chữa chuyện đó.`,
+    swift({ title: 'Đề bài', run: 'hỏi phòng ở Huế\nLỗi: NetworkDown()\nhỏi phòng ở Huế\nLỗi: NetworkDown()\nhỏi phòng ở Atlantis\nLỗi: NoSuchCity()' })`
 struct NetworkDown: Error {}
-struct SoldOut: Error {}
-protocol BookingAPI: Sendable {
-    func book(_ room: String) async throws
+struct NoSuchCity: Error {}
+protocol RoomAPI: Sendable {
+    func rooms(in city: String) async throws -> [String]
 }
 
-actor FakeServer: BookingAPI {  // rớt mạng hai lần đầu
-    var calls = 0
-    func book(_ room: String) async throws {
-        calls += 1
-        print("server nhận lần \(calls)")
-        if room == "301" { throw SoldOut() }
-        if calls < 3 { throw NetworkDown() }
+actor FakeServer: RoomAPI {
+    var drops: Int  // còn rớt mạng mấy lần nữa
+    init(drops: Int) { self.drops = drops }
+
+    func rooms(in city: String) async throws -> [String] {
+        print("hỏi phòng ở \(city)")
+        if city == "Atlantis" { throw NoSuchCity() }
+        drops -= 1
+        if drops >= 0 { throw NetworkDown() }
+        return ["101", "201"]
     }
 }
-func tap(_ room: String, _ api: any BookingAPI) async {
-    do { try await api.book(room); print("Đã đặt \(room)") }
+func show(_ city: String, _ api: any RoomAPI) async {
+    do { print(try await api.rooms(in: city)) }
     catch { print("Lỗi:", error) }
 }
-await tap("201", FakeServer())
-await tap("301", FakeServer())`,
-    swift({ title: 'Lời giải', run: 'server nhận lần 1\nserver nhận lần 2\nserver nhận lần 3\nĐã đặt 201\nserver nhận lần 1\nLỗi: SoldOut()' })`
+await show("Huế", FakeServer(drops: 2))
+await show("Huế", FakeServer(drops: 9))
+await show("Atlantis", FakeServer(drops: 0))`,
+    swift({ title: 'Lời giải', run: 'hỏi phòng ở Huế\nhỏi phòng ở Huế\nhỏi phòng ở Huế\n["101", "201"]\nhỏi phòng ở Huế\nhỏi phòng ở Huế\nhỏi phòng ở Huế\nLỗi: NetworkDown()\nhỏi phòng ở Atlantis\nLỗi: NoSuchCity()' })`
 struct NetworkDown: Error {}
-struct SoldOut: Error {}
-protocol BookingAPI: Sendable {
-    func book(_ room: String) async throws
+struct NoSuchCity: Error {}
+protocol RoomAPI: Sendable {
+    func rooms(in city: String) async throws -> [String]
 }
 
-actor FakeServer: BookingAPI {  // rớt mạng hai lần đầu
-    var calls = 0
-    func book(_ room: String) async throws {
-        calls += 1
-        print("server nhận lần \(calls)")
-        if room == "301" { throw SoldOut() }
-        if calls < 3 { throw NetworkDown() }
+actor FakeServer: RoomAPI {
+    var drops: Int  // còn rớt mạng mấy lần nữa
+    init(drops: Int) { self.drops = drops }
+
+    func rooms(in city: String) async throws -> [String] {
+        print("hỏi phòng ở \(city)")
+        if city == "Atlantis" { throw NoSuchCity() }
+        drops -= 1
+        if drops >= 0 { throw NetworkDown() }
+        return ["101", "201"]
     }
 }
-struct RetryAPI: BookingAPI {
-    let inner: any BookingAPI
-    func book(_ room: String) async throws {
+struct RetryAPI: RoomAPI {
+    let inner: any RoomAPI
+    func rooms(in city: String) async throws -> [String] {
         for _ in 1...2 {
-            do { return try await inner.book(room) }
+            do { return try await inner.rooms(in: city) }
             // lỗi khác thì ném ra luôn
             catch is NetworkDown { continue }
         }
         // lần cuối, hỏng thì báo
-        try await inner.book(room)
+        return try await inner.rooms(in: city)
     }
 }
-func tap(_ room: String, _ api: any BookingAPI) async {
-    do { try await api.book(room); print("Đã đặt \(room)") }
+func show(_ city: String, _ api: any RoomAPI) async {
+    do { print(try await api.rooms(in: city)) }
     catch { print("Lỗi:", error) }
 }
-await tap("201", RetryAPI(inner: FakeServer()))
-await tap("301", RetryAPI(inner: FakeServer()))`),
+await show("Huế", RetryAPI(inner: FakeServer(drops: 2)))
+await show("Huế", RetryAPI(inner: FakeServer(drops: 9)))
+await show("Atlantis",
+           RetryAPI(inner: FakeServer(drops: 0)))`),
   ex('Năm lời gọi cùng hết hạn, chỉ xin token một lần', [HARD, 0], `
 Màn hình chính gọi năm API cùng lúc. Token hết hạn thì cả năm cùng đi xin token mới, và server khoá tài khoản vì tưởng bị dò mật khẩu. Bạn sửa «TokenBox» để năm lời gọi **dùng chung một lần xin**.`,
-    'Cất lại chính «Task» đang xin token. Ai tới sau mà thấy đã có task thì đợi kết quả của nó, không tạo task mới.', `
-Dòng «if let refreshing» phải nằm trước mọi «await». Actor cho lời gọi khác chen vào ở mỗi «await», nên nếu cất task sau khi đã đợi thì cả năm vẫn kịp tạo task riêng.`,
+    'Cất lại chính «Task» đang xin token, trong một biến kiểu «Task<String, any Error>?». Ai tới sau mà thấy đã có task thì đọc «try await task.value», và nhận đúng kết quả của lần xin đó.', `
+Dòng «if let refreshing» phải nằm trước mọi «await». Actor cho lời gọi khác chen vào ở mỗi «await», nên nếu cất task sau khi đã đợi thì cả năm vẫn kịp tạo task riêng. Xin token cũng có lúc hỏng, và nhờ «defer» mà «refreshing» được dọn cả khi có lỗi, nên lần sau app còn xin lại được.`,
     swift({ title: 'Đề bài', run: 'đã xin token 5 lần' })`
 actor TokenBox {
     private(set) var asked = 0
 
-    func fresh() async -> String {
+    func fresh() async throws -> String {
         asked += 1
         // server trả lời
-        try? await Task.sleep(for: .milliseconds(50))
+        try await Task.sleep(for: .milliseconds(50))
         return "moi"
     }
 }
 let box = TokenBox()
 await withTaskGroup(of: Void.self) { group in
     for _ in 1...5 {
-        group.addTask { _ = await box.fresh() }
+        group.addTask { _ = try? await box.fresh() }
     }
 }
 print("đã xin token \(await box.asked) lần")`,
     swift({ title: 'Lời giải', run: 'đã xin token 1 lần' })`
 actor TokenBox {
     private(set) var asked = 0
-    private var refreshing: Task<String, Never>?
+    private var refreshing: Task<String, any Error>?
 
-    func fresh() async -> String {
-        if let refreshing { return await refreshing.value }
+    func fresh() async throws -> String {
+        if let refreshing {
+            return try await refreshing.value
+        }
         asked += 1
         let task = Task { () -> String in
-            try? await Task.sleep(for: .milliseconds(50))
+            try await Task.sleep(for: .milliseconds(50))
             return "moi"
         }
         refreshing = task  // cất trước khi đợi
-        let token = await task.value
-        refreshing = nil
-        return token
+        defer { refreshing = nil }  // hỏng cũng dọn
+        return try await task.value
     }
 }
 let box = TokenBox()
 await withTaskGroup(of: Void.self) { group in
     for _ in 1...5 {
-        group.addTask { _ = await box.fresh() }
+        group.addTask { _ = try? await box.fresh() }
     }
 }
 print("đã xin token \(await box.asked) lần")`)
@@ -1621,7 +1695,7 @@ open(1, mine)`),
   ex('Tách một lớp bọc đang ôm ba việc', [HARD, 2], `
 «SmartAdmin» vừa kiểm quyền, vừa ghi log, vừa đổi số đơn sang mã của server cũ. Quản lý muốn log ghi **cả những lần bị từ chối**. Bạn tách nó thành ba lớp nhỏ, mỗi lớp là một pattern, rồi xếp chúng cho đúng thứ tự.`,
     'Lớp đổi mã nằm trong cùng. Muốn log thấy cả lần bị từ chối thì log phải nằm ngoài lớp kiểm quyền.', `
-Ba lớp là adapter, proxy và decorator, và bạn gọi được tên từng lớp vì mỗi lớp chỉ còn một việc. Yêu cầu của quản lý thì chỉ cần xếp đúng thứ tự là xong, không phải viết thêm câu «if» nào.`,
+Ba lớp là adapter, proxy và decorator, và bạn gọi được tên từng lớp vì mỗi lớp chỉ còn một việc. Log đứng ngoài cùng nên biết cả kết quả, nhờ vậy ghi được lần nào bị từ chối.`,
     swift({ title: 'Đề bài', run: 'log: huỷ đơn 8\nxoá DH-8' })`
 struct Denied: Error {}
 struct OldServer {  // không sửa được
@@ -1639,7 +1713,7 @@ struct SmartAdmin: BookingAdmin {
 }
 try? SmartAdmin(isStaff: false).cancel(7)
 try? SmartAdmin(isStaff: true).cancel(8)`,
-    swift({ title: 'Lời giải', run: 'log: huỷ đơn 7\nlog: huỷ đơn 8\nxoá DH-8' })`
+    swift({ title: 'Lời giải', run: 'log: đơn 7 không huỷ được, Denied()\nxoá DH-8\nlog: đã huỷ đơn 8' })`
 struct Denied: Error {}
 struct OldServer {  // không sửa được
     func remove(code: String) { print("xoá \(code)") }
@@ -1661,8 +1735,12 @@ struct GuardedAdmin: BookingAdmin {  // proxy
 struct LoggedAdmin: BookingAdmin {  // decorator
     let inner: any BookingAdmin
     func cancel(_ id: Int) throws {
-        print("log: huỷ đơn \(id)")
-        try inner.cancel(id)
+        do { try inner.cancel(id) }
+        catch {
+            print("log: đơn \(id) không huỷ được, \(error)")
+            throw error
+        }
+        print("log: đã huỷ đơn \(id)")
     }
 }
 func makeAdmin(isStaff: Bool) -> any BookingAdmin {
@@ -1723,7 +1801,7 @@ print(count(menu))`),
     'Enum đóng kín, nơi khác không thêm được case. Protocol thì ai cũng viết thêm kiểu làm theo được.', `
 Đội kia viết «Villa» trong tệp của họ và đặt nó cạnh các phòng thường. Đổi lại, sau này bạn thêm một phép tính mới vào «Stay» thì họ cũng phải viết theo, nên protocol này càng ít yêu cầu càng tốt.`,
     swift({ title: 'Đề bài', run: '5.500.000đ' })`
-indirect enum Stay {  // tệp của bạn
+enum Stay {  // tệp của bạn
     case room(price: Int)
     case group([Stay])
 
@@ -1763,7 +1841,9 @@ print(vnd(party.total))`),
   ex('Không cho một nhóm chứa lại chính nó', [HARD, 2], `
 Màn quản lý cho kéo nhóm này thả vào nhóm kia. Có người kéo “Công ty” thả vào “Nhóm 1” của chính công ty đó, và app dừng. Bạn sửa «add» để nó **từ chối ngay lúc thêm** nếu việc đó tạo thành vòng.`,
     'Viết hàm «contains(_:)» hỏi xem một nhóm có chứa nhóm khác ở tầng nào không, kể cả chính nó. Trước khi thêm, hỏi phần sắp thêm có đang chứa mình không.', `
-Bạn chặn ở nơi vòng được tạo ra, nên mọi hàm đọc cây về sau đều yên tâm. Còn nếu chặn ở từng hàm đọc thì hàm nào mới viết cũng phải nhớ. «parts» để «private(set)» cho không ai thêm thẳng vào mảng mà bỏ qua bước kiểm.`,
+Bạn chặn ở nơi vòng được tạo ra, nên hàm đọc cây nào cũng chạy tới cùng. Còn nếu chặn ở từng hàm đọc thì hàm nào mới viết cũng phải nhớ. «parts» để «private(set)» cho không ai thêm thẳng vào mảng mà bỏ qua bước kiểm.
+
+Kéo thả thật còn phải gỡ nhóm khỏi nơi cũ, nếu không nó nằm ở hai nhóm và bị đếm hai lần.`,
     swift({ title: 'Đề bài', crash: 1 })`
 final class RoomGroup {
     let name: String
