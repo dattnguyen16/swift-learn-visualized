@@ -331,5 +331,10 @@ sources({
   'npm-frac': ['https://www.npmjs.com/package/fractional-indexing', 'fractional-indexing 4.0, tài liệu đi kèm gói npm'],
   'ap-photos': ['https://developer.apple.com/documentation/photos/phphotolibrary/fetchpersistentchanges(since:)', 'Apple, fetchPersistentChanges(since:)'],
   'ap-adjust': ['https://developer.apple.com/documentation/photos/phadjustmentdata', 'Apple, PHAdjustmentData'],
-  'and-media': ['https://developer.android.com/training/data-storage/shared/media', 'Android Developers, Access Media Files from Shared Storage']
+  'and-media': ['https://developer.android.com/training/data-storage/shared/media', 'Android Developers, Access Media Files from Shared Storage'],
+  'and-plcon': ['https://developer.android.com/media/media3/exoplayer/preloading-media/preloadmanager/concepts', 'Android Developers, Preload Manager Concepts'],
+  'and-plcreate': ['https://developer.android.com/media/media3/exoplayer/preloading-media/preloadmanager/create', 'Android Developers, Create a DefaultPreloadManager'],
+  'and-codec': ['https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities', 'Android Developers, MediaCodecInfo.CodecCapabilities'],
+  'ap-buffer': ['https://developer.apple.com/documentation/avfoundation/avplayeritem/preferredforwardbufferduration', 'Apple, preferredForwardBufferDuration'],
+  'ap-peak': ['https://developer.apple.com/documentation/avfoundation/avplayeritem/preferredpeakbitrate', 'Apple, preferredPeakBitRate']
 });

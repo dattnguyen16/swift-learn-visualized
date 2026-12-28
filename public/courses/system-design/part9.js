@@ -1088,11 +1088,174 @@ Mức mid làm được app viết không cần mạng, có mạng thì gửi, v
     { q: 'Người dùng bấm đăng xuất trong lúc ba ghi chú vẫn chưa gửi được vì mất mạng. App nên làm gì?', g: 0, at: 3, own: 'Đăng xuất thường đi kèm với xoá kho trong máy, nên ba ghi chú đó sẽ mất hẳn vì server chưa hề thấy chúng. App thử gửi thêm một lần nữa. Không gửi được thì nói thẳng là còn ba ghi chú chưa lên server, rồi để người dùng chọn giữa ở lại đợi mạng và vẫn đăng xuất. Bị đăng xuất vì token hết hạn thì lại khác. Người dùng không hề chọn chuyện đó, nên app giữ nguyên kho, mời đăng nhập lại đúng tài khoản cũ rồi gửi tiếp. Người khác đăng nhập trên cùng máy thì kho phải để riêng, không được trộn vào.' },
     { q: 'Bản 3 của app ghi chú thêm vị trí cho từng đoạn trong kho của máy. Đội thử nâng từ bản 2 lên bản 3 thì ổn. Phát hành xong, nhiều máy mở app lên là trống trơn. Những máy đó có gì chung?', old: 'doi-du-lieu', at: 6, a: ['Đang mất mạng nên chưa tải được bản mới của các ghi chú', 'Đang ở bản 1, nên thiếu mất bước chuyển đổi của bản 2', 'Đang sắp đầy bộ nhớ nên không ghi thêm được vị trí nào'], c: 1, w: 'Nhiều người bỏ qua vài bản cập nhật rồi lên thẳng bản mới nhất. Kho của họ phải đi lần lượt qua từng bước chuyển, từ 1 sang 2 rồi mới sang 3. Đội nào chỉ thử từ bản liền trước thì không thấy lỗi này.' }]
 }
+,
+{
+  id: 'video-ngan', name: 'Thiết kế màn hình video ngắn', sum: 'Vuốt lên là video kế phải chạy ngay, mà không ngốn hết 4G của người xem. Muốn vậy thì phải biết tải trước bao nhiêu là vừa.',
+  goals: ['Tính được mỗi người xem tốn bao nhiêu dữ liệu, rồi chọn tải trước bao nhiêu để vuốt là phát mà ít phí nhất', 'Dùng vài trình phát cho một danh sách dài vô tận mà app không bị tắt vì hết bộ nhớ', 'Kể được đường đi của một video từ lúc quay xong tới lúc người khác xem được'],
+  mine: 'Tắt wifi, mở một app video ngắn, lướt đúng 20 video rồi vào cài đặt xem app vừa dùng bao nhiêu MB. Chia cho 20, rồi thử ước lượng xem bao nhiêu phần trăm trong đó bạn chưa hề xem tới.',
+  steps: [
+    { t: 'Đề bài, rồi bấm giờ 45 phút', s: 'Đề bài', g: 'q', src: ['msd-de', 'hi-de'], d: [`
+**“Em thiết kế màn hình video ngắn, kiểu vuốt lên là sang video kế. Vuốt tới đâu phát ngay tới đó, không được thấy màn hình đen. Người dùng tự quay rồi đăng lên. Mỗi ngày có 5 triệu người xem, mỗi người chừng 40 phút, đa số xem bằng 4G.”**
+
+Đề có hai yêu cầu kéo về hai phía. Muốn vuốt là phát ngay thì phải tải trước. Tải trước nhiều thì hết dữ liệu của người xem, mà công ty cũng trả tiền cho từng byte đi ra.
+
+Vì vậy đừng dừng ở câu “em sẽ tải trước video kế”. Ai cũng nói được câu đó. Người hỏi sẽ hỏi tiếp là tải trước mấy video, mỗi cái bao nhiêu giây, và sao lại là con số đó.
+
+! Nhớ phân chia thời gian cho cả hai nửa. Xem video thì khó ở trong app, còn đăng video thì khó ở server.`],
+      v: examClock('video-ngan') },
+    { t: 'Bốn mươi phút xem là 750 MB', s: 'Yêu cầu và con số', g: 'm', src: ['ap-hls', 'tinh'], d: [`
+${grid('Bạn hỏi|Người hỏi đáp|Bản vẽ đổi ra sao', [
+  ['Video dài bao nhiêu?', 'Chừng 20 giây, dài nhất một phút', 'Mỗi video chỉ vài khúc, tải trước được'],
+  ['Người ta xem hết hay vuốt đi?', 'Hay vuốt đi sau khoảng 8 giây', 'Tải trọn video là phí'],
+  ['Đăng xong bao lâu thì người khác xem được?', 'Trong hai phút', 'Xử lý ở phía sau, qua hàng đợi'],
+  ['Số lượt xem có cần đúng tuyệt đối không?', 'Không, trễ một phút cũng được', 'Đếm gộp, không ghi từng lượt xuống database']], 'Bốn câu hỏi về màn hình video ngắn, câu trả lời và ảnh hưởng tới bản vẽ')}
+
+Video 720p cần chừng 2,5 Mbps, nên xem 40 phút thì hết ${calc('40 * 60 * 2.5 / 8', '750')} MB. Đây là con số mà người dùng thấy trên hoá đơn 4G, nên mỗi phần trăm bớt được đều đáng giá.
+
+Nhìn từ phía công ty, 5 triệu người như vậy là ${calc('5e6 * 750 / 1e9', '3,75')} triệu GB mỗi ngày. Chia đều ra thì lúc nào cũng có ${calc('5e6 * 750e6 * 8 / 86400 / 1e9', '347')} tỷ bit mỗi giây chảy ra ngoài. Không dàn server nào của mình gánh được phần này, nên video phải đi từ CDN.
+
+Trung bình 8 giây một video thì mỗi người lướt chừng ${calc('40 * 60 / 8', '300')} video một ngày. Hãy giữ lại con số 300, vì lát nữa mọi sai sót nhỏ đều nhân với nó.`],
+      v: ['sum', { title: 'Mỗi người tốn bao nhiêu 4G?', in: [['Xem mỗi ngày', [10, 40, 90], 1, x => `${x} phút`], ['Mức nét', [0, 1, 2, 3], 2, i => ['360p', '480p', '720p', '1080p'][i]], ['Người xem', [1e5, 1e6, 5e6, 5e7], 2, x => x < 1e6 ? `${vn(x / 1e3)} nghìn` : `${vn(x / 1e6)} triệu`]],
+        out: (m, i, n) => { const mb = m * 60 * [.8, 1.2, 2.5, 5][i] / 8; return [['Mỗi người', `${vn(Math.round(mb))} MB/ngày`, mb > 500 ? C.coral : mb > 250 ? C.amber : C.sage], ['Mỗi tháng', `${vn(Math.round(mb * 30 / 100) / 10)} GB`, mb > 500 ? C.coral : C.cream], ['CDN đưa ra', `${vn(Math.round(mb * n / 1e6))} TB/ngày`, C.lav]]; },
+        say: (m, i, n) => { const mb = m * 60 * [.8, 1.2, 2.5, 5][i] / 8; return mb > 1000 ? `Mỗi tháng ${vn(Math.round(mb * 30 / 1000))} GB cho một app. Gói 4G thường không chịu nổi, và hoá đơn CDN cũng vậy.` : i > 0 && mb > 250 ? `Hạ xuống một mức nét thì còn chừng ${vn(Math.round(m * 60 * [.8, 1.2, 2.5, 5][i - 1] / 8))} MB. Trên màn hình nhỏ, nhiều người không nhận ra.` : 'Mức này thì xem bằng 4G cũng thoải mái.'; } }] },
+    { t: 'Từ lúc quay xong tới lúc người khác xem được', s: 'API và bản vẽ', g: 'm', src: ['ap-hls', 'msd-upload', 'tinh'], d: [`
+${grid('Việc|Gửi và nhận gì', [
+  ['Lấy video kế', '«GET /videos/next?count=10» trả về mười video. Mỗi video có địa chỉ tệp mục lục, ảnh bìa và độ dài'],
+  ['Đăng video', '«POST /uploads» rồi gửi từng khúc thẳng lên kho tệp. Gửi xong mới gọi «POST /videos»'],
+  ['Theo dõi xử lý', 'Push khi video đã sẵn sàng. Mở app thì hỏi lại bằng «GET /videos/7»'],
+  ['Báo lượt xem', '«POST /views» gửi một lô mỗi 30 giây. Mỗi dòng gồm mã lần xem, mã video và số giây đã xem']], 'Bốn lời gọi của màn hình video ngắn')}
+
+Video vừa quay được app nén lại còn chừng 30 MB, và chỉ có một mức nét. Server phải làm ra bốn bản nặng nhẹ khác nhau thì mạng nào cũng xem được, và đây là việc tốn máy nhất. Mỗi ngày có 100.000 video, mỗi video 20 giây, bốn mức nét, tức là cứ một giây trôi qua thì có ${calc('100e3 * 20 * 4 / 86400', '93')} giây video cần nén. Giả sử một máy nén nhanh đúng bằng tốc độ phát thì phải có chừng trăm máy chạy suốt ngày, nên việc này nằm sau hàng đợi.
+
+Người đăng thì không phải đợi. App phát luôn bản đang có trong máy, nên họ thấy video của mình ngay. Server nén **mức nhẹ nhất trước**, xong mức đó là người khác đã xem được, còn các mức nét hơn bổ sung sau.
+
+Database ghi trạng thái của từng video, gồm đang tải lên, đang xử lý, xem được và bị chặn. Danh sách mười video kế chỉ lấy những video đã xem được.`],
+      v: sys('Hai nửa của màn hình video', 'app api queue / cdn file work=Máy_nén', 'app-api app-cdn app-file api-queue queue-work file-work cdn-file', {
+        'Đăng video': [['Quay xong, app nén lại rồi gửi từng khúc thẳng lên kho tệp. Rớt mạng thì gửi tiếp từ khúc đang dở.', 'app>file data 30 MB', { hot: 'file', dim: 'cdn queue work' }], ['Gửi đủ rồi app mới báo server. Video ở trạng thái đang xử lý.', 'app>api ask đã gửi xong', { hot: 'api', dim: 'cdn work' }], ['Server bỏ việc vào hàng đợi rồi trả lời ngay.', 'api>queue data nén video 7', { hot: 'queue', dim: 'cdn file' }], ['Máy nén lấy việc, làm mức nhẹ nhất trước, rồi cất lại vào kho.', 'work>file data bản 360p', { hot: 'work file', dim: 'cdn app' }], ['Từ lúc này người khác đã xem được. Các mức nét hơn bổ sung dần.', 'api>app ans đã sẵn sàng', { hot: 'app', dim: 'cdn' }]],
+        'Xem video': [['App xin mười video một lần, để lúc nào cũng biết trước video nào sắp tới.', 'app>api ask 10 video kế', { hot: 'api', dim: 'queue work' }], ['Server trả về địa chỉ và ảnh bìa. Nó không đụng tới tệp video nào.', 'api>app ans 10 địa chỉ', { hot: 'app', dim: 'queue work' }], ['App tải khúc đầu của hai video kế từ CDN.', 'app>cdn ask 2 giây đầu', { hot: 'cdn', dim: 'queue work api' }], ['Video mới thì CDN chưa có, nên nó lấy từ kho một lần rồi giữ lại cho những người sau.', 'file>cdn data khúc đầu', { hot: 'cdn', dim: 'queue work api' }], ['Khúc đầu về tới máy trước khi người xem vuốt.', 'cdn>app data khúc đầu', { hot: 'app', dim: 'queue work api' }]] }) },
+    { t: 'Tải trọn video đang xem mới là phí nhất', s: 'Tải trước bao nhiêu', g: 'c', src: ['and-plcon', 'and-plcreate', 'ap-buffer', 'chay', 'tinh'], d: [`
+Vuốt lên mà màn hình đen nửa giây là thấy app chậm. Nửa giây đó gồm một lượt đi về để xin khúc đầu, cộng với thời gian tải nó. Muốn hết đợi thì khúc đầu của video kế phải nằm trong máy **trước khi** vuốt.
+
+Nhiều app tải trọn video đang xem, xong rồi mới tới video kế. Cách này phí ở một nơi ít ai để ý, là đoạn đuôi của chính video đang xem. Đây là 10.000 lần xem, video dài 20 giây mà người ta hay vuốt đi sau khoảng 8 giây:`, swift({ title: 'Tải về mà không xem tới', run: `đệm trước 20 giây: phí 3.9 MB
+đệm trước 10 giây: phí 2.6 MB
+đệm trước 5 giây: phí 1.4 MB
+đệm trước 2 giây: phí 0.6 MB` })`
+var dice = Dice(state: 1)
+// xem được mấy giây thì vuốt đi
+let watched = (1...10_000).map { _ in
+  min(20, dice.gap(8))
+}
+
+// video 2,5 Mbps, chia 8 để đổi ra MB
+func waste(ahead: Double) -> Double {
+  let extra = watched.map { min(20, $0 + ahead) - $0 }
+  return extra.reduce(0, +) / 10_000 * 2.5 / 8
+}
+
+for ahead in [20.0, 10, 5, 2] {
+  let mb = String(format: "%.1f", waste(ahead: ahead))
+  print("đệm trước \(Int(ahead)) giây: phí \(mb) MB")
+}
+`, `
+Nhân với 300 video một ngày, tải trọn thì phí ${calc('300 * 3.9', '1.170')} MB, còn nhiều hơn 750 MB thật sự được xem. Đệm trước 5 giây thì chỉ phí ${calc('300 * 1.4', '420')} MB, và mạng chập chờn vài giây vẫn chưa đứng hình.
+
+Phần mạng dôi ra thì dành cho **hai giây đầu của hai video kế**. Phần này gần như không phí, vì vuốt lên là gặp đúng chúng. Android có sẵn «DefaultPreloadManager», app chỉ việc trả lời câu “video cách đây mấy cái thì tải bao nhiêu”. Trong bài mẫu, họ tải 3 giây cho video kế và 1 giây cho video vừa qua. Trên iOS thì đặt «preferredForwardBufferDuration» cho từng video.
+
+~ Phát thư trong một toà nhà cao tầng, bưu tá không ôm cả bao thư đi từng tầng. Họ cầm xấp thư của tầng này với xấp của tầng kế tiếp, phần còn lại để dưới sảnh.`],
+      v: ['timeline', { title: 'Người xem vuốt đi ở giây thứ 8', unit: 'giây', tick: 4, keys: { run: 'Đã xem', block: 'Tải rồi bỏ', wait: 'Nằm sẵn, đợi vuốt tới' }, modes: [
+        { name: 'Tải trọn từng video', lanes: [{ n: 'Đang xem', segs: [[0, 8, 'đã xem', 'run'], [8, 12, 'tải rồi bỏ', 'block']] }, { n: 'Video kế', segs: [] }, { n: 'Kế nữa', segs: [] }], note: 'Mười hai giây cuối đã tải về mà không ai xem. Trong khi đó video kế chưa có gì, nên vuốt lên là màn hình đen.' },
+        { name: 'Đệm 5 giây', lanes: [{ n: 'Đang xem', segs: [[0, 8, 'đã xem', 'run'], [8, 5, 'bỏ', 'block']] }, { n: 'Video kế', segs: [[0, 2, '', 'wait']] }, { n: 'Kế nữa', segs: [[0, 2, '', 'wait']] }], note: 'Phần bỏ đi còn chưa tới một nửa. Hai giây đầu của hai video kế đã nằm sẵn, vuốt lên là chạy ngay.' }] }] },
+    { t: 'Ba trình phát xoay vòng cho cả nghìn video', s: 'Dùng lại trình phát', g: 'c', src: ['and-codec', 'and-plcon', 'chay', 'tinh'], d: [`
+Mỗi trình phát giữ một bộ giải mã và vài khung hình đã giải nén. Một khung 1080p chiếm ${calc('1920 * 1080 * 1.5 / 1e6', '3,1')} MB, nên giữ chừng mười khung là 31 MB. Lướt qua 30 video mà video nào cũng có trình phát riêng thì hết gần 1 GB. Số bộ giải mã của máy cũng có hạn. Android cho hỏi con số đó qua «getMaxSupportedInstances()», và dặn là lúc chạy thật có khi còn ít hơn.
+
+Màn hình chỉ hiện một video, nên **ba trình phát** là đủ. Một cái đang phát, một cái cầm sẵn video kế, cái còn lại giữ video vừa qua để vuốt ngược. Lấy số thứ tự của video chia cho 3, phần dư cho biết nó dùng trình phát nào:`, swift({ title: 'Mỗi lần vuốt chỉ mở một video', run: `xem video 5: C mở 5, A mở 6, B mở 4
+xem video 6: B mở 7
+xem video 7: C mở 8
+xem video 6: C mở 5` })`
+final class Player {
+  let name: String
+  var video = -1
+  init(_ name: String) { self.name = name }
+}
+
+struct Pool {
+  let players = [Player("A"), Player("B"), Player("C")]
+
+  func show(_ now: Int) {
+    var opened: [String] = []
+    for video in [now, now + 1, now - 1] {
+      let player = players[video % 3]
+      if player.video != video {
+        player.video = video
+        opened.append("\(player.name) mở \(video)")
+      }
+    }
+    print("xem video \(now):",
+          opened.joined(separator: ", "))
+  }
+}
+
+let pool = Pool()
+for video in [5, 6, 7, 6] { pool.show(video) }
+`, `
+Ba số liên tiếp chia cho 3 không bao giờ trùng phần dư, nên hai video cạnh nhau không giành một trình phát. Vuốt một cái thì một trình phát đổi video, hai cái kia giữ nguyên.
+
+Tệp đã tải thì để lại trên ổ đĩa, chừng vài trăm MB rồi bỏ bớt video lâu không xem. Nhờ vậy vuốt ngược lại mười video vẫn không phải tải lần nữa.
+
+! Trình phát dùng lại thì phải dọn cho sạch. Dừng tiếng của video cũ, và bỏ qua tin “đã tải xong” về muộn của nó. Quên một trong hai là người xem nghe hai bài nhạc cùng lúc.`],
+      v: strips('Ba trình phát A, B, C đi theo người xem', 'Video Trình_phát', [
+        ['Đang xem video 5. B giữ video 4, C đang phát video 5, A cầm sẵn video 6.', ['2 3 4 =5 6 7 8 9', '_ _ +B +C +A _ _ _'], [['Phải mở', '3 video']]],
+        ['Vuốt lên video 6. B bỏ video 4 để mở video 7. A và C không phải làm gì.', ['2 3 4 5 =6 7 8 9', '_ _ _ C A +B _ _'], [['Phải mở', '1 video']]],
+        ['Vuốt tiếp lên video 7. Lần này tới lượt C chạy lên trước để mở video 8.', ['2 3 4 5 6 =7 8 9', '_ _ _ _ A B +C _'], [['Phải mở', '1 video']]],
+        ['Vuốt ngược về video 6. C quay lại mở video 5, còn video 6 vẫn nằm sẵn ở A.', ['2 3 4 5 =6 7 8 9', '_ _ _ +C A B _ _'], [['Phải mở', '1 video']]]]) },
+    { t: 'Mạng yếu thì bớt nét trước khi để đứng hình', s: 'Khi mạng yếu', g: 'm', src: ['ap-hls', 'ap-peak', 'ap-lowdata', 'tinh'], d: [`
+Với video dài, trình phát đo vài khúc đầu rồi tự đổi mức nét. Video 20 giây thì không kịp, vì vừa đo xong là người ta đã vuốt qua. Vậy nên mức nét phải chọn **trước khi mở**, dựa vào tốc độ tải của vài video vừa xem.
+
+Mạng càng yếu thì app càng bớt đi, theo thứ tự sau:
+
+- **Bớt nét trước.** Từ 720p xuống 360p thì mỗi giây video chỉ còn một phần ba, mà người xem ít khi để ý.
+- **Rồi bớt tải trước.** Từ hai video kế còn một, để dành đường mạng cho video đang xem.
+- **Sau cùng mới tới đứng hình.** Video đang đứng thì giữ khung cuối và hiện vòng xoay nhỏ, đừng quay về màn hình đen.
+
+Người dùng bật chế độ tiết kiệm dữ liệu thì đặt trần 480p, tức là «preferredPeakBitRate» trên iOS, và chỉ tải trước ảnh bìa. Xem 40 phút khi đó còn ${calc('40 * 60 * 1.2 / 8', '360')} MB.
+
+Tệp của một video bị hỏng thì tự nhảy sang video sau và ghi lỗi lại. Cả dòng video không được dừng chỉ vì một cái.
+
+@ CDN trả tệp bình thường thì server thấy mọi chuyện đều ổn, dù người xem đang nhìn màn hình đen. Vì vậy app phải tự đo hai con số rồi gửi về. Một là từ lúc vuốt tới lúc hiện hình mất bao lâu. Hai là đứng hình chiếm bao nhiêu phần trăm thời gian xem.`],
+      v: ['tabs', { title: 'Cùng một app, năm loại mạng', tabs: [
+        { name: 'Wifi', s: { 'Mức nét': '1080p', 'Tải trước': '3 video', 'Người xem': 'chạy ngay' }, n: 'Mạng khoẻ và không tính tiền theo MB, nên app thoải mái nhất.' },
+        { name: '4G', s: { 'Mức nét': '720p', 'Tải trước': '2 video', 'Người xem': 'chạy ngay' }, n: 'Mỗi video kế chỉ tải trước hai giây đầu, chừng 0,6 MB.' },
+        { name: 'Mạng yếu', s: { 'Mức nét': '360p', 'Tải trước': '1 video', 'Người xem': 'hơi mờ' }, n: 'Khúc đầu nhẹ còn một phần ba nên vẫn về kịp trước khi vuốt.' },
+        { name: 'Tiết kiệm', s: { 'Mức nét': '480p', 'Tải trước': 'ảnh bìa', 'Người xem': 'đợi một chút' }, n: 'Người dùng đã nói rõ là muốn đỡ tốn, nên app chấp nhận để họ đợi thêm một chút.' },
+        { name: 'Mất mạng', s: { 'Mức nét': 'bản đã có', 'Tải trước': 'dừng hẳn', 'Người xem': 'xem lại được' }, n: 'Những video còn trên ổ đĩa vẫn phát được. Một dòng nhỏ báo là đang không có mạng.' }] }] },
+    { t: 'Chấm bản vẽ, và những câu người ta hỏi thêm', s: 'Chấm và hỏi thêm', g: 'q', src: ['fb-explore', 'and-plcon', 'tinh'], d: [`
+Che cột giữa lại rồi thử trả lời trước:
+
+${grid('Người hỏi nói|Ý chính nên có|Xem lại', [
+  ['“Video nào hiện kế tiếp?”', 'Chọn hai lượt như bảng tin, lọc rẻ rồi chấm kỹ. App gửi lên số giây đã xem, vì vuốt đi sớm cũng là một câu trả lời', to('bang-tin-5', 'chương 45')],
+  ['“Đếm lượt xem thế nào?”', 'App gửi theo lô, mỗi lần xem một mã. Server cộng dồn từ luồng sự kiện rồi mới ghi tổng', to('hang-doi-6', 'chương 31')],
+  ['“Một video có mười triệu người xem?”', 'Tệp không đổi nên CDN lo hết. Phần nóng là con số lượt xem, chia ra nhiều dòng rồi cộng lại', to('chia-du-lieu-4', 'chương 27')],
+  ['“Gỡ một video vi phạm cho nhanh?”', 'Đánh dấu bị chặn, xoá ở CDN. App hỏi lại trạng thái trước khi phát bản đã tải sẵn', to('cache-server-4', 'chương 26')]], 'Bốn câu hỏi thêm về màn hình video ngắn, ý trả lời và chương xem lại')}
+
+Mức mid nói được CDN, nhiều mức nét và tải trước video kế. Mức senior chọn được con số tải trước và nói ra nó phí bao nhiêu, rồi giữ số trình phát cố định. Mức staff thì nhân con số đó lên. Mỗi video phí thêm 1 MB, với 5 triệu người xem 300 video, là ${calc('5e6 * 300 / 1e6', '1.500')} TB mỗi ngày. Một dòng cấu hình trong app làm đổi hoá đơn của cả công ty, nên con số đó phải chỉnh được từ xa và thử trên hai nhóm người dùng trước.`],
+      v: examSheet('video-ngan', [
+        ['Vuốt là phát', ['Vuốt tới đâu mới tải tới đó.', 'Tải trước trọn video kế.', 'Tải vài giây đầu của một hai video kế, và giới hạn phần đệm của video đang xem.', 'Nói được mỗi cách phí bao nhiêu MB, và lúc nào nên tải trước ít lại.']],
+        ['Trình phát và bộ nhớ', ['Không nhắc tới.', 'Có nói là phải giải phóng khi vuốt qua.', 'Giữ ba trình phát rồi xoay vòng.', 'Nói thêm được tiếng của video cũ, tin về muộn và số bộ giải mã của máy.']],
+        ['Đăng và xử lý', ['Gửi video qua server rồi cho xem luôn tệp gốc.', 'Gửi lên kho tệp, có nhắc tới việc nén lại.', 'Có hàng đợi, nhiều mức nét, và người đăng xem được ngay.', 'Tính được cần bao nhiêu máy nén, và biết làm mức nhẹ nhất trước.']]],
+        ['Làm lại sau ba ngày, và lần này tính xem 40 phút tốn bao nhiêu MB trước khi vẽ.', 'Phần xem đã ổn. Thử kể lại đường đi của một video vừa đăng mà không nhìn hình.', 'Rất tốt. Thử đổi video 20 giây thành phim hai tiếng, xem quyết định nào phải đổi theo.']) }],
+  quiz: [
+    { q: 'App tải trọn video đang xem, xong rồi mới tải video kế. Người xem than là tốn 4G, mà vuốt lên vẫn phải đợi. Đổi thế nào?', a: ['Tải trọn video kế trước, vì đằng nào người xem cũng tới đó', 'Hạ mọi video xuống 360p để tải xong cả hai trong cùng lúc', 'Chỉ đệm vài giây cho video đang xem, rồi lấy vài giây đầu của video kế'], c: 2, g: 0, at: 4, w: 'Cả hai lời than đều do phần đuôi của video đang xem, tải về rồi bỏ mà còn chiếm mất đường mạng. Hạ xuống 360p thì bớt tốn, nhưng vẫn tải phần không ai xem.' },
+    { q: 'App tạo cho mỗi video một trình phát, và giữ lại hết để vuốt ngược cho nhanh. Lướt chừng 30 video thì app tự tắt trên máy cũ. Sửa thế nào?', a: ['Giữ ba trình phát rồi xoay vòng, video cũ thì chỉ giữ tệp trên ổ đĩa', 'Nén video mạnh hơn để mỗi trình phát chiếm ít bộ nhớ hơn trước', 'Bỏ hết trình phát mỗi khi hệ điều hành báo là sắp hết bộ nhớ'], c: 0, g: 1, at: 5, w: 'Bộ nhớ tính theo số điểm ảnh của khung hình đã giải nén, nên nén tệp mạnh hơn không giúp gì. Đợi hệ điều hành báo mới bỏ thì nhiều lúc không kịp, và bỏ hết thì video đang xem cũng đứng.' },
+    { q: 'Đăng video xong, người dùng mở trang cá nhân và thấy ô đen ghi “đang xử lý” suốt hai phút. Nhiều người tưởng hỏng nên đăng lại. App nên làm gì?', a: ['Giữ họ ở màn hình tải lên cho tới khi server xử lý xong hẳn', 'Phát ngay bản đang có trong máy, và ghi rõ người khác sẽ thấy sau ít phút', 'Để điện thoại nén đủ bốn mức nét, server khỏi phải xử lý gì thêm'], c: 1, g: 2, at: 3, w: 'Người đăng đang cầm tệp gốc trong máy nên không cần đợi ai cả. Bắt điện thoại nén bốn mức thì vừa nóng máy, vừa phải gửi lên nhiều hơn.' },
+    { q: 'Người hỏi nói: “Đang lướt thì vào thang máy, mất mạng một phút. Người xem thấy gì?”', g: 0, at: 6, own: 'Video đang xem còn chừng 5 giây đệm nên vẫn chạy tiếp. Vuốt lên thì video kế có sẵn hai giây đầu, sau đó sẽ đứng. Lúc đó app giữ khung hình cuối, hiện một vòng xoay nhỏ và một dòng báo mất mạng, chứ không về màn hình đen. Vuốt ngược thì xem lại được những video còn nằm trên ổ đĩa. Lượt xem trong lúc này được ghi vào kho trong máy, có mạng lại thì gửi chung một lô. Vừa có mạng thì ưu tiên tải tiếp video đang đứng trước, rồi mới tới phần tải trước cho video kế.' },
+    { q: 'Bản thử tải trước năm video thay vì hai. Nhóm dùng bản này có 1.000 người, sau một ngày thì xem lâu hơn 3%. Trưởng nhóm muốn bật cho tất cả. Bạn nói gì?', old: 'phat-hanh', at: 5, a: ['Nhóm còn nhỏ, chênh 3% có thể chỉ là tình cờ, nên chạy thêm rồi xem cả lượng 4G', 'Xem lâu hơn tức là người dùng thích, nên bật cho tất cả ngay trong hôm nay', 'Đợi đủ 5 triệu người dùng thử qua rồi mới đọc kết quả thì mới chắc chắn'], c: 0, w: 'Hai nhóm dùng cùng một bản cũng có lúc chênh nhau vài phần trăm. Ngoài con số muốn tăng, hãy nhìn cả con số không được xấu đi, ở đây là số MB mỗi người tốn.' }]
+}
 );
 
 three('phong-van-5', 'Bản vẽ', 'Lúc trục trặc', 'Quanh bản vẽ');
 three('bang-tin-6', 'Đang hiện', 'Để riêng', 'Nút tim');
 three('voucher-6', 'Màn hình', 'App gọi', 'Thoát app');
+three('video-ngan-6', 'Người xem', 'Mức nét', 'Tải trước');
 
 Object.assign(EX, {
 'phong-van': [
@@ -1987,5 +2150,173 @@ Một cách làm:
 - **Có mã băm chưa phải là có quyền.** Server phải kiểm người này được xem tệp đó rồi mới đưa khối ra.
 
 Người chấm muốn thấy hai kho tách rời, và cuốn sổ được ghi sau cùng. Đó cũng là hai ý giữ cho Dropbox không bao giờ đưa ra một tệp hỏng.`),
+],
+'video-ngan': [
+  ex('Vừa mở màn hình đã tải 30 MB', [EASY, 0], `
+App tải trước **trọn** năm video kế, nên vừa mở màn hình là hết 30 MB, kể cả khi người dùng đang bật chế độ tiết kiệm dữ liệu. Hãy viết lại hàm «plan» theo luật sau.
+
+- Hai video gần nhất thì tải trước 2 giây đầu.
+- Video thứ ba tới thứ năm thì chỉ tải ảnh bìa, xa hơn nữa thì không tải gì.
+- Đang tiết kiệm dữ liệu thì hai video gần nhất cũng chỉ tải ảnh bìa.`,
+    'Hàm này chỉ trả lời một câu, là video cách đây mấy cái thì tải bao nhiêu. «switch» trên một khoảng số như «1...2» là vừa gọn.', `
+Từ 30 MB còn hơn 1 MB, và lúc tiết kiệm thì còn 250 KB. Người vuốt lên vẫn thấy hình ngay, vì hai giây đầu là đủ để bắt đầu phát trong khi phần sau đang về.
+
+Viết thành một hàm riêng như thế này còn có cái lợi là dễ thử. Muốn đổi luật thì sửa một nơi, và mấy con số trong đó có thể lấy từ cấu hình trên server.`,
+    swift({ now: `bình thường: 30000 KB
+tiết kiệm: 30000 KB` })`
+enum Load { case seconds(Int), cover, nothing }
+
+// distance: cách video đang xem mấy cái
+func plan(distance: Int, saving: Bool) -> Load {
+  distance <= 5 ? .seconds(20) : .nothing
+}
+
+func total(saving: Bool) -> Int {
+  (1...10).reduce(0) { sum, distance in
+    switch plan(distance: distance, saving: saving) {
+    case .seconds(let count): sum + count * 300
+    case .cover: sum + 50
+    case .nothing: sum
+    }
+  }
+}
+
+print("bình thường: \(total(saving: false)) KB")
+print("tiết kiệm: \(total(saving: true)) KB")
+`,
+    swift({ run: `bình thường: 1350 KB
+tiết kiệm: 250 KB` })`
+enum Load { case seconds(Int), cover, nothing }
+
+// distance: cách video đang xem mấy cái
+func plan(distance: Int, saving: Bool) -> Load {
+  switch distance {
+  case 1...2: saving ? .cover : .seconds(2)
+  case 3...5: .cover
+  default: .nothing
+  }
+}
+
+func total(saving: Bool) -> Int {
+  (1...10).reduce(0) { sum, distance in
+    switch plan(distance: distance, saving: saving) {
+    case .seconds(let count): sum + count * 300
+    case .cover: sum + 50
+    case .nothing: sum
+    }
+  }
+}
+
+print("bình thường: \(total(saving: false)) KB")
+print("tiết kiệm: \(total(saving: true)) KB")
+`),
+  ex('Vuốt nhanh thì nghe hai bài nhạc cùng lúc', [MID, 1], `
+App đã dùng ba trình phát xoay vòng. Nhưng khi vuốt nhanh từ video 5 sang video 6, video 5 vẫn cất tiếng, vì trình phát của nó vừa báo “tải xong” hơi muộn. Hãy sửa để lúc nào cũng chỉ có video đang xem phát ra tiếng.`,
+    'Có hai nơi cần sửa. Khi vuốt đi thì cái đang phát phải dừng. Khi tin “tải xong” về thì phải hỏi lại xem nó còn đúng là video đang xem không.', `
+Tin báo về muộn là chuyện bình thường, vì việc tải chạy song song với ngón tay người dùng. Đừng tin rằng tin nào về cũng còn đúng lúc. Bạn đã gặp đúng lỗi này với ô ảnh ở chương 14 và ô tìm kiếm ở chương 30, và cách chữa vẫn là so lại với trạng thái hiện tại trước khi làm.
+
+Dòng dừng các trình phát khác cũng phải có. Thiếu nó thì trường hợp video 5 đang phát rồi mới vuốt vẫn ra hai tiếng.`,
+    swift({ now: 'đang phát tiếng của video: [5, 6]' })`
+final class Player { var video = -1; var playing = false }
+
+struct Stage {
+  let players = [Player(), Player(), Player()]
+  var now = 0
+
+  mutating func swipe(to video: Int) {
+    now = video
+    players[video % 3].video = video
+  }
+
+  // trình phát báo là đã tải xong hai giây đầu
+  func ready(_ video: Int) {
+    players[video % 3].playing = true
+  }
+}
+
+var stage = Stage()
+stage.swipe(to: 5)
+stage.swipe(to: 6)
+stage.ready(5)                       // về muộn
+stage.ready(6)
+let heard = stage.players.filter(\.playing).map(\.video)
+print("đang phát tiếng của video:", heard.sorted())
+`,
+    swift({ run: 'đang phát tiếng của video: [6]' })`
+final class Player { var video = -1; var playing = false }
+
+struct Stage {
+  let players = [Player(), Player(), Player()]
+  var now = 0
+
+  mutating func swipe(to video: Int) {
+    now = video
+    for player in players { player.playing = false }
+    players[video % 3].video = video
+  }
+
+  // trình phát báo là đã tải xong hai giây đầu
+  func ready(_ video: Int) {
+    guard video == now else { return } // về muộn thì bỏ
+    players[video % 3].playing = true
+  }
+}
+
+var stage = Stage()
+stage.swipe(to: 5)
+stage.swipe(to: 6)
+stage.ready(5)                       // về muộn
+stage.ready(6)
+let heard = stage.players.filter(\.playing).map(\.video)
+print("đang phát tiếng của video:", heard.sorted())
+`),
+  ex('Phần tin chỉ sống 24 giờ', [MID, 0], `
+Đề phỏng vấn. “Thêm phần tin ngắn ở đầu bảng tin. Mỗi người một vòng tròn, bấm vào thì xem lần lượt từng tin của họ, mỗi tin năm giây. Tin tự biến mất sau 24 giờ. Người nào mình xem rồi thì vòng tròn đổi màu xám, và đổi trên mọi máy.”
+
+Tin gồm cả ảnh lẫn video. Hãy nghĩ kỹ hai câu là tải trước cái gì, và ai quyết định một tin đã hết hạn.`,
+    'Bấm vào một vòng tròn thì chắc chắn sẽ xem tin đầu tiên của người đó. Xem hết người này thì tự sang người kế.', `
+Một cách làm:
+
+- **Chốt lại.** Có xem lại được tin của chính mình sau 24 giờ không? Người đăng có thấy ai đã xem không? Câu sau làm tăng số lần ghi rất nhiều.
+- **API.** Một lời gọi trả về danh sách người có tin, mỗi người kèm ảnh bìa của tin đầu tiên chưa xem, giờ hết hạn, và mã tin mới nhất mình đã xem.
+- **Tải trước theo hướng đi.** Mở bảng tin thì tải tin đầu của ba bốn người đầu hàng. Đang xem người này thì tải tin kế của họ, rồi tới tin đầu của người kế. Mỗi tin chỉ có năm giây để xem, nên tải trễ là thấy ngay.
+- **Đã xem tới đâu** là một con số cho mỗi cặp (người xem, người đăng), giống “đã xem” trong chat ở chương 46. Ghi trong máy trước, gửi theo lô, và số lớn hơn thì thắng, nên máy nào gửi sau cũng không kéo lùi.
+- **Hết hạn theo giờ server.** Server lọc những tin đã quá 24 giờ. App cũng giữ giờ hết hạn, để lúc mất mạng vẫn biết mà giấu đi. Việc xoá tệp thì để kho tệp tự dọn sau một hai ngày.
+- **Trong app** dùng lại ba trình phát như bước 5. Ngón tay giữ màn hình thì dừng cả đồng hồ năm giây lẫn video.
+- **Khi hỏng.** Tin nào tải không được thì nhảy qua sau hai giây, và vòng tròn chưa chuyển xám.
+
+Người chấm muốn nghe thứ tự tải trước. Ở đây app đoán được bước kế tiếp gần như chắc chắn, nên tải trước đúng thì không phí gì.`),
+  ex('Thiết kế YouTube', [HARD, 2], `
+Đề phỏng vấn. “Thiết kế YouTube. Người dùng đăng video dài tới mười hai tiếng, người khác xem trên điện thoại, máy tính và TV. Bỏ dở giữa chừng thì hôm sau mở lại xem tiếp đúng chỗ.”
+
+Hãy so với màn hình video ngắn, xem quyết định nào giữ nguyên, quyết định nào phải đổi. Tính thử nén một video hai tiếng mất bao lâu nếu chỉ có một máy.`,
+    'Một video dài cắt được thành hàng nghìn khúc. Các khúc có cần nén lần lượt không?', `
+Một cách làm:
+
+- **Con số.** Hai tiếng với năm mức nét là mười tiếng nén, nếu một máy nén bằng đúng tốc độ phát. Cắt thành ${calc('7200 / 6', '1.200')} khúc 6 giây rồi giao cho 100 máy thì còn ${calc('7200 * 5 / 100 / 60', '6')} phút.
+- **Đăng.** Tệp gốc có khi vài chục GB nên phải gửi theo khúc và gửi tiếp được qua nhiều ngày. Gửi tới đâu có thể nén tới đó, không cần đợi đủ.
+- **Xử lý.** Một việc cắt khúc, hàng nghìn việc nén, một việc ghép tệp mục lục. Khúc nào hỏng thì làm lại đúng khúc đó. Mức 360p xong trước là cho xem được.
+- **Xem.** Lần này trình phát có đủ thời gian để tự đổi mức nét, nên giao hẳn cho nó. Không cần tải trước video khác, vì không ai biết người xem bấm vào đâu. Tải trước ảnh bìa là đủ.
+- **CDN.** Một phần nhỏ video chiếm phần lớn lượt xem và luôn có sẵn ở CDN. Hàng triệu video ít người xem thì để ở kho, lần xem đầu chậm hơn một chút cũng được.
+- **Xem tiếp hôm sau.** Mười giây một lần, app ghi vị trí vào máy, rồi gửi lên server khi dừng hoặc thoát. Hai máy lệch nhau thì lấy lần ghi mới nhất theo số của server.
+- **Tải về xem lúc mất mạng.** Giao cho hệ điều hành tải, ghi rõ ngày hết hạn, và cho chọn mức nét kèm số MB.
+
+Người chấm muốn thấy bạn đổi đúng những phần cần đổi. Video ngắn thì khó ở giây đầu tiên, còn video dài thì khó ở khâu xử lý và ở việc giữ cho hình chạy đều.`),
+  ex('Mười video được xem nhiều nhất trong một giờ qua', HARD, `
+Đề phỏng vấn. “Trang chủ có mục mười video được xem nhiều nhất trong một giờ vừa qua, cập nhật mỗi phút. Mỗi ngày có 1,5 tỷ lượt xem. Em làm phần đếm.”
+
+Nhiều người vẽ ngay một dàn máy cho đề này. Trước khi vẽ, hãy tính xem mỗi giây có bao nhiêu lượt, và muốn nhớ số đếm của mọi video trong một giờ thì cần bao nhiêu bộ nhớ.`,
+    'Một video tốn một mã và sáu mươi con số, mỗi phút một số. Có chừng hai triệu video được xem trong một giờ.', `
+Một cách làm:
+
+- **Con số.** Trung bình ${calc('1.5e9 / 86400', '17.361')} lượt mỗi giây, giờ đông gấp ba. Hai triệu video, mỗi video sáu mươi ô đếm 4 byte, là ${calc('2e6 * 60 * 4 / 1e6', '480')} MB. Một máy là chứa đủ, và cũng đếm kịp.
+- **Đường đi.** App gửi lượt xem theo lô, server đẩy vào luồng sự kiện, máy đếm đọc từ luồng đó. Trang chủ thì đọc danh sách mười video từ cache, mỗi phút ghi lại một lần.
+- **Một giờ vừa qua** là tổng của sáu mươi ô phút. Sang phút mới thì cộng ô mới, trừ ô cũ nhất, khỏi phải đếm lại từ đầu.
+- **Lượt xem về muộn.** Điện thoại mất mạng có khi gửi lên sau mười phút. Trễ dưới năm phút thì cộng vào đúng ô của nó, trễ hơn thì chỉ tính vào tổng cả ngày.
+- **Máy đếm chết.** Cứ mỗi phút ghi lại các ô đếm cùng vị trí đang đọc trong luồng. Máy khác lên thay thì đọc tiếp từ vị trí đó.
+- **Khi lớn gấp mười.** Chia luồng theo mã video cho mười máy. Một video chỉ nằm ở một máy, nên lấy mười video đứng đầu của mỗi máy, gộp lại rồi chọn tiếp là đúng. Chia ngẫu nhiên thì không gộp kiểu này được.
+- **Chống bơm lượt xem.** Mỗi tài khoản xem một video chỉ tính vài lượt mỗi giờ, và lượt dưới hai giây thì bỏ.
+
+Người chấm muốn nghe hai điều. Con số cho thấy một máy là đủ để bắt đầu, và khi phải chia thì chia theo mã video để kết quả vẫn đúng.`),
 ],
 });
