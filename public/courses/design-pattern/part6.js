@@ -60,7 +60,9 @@ ${grid('Lớp đó làm gì|Ví dụ đã gặp|Nên', [
   ['Chuyển tiếp y nguyên', '«RoomTitleManager» ở bước trước', '**Gỡ**'],
   ['Để dành cho sau này', 'Protocol có một kiểu làm theo, và test cũng dùng đúng kiểu đó', '**Gỡ**']], 'Sáu lý do một lớp tồn tại, bốn lý do đầu nên giữ và hai lý do cuối nên gỡ')}
 
-Trường hợp cuối có tên là **speculative generality**, tức là code viết sẵn phòng khi cần. Nó còn hiện ra ở những tham số không ai truyền khác giá trị mặc định, những hàm không ai gọi, hay class cha chỉ có một class con.
+Trường hợp cuối có tên là **speculative generality**, tức là code viết sẵn phòng khi cần. Nó còn hiện ra ở những tham số mà nơi nào cũng để giá trị mặc định, những hàm không ai gọi, hay class cha chỉ có một class con.
+
+Có hai loại protocol chỉ có một kiểu làm theo mà bạn **vẫn giữ**. Một loại đảo chiều phụ thuộc giữa hai tầng, như «BookingStore» ở chương 28. Loại kia là protocol của delegate, vì nhờ nó mà hai bên không phải biết nhau.
 
 ~ Bạn gọi xin thêm khăn, và lễ tân ghi số phòng, báo đúng bộ phận, dặn mang lên trước 8 giờ. Người này đáng có. Còn nếu có thêm một tổng đài viên chỉ nối máy sang lễ tân, khách sạn nên in luôn số của lễ tân lên bàn.
 
@@ -535,7 +537,7 @@ Bài test cũng phải viết lại lời gọi khi «kind» thành «enum». Ch
 +    api.send(total: quote.total)
      …
  }`, [['Test', '5 xanh', C.sage], ['BookingScreen', '10 dòng', C.sage], ['RoomKind', '11 dòng', C.sage], ['Quote', '12 dòng', C.sage], ['BookingAPI', '8 dòng', C.sage, 1]]]], { at: 1 }) },
-    { t: 'Thay cả một phần lớn mà tuần nào cũng phát hành', s: 'Thay phần lớn', g: 'c', src: ['mf-branch', 'mf-strangler', 'chay'], new: { 'branch by abstraction': 'Đặt một lớp trung gian trước phần cũ, để bản cũ và bản mới cùng nằm trong app rồi thay dần.', 'strangler fig': 'Cách thay một hệ thống cũ bằng cách dựng phần mới bên cạnh và chuyển sang từng mẩu.' }, d: [`
+    { t: 'Thay cả một phần lớn mà tuần nào cũng phát hành', s: 'Thay phần lớn', g: 'c', src: ['mf-branch', 'mf-strangler', 'gh-scientist', 'chay'], new: { 'branch by abstraction': 'Đặt một lớp trung gian trước phần cũ, để bản cũ và bản mới cùng nằm trong app rồi thay dần.', 'strangler fig': 'Cách thay một hệ thống cũ bằng cách dựng phần mới bên cạnh và chuyển sang từng mẩu.' }, d: [`
 Có việc không gói được trong một buổi. Cả app đang gọi bảng giá cũ ở mười hai nơi, còn bảng giá mới cần ba tuần mới xong. Dừng mọi việc để viết lại thì không ai chịu. Theo Martin Fowler, phần lớn những lần thay cả hệ thống một lượt đều đổ vỡ, vì rất khó biết hết bản cũ đang làm gì.
 
 **Branch by abstraction** là cách thay dần. Bạn đặt một protocol trước phần cũ rồi chuyển hết nơi gọi sang protocol đó. Sau đó mới viết bản mới theo cùng protocol. Hai bản cùng nằm trong app, nên tuần nào cũng phát hành được.
@@ -578,15 +580,19 @@ for nights in [2, 7] {
     let total = prices.total(nights: nights)
     print("khách trả", vnd(total))
 }`, `
-Bản mới sai ở 7 đêm, và bạn biết trước khi có ai bị tính nhầm. Sửa xong, theo dõi một thời gian không thấy lệch nữa thì chuyển hẳn sang bản mới, rồi xoá bản cũ.
+Bản mới sai ở 7 đêm, và bạn biết trước khi có ai bị tính nhầm. Sửa xong, theo dõi một thời gian không thấy lệch nữa thì chuyển hẳn sang bản mới, rồi xoá bản cũ. App thật gửi lần lệch về server, vì bạn không đọc được «print» trên máy khách.
 
-<p><strong>Strangler fig</strong> là cùng ý đó ở cỡ cả app. Tên lấy từ loài cây đa bóp cổ, mọc quanh thân một cây khác rồi dần thay chỗ nó. App UIKit cũ thường được thay kiểu này, mỗi đợt chuyển một màn hình sang SwiftUI và ${over('swiftui', 'uikit-4', 'nhúng nó vào phần UIKit còn lại')}.</p>`, `
+! Chỉ cho chạy kèm phần tính toán hoặc phần chỉ đọc. Hai bản cùng gửi đơn hay cùng trừ tiền thì khách có hai đơn thật.
+
+<p>Chuyển sang rồi vẫn có lúc phải lùi. Muốn lùi ngay thì app phải đọc ${over('system-design', 'phat-hanh-3', 'một công tắc trên server')}, không thì bạn lại đợi Apple duyệt bản mới.</p>
+
+<p><strong>Strangler fig</strong> cũng làm như vậy, nhưng cho cả app chứ không chỉ một phần. Tên lấy từ loài cây đa bóp cổ, mọc quanh thân một cây khác rồi dần thay chỗ nó. App UIKit cũ thường được thay kiểu này, mỗi đợt chuyển một màn hình sang SwiftUI và ${over('swiftui', 'uikit-4', 'nhúng nó vào phần UIKit còn lại')}.</p>`, `
 ! «CheckedPrices» viết ra là để xoá. Ghi luôn ngày bỏ nó vào danh sách việc, không thì năm sau nó thành một lớp thừa đúng kiểu ở chương trước.`],
       v: deps('Thay bảng giá trong ba tuần', 'man1=Màn_đặt_phòng . that1=Bảng_giá_cũ / man2=Màn_chi_tiết o=PriceQuoting that2=Bảng_giá_mới', [
         ['**Lúc đầu.** Màn hình nào cũng gọi thẳng bảng giá cũ.', 'man1!that1; man2!that1', { gone: 'o that2', kv: [['Phát hành được', 'có']] }],
         ['**Tuần 1.** Đặt protocol ở giữa, rồi chuyển từng màn hình sang gọi nó. Giá vẫn do bản cũ tính.', 'man1>o; man2>o; that1~o', { gone: 'that2', hot: 'o', kv: [['Phát hành được', 'có']] }],
         ['**Tuần 2.** Viết bản mới theo cùng protocol và cho chạy kèm. Khách chưa thấy gì khác.', 'man1>o; man2>o; that1~o; that2~o', { hot: 'that2', tag: { that1: ['khách trả theo bản này', 'act'], that2: ['chạy kèm để so', 'amber'] }, kv: [['Phát hành được', 'có']] }],
-        ['**Tuần 3.** Không còn lệch, nên chuyển sang bản mới. Bản cũ vẫn còn đó, có gì thì chuyển lại ngay.', 'man1>o; man2>o; that1~o; that2~o', { hot: 'that2', dim: 'that1', tag: { that2: ['khách trả theo bản này', 'fin'] }, kv: [['Phát hành được', 'có']] }],
+        ['**Tuần 3.** Không còn lệch, nên bật công tắc cho khách dùng bản mới. Bản cũ vẫn nằm trong app, có gì thì gạt công tắc về.', 'man1>o; man2>o; that1~o; that2~o', { hot: 'that2', dim: 'that1', tag: { that2: ['khách trả theo bản này', 'fin'] }, kv: [['Phát hành được', 'có']] }],
         ['**Dọn dẹp.** Xoá bản cũ. Protocol chỉ còn một kiểu làm theo, test không cần thì xoá nốt cả nó.', 'man1>o; man2>o; that2~o', { gone: 'that1', tag: { that2: ['đang dùng', 'fin'] }, kv: [['Phát hành được', 'có']] }]]) },
     { t: 'Tách tới đâu thì dừng', s: 'Tách tới đâu', g: 't', src: ['mf-prep', 'chay'], d: [`
 Bạn lấy tờ giấy của chương 0 ra và trả lời lại ba câu ngày đó:
@@ -612,7 +618,7 @@ Tuần này phải thêm phòng gia đình thì tách phần tính tiền, trong
     { q: 'Viết test cho hàm cũ, bạn thấy đơn 0 đêm vẫn được gửi với giá 0đ. Nên làm gì với trường hợp này?', a: ['Sửa hàm cho báo lỗi rồi mới viết test', 'Ghi lại đúng như vậy rồi đi hỏi', 'Bỏ qua vì hiếm ai đặt 0 đêm'], c: 1, g: 0, at: 3, w: 'Có thể lễ tân đang dùng đơn 0đ để giữ phòng cho khách quen. Hỏi xong mà đúng là bug thì bạn sửa sau, trong một commit riêng, không lẫn với việc tách code.' },
     { q: 'Giữa một hàm 200 dòng có lời gọi «PaymentSDK.charge()» trừ tiền thật. Bạn cần viết bài test đầu tiên. Nên bắt đầu từ đâu?', a: ['Cho lời gọi đó đi qua một closure có sẵn giá trị', 'Tách hàm thành năm kiểu rồi viết test từng kiểu', 'Để test trừ tiền thật rồi hoàn lại sau mỗi lần chạy'], c: 0, g: 1, at: 2, w: 'Tách trước khi có test thì không có gì canh lúc tách. Closure có sẵn giá trị giữ cho app chạy như cũ, còn test thay nó bằng một bản chỉ ghi lại số tiền.' },
     { q: 'Trong cùng một lần sửa, bạn đổi «kind» sang «enum», dời phép tính sang tệp mới và bỏ một câu «if». Ba bài test đỏ. Nên làm gì?', a: ['Sửa ba con số trong test cho khớp', 'In từng biến ra rồi dò từng dòng', 'Lùi lại rồi làm từng ý trong một lần sửa'], c: 2, g: 2, at: 4, w: 'Ba ý nằm chung nên không biết ý nào làm hỏng. Lùi lại mất vài phút, và lần sửa đầu tiên làm test đỏ sẽ chỉ thẳng ra thủ phạm. Còn sửa con số trong test là bỏ mất đúng phần đang canh.' },
-    { q: 'Cả nhóm muốn ngừng một tháng để viết lại màn hình từ đầu. Bạn thuyết phục mọi người thay dần bằng cách nào?', g: 2, at: 5, own: 'Viết lại từ đầu thì cả tháng khách không có gì mới, mà bản cũ làm những gì cũng chưa ai liệt kê hết nên dễ sót. Tôi đề nghị đặt một protocol trước phần cần thay, chuyển dần nơi gọi sang đó, rồi cho bản mới chạy kèm để so. Tuần nào app cũng phát hành được, và hỏng thì chuyển lại bản cũ ngay.' },
+    { q: 'Cả nhóm muốn ngừng một tháng để viết lại màn hình từ đầu. Bạn thuyết phục mọi người thay dần bằng cách nào?', g: 2, at: 5, own: 'Viết lại từ đầu thì cả tháng khách không có gì mới, mà bản cũ làm những gì cũng chưa ai liệt kê hết nên dễ sót. Tôi đề nghị đặt một protocol trước phần cần thay, chuyển dần nơi gọi sang đó, rồi cho bản mới chạy kèm để so. Tuần nào app cũng phát hành được. Bản nào được dùng thì để một công tắc trên server quyết định, nên hỏng là lùi lại được ngay.' },
     { q: 'Ở lần sửa cuối, closure «send» gán được từ ngoài đã nhường cho «api» đưa vào qua «init». Được lợi gì?', old: 'dependency-injection', at: 2, g: 1, a: ['App gửi đơn nhanh hơn một chút', 'Quên đưa vào thì build đỏ ngay', 'Test gọi được thẳng server thật'], c: 1, w: 'Property có sẵn giá trị rất tiện lúc mở lối, nhưng quên thay trong test thì đơn thật vẫn bay đi. Tham số của «init» thì không quên được.' }
   ]
 },
@@ -658,8 +664,8 @@ Cột cuối đáng nhớ nhất. Hỏi xong, có khi bạn thấy chưa cần p
 
 ! Đừng mở lời bằng tên pattern. Nói “giá đang có bốn cách tính, mỗi lần thêm lại phải mở hàm cũ ra sửa” trước, rồi hãy nói “nên tôi dùng Strategy”. Người nghe cần thấy bạn chọn vì vấn đề.`],
       v: ['decide', { title: 'Rắc rối này cần gì?', nodes: {
-        start: { q: 'Phần đó đã có hai bản thật, hoặc chắc chắn sắp có, chưa?', y: 'ngoai', n: 'thang' },
-        thang: { r: 'Viết thẳng', d: 'Mới có một bản thì chưa biết hai bản khác nhau ở đâu. Nói rõ dấu hiệu nào xuất hiện thì bạn sẽ tách.' },
+        start: { q: 'Rắc rối này đã gặp thật, hoặc chắc chắn sắp gặp, chưa?', y: 'ngoai', n: 'thang' },
+        thang: { r: 'Viết thẳng', d: 'Chưa gặp thì chưa biết phần nào sẽ đổi. Nói rõ dấu hiệu nào xuất hiện thì bạn sẽ tách.' },
         ngoai: { q: 'Phần hay đổi có nằm ngoài tầm tay, như SDK hay server, không?', y: 'adapter', n: 'quanh' },
         adapter: { r: 'Adapter, hoặc Repository', d: 'SDK thì bọc bằng Adapter. Dữ liệu từ server thì đổi sang kiểu của app trong Repository.' },
         quanh: { q: 'Bạn muốn làm thêm việc quanh một lời gọi đang chạy đúng?', y: 'decorator', n: 'bao' },
@@ -773,7 +779,7 @@ cancel(booking)
 cancel(room)`, `
 «Owner» không có mặt trong property nào. Lúc chạy, «ID<Room>» và «ID<Booking>» đều chỉ giữ một chuỗi và nặng như nhau. Tham số ấy sinh ra để compiler phân biệt, nên mới có tên **phantom type**, nghĩa là kiểu bóng ma.
 
-Foundation cũng làm vậy với «Measurement». Cộng số đo chiều dài với cân nặng thì không build được.
+«Measurement» của Foundation cũng chặn nhầm loại theo cách gần giống, nên cộng số đo chiều dài với cân nặng thì không build được. Nó có giữ đơn vị đo bên trong, nên chưa phải phantom type.
 
 ! Gói mã vào «ID» ngay lúc đọc dữ liệu từ server. Đợi tới lúc gọi hàm mới gói thì bạn vẫn gói nhầm được, và compiler tin bạn.
 
@@ -811,7 +817,7 @@ Trong đó chỉ còn **KVO** là khoá chưa nhắc. Đây là bản Observer c
         ['Kể một lần bạn quyết định không dùng pattern.', ['Lúc đó vấn đề mới nhỏ tới mức nào.', 'Bạn viết thẳng ra sao.', 'Dấu hiệu nào xuất hiện thì bạn sẽ tách.'], 'giup-gi-5']]) }
   ],
   quiz: [
-    { q: 'App cần xuất hoá đơn ra PDF. Sếp nói thêm “biết đâu sau này có cả Excel”. Người phỏng vấn hỏi bạn sẽ thiết kế ra sao. Câu trả lời nào hợp lý?', a: ['Protocol «Exporter» và một factory cho đủ chỗ mở rộng', 'Viết hàm xuất PDF, khi có Excel thật thì tách ra', 'Đợi sếp chốt xong danh sách định dạng rồi mới viết'], c: 1, g: 0, at: 2, w: 'Mới có một bản nên chưa biết PDF và Excel sẽ chung nhau phần nào. Nói thêm được dấu hiệu khiến bạn tách, ở đây là yêu cầu Excel có ngày giao, thì câu trả lời càng chắc.' },
+    { q: 'App cần xuất hoá đơn ra PDF. Sếp nói thêm “biết đâu sau này có cả Excel”. Người phỏng vấn hỏi bạn sẽ thiết kế ra sao. Câu trả lời nào hợp lý?', a: ['Protocol «Exporter» và một factory để dễ thêm Excel', 'Viết hàm xuất PDF, khi có Excel thật thì tách ra', 'Đợi sếp chốt xong danh sách định dạng rồi mới viết'], c: 1, g: 0, at: 2, w: 'Mới có một bản nên chưa biết PDF và Excel sẽ chung nhau phần nào. Nói thêm được dấu hiệu khiến bạn tách, ở đây là yêu cầu Excel có ngày giao, thì câu trả lời càng chắc.' },
     { q: 'Màn hình đặt phòng giữ một biến kiểu protocol «Phase». Khách trả tiền xong thì chính «PayingPhase» gán biến đó sang «DonePhase». Bạn gọi tên cách viết này là gì?', a: ['Strategy', 'Delegate', 'State'], c: 2, g: 1, at: 3, w: 'Strategy cũng là một biến kiểu protocol, nhưng bên ngoài chọn rồi để yên. Ở đây object bên trong tự quyết bước sau, và đó là dấu hiệu của State.' },
     { q: '“Bạn đã dùng singleton chưa?” Hãy trả lời trong khoảng một phút, có ví dụ từ app của bạn.', g: 2, at: 1, own: 'Tôi có dùng cho phiên đăng nhập, vì trước đó hai màn hình tự tạo hai object và một bên vẫn thấy khách chưa đăng nhập. Object chung nằm trong một «static let» với «init» riêng tư. Cái giá là các bài test ảnh hưởng lẫn nhau, nên tôi vẫn đưa nó vào view model qua «init». Còn nơi nào chỉ ngại truyền tham số thì tôi không dùng singleton.' },
     { q: 'Bạn nhận đề “thiết kế màn hình tìm phòng” trong 45 phút. Vài phút đầu nên dùng vào việc gì?', a: ['Hỏi có bao nhiêu phòng, và mất mạng thì sao', 'Vẽ đủ các tầng theo Clean Architecture', 'Kể những thư viện bạn hay dùng cho việc này'], c: 0, g: 0, at: 4, w: 'Vài chục phòng thì lọc ngay trên máy, còn vài nghìn phòng thì phải hỏi server theo từng trang. Hai bài đó có lời giải khác hẳn nhau, nên chưa hỏi mà vẽ thì dễ giải nhầm bài.' },
@@ -833,14 +839,14 @@ ${grid('Phần sẽ đổi|Ai xin đổi|Cách tách', [
   ['Tên trường trong JSON', 'Nhóm server', `${to('repository-2', 'DTO và Repository')}`],
   ['Rớt mạng thì hiện gì', 'Khách', `Lớp bọc nhớ lần trước, ${to('decorator-2', 'Decorator')}`],
   ['Cách hiện từng màn hình', 'Designer', `${to('mvvm-2', 'MVVM')} với một ${to('state-5', '«enum» trạng thái')}`],
-  ['Danh sách chuyến đi', 'Màn nào cũng cần', `«@Observable», tức ${to('observer-3', 'Observer')}`],
+  ['Danh sách chuyến đi', 'Khách, vì đặt xong là muốn thấy ngay', `«@Observable», tức ${to('observer-3', 'Observer')}`],
   ['Đường đi giữa các màn', 'Người lo sản phẩm', `${to('coordinator-2', 'Coordinator')}`],
   ['Server thật hay demo', 'Nhóm của bạn', `${to('dependency-injection-4', 'Ghép ở một nơi')}`]], 'Bảy phần hay đổi của app, ai xin đổi và cách tách')}
 
 Mỗi bước sau đây viết một phần và chạy được ngay. Xong bước nào thì commit bước đó.
 
 ~ Trước ngày mở cửa, quản lý khách sạn liệt kê những gì hay đổi. Thực đơn đổi theo mùa nên in trên giấy rời. Số phòng thì gần như không đổi, nên gắn hẳn bảng đồng.`],
-      v: ripple('Yêu cầu mới tới thì mở những tệp nào?', ['Thêm giá ngày lễ', 'Server đổi tên trường giá', 'Chạy app khi chưa có server'], {
+      v: ripple('Yêu cầu mới tới thì mở những tệp nào?', ['Giảm thêm 3% từ 14 đêm', 'Server đổi tên trường giá', 'Chạy app khi chưa có server'], {
         'Chia theo người xin đổi': ['RateRule RoomDTO AppParts BookingModel RoomListView Flow', ['0', '1', '2'], ['Thêm một luật vào «RateRule». View model và màn hình không biết có luật mới.', 'Tên trường chỉ có mặt trong «RoomDTO». Phần còn lại của app dùng «Room».', '«AppParts» có sẵn bản demo, đọc JSON ngay trong app.']],
         'Một màn hình ôm hết': ['HomeScreen BookingScreen TripsScreen', ['1 2', '0 1', '0 1 2'], ['Phép tính nằm trong màn đặt phòng, và màn chuyến đi có một bản chép lại.', 'Hai màn hình cùng đọc JSON nên cùng phải sửa.', 'Màn nào cũng gọi mạng, nên màn nào cũng phải thêm một nhánh «if».']] }) },
     { t: 'Viết luật giá trước vì nó chạy được một mình', s: 'Luật giá', g: 'm', src: ['rg-strategy', 'chay', 'tinh'], d: [`
@@ -910,13 +916,15 @@ func totals(nights: Int, member: Bool, total: Int) {
     )
     #expect(Pricing().total(stay) == total)
 }`, `
-Luật sau tính trên số tiền mà luật trước để lại. Thẻ thành viên bớt 5% của ${calc('5600000 * 0.9', '5.040.000')}đ chứ không phải của giá gốc, nên thứ tự trong mảng có ý nghĩa. Dòng cuối của bài test giữ đúng điều đó.`],
+Luật sau tính trên số tiền mà luật trước để lại, nên thẻ thành viên bớt 5% của ${calc('5600000 * 0.9', '5.040.000')}đ chứ không phải của giá gốc. Dòng cuối của bài test giữ đúng điều đó.
+
+Hai luật này đổi chỗ cho nhau thì vẫn ra cùng một số. Thứ tự trong mảng chỉ quan trọng khi có thêm luật chặn mức giảm, như ở bài tập 1.`],
       v: mix_('Tiền đi qua từng luật', [['Số đêm', ['6', '7'], 1], ['Thẻ thành viên', ['không', 'có'], 1], ['Luật đang dùng', ['ở từ 7 đêm', 'thẻ thành viên'], [0, 1]]], (d, m, got) => {
         const nights = 6 + d, base = 8e5 * nights, a = got.includes(0) && nights >= 7 ? -base * .1 : 0, b = got.includes(1) && m ? -(base + a) * .05 : 0, cut_ = x => x ? tien(x) : '0đ';
         return { defs: [['Giá gốc', tien(base), C.cream], ['Ở từ 7 đêm', got.includes(0) ? cut_(a) : null, a ? C.sage : C.steel, a], ['Thẻ thành viên', got.includes(1) ? cut_(b) : null, b ? C.sage : C.steel, b], ['Khách trả', tien(base + a + b), C.peach]], n: a && b ? `Thẻ bớt 5% của ${tien(base + a)}, là số còn lại sau luật trước.` : a || b ? 'Chỉ một luật có tác dụng, luật kia trả về 0.' : 'Không luật nào có tác dụng nên khách trả giá gốc.' };
       }, { hint: 'Tắt bớt một luật cũng như bỏ một phần tử khỏi mảng «rules».' }) },
     { t: 'Lấy phòng từ server mà rớt mạng vẫn xem được', s: 'Lấy danh sách phòng', g: 'm', src: ['mf-repo', 'mf-dto', 'rg-decorator', 'chay'], d: [`
-«RoomDTO» chép đúng hình dạng JSON của server, kể cả cái tên «price_vnd» không hợp kiểu Swift. Ra khỏi repository thì chỉ còn «Room». Phần gọi mạng là một closure đưa từ ngoài vào, nên thử được mà không cần server:`, swift({ title: 'Lần gọi thứ hai bị rớt mạng', run: '["Phòng đôi"]\nrớt mạng, dùng bản lần trước\n["Phòng đôi"]' })`
+«RoomDTO» chép đúng hình dạng JSON của server, kể cả cái tên «price_vnd» không hợp kiểu Swift. Ra khỏi repository thì chỉ còn «Room». Phần gọi mạng là một closure đưa từ ngoài vào, nên thử được mà không cần server:`, swift({ title: 'Lần gọi thứ hai bị rớt mạng', run: '["Phòng đôi"]\ndùng bản lần trước, vì Offline()\n["Phòng đôi"]' })`
 import Foundation
 
 struct RoomDTO: Decodable {
@@ -957,7 +965,7 @@ actor SavedRooms: RoomRepository {
         do {
             saved = try await inner.rooms()
         } catch where !saved.isEmpty {
-            print("rớt mạng, dùng bản lần trước")
+            print("dùng bản lần trước, vì", error)
         }
         return saved
     }
@@ -985,15 +993,18 @@ for _ in 1...2 {
     let rooms = try await repository.rooms()
     print(rooms.map(\.name))
 }`, `
-«SavedRooms» chỉ nuốt lỗi khi đang có sẵn một danh sách. Rớt mạng ngay lần đầu thì lỗi vẫn đi tiếp lên trên, để màn hình nói thật với khách thay vì hiện một danh sách trống.
+Rớt mạng ngay lần đầu thì chưa có gì để dùng lại, nên lỗi đi tiếp lên trên. Màn hình sẽ nói thật với khách thay vì hiện một danh sách trống.
+
+! Đừng bỏ dòng ghi lại lỗi trong «SavedRooms». Server đổi tên một trường cũng đi qua đúng nhánh đó, và khi ấy khách cứ xem giá cũ mà đội bạn không hay. App thật gửi dòng này về cho đội, vì bạn không đọc được «print» trên máy khách.
 
 <p>Bản này nhớ trong bộ nhớ, nên tắt app là mất. Muốn mở lại vẫn còn thì ${over('swiftdata', 'tu-server-1', 'lưu bằng SwiftData')}. Lúc đó bạn viết thêm một lớp bọc mới, còn «RemoteRooms» giữ nguyên.</p>`],
       v: sys('Mở danh sách phòng', 'man=Màn_danh_sách boc=SavedRooms / . api=RemoteRooms', 'man-boc boc-api', {
         'Có mạng': [['Màn hình hỏi, lớp bọc hỏi tiếp server.', 'man>boc ask rooms(); boc>api ask rooms()'], ['Server trả về 12 phòng. Lớp bọc giữ lại một bản rồi mới trả.', 'api>boc data 12 phòng; boc>man data 12 phòng', { tag: { boc: 'giữ 12 phòng' } }]],
         'Rớt mạng, đã từng tải': [['Màn hình hỏi như mọi lần.', 'man>boc ask rooms(); boc>api ask rooms()', { tag: { boc: 'giữ 12 phòng' } }], ['Lời gọi hỏng, nhưng lớp bọc còn bản lần trước nên khách vẫn xem được.', 'boc>man data 12 phòng', { tag: { boc: 'giữ 12 phòng' }, cut: ['boc-api'] }]],
         'Rớt mạng ngay lần đầu': [['App vừa cài, chưa tải được lần nào.', 'man>boc ask rooms(); boc>api ask rooms()'], ['Không có gì để đưa ra, nên lỗi đi tiếp lên màn hình.', 'boc>man bad Offline', { cut: ['boc-api'] }]] }) },
-    { t: 'Bấm Đặt hai lần vẫn chỉ ra một đơn', s: 'Đặt phòng một lần', g: 'm', src: ['rg-state', 'ap-observation', 'chay'], d: [`
+    { t: 'Bấm Đặt hai lần vẫn chỉ ra một đơn', s: 'Đặt phòng một lần', g: 'm', src: ['rg-state', 'ap-observation', 'st-idem', 'chay'], new: { 'idempotency key': 'Mã tạo sẵn cho một việc và gửi kèm mọi lần thử. Server thấy mã cũ thì biết vẫn là việc đó, nên không làm thêm lần nữa.' }, d: [`
 Màn đặt phòng giữ «Stay» đang chọn, tính tổng tiền bằng «Pricing», và gửi đơn đi. Đặt xong thì ghi vào «Trips», một object «@Observable» mà màn nào cần cũng đọc được:`, swift({ title: 'View model của màn đặt phòng', run: 'tổng 5.040.000đ\ndone ["HA-201"]' })`
+import Foundation
 import Observation
 
 struct Trip: Identifiable, Hashable, Sendable {
@@ -1003,8 +1014,9 @@ struct Trip: Identifiable, Hashable, Sendable {
 }
 
 protocol BookingService: Sendable {
+    /// Gửi lại cùng key thì server không ghi thêm đơn
     func book(
-        _ stay: Stay, total: Int
+        _ stay: Stay, total: Int, key: UUID
     ) async throws -> Trip
 }
 
@@ -1019,6 +1031,7 @@ final class BookingModel {
     enum Phase { case editing, sending, done, failed }
     var stay: Stay
     private(set) var phase = Phase.editing
+    private let key = UUID()  // mỗi đơn đúng một mã
     private let pricing: Pricing
     private let service: any BookingService
     private let trips: Trips
@@ -1041,7 +1054,7 @@ final class BookingModel {
         phase = .sending
         do {
             let trip = try await service.book(
-                stay, total: total
+                stay, total: total, key: key
             )
             trips.add(trip)
             phase = .done
@@ -1063,16 +1076,23 @@ let model = BookingModel(
 print("tổng", vnd(model.total))
 await model.confirm()
 print(model.phase, trips.all.map(\.id))`, `
-Dòng «guard» là toàn bộ phần chống bấm hai lần. Đơn chỉ gửi được khi đang điền hoặc vừa hỏng, còn đang gửi và đã xong thì bỏ qua. Bài test bấm hai lần cùng lúc rồi đếm xem server nhận mấy đơn:`, swift({ title: 'Test bấm hai lần', run: '✔ Test doubleTapBooksOnce() passed.\n✔ Test run with 1 test in 0 suites passed.' })`
+Dòng «guard» chặn hai lần bấm liền nhau, vì đang gửi thì lần bấm sau bị bỏ qua. Nó không chặn được lúc server đã ghi đơn mà câu trả lời bị rớt. App tưởng là hỏng, khách bấm lại, và thế là có hai đơn.
+
+Vì vậy mỗi «BookingModel» tạo sẵn một «key», gửi lại thì vẫn dùng đúng mã đó. Server thấy mã cũ thì trả lại đơn đã ghi. Mã này gọi là **idempotency key**, và các hãng thanh toán như Stripe cũng làm như vậy. Hai bài test canh cả hai chuyện:`, swift({ title: 'Test bấm hai lần và gửi lại', run: '✔ Test doubleTapSendsOnce() passed.\n✔ Test retryKeepsTheKey() passed.\n✔ Test run with 2 tests in 1 suite passed.' })`
+import Foundation
 import Testing
 
+/// Nhớ các mã đã nhận, rớt câu trả lời nếu được dặn
 actor SpyBooking: BookingService {
-    var calls = 0
+    var keys: [UUID] = []
+    var lost: Int
+    init(lost: Int = 0) { self.lost = lost }
 
     func book(
-        _ stay: Stay, total: Int
+        _ stay: Stay, total: Int, key: UUID
     ) async throws -> Trip {
-        calls += 1
+        keys.append(key)
+        if keys.count <= lost { throw Offline() }
         return Trip(
             id: "HA-201", stay: stay, paid: total
         )
@@ -1080,27 +1100,42 @@ actor SpyBooking: BookingService {
 }
 
 @MainActor
-@Test func doubleTapBooksOnce() async {
-    let spy = SpyBooking(), trips = Trips()
-    let room = Room(
-        id: 201, name: "Phòng đôi", price: 800_000
-    )
-    let model = BookingModel(
-        stay: Stay(room: room, nights: 2),
-        pricing: Pricing(), service: spy, trips: trips
-    )
+struct BookingTests {
+    func makeModel(_ spy: SpyBooking) -> BookingModel {
+        let room = Room(
+            id: 201, name: "Phòng đôi", price: 800_000
+        )
+        return BookingModel(
+            stay: Stay(room: room), pricing: Pricing(),
+            service: spy, trips: Trips()
+        )
+    }
 
-    async let first: Void = model.confirm()
-    async let second: Void = model.confirm()
-    _ = await (first, second)
+    @Test func doubleTapSendsOnce() async {
+        let spy = SpyBooking()
+        let model = makeModel(spy)
+        async let first: Void = model.confirm()
+        async let second: Void = model.confirm()
+        _ = await (first, second)
+        #expect(await spy.keys.count == 1)
+    }
 
-    #expect(await spy.calls == 1)
-    #expect(trips.all.count == 1)
+    @Test func retryKeepsTheKey() async {
+        let spy = SpyBooking(lost: 1)
+        let model = makeModel(spy)
+        await model.confirm()
+        #expect(model.phase == .failed)
+        await model.confirm()
+        #expect(model.phase == .done)
+        let keys = await spy.keys
+        #expect(keys.count == 2 && keys[0] == keys[1])
+    }
 }`, `
-! Khoá nút bấm trên màn hình cũng nên làm, nhưng đừng chỉ dựa vào nó. Màn hình phải vẽ lại thì nút mới khoá, còn «phase» đổi ngay trong lần bấm đầu tiên.`],
+! Khoá nút bấm trên màn hình cũng nên làm, nhưng đừng chỉ dựa vào nó. Màn hình phải vẽ lại thì nút mới khoá, còn «phase» đổi ngay trong lần bấm đầu tiên.`, `
+<p>Phần server làm gì với mã đó, và mã nên sống bao lâu, có ở ${over('system-design', 'dat-mot-don-3', 'chương 7 khoá System design')}.</p>`],
       v: fsm('Bấm thử theo kiểu vội vàng', 'Khách đang chọn số đêm. Bạn thử bấm Đặt liền hai lần.', { editing: [-196, -96, 'Đang điền', C.cream], sending: [0, -96, 'Đang gửi', C.amber], done: [196, -96, 'Đã xong', C.sage], failed: [0, 92, 'Gửi hỏng', C.peach] },
         'editing tap sending; sending ok done; sending bad failed; failed tap sending', { tap: 'Bấm Đặt', ok: 'Server nhận', bad: 'Rớt mạng' },
-        { 'editing tap': 'Đơn bắt đầu gửi. Giờ bấm Đặt thêm lần nữa xem sao.', 'sending ok': 'Đơn được ghi vào «Trips», màn hình nào đang đọc nó cũng tự vẽ lại.', 'sending bad': 'Không có chuyến đi nào được ghi. Khách bấm lại được.', 'failed tap': 'Gửi lại đúng đơn đó, khách không phải điền gì thêm.' },
+        { 'editing tap': 'Đơn bắt đầu gửi. Giờ bấm Đặt thêm lần nữa xem sao.', 'sending ok': 'Đơn được ghi vào «Trips», màn hình nào đang đọc nó cũng tự vẽ lại.', 'sending bad': 'Không có chuyến đi nào được ghi. Khách bấm lại được.', 'failed tap': 'Gửi lại với đúng mã đơn cũ, nên server đã ghi rồi thì không ghi thêm.' },
         (at_, e) => `Đơn đang là “${at_.toLowerCase()}” nên việc “${e.toLowerCase()}” bị bỏ qua. Không có lời gọi nào đi tới server.`) },
     { t: 'Ghép mọi phần ở một nơi rồi chạy thử cả luồng', s: 'Ghép cả app', g: 'm', src: ['ploeh', 'kh-coord', 'chay'], d: [`
 Từng phần đã chạy, giờ tới lúc nối chúng lại. «Flow» giữ đường đi giữa các màn, còn «AppParts» là **nơi duy nhất** biết bản thật của mọi phần. Màn danh sách dùng lại «RoomListModel» của chương 24, có trong phần sao chép kèm:`, swift({ title: 'Từ danh sách phòng tới chuyến đi', run: 'Phòng đôi 7 đêm 4.788.000đ\n["HA-201"]\nmở chuyến đi: true' })`
@@ -1116,15 +1151,23 @@ final class Flow {
         path.append(.booking(room))
     }
     func finishBooking() { path = [.trips] }
+    func openTrips() { path = [.trips] }
 }
 
-struct DemoBooking: BookingService {
+/// Đóng vai server, nhớ từng đơn theo mã gửi kèm
+actor DemoBooking: BookingService {
+    private var trips: [UUID: Trip] = [:]
+
     func book(
-        _ stay: Stay, total: Int
+        _ stay: Stay, total: Int, key: UUID
     ) async throws -> Trip {
-        Trip(
-            id: "HA-\(stay.room.id)", stay: stay, paid: total
+        if let old = trips[key] { return old }
+        let trip = Trip(
+            id: "HA-\(201 + trips.count)",
+            stay: stay, paid: total
         )
+        trips[key] = trip
+        return trip
     }
 }
 
@@ -1180,7 +1223,8 @@ Cả luồng chạy xong mà chưa có màn hình nào. Đây là lúc đáng ă
 
 Bản thật chỉ khác hai dòng. «RemoteRooms» nhận một closure gọi «URLSession», và «DemoBooking» nhường cho kiểu gửi đơn lên server. View model và màn hình không biết bạn vừa đổi.
 
-! Đừng cất «AppParts» vào một biến «static let shared» cho tiện. Ai cũng với tay lấy được mọi phần thì nó thành service locator, và bạn không còn biết phần nào đang cần gì.`],
+! Đừng cất «AppParts» vào một biến «static let shared» cho tiện. Ai cũng với tay lấy được mọi phần thì nó thành service locator, và bạn không còn biết phần nào đang cần gì.`, `
+<p>«Screen» ở đây cất cả «Room», nên màn đặt phòng có sẵn giá để hiện. Cách này ngắn, nhưng khác lời dặn chỉ cất mã phòng ở ${to('coordinator-3', 'chương 25')}. Khi cần mở thẳng một phòng từ link, bạn đổi sang mã phòng, vì trong link chỉ có mã.</p>`],
       v: deps('Ai tạo ra ai trong ba lúc chạy app', 'man=Màn_danh_sách vm=RoomListModel o=RoomRepository / xuong=AppParts boc=SavedRooms that=RemoteRooms', {
         'App thật': [
           ['Lúc mở app, «AppParts» tạo các phần rồi lồng chúng vào nhau.', 'xuong>boc tạo; boc>that', { hot: 'xuong', dim: 'man vm o' }],
@@ -1190,7 +1234,7 @@ Bản thật chỉ khác hai dòng. «RemoteRooms» nhận một closure gọi �
         'Bài test': [
           ['Test của view model không cần «AppParts». Nó đưa thẳng một bản giả vào.', 'man>vm; vm>o; that~o', { gone: 'xuong boc', hot: 'that', name: { man: 'Bài test', that: 'StubRooms' }, tag: { that: ['trả lời theo ý test', 'fin'] } }]] }) },
     { t: 'Dựng màn hình SwiftUI trên những phần đã có test', s: 'Màn hình SwiftUI', g: 'm', src: ['ap-navstack', 'ap-state', 'ap-model-data'], d: [`
-Màn hình được viết sau cùng, và nhờ vậy nó rất mỏng. Tạo một dự án iOS App mới, chép từng phần ở các bước trước vào từng tệp, rồi thêm các View này:`, swift({ title: 'App, đường đi và màn đặt phòng', lib: 1, want: 'Chọn phòng, đặt xong thì app chuyển sang danh sách chuyến đi' })`
+Màn hình được viết sau cùng, và nhờ vậy nó rất mỏng. Bạn tạo một dự án iOS App mới, xoá hết code trong tệp App mà Xcode viết sẵn, rồi bấm Sao chép ở khung này và dán vào đó. Nút Sao chép đưa kèm mọi phần của các bước trước, nên dán xong là chạy được. Chạy rồi thì bạn chuyển dần từng kiểu sang tệp riêng cho dễ đọc:`, swift({ title: 'App, đường đi và màn đặt phòng', lib: 1, want: 'Chọn phòng, đặt xong thì app chuyển sang danh sách chuyến đi' })`
 import SwiftUI
 
 @main
@@ -1210,6 +1254,11 @@ struct HomeView: View {
         NavigationStack(path: $flow.path) {
             RoomListView(model: parts.listModel()) {
                 parts.flow.open($0)
+            }
+            .toolbar {
+                Button("Chuyến đi") {
+                    parts.flow.openTrips()
+                }
             }
             .navigationDestination(for: Screen.self) {
                 view(for: $0)
@@ -1244,15 +1293,19 @@ struct BookingView: View {
 
     var body: some View {
         Form {
-            Stepper(
-                "\(model.stay.nights) đêm",
-                value: $model.stay.nights, in: 1...30
-            )
-            Toggle(
-                "Thẻ thành viên", isOn: $model.stay.isMember
-            )
+            Section {
+                Stepper(
+                    "\(model.stay.nights) đêm",
+                    value: $model.stay.nights, in: 1...30
+                )
+                Toggle(
+                    "Thẻ thành viên",
+                    isOn: $model.stay.isMember
+                )
+            }
+            .disabled(model.phase != .editing)
             if model.phase == .failed {
-                Text("Chưa đặt được, bạn thử lại nhé")
+                Text("Chưa nhận được trả lời, bấm lại nhé")
             }
             Button("Đặt phòng, \(vnd(model.total))") {
                 Task { await model.confirm() }
@@ -1267,14 +1320,19 @@ struct BookingView: View {
 }`, `
 «RoomListView» và «TripsView» nằm trong phần sao chép kèm, mở dòng dưới khung code là thấy. Không View nào tính tiền hay gọi mạng. Chúng đọc view model, và khách làm gì thì báo lại.
 
+Hai chi tiết dưới đây dành cho lúc mạng chậm:
+
+- Số đêm và thẻ thành viên bị khoá từ lúc bấm Đặt, kể cả khi gửi hỏng. Mã gửi kèm chỉ đi với một nội dung đơn, nên muốn đổi số đêm thì khách lùi ra rồi chọn phòng lại.
+- Khách lùi ra lúc đơn đang gửi thì đơn vẫn được ghi. Nút Chuyến đi ở màn danh sách cho khách xem lại mình đã đặt gì, khỏi đặt thêm lần nữa.
+
 <p>View cha vẽ lại thì «parts.listModel()» chạy thêm một lần, nhưng «@State» chỉ giữ model của <strong>lần đầu</strong>, như ${over('swiftui', 'state-4', 'khoá SwiftUI')} đã dạy. Nhờ vậy khách quay lại vẫn thấy đúng danh sách cũ.</p>
 
-@ Nút Đặt phòng luôn hiện đúng tổng tiền sẽ gửi đi, vì cả hai cùng đọc «model.total». Khách không bao giờ thấy một giá rồi bị trừ một giá khác.`],
-      v: reducer('Khách đi qua ba màn hình', [], { open: ['Chọn phòng 201', p => p.length ? p : ['booking(201)'], 'flow.open(room)'], done: ['Đặt xong', p => p[0] === 'booking(201)' ? ['trips'] : p, 'flow.finishBooking()'], back: ['Bấm Quay lại', p => p.slice(0, -1), 'nút Quay lại'] },
+! Đừng để server tin số tiền do app gửi lên. Danh sách phòng trên máy có thể là bản lần trước, và ai cũng bật được ô “Thẻ thành viên”. Server phải tự tính lại, tự kiểm thẻ, rồi từ chối đơn nếu số tiền khác với số khách đã thấy.`],
+      v: reducer('Khách đi qua ba màn hình', [], { open: ['Chọn phòng 201', p => p.length ? p : ['booking(201)'], 'flow.open(room)'], done: ['Đặt xong', p => p[0] === 'booking(201)' ? ['trips'] : p, 'flow.finishBooking()'], back: ['Bấm Quay lại', p => p.slice(0, -1), 'nút Quay lại'], trips: ['Bấm Chuyến đi', p => p.length ? p : ['trips'], 'flow.openTrips()'] },
         p => [['Danh sách phòng', p.length ? 'nằm dưới' : 'đang hiện', p.length ? C.steel : C.sage, !p.length], ['Đặt phòng', p[0] === 'booking(201)' ? 'đang hiện' : 'không có', p[0] === 'booking(201)' ? C.sage : C.steel, p[0] === 'booking(201)'], ['Chuyến đi', p[0] === 'trips' ? 'đang hiện' : 'không có', p[0] === 'trips' ? C.sage : C.steel, p[0] === 'trips'], ['flow.path', p.length ? p[0] : 'trống', C.lav]],
-        (k, was, p) => !k ? 'Mới mở app, «path» còn trống nên khách thấy danh sách phòng.' : was.join() === p.join() ? 'Bấm lúc này không có tác dụng, «path» giữ nguyên.' : k === 'open' ? '«Flow» thêm một màn vào «path», và NavigationStack mở màn đó ra.' : k === 'done' ? '«path» được thay bằng màn chuyến đi. Bấm Quay lại từ đây về thẳng danh sách, không về lại đơn đã gửi.' : 'SwiftUI tự bỏ phần tử cuối khỏi «path», không cần viết dòng nào.', { lines: 3, none: '(chưa bấm gì)' }) },
+        (k, was, p) => !k ? 'Mới mở app, «path» còn trống nên khách thấy danh sách phòng.' : was.join() === p.join() ? 'Bấm lúc này không có tác dụng, «path» giữ nguyên.' : k === 'open' ? '«Flow» thêm một màn vào «path», và NavigationStack mở màn đó ra.' : k === 'trips' ? 'Nút này nằm ở màn danh sách, nên khách mở lại được chuyến đi mà không phải đặt thêm phòng.' : k === 'done' ? '«path» được thay bằng màn chuyến đi. Bấm Quay lại từ đây về thẳng danh sách, không về lại đơn đã gửi.' : 'SwiftUI tự bỏ phần tử cuối khỏi «path», không cần viết dòng nào.', { lines: 3, none: '(chưa bấm gì)' }) },
     { t: 'Kể được vì sao chọn và vì sao bỏ qua', s: 'Chọn và bỏ qua', g: 'q', src: ['yagni', 'metz'], d: [`
-App có tám pattern mà chỉ khoảng ba trăm dòng, tính cả ba màn hình, vì pattern nào cũng ngắn khi dùng đúng việc. Lúc giới thiệu dự án, phần người nghe tò mò thường là những pattern bạn **không** dùng:
+App có tám pattern mà chỉ hơn ba trăm dòng, tính cả ba màn hình, vì pattern nào cũng ngắn khi dùng đúng việc. Lúc giới thiệu dự án, phần người nghe tò mò thường là những pattern bạn **không** dùng:
 
 ${grid('Không dùng|Vì sao|Khi nào sẽ thêm', [
   ['Singleton', '«AppParts» giữ đúng một «Trips» và đưa cho nơi cần', 'Chưa thấy lý do'],
@@ -1286,12 +1344,14 @@ ${grid('Không dùng|Vì sao|Khi nào sẽ thêm', [
 Muốn đi tiếp thì làm lần lượt từng việc dưới đây, việc nào cũng kèm test:
 
 - Cho khách huỷ chuyến, hoàn đủ nếu báo trước 3 ngày. Đây là bài tập cuối của chương.
+- Thêm ngày nhận phòng vào «Stay» và một ô chọn ngày vào màn đặt phòng. Có ngày rồi mới phụ thu được ngày lễ, và mới biết khách huỷ trước mấy hôm.
+- Cho màn Chuyến đi hỏi server mỗi lần mở, để thấy cả đơn đã ghi mà câu trả lời bị rớt.
 - Lưu danh sách phòng để hôm sau mở app khi không có mạng vẫn xem được.
 - Mở thẳng một phòng từ link trong email.
 
 # App chỉ có một màn hình và không gọi mạng thì viết thẳng vào View cũng ổn. Tách sẵn bảy phần cho một app như vậy chỉ làm người sau mất công đọc.`],
       v: ['sorter', { title: 'Yêu cầu này có cần thêm pattern không?', ask: 'App đang như ở bước trước. Bạn chọn thế nào?', yes: 'Cần thêm', no: 'Chưa cần', items: [
-        { txt: 'Kinh doanh muốn phụ thu 30% vào ngày lễ.', yes: false, why: 'Thêm một «RateRule» vào mảng là xong. Phần này đã được tách sẵn cho đúng loại yêu cầu đó.' },
+        { txt: 'Kinh doanh muốn giảm thêm 3% cho khách ở từ 14 đêm.', yes: false, why: 'Thêm một «RateRule» vào mảng là xong. Phần này đã được tách sẵn cho đúng loại yêu cầu đó.' },
         { txt: 'App phải nhận tiền qua SDK của một hãng ngoài.', yes: true, why: 'SDK có kiểu và mã lỗi riêng. Một Adapter làm theo protocol của app giữ cho phần còn lại không biết tới hãng.' },
         { txt: 'Đồng nghiệp muốn «Pricing» cũng có protocol cho đồng bộ với các phần khác.', yes: false, why: '«Pricing» chỉ tính toán nên test dùng luôn bản thật. Chưa có bản thứ hai thì protocol chỉ thêm một tệp phải mở.' },
         { txt: 'Lời gọi lấy phòng hay hỏng một lần rồi lại được, cần tự thử lại.', yes: true, why: 'Thêm một lớp bọc thử lại quanh «RemoteRooms», đúng kiểu Decorator đang dùng. Hai lớp kia không phải sửa.' },
@@ -1357,7 +1417,7 @@ ${grid('Pattern|Dùng khi, và Swift có sẵn gì', [
           ['Adapter', 'adapter-2', 3, 'Một kiểu của app gọi SDK bên trong, rồi dịch tên hàm, đơn vị và mã lỗi.', 'man=PayButton o=Payment / sdk=VendorPay that=VendorAdapter', 'man>o gọi; that~o; that>sdk dịch', { hot: 'that' }],
           ['Bridge', 'it-gap-1', 1, 'Nhóm loại tin giữ một thuộc tính là kênh gửi. Bên nào cũng thêm kiểu mới được mà bên kia không đổi.', 'thu=Notice o=Channel / that1=Email that2=Push', 'thu>o gửi qua; that1~o; that2~o', { hot: 'o' }],
           ['Composite', 'composite-2', 2, 'Kiểu nhóm chứa một mảng phần tử có cùng protocol với chính nó.', '. ds1=Cả_đoàn . / phong1=Phòng_101 phong2=Phòng_201 ds2=Nhóm_nhỏ', 'ds1>phong1; ds1>phong2 cùng một câu hỏi; ds1>ds2', { hot: 'ds1' }],
-          ['Decorator', 'decorator-2', 2, 'Lớp bọc có đúng protocol của object bên trong. Nó thêm một việc rồi chuyển lời gọi vào.', 'man boc1=LoggedAPI / api=RealAPI boc2=CachedAPI', 'man>boc1 gọi; boc1>boc2 ghi rồi chuyển; boc2>api chưa có thì hỏi', { hot: 'boc1 boc2' }],
+          ['Decorator', 'decorator-2', 2, 'Lớp bọc có đúng protocol của object bên trong. Nó chuyển lời gọi vào và làm thêm một việc trước hoặc sau đó.', 'man boc1=LoggedAPI / api=RealAPI boc2=CachedAPI', 'man>boc1 gọi; boc1>boc2 ghi rồi chuyển; boc2>api chưa có thì hỏi', { hot: 'boc1 boc2' }],
           ['Facade', 'facade-2', 2, 'Vài hàm dễ gọi đứng trước một nhóm object phải gọi đúng thứ tự.', 'man quay=BookingDesk . / that1=Giữ_phòng that2=Trả_tiền that3=Gửi_email', 'man>quay gọi; quay>that1; quay>that2; quay>that3', { hot: 'quay' }],
           ['Flyweight', 'it-gap-2', 0, 'Một kho giữ object dùng chung. Hỏi cùng một tên thì nhận về cùng một object.', 'map1=Ghim_1 map2=Ghim_2 map3=Ghim_2000 / . file=Một_ảnh_ghim .', 'map1>file; map2>file dùng chung; map3>file', { hot: 'file' }],
           ['Proxy', 'proxy-2', 1, 'Nhìn từ ngoài giống hệt object thật, nhưng nó tự quyết định khi nào tạo hoặc có cho gọi không.', 'ds . that=RoomPhoto / . boc=PhotoProxy .', 'ds>boc show(); boc>that lần đầu mới tạo', { hot: 'boc' }]],
@@ -1387,7 +1447,7 @@ ${grid('Cách chia|Hợp khi|Cái giá', [
   [`**Clean Architecture**, ${to('clean-viper-2', 'chương 28')}`, 'Nhiều luật riêng cần sống lâu, nhiều người cùng sửa', 'Một thay đổi nhỏ đi qua ba bốn tệp'],
   [`**VIPER**, ${to('clean-viper-4', 'chương 28')}`, 'Chủ yếu là khi dự án bạn vào đang dùng nó', 'Năm vai cho mỗi màn hình']], 'Tám cách chia app, hợp khi nào và cái giá phải trả')}
 
-Khi chưa biết chọn gì, bạn bắt đầu bằng MVVM kèm một repository. Gặp đúng khó khăn ở cột giữa thì hãy thêm phần tiếp theo.
+Khi chưa biết chọn gì, bạn bắt đầu bằng MVVM với một protocol gọi server. Gặp đúng khó khăn ở cột giữa thì hãy thêm phần tiếp theo, như màn thứ hai cần cùng dữ liệu thì thêm repository.
 
 # Đổi cả app sang một cách chia mới chỉ vì nó đang được nhắc tới nhiều thì khách không được lợi gì. Hãy đổi từng màn, bắt đầu từ màn đang hay sinh lỗi nhất.`],
       v: catalog('Cùng màn đặt phòng, chia theo sáu cách', { '': [
@@ -1419,11 +1479,11 @@ ${grid('Bạn thấy|Tên gọi|Cách gỡ', [
       v: talk('Nói tên và cách gỡ trước khi mở đáp án', [
         ['Thêm phòng gia đình mà phải sửa bốn tệp ở bốn nơi.', ['Tên là shotgun surgery', 'Gom mọi điều về một loại phòng vào một nơi, như «enum» hoặc một struct'], 'code-kho-sua-1'],
         ['Hàm nhận tên khách rồi mã phòng, cả hai là «String». Có người truyền ngược mà vẫn build.', ['Tên là primitive obsession', 'Cho mã phòng một kiểu riêng, truyền ngược là build đỏ'], 'phong-van-5'],
-        ['Đơn vừa có «isPaid» vừa có «isCancelled», và có lúc cả hai cùng đúng.', ['Ba biến Bool cho ra tám tổ hợp, phần lớn vô nghĩa', 'Đổi thành một «enum», mỗi trạng thái mang dữ liệu của nó'], 'state-2'],
+        ['Đơn vừa có «isPaid» vừa có «isCancelled», và có lúc cả hai cùng đúng.', ['Hai biến Bool cho ra bốn tổ hợp, trong đó có tổ hợp vô nghĩa', 'Đổi thành một «enum», mỗi trạng thái mang dữ liệu của nó'], 'state-2'],
         ['Chạy riêng bài test nào cũng xanh, chạy cả bộ thì có bài đỏ.', ['Các bài cùng sửa một dữ liệu dùng chung, tức là global state', 'Cho kiểu nhận object qua «init», mỗi bài test tạo bản riêng'], 'singleton-3'],
         ['Đóng màn chọn ngày rồi mà «deinit» không in ra dòng nào.', ['Hai object giữ mạnh lẫn nhau, tức là retain cycle', 'Viết «weak var delegate», hoặc «[weak self]» trong closure'], 'delegate-3'],
         ['«RoomManager» có mười hàm, hàm nào cũng gọi đúng một hàm của «RoomAPI».', ['Tên là middle man', 'Gỡ nó đi và gọi thẳng, trừ khi nó dịch, chặn hay ghi lại điều gì'], 'bo-bot-1'],
-        ['Một protocol chỉ có một kiểu làm theo, và test cũng dùng đúng kiểu đó.', ['Tên là speculative generality', 'Bỏ protocol, khi có bản thứ hai thì viết lại cũng nhanh'], 'bo-bot-2'],
+        ['Một protocol chỉ có một kiểu làm theo, và test cũng dùng đúng kiểu đó.', ['Tên là speculative generality', 'Bỏ protocol, trừ khi nó đảo chiều phụ thuộc giữa hai tầng hoặc là protocol của delegate'], 'bo-bot-2'],
         ['Hàm «row» dùng chung có năm tham số Bool, mỗi màn gọi một kiểu.', ['Đây là một lần gộp sai', 'Chép lại vào từng nơi, xoá nhánh không dùng, rồi mới gộp phần thật sự giống'], 'bo-bot-4']],
         undefined, 'Tự nói tên và cách gỡ, rồi hãy mở ý chính ra so.') },
     { t: 'Tra một từ và xem nó được dạy ở đâu', s: 'Thuật ngữ', g: 't', src: ['mf-di', 'mf-double', 'mf-dto', 'ob-viper'], d: [`
@@ -1532,7 +1592,7 @@ print(vnd(parking.fee(for: "ha-201")))`),
   ex('Tách một hàm giá đang chiều ba nơi bán phòng', [MID, 1], `
 Hợp đồng mới ghi rằng đối tác trả 85% giá gốc, **kể cả ngày lễ**, tức là 680.000đ cho phòng 800.000đ. Thay vì thêm một điều kiện vào hàm chung, bạn đưa phép tính về ba nơi bán, mỗi nơi chỉ giữ phần của mình. Giá của app và của quầy phải y như cũ.`,
     'Thay từng tham số bằng giá trị mà nơi đó vẫn truyền, rồi bỏ những nhánh không chạy. Làm xong cả ba, xem có dòng nào giống hệt nhau không.', `
-Gỡ xong mới thấy phần chung thật là bảng giá ngày lễ, thứ mà app và quầy luôn đổi cùng nhau. Đối tác không dùng tới nó nên đứng riêng. Hàm cũ gộp cả ba lại chỉ vì trông giống nhau.`,
+Gỡ xong mới thấy phần chung thật là bảng giá ngày lễ, vì app và quầy luôn đổi nó cùng lúc. Đối tác không dùng tới nó nên đứng riêng. Hàm cũ gộp cả ba lại chỉ vì trông giống nhau.`,
     swift({ title: 'Đề bài', run: 'app: 988.000đ\nquầy: 1.040.000đ\nđối tác: 884.000đ' })`
 func price(
     _ base: Int, holiday: Bool,
@@ -1627,8 +1687,8 @@ print(manager.cancelBooking(id: "HA-201"))
 print(manager.cancelBooking(id: "HA-999"))`)
 ],
 'sua-dan': [
-  ex('Viết test cho màn hình không đổi được init', [MID, 1], `
-«CheckoutController» do Xcode tạo ra từ một tệp giao diện cũ (storyboard), nên bạn **không thêm được tham số** vào «init». Hàm «pay» gọi thẳng SDK trừ tiền thật, và chạy thử là chương trình dừng. Mở một lối nhỏ để thử được cả hai câu trả lời của ngân hàng.`,
+  ex('Viết test cho màn hình mà chưa đụng tới init', [MID, 1], `
+Màn «CheckoutController» được vẽ trong một tệp giao diện cũ (storyboard), và UIKit tự tạo nó lúc app chạy. Muốn đưa thêm tham số vào «init» thì phải sửa mọi nơi mở màn này, nên hôm nay bạn **để yên** «init». Hàm «pay» gọi thẳng SDK trừ tiền thật, và chạy thử là chương trình dừng. Mở một lối nhỏ để thử được cả hai câu trả lời của ngân hàng.`,
     'Đưa dòng gọi SDK vào một hàm riêng, rồi cho một class con ghi đè đúng hàm đó.', `
 Lần sửa trong app chỉ là cắt một dòng ra thành hàm, nên gần như không thể sai. Class con nằm trong thư mục «Tests», app không hề biết tới nó. Sau này dọn tiếp được thì thay lối này bằng một protocol.`,
     swift({ title: 'Đề bài', crash: 1 })`
@@ -1656,7 +1716,7 @@ enum VendorSDK {  // của hãng, không sửa được
 }
 
 class CheckoutController {
-    init() {}
+    init() {}  // dự án mới cần dòng này cho class con
 
     func pay(_ amount: Int) -> String {
         let ok = charge(amount)
@@ -1724,10 +1784,10 @@ func keepsCardName(name: String, card: String) {
     #expect(cardName(name) == card)
 }`),
   ex('Chỉ dùng bảng giá mới khi đã khớp đủ nhiều', [HARD, 2], `
-Bản đề bài bật ngay bảng giá mới nên khách ở 7 đêm trả thừa. Viết lại «SafeSwitch» để khách nhận giá cũ cho tới khi hai bản khớp nhau **3 lần liên tiếp**, sau đó mới chuyển sang bản mới. Lệch một lần thì đếm lại từ đầu.`,
-    'Giữ một biến đếm. Lần nào cũng tính cả hai bản, tới khi đủ 3 thì thôi hỏi bản cũ.', `
-Ba lần khớp chưa chứng minh được gì nếu cả ba đều là đơn 2 đêm. Đếm số lần khớp chỉ cho biết đơn thật của khách đang ổn. Mốc 7 đêm vẫn phải có characterization test canh riêng, hai cách bù cho nhau.`,
-    swift({ title: 'Đề bài', run: '2 đêm: 1.600.000đ, bản mới\n7 đêm: 5.600.000đ, bản mới\n3 đêm: 2.400.000đ, bản mới\n4 đêm: 3.200.000đ, bản mới\n5 đêm: 4.000.000đ, bản mới\n6 đêm: 4.800.000đ, bản mới' })`
+Bản đề bài bật ngay bảng giá mới nên khách ở 7 đêm trả thừa. Viết lại «SafeSwitch» để khách nhận giá cũ cho tới khi hai bản khớp nhau **3 lần**, sau đó mới chuyển sang bản mới. Chỉ cần lệch một lần là ở hẳn lại bản cũ, vì bảng giá mới đang có lỗi và phải có người sửa.`,
+    'Giữ một biến đếm số lần khớp, và một biến nhớ đã từng lệch hay chưa.', `
+Dãy đầu chưa có đơn 7 đêm nào nên khớp ba lần là chuyển, và đơn 7 đêm tới sau đó sẽ bị tính sai. Số lần khớp chỉ cho biết những đơn **đã gặp** là ổn. Mốc 7 đêm vẫn phải có characterization test canh riêng, hai cách bù cho nhau.`,
+    swift({ title: 'Đề bài', run: '2 đêm 1.600.000đ, bản mới\n3 đêm 2.400.000đ, bản mới\n4 đêm 3.200.000đ, bản mới\n5 đêm 4.000.000đ, bản mới\ndãy có đơn 7 đêm:\n2 đêm 1.600.000đ, bản mới\n7 đêm 5.600.000đ, bản mới\n3 đêm 2.400.000đ, bản mới\n4 đêm 3.200.000đ, bản mới\n5 đêm 4.000.000đ, bản mới' })`
 func oldPrice(_ nights: Int) -> Int {
     let total = 800_000 * nights
     return nights >= 7 ? total * 90 / 100 : total
@@ -1744,12 +1804,17 @@ struct SafeSwitch {
     }
 }
 
-var prices = SafeSwitch()
-for nights in [2, 7, 3, 4, 5, 6] {
-    let total = prices.total(nights)
-    print("\(nights) đêm: \(vnd(total)), \(prices.source)")
-}`,
-    swift({ title: 'Lời giải', run: '2 đêm: 1.600.000đ, bản cũ\n7 đêm: 5.040.000đ, bản cũ\n3 đêm: 2.400.000đ, bản cũ\n4 đêm: 3.200.000đ, bản cũ\n5 đêm: 4.000.000đ, bản cũ\n6 đêm: 4.800.000đ, bản mới' })`
+func run(_ stays: [Int]) {
+    var prices = SafeSwitch()
+    for nights in stays {
+        let total = prices.total(nights)
+        print("\(nights) đêm \(vnd(total)), \(prices.source)")
+    }
+}
+run([2, 3, 4, 5])
+print("dãy có đơn 7 đêm:")
+run([2, 7, 3, 4, 5])`,
+    swift({ title: 'Lời giải', run: '2 đêm 1.600.000đ, bản cũ\n3 đêm 2.400.000đ, bản cũ\n4 đêm 3.200.000đ, bản cũ\n5 đêm 4.000.000đ, bản mới\ndãy có đơn 7 đêm:\n2 đêm 1.600.000đ, bản cũ\n7 đêm 5.040.000đ, bản cũ\n3 đêm 2.400.000đ, bản cũ\n4 đêm 3.200.000đ, bản cũ\n5 đêm 4.000.000đ, bản cũ' })`
 func oldPrice(_ nights: Int) -> Int {
     let total = 800_000 * nights
     return nights >= 7 ? total * 90 / 100 : total
@@ -1761,25 +1826,35 @@ func newPrice(_ nights: Int) -> Int {
 struct SafeSwitch {
     private(set) var source = "bản cũ"
     private var matches = 0
+    private var hasMismatch = false
     private let needed = 3
 
     mutating func total(_ nights: Int) -> Int {
         let fresh = newPrice(nights)
-        if matches >= needed {
+        if matches >= needed, !hasMismatch {
             source = "bản mới"
             return fresh
         }
         let known = oldPrice(nights)
-        matches = known == fresh ? matches + 1 : 0
+        if known == fresh {
+            matches += 1
+        } else {
+            hasMismatch = true  // phải có người sửa
+        }
         return known
     }
 }
 
-var prices = SafeSwitch()
-for nights in [2, 7, 3, 4, 5, 6] {
-    let total = prices.total(nights)
-    print("\(nights) đêm: \(vnd(total)), \(prices.source)")
-}`)
+func run(_ stays: [Int]) {
+    var prices = SafeSwitch()
+    for nights in stays {
+        let total = prices.total(nights)
+        print("\(nights) đêm \(vnd(total)), \(prices.source)")
+    }
+}
+run([2, 3, 4, 5])
+print("dãy có đơn 7 đêm:")
+run([2, 7, 3, 4, 5])`)
 ],
 'phong-van': [
   ex('Không cho cộng tiền đô với tiền đồng', [MID, 0], `
@@ -1895,7 +1970,7 @@ door.open()`),
   ex('Chỉ giữ ba ảnh vừa xem gần nhất', [HARD, 0], `
 Đây là câu hỏi tiếp theo của đề tải ảnh. Bộ nhớ ảnh đang giữ hết mọi ảnh. Sửa để nó giữ **nhiều nhất ba ảnh**, đầy thì bỏ ảnh lâu nhất chưa ai xem. Xem lại một ảnh cũ thì ảnh đó được tính là vừa xem.`,
     'Giữ thêm một mảng tên theo thứ tự, ảnh vừa xem thì dời về cuối. Đầy thì bỏ phần tử đầu mảng.', `
-Ảnh 101 vào trước nhất nhưng vừa được xem lại, nên ảnh 201 mới là ảnh bị bỏ. Cách này có tên là LRU (least recently used). Mỗi lần xem phải dò cả mảng để dời một tên, ba ảnh thì không đáng kể. Khi được hỏi “nếu giữ mười nghìn ảnh thì sao”, bạn nói tới danh sách liên kết đôi, để dời mà không phải dò.`,
+Ảnh 101 vào trước nhất nhưng vừa được xem lại, nên ảnh 201 mới là ảnh bị bỏ. Cách này có tên là LRU (least recently used). Mỗi lần xem phải dò cả mảng để dời một tên, ba ảnh thì không đáng kể. Khi được hỏi “nếu giữ mười nghìn ảnh thì sao”, bạn nói tới danh sách liên kết đôi, kèm một dictionary trỏ từ tên ảnh tới đúng nút của nó, nên tìm và dời đều không phải dò. App iOS thật hay dùng «NSCache», nó tự bỏ bớt ảnh khi máy thiếu bộ nhớ nhưng không hứa bỏ ảnh nào trước.`,
     swift({ title: 'Đề bài', run: 'ảnh 101\n["101", "201", "301", "401"]' })`
 struct PhotoMemory {
     private var photos: [String: String] = [:]
@@ -2013,7 +2088,7 @@ func capped(nights: Int, member: Bool, total: Int) {
   ex('Ghi lại mọi lần đặt phòng mà không sửa màn hình nào', [MID, 2], `
 Nhóm chăm sóc khách cần biết từng lần gửi đơn, kể cả lần hỏng. Thêm phần ghi lại đó vào app mà **chỉ sửa nơi ghép**, không mở «BookingModel» hay «DemoBooking».`,
     'Viết một kiểu cũng làm theo «BookingService», bên trong giữ dịch vụ thật.', `
-«BookingModel» vẫn gọi «book» như cũ và không biết có thêm một lớp ở giữa. Lỗi được ghi lại rồi ném tiếp lên, nên view model vẫn chuyển sang «failed» đúng lúc. Quên dòng «throw error» thì app sẽ báo thành công cho một đơn chưa hề được nhận.`,
+«BookingModel» vẫn gọi «book» như cũ và không biết có thêm một lớp ở giữa. Lỗi được ghi lại rồi ném tiếp lên, nên view model vẫn chuyển sang «failed» đúng lúc. Quên dòng «throw error» thì app không build được, vì nhánh «catch» không có «Trip» nào để trả về. Nhớ chuyển cả «key» vào trong, không thì đơn gửi lại mất mã.`,
     swift({ title: 'Đề bài', run: '["HA-201"]' })`
 let demo = AppParts.demo()
 let parts = AppParts(
@@ -2027,18 +2102,20 @@ let room = Room(
 await parts.bookingModel(for: room).confirm()
 print(parts.trips.all.map(\.id))`,
     swift({ title: 'Lời giải', run: 'gửi đơn phòng 201 800.000đ\nserver nhận HA-201\n["HA-201"]' })`
+import Foundation
+
 struct LoggedBooking: BookingService {
     let inner: any BookingService
 
     func book(
-        _ stay: Stay, total: Int
+        _ stay: Stay, total: Int, key: UUID
     ) async throws -> Trip {
         print(
             "gửi đơn phòng", stay.room.id, vnd(total)
         )
         do {
             let trip = try await inner.book(
-                stay, total: total
+                stay, total: total, key: key
             )
             print("server nhận", trip.id)
             return trip
@@ -2065,6 +2142,7 @@ Bản này của «BookingModel» do đồng nghiệp viết. Hai bài test bắ
     'Lỗi thứ nhất nằm ở thứ tự hai dòng. Lỗi thứ hai nằm ở điều kiện của «guard».', `
 Chuyến đi được ghi trước khi server nhận, nên rớt mạng vẫn thấy có đơn. Còn «guard» chỉ cho gửi khi đang điền, nên hỏng một lần là nút Đặt không bao giờ chạy nữa. Cả hai lỗi chỉ lộ ra khi mạng hỏng, và đó là lúc ít ai chạy thử bằng tay.`,
     swift({ title: 'Đề bài', run: /✘ Test failedBookingLeavesNoTrip[\s\S]*✘ Test canRetryAfterFailure/, want: '✘ Test failedBookingLeavesNoTrip() recorded an issue: Expectation failed: trips.all.isEmpty\n✘ Test canRetryAfterFailure() recorded an issue: Expectation failed: trips.all.count == 1', now: 'Cả hai bài test đều đỏ' })`
+import Foundation
 import Observation
 import Testing
 
@@ -2072,6 +2150,7 @@ import Testing
 final class BookingModel {
     enum Phase { case editing, sending, done, failed }
     private(set) var phase = Phase.editing
+    private let key = UUID()
     private let service: any BookingService
     private let trips: Trips
 
@@ -2090,7 +2169,7 @@ final class BookingModel {
         trips.add(trip)
         do {
             _ = try await service.book(
-                stay, total: total
+                stay, total: total, key: key
             )
             phase = .done
         } catch {
@@ -2104,7 +2183,7 @@ actor FlakyBooking: BookingService {
     var calls = 0
 
     func book(
-        _ stay: Stay, total: Int
+        _ stay: Stay, total: Int, key: UUID
     ) async throws -> Trip {
         calls += 1
         if calls == 1 { throw Offline() }
@@ -2140,6 +2219,7 @@ struct BookingTests {
     }
 }`,
     swift({ title: 'Lời giải', run: '✔ Test failedBookingLeavesNoTrip() passed.\n✔ Test canRetryAfterFailure() passed.\n✔ Test run with 2 tests in 1 suite passed.' })`
+import Foundation
 import Observation
 import Testing
 
@@ -2147,6 +2227,7 @@ import Testing
 final class BookingModel {
     enum Phase { case editing, sending, done, failed }
     private(set) var phase = Phase.editing
+    private let key = UUID()
     private let service: any BookingService
     private let trips: Trips
 
@@ -2162,7 +2243,7 @@ final class BookingModel {
         let total = Pricing().total(stay)
         do {
             let trip = try await service.book(
-                stay, total: total
+                stay, total: total, key: key
             )
             trips.add(trip)
             phase = .done
@@ -2177,7 +2258,7 @@ actor FlakyBooking: BookingService {
     var calls = 0
 
     func book(
-        _ stay: Stay, total: Int
+        _ stay: Stay, total: Int, key: UUID
     ) async throws -> Trip {
         calls += 1
         if calls == 1 { throw Offline() }
@@ -2213,10 +2294,10 @@ struct BookingTests {
     }
 }`),
   ex('Thêm tính năng huỷ chuyến, từ luật tới test', [HARD, 1], `
-Khách huỷ được chuyến đi, báo trước **từ 3 ngày thì hoàn đủ**, trễ hơn thì không hoàn. Server từ chối thì chuyến đi phải còn nguyên. Bốn bài test đã viết sẵn, bạn viết phần còn thiếu trong «Trips» và «CancelModel».`,
+Khách huỷ được chuyến đi, báo trước **từ 3 ngày thì hoàn đủ**, trễ hơn thì không hoàn. Server từ chối thì chuyến đi phải còn nguyên, và khách phải được báo. Bốn bài test đã viết sẵn, bạn viết phần còn thiếu trong «Trips» và «CancelModel». App chưa có ngày nhận phòng, nên số ngày còn lại được đưa thẳng vào «confirm».`,
     'Gọi server trước, server đồng ý rồi mới bỏ chuyến đi khỏi danh sách. Nhớ cả lúc khách bấm hai lần.', `
-Thứ tự gọi server rồi mới sửa danh sách khiến bài test “server từ chối” tự đạt. Biến «isSending» chặn lần bấm thứ hai, giống «phase» ở màn đặt phòng. Luật hoàn tiền nằm riêng trong một hàm, nên mai kia đổi thành hoàn một nửa thì chỉ sửa một dòng.`,
-    swift({ title: 'Đề bài', run: /✘ Test earlyCancelRefundsAll/, want: '✘ Test earlyCancelRefundsAll() recorded an issue: Expectation failed: model.refund == 1_600_000', now: 'Ba bài test đỏ, chỉ bài “server từ chối” xanh vì chưa có gì chạy' })`
+Gọi server xong mới sửa danh sách, nên bị từ chối thì chuyến đi còn nguyên. «phase» lo hai việc, chặn lần bấm thứ hai và cho màn hình biết mà báo “chưa huỷ được”. Câu trả lời rớt giữa đường thì khách bấm lại, và server huỷ lại đúng mã đơn đó cũng không sao. Luật hoàn tiền nằm riêng trong một hàm, nên mai kia đổi thành hoàn một nửa thì chỉ sửa một dòng.`,
+    swift({ title: 'Đề bài', run: /✘ Test earlyCancelRefundsAll/, want: '✘ Test earlyCancelRefundsAll() recorded an issue: Expectation failed: model.phase == .done(refund: 1_600_000)', now: 'Cả bốn bài test đều đỏ, vì «confirm» còn trống' })`
 import Observation
 import Testing
 
@@ -2233,7 +2314,10 @@ final class Trips {
 
 @MainActor @Observable
 final class CancelModel {
-    private(set) var refund: Int?
+    enum Phase: Equatable {
+        case idle, sending, done(refund: Int), failed
+    }
+    private(set) var phase = Phase.idle
     private let trip: Trip
     private let trips: Trips
     private let service: any CancelService
@@ -2283,7 +2367,7 @@ struct CancelTests {
             service: SpyCancel()
         )
         await model.confirm(daysLeft: 3)
-        #expect(model.refund == 1_600_000)
+        #expect(model.phase == .done(refund: 1_600_000))
         #expect(trips.all.isEmpty)
     }
     @Test func lateCancelRefundsNothing() async {
@@ -2292,7 +2376,7 @@ struct CancelTests {
             service: SpyCancel()
         )
         await model.confirm(daysLeft: 2)
-        #expect(model.refund == 0)
+        #expect(model.phase == .done(refund: 0))
         #expect(trips.all.isEmpty)
     }
     @Test func refusedCancelKeepsTrip() async {
@@ -2301,7 +2385,7 @@ struct CancelTests {
             service: SpyCancel(accepts: false)
         )
         await model.confirm(daysLeft: 5)
-        #expect(model.refund == nil)
+        #expect(model.phase == .failed)
         #expect(trips.all == [trip])
     }
     @Test func doubleTapCancelsOnce() async {
@@ -2339,8 +2423,10 @@ func refundAmount(paid: Int, daysLeft: Int) -> Int {
 
 @MainActor @Observable
 final class CancelModel {
-    private(set) var refund: Int?
-    private var isSending = false
+    enum Phase: Equatable {
+        case idle, sending, done(refund: Int), failed
+    }
+    private(set) var phase = Phase.idle
     private let trip: Trip
     private let trips: Trips
     private let service: any CancelService
@@ -2355,17 +2441,17 @@ final class CancelModel {
     }
 
     func confirm(daysLeft: Int) async {
-        guard !isSending, refund == nil else { return }
-        isSending = true
-        defer { isSending = false }
+        guard phase == .idle || phase == .failed
+        else { return }
+        phase = .sending
         do {
             try await service.cancel(trip.id)
             trips.remove(trip.id)
-            refund = refundAmount(
+            phase = .done(refund: refundAmount(
                 paid: trip.paid, daysLeft: daysLeft
-            )
+            ))
         } catch {
-            // server từ chối, giữ nguyên chuyến đi
+            phase = .failed  // chuyến đi vẫn còn nguyên
         }
     }
 }
@@ -2401,7 +2487,7 @@ struct CancelTests {
             service: SpyCancel()
         )
         await model.confirm(daysLeft: 3)
-        #expect(model.refund == 1_600_000)
+        #expect(model.phase == .done(refund: 1_600_000))
         #expect(trips.all.isEmpty)
     }
     @Test func lateCancelRefundsNothing() async {
@@ -2410,7 +2496,7 @@ struct CancelTests {
             service: SpyCancel()
         )
         await model.confirm(daysLeft: 2)
-        #expect(model.refund == 0)
+        #expect(model.phase == .done(refund: 0))
         #expect(trips.all.isEmpty)
     }
     @Test func refusedCancelKeepsTrip() async {
@@ -2419,7 +2505,7 @@ struct CancelTests {
             service: SpyCancel(accepts: false)
         )
         await model.confirm(daysLeft: 5)
-        #expect(model.refund == nil)
+        #expect(model.phase == .failed)
         #expect(trips.all == [trip])
     }
     @Test func doubleTapCancelsOnce() async {

@@ -120,7 +120,7 @@ actor SavedRooms: RoomRepository {
         do {
             saved = try await inner.rooms()
         } catch where !saved.isEmpty {
-            print("rớt mạng, dùng bản lần trước")
+            print("dùng bản lần trước, vì", error)
         }
         return saved
     }
@@ -164,9 +164,11 @@ struct Trip: Identifiable, Hashable, Sendable {
     let paid: Int
 }
 
+import Foundation
 protocol BookingService: Sendable {
+    /// Gửi lại cùng key thì server không ghi thêm đơn
     func book(
-        _ stay: Stay, total: Int
+        _ stay: Stay, total: Int, key: UUID
     ) async throws -> Trip
 }
 
@@ -177,12 +179,14 @@ final class Trips {
     func add(_ trip: Trip) { all.append(trip) }
 }
 
+import Foundation
 import Observation
 @MainActor @Observable
 final class BookingModel {
     enum Phase { case editing, sending, done, failed }
     var stay: Stay
     private(set) var phase = Phase.editing
+    private let key = UUID()  // mỗi đơn đúng một mã
     private let pricing: Pricing
     private let service: any BookingService
     private let trips: Trips
@@ -202,7 +206,7 @@ final class BookingModel {
         phase = .sending
         do {
             let trip = try await service.book(
-                stay, total: total
+                stay, total: total, key: key
             )
             trips.add(trip)
             phase = .done
@@ -222,15 +226,23 @@ final class Flow {
         path.append(.booking(room))
     }
     func finishBooking() { path = [.trips] }
+    func openTrips() { path = [.trips] }
 }
 
-struct DemoBooking: BookingService {
+import Foundation
+/// Đóng vai server, nhớ từng đơn theo mã gửi kèm
+actor DemoBooking: BookingService {
+    private var trips: [UUID: Trip] = [:]
     func book(
-        _ stay: Stay, total: Int
+        _ stay: Stay, total: Int, key: UUID
     ) async throws -> Trip {
-        Trip(
-            id: "HA-\(stay.room.id)", stay: stay, paid: total
+        if let old = trips[key] { return old }
+        let trip = Trip(
+            id: "HA-\(201 + trips.count)",
+            stay: stay, paid: total
         )
+        trips[key] = trip
+        return trip
     }
 }
 
@@ -283,7 +295,7 @@ struct RoomListView: View {
             case .loading:
                 ProgressView()
             case .failed:
-                Button("Rớt mạng, bấm để thử lại") {
+                Button("Chưa tải được phòng, thử lại") {
                     Task { await model.load() }
                 }
             case .loaded(let rooms):

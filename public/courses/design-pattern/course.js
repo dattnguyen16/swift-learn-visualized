@@ -16,7 +16,7 @@ course({
   feedback: 'https://github.com/dattnguyen16/swift-learn-visualized/issues/new',   // dòng góp ý ở cuối mỗi trang
   // những từ tiếng Anh coi như người học đã biết sau khoá Swift và SwiftUI, cùng tên của 23 pattern để kể ra được trước khi dạy
   known: `app api server json url http https get post id ui code swift swiftui uikit xcode apple google ios ipados android iphone ipad mac macos linux github foundation internet web website wifi
-    struct class enum protocol extension closure optional self init let var switch case default if else for async await task actor main thread sendable compiler package module framework library sdk
+    struct class enum protocol extension closure optional dictionary self init let var switch case default if else for async await task actor main thread sendable compiler package module framework library sdk
     object view button text list sheet tab menu app store test preview bug crash log demo click like video file email sms camera pin gb mb kb ms byte
     dev team sprint review senior junior freelance kotlin java python javascript c++ objective c smalltalk lisp dylan combine rxswift swiftdata core data keychain facebook stripe momo wwdc
     design pattern patterns singleton factory method abstract builder prototype adapter facade decorator proxy composite bridge flyweight strategy template state delegate observer command memento chain of responsibility iterator visitor mediator interpreter

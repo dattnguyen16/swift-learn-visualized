@@ -182,6 +182,7 @@ sources({
   'mf-repo': [`${MF}/eaaCatalog/repository.html`, 'Martin Fowler, Repository'],
   'mf-dto': [`${MF}/eaaCatalog/dataTransferObject.html`, 'Martin Fowler, Data Transfer Object'],
   'an-data': ['https://developer.android.com/topic/architecture/data-layer', 'Android Developers, Data layer'],
+  'an-reco': ['https://developer.android.com/topic/architecture/recommendations', 'Android Developers, Recommendations for Android architecture'],
   'an-arch': ['https://developer.android.com/topic/architecture', 'Android Developers, Guide to app architecture'],
   'ap-query': [`${AP}/swiftdata/query`, 'Apple, Query'],
   'rx-three': ['https://redux.js.org/understanding/thinking-in-redux/three-principles', 'Redux, Three Principles'],
@@ -203,6 +204,7 @@ sources({
   'mf-seam': [`${MF}/bliki/LegacySeam.html`, 'Martin Fowler, Legacy Seam'],
   'mf-strangler': [`${MF}/bliki/StranglerFigApplication.html`, 'Martin Fowler, Strangler Fig'],
   'mf-branch': [`${MF}/bliki/BranchByAbstraction.html`, 'Martin Fowler, Branch By Abstraction'],
+  'gh-scientist': ['https://github.com/github/scientist', 'GitHub, Scientist'],
   'mf-prep': [`${MF}/articles/preparatory-refactoring-example.html`, 'Martin Fowler, An example of preparatory refactoring'],
   'hws-iv': ['https://www.hackingwithswift.com/interview-questions', 'Hacking with Swift, Swift interview questions'],
   'hws-note': ['https://www.hackingwithswift.com/interview-questions/can-you-give-some-examples-of-where-singletons-might-be-a-good-idea', 'Hacking with Swift, câu hỏi về singleton và lời khuyên cách trả lời'],
@@ -212,6 +214,8 @@ sources({
   'mob-design': ['https://github.com/weeeBox/mobile-system-design', 'weeeBox, A simple framework for mobile system design interviews'],
   'ap-kvo': [`${AP}/swift/using-key-value-observing-in-swift`, 'Apple, Using Key-Value Observing in Swift'],
   'ap-progress': [`${AP}/webkit/wkwebview/estimatedprogress`, 'Apple, WKWebView.estimatedProgress'],
+  // chương 32
+  'st-idem': ['https://docs.stripe.com/api/idempotent_requests', 'Stripe API, Idempotent Requests'],
   // chương 33
   'rg-swift': [`${RG}/design-patterns/swift`, 'Refactoring.Guru, Design Patterns in Swift'],
   'oss-ice': ['https://github.com/Dimillian/IceCubesApp', 'Ice Cubes, app Mastodon viết bằng SwiftUI'],
