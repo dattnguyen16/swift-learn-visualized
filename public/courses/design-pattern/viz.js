@@ -61,7 +61,7 @@ const depDraw = (c, f) => {
     Object.entries(f.tag || {}).map(([k, s]) => { const [X, Y] = at_(k), t = [s].flat(); return tag(X, Y - 74, t[0], { c: t[1] || 'amber' }); }).join('');
 };
 const depSay = (c, f) => { const nm = k => f.name?.[k] || c.nodes[k][3], gone = (f.gone || '').split(' '), V = { '>': 'biết', '~': 'làm theo', '!': 'dính chặt vào', '%': 'giữ yếu' };
-  return `Sơ đồ gồm ${Object.keys(c.nodes).filter(k => !gone.includes(k)).map(nm).join(', ')}. ${edgesOf(f.e).map(x => `${nm(x.a)} ${V[x.k]} ${nm(x.b)}${x.t ? ` (${x.t})` : ''}`).join(', ') || 'Chưa phần nào biết phần nào'}.` + Object.entries(f.tag || {}).map(([k, s]) => ` ${nm(k)}: ${[s].flat()[0]}.`).join(''); };
+  return `Sơ đồ gồm ${Object.keys(c.nodes).filter(k => !gone.includes(k)).map(nm).join(', ')}. ${edgesOf(f.e).map(x => `${nm(x.a)} ${V[x.k]} ${nm(x.b)}${x.t ? ` (${x.t})` : ''}`).join(', ') || 'Chưa phần nào biết phần nào'}.${(f.hot || '').trim() ? ` Đang nói tới ${f.hot.split(' ').map(nm).join(', ')}.` : ''}` + Object.entries(f.tag || {}).map(([k, s]) => ` ${nm(k)}: ${[s].flat()[0]}.`).join(''); };
 VIZ.deps = (el, c) => {
   const modes = c.modes, all = modes.flatMap(m => m.frames), lines = Math.max(0, ...all.map(f => f.o ? f.o.split('\n').length : 0)), hasKv = all.some(f => f.kv), many = all.length > modes.length;
   const paint = live(lay(el, c, (modes.length > 1 ? bar(pick('m', modes.map(m => m.name))) : '') + NOTE + (hasKv ? '<div class="facts"></div>' : '') + (lines ? `<div class="console" style="--n:${lines}" aria-label="Kết quả"></div>` : '') + (many ? STEPS : '')), NETBOX);
