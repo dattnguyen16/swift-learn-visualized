@@ -18,6 +18,7 @@ Học tại: https://swift-learn-visualized.dattnguyen16.workers.dev
 | Khoá | Nội dung | Cần biết trước |
 | --- | --- | --- |
 | [Mạng máy tính](public/courses/networking) | Từ sợi cáp tới HTTPS, VPC và gỡ lỗi mạng, có lab Linux và Python, 41 chương | Một chút lập trình, chưa cần biết gì về mạng |
+| [System design cho dev mobile](public/courses/system-design) | Biến yêu cầu thành con số rồi thành bản vẽ, app dùng được khi mất mạng, server lớn dần, bảy đề thiết kế trọn vẹn, bước nào cũng ghi nguồn, 52 chương | Đã làm một app có gọi API, chưa cần biết gì về backend |
 
 ## Thêm khoá mới
 
@@ -71,4 +72,8 @@ node tools/check-code.mjs
 node tools/check-ui.mjs
 ```
 
-Lệnh đầu kiểm tra cấu trúc, liên kết và câu ôn. Lệnh thứ hai biên dịch và chạy mọi đoạn code đúng như nút Sao chép đưa ra. Lệnh thứ ba mở từng trang ở năm cỡ màn hình.
+```bash
+AXE=<đường dẫn>/axe.min.js node tools/check-a11y.mjs
+```
+
+Lệnh đầu kiểm tra cấu trúc, liên kết và câu ôn. Lệnh thứ hai biên dịch và chạy mọi đoạn code đúng như nút Sao chép đưa ra. Lệnh thứ ba mở từng trang ở năm cỡ màn hình. Lệnh cuối soát xem người dùng bàn phím và trình đọc màn hình có dùng được không, theo chuẩn WCAG 2.2.

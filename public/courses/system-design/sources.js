@@ -95,6 +95,7 @@ sources({
   'ap-live': ['https://developer.apple.com/documentation/activitykit/starting-and-updating-live-activities-with-activitykit-push-notifications', 'Apple, Updating Live Activities with ActivityKit Push Notifications'],
   'ap-bgtask': ['https://developer.apple.com/documentation/backgroundtasks/choosing-background-strategies-for-your-app', 'Apple, Choosing Background Strategies for Your App'],
   'ap-bgui': ['https://developer.apple.com/documentation/uikit/using-background-tasks-to-update-your-app', 'Apple, Using Background Tasks to Update Your App'],
+  'ap-bgsubmit': ['https://developer.apple.com/documentation/backgroundtasks/bgtaskscheduler/submittaskrequest(_:completionhandler:)', 'Apple, submitTaskRequest(_:completionHandler:)'],
   'ap-bgscene': ['https://developer.apple.com/documentation/swiftui/scene/backgroundtask(_:action:)', 'Apple, backgroundTask(_:action:)'],
   'ap-uutien': ['https://developer.apple.com/documentation/foundation/urlsessiontask/priority', 'Apple, URLSessionTask priority'],
   'ap-bgcont': ['https://developer.apple.com/documentation/backgroundtasks/performing-long-running-tasks-on-ios-and-ipados', 'Apple, Performing Long-Running Tasks on iOS and iPadOS'],

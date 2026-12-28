@@ -522,17 +522,20 @@ Dù chọn lối nào thì **giờ chạy cũng do hệ điều hành quyết đ
         ngam: { q: 'Có phải đợi server có tin mới thì mới cần chạy không?', y: 'push', n: 'dinhky' },
         push: { r: 'Push ngầm', d: 'Server gọi app dậy khi có việc, đỡ phải tự hỏi. Nhớ là nó có thể không tới.' },
         dinhky: { r: 'Việc định kỳ', d: '«BGAppRefreshTask» hoặc WorkManager định kỳ. Hợp với việc trễ vài tiếng cũng không sao.' } } }] },
-    { t: 'Làm mới đơn hàng khi khách không mở app', s: 'Làm mới ở nền', g: 'm', src: ['ap-bgui', 'ap-bgscene', 'ap-bgtask', 'and-work'], d: [`
+    { t: 'Làm mới đơn hàng khi khách không mở app', s: 'Làm mới ở nền', g: 'm', src: ['ap-bgui', 'ap-bgscene', 'ap-bgsubmit', 'ap-bgtask', 'and-work'], d: [`
 App của shipper mở lên nên có sẵn đơn mới. Ta xin iOS cho chạy một đợt ngắn, sớm nhất là 30 phút nữa:`, swift({ title: 'Xin một đợt chạy nền trên iOS', lib: 1 })`
 import SwiftUI
 import BackgroundTasks
 
 let refresh = "lam-moi-don"          // khai báo cả trong Info.plist
 
-func askForNextRun() {
+// Apple dặn đừng xin từ main thread, nên có @concurrent
+@concurrent func askForNextRun() async {
     let request = BGAppRefreshTaskRequest(identifier: refresh)
     request.earliestBeginDate = .now.addingTimeInterval(30 * 60)
-    try? BGTaskScheduler.shared.submit(request)
+    let scheduler = BGTaskScheduler.shared
+    do { try await scheduler.submitTaskRequest(request) }
+    catch { print("iOS không nhận:", error) }
 }
 
 func syncOrders() async { /* hỏi thay đổi, ghi xuống kho */ }
@@ -543,7 +546,8 @@ func syncOrders() async { /* hỏi thay đổi, ghi xuống kho */ }
     var body: some Scene {
         WindowGroup { Text("Đơn của tôi") }
             .onChange(of: phase) {
-                if phase == .background { askForNextRun() }
+                guard phase == .background else { return }
+                Task { await askForNextRun() }
             }
             .backgroundTask(.appRefresh(refresh)) {
                 await askForNextRun()     // xin luôn đợt sau
@@ -552,6 +556,8 @@ func syncOrders() async { /* hỏi thay đổi, ghi xuống kho */ }
     }
 }`, `
 «earliestBeginDate» chỉ nói **sớm nhất** là lúc nào. iOS có thể để tới tối mới chạy, cũng có thể hôm đó không chạy lần nào. Mỗi lần xin chỉ được một đợt, nên việc đầu tiên khi app được gọi dậy là xin đợt kế tiếp.
+
+Hàm «submitTaskRequest» chỉ có từ iOS 27. Với máy cũ hơn thì app gọi «submit», hàm này vẫn chạy nhưng có vài lỗi nó không báo lại.
 
 Hết 30 giây mà chưa xong thì việc bị huỷ. Vì vậy hãy tải từng phần nhỏ, phần nào về thì ghi xuống kho ngay, để đợt sau làm tiếp chứ không phải làm lại. Bên Android, WorkManager có việc định kỳ, cách nhau ít nhất 15 phút, và gắn thêm được điều kiện như phải có mạng.
 

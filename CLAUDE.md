@@ -36,11 +36,12 @@ tools/                     tạo khoá, kiểm tra, vẽ ảnh chia sẻ link
 - Nói **bên dưới xảy ra chuyện gì**, gọi tên hiểu nhầm hay gặp và nói thẳng vì sao sai (`! `). Có hai thứ gần giống nhau thì so sánh và cho một quy tắc chọn.
 - Khoảng một phần ba số bước có ví dụ đời thường (`~ `). Bước nào chỉ có bảng hay danh sách thì thêm một câu nói bảng đó giúp trả lời câu hỏi gì.
 - Câu ôn thiên về tình huống (“app bị thế này, vì sao?”) hơn là hỏi định nghĩa. Đáp án sai phải là điều người mới dễ tin, `w` giải thích thêm một ý mới.
-- Ba đáp án của một câu ôn dài gần bằng nhau và viết cùng một kiểu, không thì người học cứ chọn câu dài nhất là đúng. Đáp án đúng nói vừa đủ ý, phần giải thích để dành cho `w`. Đáp án bị xáo mỗi lần mở nên đừng viết “cả hai câu trên” hay “cách đầu tiên”, mà gọi thẳng tên đáp án đó. Code trong câu hỏi, đáp án và `w` cũng đặt trong `«»`.
+- Ba đáp án của một câu ôn dài gần bằng nhau và viết cùng một kiểu, không thì người học cứ chọn câu dài nhất là đúng. Đáp án đúng nói vừa đủ ý, phần giải thích để dành cho `w`. Đáp án bị xáo mỗi lần mở nên đừng viết “cả hai câu trên” hay “cách đầu tiên”, mà gọi thẳng tên đáp án đó. Ba đáp án đều là con số thì viết từ nhỏ tới lớn, trang sẽ giữ nguyên thứ tự ấy. Code trong câu hỏi, đáp án và `w` cũng đặt trong `«»`.
 - Code phải chạy được trong dự án mặc định của người học, nói rõ cách tạo dự án đó ở chương 0 hoặc trong `howto`. Nếu có hai kiểu dự án phổ biến thì kiểm tra cả hai và ghi khác biệt vào `alt`.
 - Nút Sao chép đưa ra code dán vào tệp trống là chạy. Kiểu và hàm phụ đặt trong `prelude.js`, khung tự ghép đúng những gì cần.
 - Chương nào cũng có câu ôn và bài tập (từ Khởi động tới Khó), trừ chương 0 và chương tra cứu. Bài tập có gợi ý, lời giải và lý do.
-- Dòng code nên dưới 60 ký tự để ít phải xuống dòng trên điện thoại.
+- Dòng code nên dưới 60 ký tự để ít phải xuống dòng trên điện thoại. SQL thì từ khoá viết hoa, còn tên kiểu và tên hàm viết thường.
+- Đừng chỉ vào hình bằng vị trí hay bằng màu (“hình bên”, “ô màu đỏ”), vì trên điện thoại hình nằm chỗ khác và có người không phân biệt được màu. Hãy viết “trong hình” và gọi tên khối.
 
 ## Kiểm tra
 
@@ -63,7 +64,7 @@ AXE=<đường dẫn>/axe.min.js node tools/check-a11y.mjs <mã>
 - `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, độ dài đáp án câu ôn. Thêm `--fix` thì ghi lại `size` trong `course.js` và phần `<head>` của `index.html` (tên, lời tả, ảnh chia sẻ, lấy từ `course.js`). Chạy vài giây.
 - `check-code.mjs`: chạy đúng những gì nút Sao chép đưa ra, so với `run`, `bad`, `crash`, `hang`. `--only 9` là chỉ chương 9, `--alt` là môi trường thứ hai của ngôn ngữ. Đoạn nào bị bỏ qua phải nói lại cho người dùng.
 - `check-ui.mjs`: mở mọi trang ở năm cỡ màn hình, bấm thử mô phỏng, trả lời câu ôn, mở lời giải, bắt lỗi JS, tràn ngang và trang máy tính cao hơn cửa sổ, rồi thử lúc mạng yếu làm thiếu một tệp. `--only <mã chương>` là một chương. Mặc định chạy bằng Chromium, thêm `--browser webkit` là bộ máy của Safari. Máy đám mây chỉ cài sẵn Chromium, muốn có WebKit thì lấy trong image `mcr.microsoft.com/playwright`: thẻ `v1.20.0-focal` có Safari 15.4 và Chrome 101, `v1.33.0-jammy` có Safari 16.4 và Chrome 113.
-- `check-a11y.mjs`: soát mọi trang bằng axe-core (WCAG 2.2 mức A và AA) ở nền sáng và tối, đi hết trang bằng phím Tab, trả lời câu ôn chỉ bằng bàn phím, giãn chữ và thu còn 320px. Với khoá `strict` thì thêm lời tả hình, và lời tả phải đổi khi bấm sang bước khác. Bộ `axe.min.js` lấy trong gói npm `axe-core`, tải về thư mục nháp.
+- `check-a11y.mjs`: soát mọi trang bằng axe-core (WCAG 2.2 mức A và AA) ở nền sáng và tối, đi hết trang bằng phím Tab, trả lời câu ôn chỉ bằng bàn phím, giãn chữ và thu còn 320px. Với khoá `strict` thì thêm lời tả hình (phải đổi khi bấm sang bước khác), độ tương phản của chữ trong hình và nhãn đè lên nhau. Bộ `axe.min.js` lấy trong gói npm `axe-core`, tải về thư mục nháp.
 - Sửa gì trong `public/lib/` thì kiểm tra lại **mọi** khoá (bỏ mã khoá đi).
 
 Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.
@@ -73,7 +74,7 @@ Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Li
 Hai ngôn ngữ chạy với máy chủ thật nằm trong `tools/langs/`:
 
 - `http`: các lệnh `curl` gửi tới `server.py` của khoá. Mỗi đoạn có một server mới tinh ở cổng riêng, trong bài thì viết `localhost:8080`.
-- `pg`: SQL chạy trên một PostgreSQL tạm, mỗi đoạn một database trống. Dòng `-- máy A` và `-- máy B` mở hai kết nối cùng lúc, câu nào phải đợi khoá thì in `đang đợi`. Cần có sẵn PostgreSQL 16 (`PGBIN` nếu nằm ở thư mục khác).
+- `pg`: SQL chạy trên một PostgreSQL tạm, mỗi đoạn một database trống. Dòng `-- máy A`, `-- máy B` (và `-- máy C`) mở nhiều kết nối cùng lúc, câu nào phải đợi khoá thì in `đang đợi`. Cần có sẵn PostgreSQL 16 (`PGBIN` nếu nằm ở thư mục khác).
 
 Khoá `networking` có những đoạn ghi `real`, cần Internet hoặc nhân Linux đủ tính năng nên máy đám mây bỏ qua. Mỗi lần khoá này hoặc khoá `system-design` được đẩy lên, workflow **Chạy thử code trên Linux** chạy lại cả hai khoá trên máy thật, kèm những đoạn đó. Đợi lần chạy ấy xong và đọc kết quả rồi mới báo là đạt.
 
@@ -99,21 +100,22 @@ Bước không có `v` thì tự lấy ảnh làm hình. Muốn so vài biến t
 | `exercises.js` | Bài tập theo mã chương |
 | `scenes.js` | Hình isometric của từng bước |
 | `viz.js` | Mô phỏng riêng của khoá, nếu cần |
-| `sources.js`, `server.py` | Sổ nguồn của khoá kiểm chặt, và server nhỏ để gửi thử bằng `curl` |
+| `sources.js`, `audit.js` | Sổ nguồn và phiếu soát của khoá kiểm chặt |
+| `server.py`, `do/` | Server nhỏ để gửi thử bằng `curl`, và các kịch bản đo ra những con số ghi trong bài |
 | `index.html` | Danh sách `<script>`. Thêm tệp mới thì thêm vào đây, giữ nguyên thứ tự |
 
 `course({...})`:
 
 - Bắt buộc: `id` (trùng tên thư mục, không đổi về sau vì là tiền tố lưu tiến độ), `title`, `group` (nhóm trên trang chủ, ví dụ `iOS Development`; dùng lại tên nhóm có sẵn nếu hợp), `sum`, `need`, `lang`, `icons` (mỗi phần một biểu tượng, tên lấy từ `ICON` trong `lib/core.js`), `size`, `cover`.
-- Tuỳ chọn: `story: { icon, name }`, `howto` (cách chạy code, hiện ở trang bài tập), `alt` (tên môi trường thứ hai), `bad` (chữ trên nhãn đỏ), `keys` (chú giải của dòng thời gian).
+- Tuỳ chọn: `story: { icon, name }`, `howto` (cách chạy code, hiện ở trang bài tập), `alt` (tên môi trường thứ hai), `bad` (chữ trên nhãn đỏ), `keys` (chú giải của dòng thời gian), `feedback` (địa chỉ nhận góp ý, hiện ở cuối mỗi trang).
 
-Chương: `{ id, name, sum, steps, quiz: [{ q, a: [...], c: vị trí đáp án đúng, w: giải thích }] }`. Tối đa 5 câu ôn. Mã chương là chữ thường không dấu, không kết thúc bằng số. Chương đầu tiên trong khoá là chương 0. Chương tên `tra-cuu` được đưa lên thanh trên cùng.
+Chương: `{ id, name, sum, steps, quiz: [{ q, a: [...], c: vị trí đáp án đúng, w: giải thích }] }`. Tối đa 5 câu ôn. Mã chương là chữ thường không dấu, không kết thúc bằng số. Chương đầu tiên trong khoá là chương 0. Chương tên `tra-cuu` được đưa lên thanh trên cùng, không có câu ôn thì ghi `quiz: []`, và nên có tối đa 8 bước để các nút bước trên điện thoại còn đủ rộng.
 
 Bước: `{ t, s, g, d, v }`
 
 - `t` tên bước, `s` tên ngắn ở thanh dưới (tối đa 22 chữ).
 - `g` loại bước: `k` khái niệm, `c` cách hoạt động, `v` vấn đề, `m` cách làm, `t` tra cứu, `q` thử sức.
-- `d` mảng gồm chữ và đoạn code. Trong chữ: `«code»`, `**đậm**`, dòng `- ` là danh sách, `~ ` là ví dụ đời thường, `! ` là cảnh báo, khối bắt đầu bằng `<` là HTML. Các khối cách nhau một dòng trống.
+- `d` mảng gồm chữ và đoạn code. Trong chữ: `«code»`, `**đậm**`, dòng `- ` là danh sách, `~ ` là ví dụ đời thường, `! ` là cảnh báo, khối bắt đầu bằng `<` là HTML. Các khối cách nhau một dòng trống. Phần nào phải tính từ cả khoá (bảng thuật ngữ, danh sách nguồn, phiếu soát) thì đưa vào `d` một hàm trả về chữ, trang chỉ gọi khi mở bước đó. Hình phải tính từ cả khoá thì viết `get v() { return […] }`.
 - `v` là `[tên mô phỏng, cấu hình]`. Không có `v` thì phải có `SCENES['<mã chương>-<bước>']`.
 - Liên kết trong bài: `<a href="#<mã chương>-<bước>">chương N</a>`, chỉ dùng trong khối HTML. Trong bảng có cột "Chương" thì dùng `${chap(N, '<mã>-<bước>')}`.
 
@@ -151,15 +153,17 @@ Hình vẽ trong `lib/iso.js`: bệ `pad` và `pads`, nối bằng `rod` hoặc 
 
 Khai báo `strict: 1` trong `course.js` thì `check.mjs` soát thêm theo `tools/strict.mjs`. Khoá `system-design` dùng chế độ này, và khoá mới cũng nên dùng. Người viết phải ghi thêm:
 
-- **Nguồn.** `sources.js` gọi `sources({ mã: ['https://…', 'Tên nguồn'] })`, mỗi bước ghi `src: ['mã', …]` và nguồn hiện ở cuối bài. Có sẵn `tinh` (phép tính trong bài) và `chay` (kết quả chạy code trong bài). Chỉ liệt kê nguồn đã đọc bản gốc.
+- **Nguồn.** `sources.js` gọi `sources({ mã: ['https://…', 'Tên nguồn'] })`, mỗi bước ghi `src: ['mã', …]` và nguồn hiện ở cuối bài. Có sẵn `tinh` (phép tính trong bài) và `chay` (kết quả chạy code trong bài). Lời giải bài tập ghi nguồn bằng `${srcLine(['mã'])}`. Chỉ liệt kê nguồn đã đọc bản gốc, và mỗi link một mã.
 - **Phép tính.** Số nào nhân chia ra được thì viết `${calc('2e6 * 20 / 86400', '463')}`, máy sẽ tính lại và so.
 - **Thuật ngữ.** Bước nào dạy từ mới thì ghi `new: { 'từ': 'nghĩa' }`. Từ tiếng Anh dùng trước khi dạy là lỗi, trừ những từ trong `known` của `course.js`. Các nghĩa này gom lại thành bảng thuật ngữ ở chương cuối.
 - **Mục tiêu.** Chương có `goals: [...]` (ít nhất hai) và `mine` (việc làm ngay với app của người học). Mỗi mục tiêu phải có câu ôn ghi `g: số thứ tự` hoặc bài tập ghi mức là `[MID, số thứ tự]`, đếm từ 0.
-- **Câu ôn.** Ghi thêm `at` là bước cần xem lại. Chương nào cũng cần một câu tự trả lời (`own: 'câu mẫu'`, không có `a`) và một câu nhắc chương cũ (`old: 'mã chương'`). Câu chỉ hỏi định nghĩa thì ghi `fact: 1`, tối đa 30%.
+- **Câu ôn.** Ghi thêm `at` là bước cần xem lại. Chương nào cũng cần một câu tự trả lời (`own: 'câu mẫu'`, không có `a`) và một câu nhắc chương cũ (`old: 'mã chương'`). Câu chỉ hỏi định nghĩa thì ghi `fact: 1`, tối đa 30%. Máy còn soát vài quy tắc viết câu trắc nghiệm: đáp án viết khẳng định (không có “không, chưa, đừng”), không dùng từ tuyệt đối như “chắc chắn, hoàn toàn”, và mỗi chương tối đa hai câu có đáp án đúng dài nhất.
 - **Hai khối chữ.** `@ ` là “Nhìn từ app”, nói app thấy gì khi phần này hỏng. `# ` là “Khi nào không cần”. Những phần có số thứ tự (đếm từ 0) trong `deep` thì chương nào cũng phải có đủ hai khối, một bước nêu vấn đề và một bước nói cách hoạt động.
 - **Câu văn.** Không câu nào quá 40 chữ, trung bình mỗi chương tối đa 18. Thêm `--dai` để in ra những câu trên 30 chữ.
+- **Bảng và hình.** Bảng nào cũng có tên và cột nào cũng có tiêu đề. Hình không được chỉ dựa vào màu để phân biệt, nên thêm dấu, nét gạch hoặc chữ. Một khung hình không đặt hai gói tin có nhãn trên cùng một dây.
+- **Phiếu soát.** `audit.js` giữ kết quả chấm theo từng tiêu chí và hiện ở bước cuối của `tra-cuu`. Vị trí từng bước thì tính từ chính khoá, phần chấm tay thì phải soát lại mỗi khi sửa bài.
 
-`path: { name, ids }` trong `course.js` đánh dấu một đường học ngắn bằng hình cái bia ở mục lục.
+`path: { name, ids }` trong `course.js` đánh dấu một đường học ngắn bằng hình cái bia ở mục lục. Chữ bài học của khoá `strict` to 16px, các khoá khác nhỏ hơn một chút.
 
 ## Trang chủ và tiến độ
 
@@ -171,6 +175,8 @@ Khai báo `strict: 1` trong `course.js` thì `check.mjs` soát thêm theo `tools
 - Các tệp là `<script>` thường, chung một không gian tên: tên hằng trong khoá không được trùng tên trong `lib/`. Hai khoá thì không đụng nhau vì mỗi khoá một trang.
 - `course.js` chạy trước `shell.js` và chỉ được dùng `core.js`, `iso.js`.
 - Đừng khai báo `function` trong một khối `{ }` trần: Safari cũ (đã gặp ở 15.4 và 16.4) không cho hàm đó đọc biến `let` của khối, cả trang sẽ trắng dù Chromium vẫn chạy. Viết `const tên = () => …`, hoặc bọc cả tệp trong `(() => { … })()` như `lib/app.js`. `check.mjs` bắt được lỗi này.
+- Safari 15.4 cắt chuỗi có dấu tiếng Việt bị sai: vừa `split` một chuỗi vừa dùng chính chuỗi đó làm tên khoá của một đối tượng thì phần cắt ra thành ký tự rỗng. Hãy dùng xong các phần cắt ra rồi mới lấy chuỗi gốc làm khoá. `check-ui.mjs --browser webkit` bắt được lỗi này.
+- Hình nào tự chuyển động cũng phải dừng trong 5 giây (`run` của `rod` và `arc` đã tự dừng), và viền của ô nhập, nút bấm dùng màu `--edge` cho đủ rõ.
 - Kiểu riêng của trang chủ đều bắt đầu bằng `.home` ở cuối `style.css`.
 - Repo và web đều công khai: không để thông tin cá nhân, khoá bí mật hay code của công ty trong bài.
 - Đổi `id` khoá, mã chương hoặc số thứ tự bước là làm lệch tiến độ người đang học. Nếu buộc phải đổi, khai báo `moved` (xem `moveSteps` trong `lib/core.js`).

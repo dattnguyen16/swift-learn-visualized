@@ -172,15 +172,15 @@ const AUDIT = (() => {
   ];
   // 255 chủ đề gom từ 27 danh sách: chủ đề|mức|bước|lý do. K dạy kỹ, V dạy vừa đủ, D nhắc rồi dẫn sang nơi khác, X không dạy
   const TOPICS = [
-    ['System Design Primer', `Performance vs scalability|K|4.3 4.4 4.5
+    ['System Design Primer', `Performance vs scalability|K|4.4 23.5 24.6
 Latency vs throughput|K|4.4
 CAP theorem|K|33.3
 Weak/eventual/strong consistency|K|33.2
 Fail-over|K|25.5
 Replication|K|25.1 25.2
-Availability in numbers|K|40.1 40.6 40.ôn
+Availability in numbers|K|40.1 40.ôn
 DNS|D|40.4 40.5|khoá Mạng máy tính, chương 24
-CDN push/pull|K|26.4 26.6 26.ôn
+CDN push/pull|K|26.4 26.ôn
 Load balancer L4/L7, active-passive|V|24.2
 Horizontal scaling|K|24.3
 Reverse proxy|V|32.4
@@ -191,21 +191,21 @@ Master-slave, master-master|K|25.5
 Federation (tách DB theo chức năng)|V|32.3
 Sharding|K|27.1
 Denormalization|K|28.2
-SQL tuning, index|K|23.2 23.bài1 23.5
+SQL tuning, index|K|23.2 23.bài1
 Key-value, document, wide column|K|28.2 28.4 28.ôn
 Graph database|V|28.4
 SQL or NoSQL|K|28.1
 Client caching|K|13.2 13.ôn 13.bài1
-CDN/web server/database/application caching|K|26.4 26.6 26.ôn
+CDN/web server/database/application caching|K|13.2 26.2 26.4
 Cache-aside, write-through, write-behind, refresh-ahead|K|26.2
-Message queues, task queues|K|31.2 31.4 31.6
-Back pressure|K|37.6
+Message queues, task queues|K|31.2 31.6
+Back pressure|K|31.7 37.6
 TCP, UDP|D|1.1|khoá Mạng máy tính, chương 19 tới 23
 RPC, REST|K|6.4 6.5 6.ôn
 Security|K|41.1 41.2 41.7
-Powers of two, latency numbers|K|3.1 3.3 3.4
+Powers of two, latency numbers|K|3.1 3.4 3.5
 Object-oriented design questions|X||là đề thiết kế lớp, không phải thiết kế hệ thống`],
-    ['weeeBox', `Functional / non-functional / out of scope|K|2.2
+    ['weeeBox', `Functional / non-functional / out of scope|K|2.2 2.4
 Clarifying questions|K|2.3 2.bài2 2.1
 High-level diagram|K|5.1 5.3 5.5
 Client-side components|K|12.6 12.2 12.4
@@ -213,21 +213,21 @@ Client library design|K|51.bài3 51.bài4 51.bài5
 Real-time notifications (push, polling, SSE, WebSocket)|K|19.2 19.3 19.4
 REST, GraphQL, WebSocket, gRPC, MQTT|K|6.4 19.4 6.5
 Pagination types|K|8.3 8.2 8.4
-Data storage options, location, type|K|12.5 12.2 12.ôn
+Data storage options, location, type|K|12.5
 Major concerns: phát hành không thu hồi được, SDK bên thứ ba|K|42.1
 Privacy & security, cloud vs on-device|K|41.7 41.3 41.4
 Offline & opportunistic state, de-duplication|K|7.2 16.3 7.1
-Syncing local and remote|K|17.bài3 17.2 17.4
-Caching|K|13.5 13.bài3 13.4
-Quality of service|K|22.bài2 22.2 22.3
+Syncing local and remote|K|17.2 17.4 17.5 17.6
+Caching|K|13.2 13.4 13.5
+Quality of service|K|22.2 22.3 22.bài2
 Resumable uploads|K|15.2 15.ôn
-Prefetching|K|14.5 14.bài3 14.3
+Prefetching|K|14.5 14.bài3
 Level expectations|K|44.5
 Common mistakes|K|44.1
 Đề: file downloader library|V|44.bài4
 Đề: caching library|K|51.bài5
 Đề: image library|K|51.1 51.2 51.7
-Đề: chat app|K|46.bài4 46.1 46.2
+Đề: chat app|K|46.1 46.3 46.4 46.6
 Đề: feed, stories|K|45.1 45.2 45.3
 Đề: flight booking, seat lock|K|48.bài4 48.bài5
 Đề: analytics, A/B library|V|39.bài4 42.bài4 42.4
@@ -237,9 +237,9 @@ Common mistakes|K|44.1
 Đề: JSON parsing library, clock app, live wallpaper|X||thuộc kỹ thuật ngôn ngữ và giao diện`],
     ['ByteByteGo', `5 bước khung phỏng vấn|K|44.2 44.6 44.bài3
 News feed|K|45.1 45.2 45.3
-Chat|K|46.bài4 46.1 46.2
+Chat|K|46.1 46.3 46.4 46.6
 Stock trading (dữ liệu đổi liên tục, buffered UI)|V|19.5 47.bài3
-Pagination library|V|51.bài3 8.4 8.5
+Pagination library|V|51.bài3 8.4
 Hotel reservation (hold, time sync, payment)|K|48.bài3 34.6
 Google Drive (block sync, resumable, version)|K|49.5
 YouTube|K|50.bài4
@@ -247,23 +247,23 @@ Modularization, DI, testing|V|32.6 32.2 32.7
 Model mapping, layers|K|12.4
 Optimistic writes|K|16.4
 Database eviction policy|K|13.4
-Mã hoá dữ liệu trong máy|K|41.3 41.5 41.ôn
+Mã hoá dữ liệu trong máy|K|41.5 41.3
 Single server, vertical vs horizontal|K|23.5
 Stateless web tier|K|24.3
-Data centers|K|40.4 40.2 40.3
-Logging, metrics, automation|K|39.bài3 39.5 39.1`],
+Data centers|K|40.2 40.3 40.4
+Logging, metrics, automation|K|39.1 39.4 39.5`],
     ['Hello Interview', `Networking essentials|D|1.1 1.4 1.5|khoá Mạng máy tính
 API design|K|6.2 6.5 6.bài2
-Data modeling|K|28.2 28.4 23.1
-Database indexing|K|23.2 23.bài1 23.5
+Data modeling|K|28.1 28.2 28.4
+Database indexing|K|23.2 23.bài1
 Caching|K|26.2 26.5 26.6
 Consistent hashing|K|27.3
 Numbers to know|K|3.5
 Pushing realtime updates|K|19.3 19.4 19.6
-Managing long-running tasks|K|31.2 31.4 31.5
-Dealing with contention|K|34.3 34.5 34.1
-Scaling reads|K|25.2 25.5 25.6
-Scaling writes|K|27.2 27.6 27.bài3
+Managing long-running tasks|K|31.2 31.5
+Dealing with contention|K|34.1 34.3 34.5
+Scaling reads|K|25.2 25.3 26.2
+Scaling writes|K|27.2 27.3 27.6
 Handling large blobs|K|15.4 15.3 15.5
 Multi-step processes|K|35.4
 Proximity-based services|K|29.2 29.3 29.1
@@ -272,17 +272,17 @@ Search-optimized database|K|30.3 30.5
 API gateway|K|32.4
 Queue, streams/event sourcing|K|31.6
 Distributed lock|K|34.5
-Distributed cache|K|26.2 26.5 26.6
+Distributed cache|K|26.2 26.5
 Dropbox|K|49.bài5 49.5 49.6
 FB News Feed|K|45.1 45.2 45.3
 Notification system|K|46.bài5 21.2 21.bài1
 Online auction|V|34.bài2
 Payment system|K|35.3 35.1 35.2
-Rate limiter|K|37.2 37.4 37.6
+Rate limiter|K|37.2 37.3
 Strava (ghi khi mất mạng, vị trí)|V|22.bài3
 Ticketmaster|K|48.bài5 48.bài4
 Uber|K|47.bài5
-WhatsApp|K|46.bài4 46.1 46.2
+WhatsApp|K|46.1 46.3 46.4 46.6
 Yelp|K|29.bài3 29.ôn
 YouTube|K|50.bài4
 YouTube Top K (đếm trên luồng)|V|50.bài5
@@ -290,127 +290,127 @@ ChatGPT (trả lời theo luồng)|V|46.bài4 19.3`],
     ['Sách SRE của Google', `Embracing risk, error budget|K|39.2
 SLI, SLO, SLA|K|39.2
 Monitoring, golden signals|K|39.4
-Practical alerting|V|39.3 39.1 39.6
-LB ở frontend và trong datacenter|V|24.2 24.1 24.3
-Handling overload|K|37.6
+Practical alerting|V|39.3
+LB ở frontend và trong datacenter|V|24.2
+Handling overload|K|37.4 37.6
 Cascading failures|K|38.1
 Managing critical state (consensus)|V|33.5
-Distributed cron|V|38.1 38.bài4 38.2
-Data integrity, backup|K|25.6 40.4 40.6
-Reliable product launches|K|42.2 38.3 38.6
+Distributed cron|V|38.bài4
+Data integrity, backup|K|25.6 40.6
+Reliable product launches|K|42.2 38.6
 Toil, on-call, tổ chức đội SRE|X||là quản lý vận hành, không phải thiết kế`],
-    ['Sách bài tập SRE', `NALSD|K|5.1 5.3 5.5
-Canarying releases|K|42.2 42.6 42.ôn
-Alerting on SLOs|V|39.3 39.1 39.6
-Managing load|K|37.4`],
-    ['Sách DDIA', `Trade-offs in data systems architecture|K|5.4 28.4 28.bài3
-Nonfunctional requirements (latency, percentile)|K|4.2 4.1 4.ôn
-Data models & query languages|K|28.2 28.4 28.1
-Storage and retrieval (B-tree, LSM)|V|28.3 23.2 28.ôn
+    ['Sách bài tập SRE', `NALSD|K|3.1 5.2 5.5 23.5
+Canarying releases|K|42.2 42.ôn
+Alerting on SLOs|V|39.3 39.2
+Managing load|K|37.4 24.2`],
+    ['Sách DDIA', `Trade-offs in data systems architecture|K|5.4 28.4
+Nonfunctional requirements (latency, percentile)|K|4.1 4.2
+Data models & query languages|K|28.1 28.2 28.4
+Storage and retrieval (B-tree, LSM)|V|28.3 23.2
 Encoding and evolution|K|11.1 11.4 43.1
-Replication|K|25.2 25.5 25.6
-Sharding|K|27.1 27.2 27.ôn
+Replication|K|25.2 25.5
+Sharding|K|27.1 27.2 27.3
 Transactions, isolation|K|23.3 34.4
-Trouble with distributed systems (clocks, pauses)|K|17.bài1 17.2 33.5
+Trouble with distributed systems (clocks, pauses)|K|17.2 17.bài1 34.5
 Consistency and consensus|V|33.5
-Batch processing|X||xử lý dữ liệu lớn theo lô, app hiếm khi chạm tới
+Batch processing|X||app hiếm khi chạm tới việc xử lý cả lô dữ liệu lớn
 Stream processing, CDC|V|31.4 31.6
 Doing the right thing (đạo đức, riêng tư)|V|41.6 41.7`],
     ['Đại học Cambridge', `Two generals|K|1.4 1.bài3
-Byzantine generals|X||không gặp trong backend của app thường
+Byzantine generals|X||backend của app thường không gặp máy cố ý nói dối
 Physical clocks, NTP, monotonic|K|17.2 17.bài1
-Happens-before, logical/vector clocks|V|18.5 18.4 17.2
-Broadcast order (FIFO, causal, total)|V|46.bài2 46.2 46.3
-Idempotence, tombstones|K|7.2 17.4 7.3
+Happens-before, logical/vector clocks|V|18.4 18.5
+Broadcast order (FIFO, causal, total)|V|46.4 46.bài2
+Idempotence, tombstones|K|7.2 7.3 17.4
 Quorums|V|33.4
 Raft|V|33.5
 Two-phase commit|V|35.4
 Linearizability|K|33.2
-CRDT, operational transform|V|18.5 18.6 18.ôn
+CRDT, operational transform|V|18.5 18.6
 Spanner, TrueTime|D|33.5|bài báo gốc của Google`],
-    ['MIT 6.5840', `MapReduce, GFS, Ray|X||hạ tầng xử lý dữ liệu lớn
-RPC and threads|V|6.4 6.5 6.ôn
+    ['MIT 6.5840', `MapReduce, GFS, Ray|X||là hạ tầng xử lý dữ liệu lớn
+RPC and threads|V|6.4
 Fault tolerance: Raft|V|33.5
-ZooKeeper, coordination|V|33.5 33.ôn 33.bài3
+ZooKeeper, coordination|V|33.5 33.bài3
 Distributed transactions|V|35.4
-Chain replication, FaRM, IronFleet, SUNDR|X||nghiên cứu sâu, không cần cho dev mobile
+Chain replication, FaRM, IronFleet, SUNDR|X||là nghiên cứu chuyên sâu, dev mobile chưa cần tới
 Memcached at Facebook|K|26.3 26.ôn
 AWS Lambda|V|24.6
 Bitcoin, BFT|X||không liên quan tới app thường`],
     ['Lớp của Jepsen', `Causality, session guarantees (read your writes, monotonic)|K|25.3 25.4 33.2
 Harvest and yield (trả kết quả thiếu)|V|37.6
-Don't distribute|K|5.2 23.5 23.1
-Reconciliation loops|V|35.5 17.5 35.6
+Don't distribute|K|5.2 23.5
+Reconciliation loops|V|35.5 17.5
 ID structure|K|27.5
-Immutable values|V|35.5 35.ôn
+Immutable values|V|28.3 35.5 35.ôn
 Shadow traffic, dark launch|V|42.2
 Chaos engineering|V|40.6
 Versioning, rollouts, feature flags|K|42.3`],
-    ['Amazon', `Timeouts, retries, backoff, jitter|K|20.4 38.6
-Idempotent APIs|K|7.2 7.3 7.ôn
+    ['Amazon', `Timeouts, retries, backoff, jitter|K|36.2 36.3 36.4 20.4
+Idempotent APIs|K|7.2 7.3 7.5
 Load shedding|K|37.4
-Caching challenges|K|26.5
-Queue backlogs|K|31.7 31.4 31.ôn
+Caching challenges|K|26.3 26.5
+Queue backlogs|K|31.7
 Avoiding fallback|V|38.3
 Static stability|K|40.3
-Shuffle sharding|V|38.4 38.6
+Shuffle sharding|V|38.4
 Health checks|K|24.4
 Fairness, throttling|K|37.2
-Rollback safety|K|43.3 43.1 43.4
-Leader election|V|33.5 33.6
+Rollback safety|K|43.3 43.5
+Leader election|V|33.5 38.bài4
 Constant work|V|38.3
-Instrumenting|K|39.1 39.2 39.4
-Challenges with distributed systems|K|1.3`],
-    ['Microsoft Azure', `Circuit breaker, retry storm|K|37.5
+Instrumenting|K|39.1 39.4 39.5
+Challenges with distributed systems|K|1.3 36.1`],
+    ['Microsoft Azure', `Circuit breaker, retry storm|K|37.5 36.3
 Saga, outbox|K|31.4 35.4
 CQRS|V|28.5
-Backends for frontends, chatty I/O|K|6.3 6.5
+Backends for frontends, chatty I/O|K|6.3
 Bulkhead|V|38.4
 Valet key|K|15.4
 Strangler fig|V|32.5
-Busy database|V|23.4 23.1 23.3`],
-    ['OWASP', `API1 BOLA, API3, API5 phân quyền|K|41.1 41.7 41.ôn
-API2 Broken authentication|K|10.3 10.6 10.bài3
-API4 không giới hạn tài nguyên|K|37.2 37.3 37.6
-API6 luồng nhạy cảm bị bot|K|48.5 41.bài3 48.bài2
+Busy database|V|23.1 23.4`],
+    ['OWASP', `API1 BOLA, API3, API5 phân quyền|K|41.1 41.ôn
+API2 Broken authentication|K|10.3 10.6
+API4 không giới hạn tài nguyên|K|37.2 37.3
+API6 luồng nhạy cảm bị bot|K|48.5 41.bài3
 API7 SSRF|V|41.2
-API8, API9 cấu hình sai, API cũ bị quên|V|41.2 11.ôn
-API10 tin dữ liệu của API bên thứ ba|V|35.3 35.5 35.ôn`],
-    ['Android', `Offline-first|K|16.2 16.6 16.ôn
-App architecture (SSOT, UDF)|K|12.2 12.5
-Network access, radio, pin|K|22.2 22.bài1 22.6
-WorkManager|K|22.3 22.4 22.ôn
+API8, API9 cấu hình sai, API cũ bị quên|V|41.2
+API10 tin dữ liệu của API bên thứ ba|V|35.3 35.ôn`],
+    ['Android', `Offline-first|K|16.2 16.3 16.4 16.6
+App architecture (SSOT, UDF)|K|12.2 12.4
+Network access, radio, pin|K|22.2 22.bài1
+WorkManager|K|22.3 22.4
 Android vitals|V|39.6
-In-app updates|K|42.6 42.bài1 42.1`],
+In-app updates|K|42.6`],
     ['Firebase', `FCM TTL, priority, collapse, token, tăng dần|K|21.3 21.1 21.2
-Firestore offline, distributed counter|V|27.bài1 17.2 17.6`],
-    ['Apple', `APNs, background push|K|21.bài2 21.1 21.2
-Live Activity cập nhật từ server|V|21.6 47.6 47.ôn
-Background URLSession, BGTask|K|15.5 22.4 15.bài4
+Firestore offline, distributed counter|V|27.bài1 17.6`],
+    ['Apple', `APNs, background push|K|21.2 21.3 21.bài2
+Live Activity cập nhật từ server|V|21.6 47.6
+Background URLSession, BGTask|K|15.5 22.3 22.4
 CKSyncEngine|V|17.6
 App Attest, Keychain|K|10.6 41.4 41.5
 MetricKit|V|39.6
-Phased release|K|42.2 42.6 42.ôn
-URLCache, Low Data Mode|K|13.2 13.5
+Phased release|K|42.2
+URLCache, Low Data Mode|K|13.2 14.5 22.5
 HLS|V|14.6`],
-    ['RFC', `RFC 9110 idempotent methods|K|7.2 7.3
-RFC 9111, 5861 cache, stale-while-revalidate|K|13.3 13.2
+    ['RFC', `RFC 9110 idempotent methods|K|7.2
+RFC 9111, 5861 cache, stale-while-revalidate|K|13.2 13.3
 RFC 9457 problem details|K|9.3 9.bài2
-RFC 6585 429, Retry-After|K|9.4 37.6 37.ôn
+RFC 6585 429, Retry-After|K|9.4 37.6
 9745, RFC 8594 Deprecation, Sunset|V|11.5
 9700, 8252, RFC 9449 OAuth cho app|K|10.2
 RFC 9562 UUIDv7|K|27.5
-RFC 6455 WebSocket|V|19.4 19.6 19.ôn`],
-    ['Bản nháp của IETF', `Idempotency-Key|K|7.3 7.ôn
+RFC 6455 WebSocket|V|19.4`],
+    ['Bản nháp của IETF', `Idempotency-Key|K|7.3 7.5
 Resumable upload|K|15.2
 RateLimit headers|V|37.3`],
-    ['Khung CS2023', `SF-Design: tiêu chí thiết kế, bản thiết kế tổng quan|K|2.5 5.4 2.bài3
-SF-Reliability: bug, fault, failure; redundancy|K|40.2 40.3 40.1
-SPD-Mobile: thiết kế API cho app, ràng buộc của máy, pin|K|22.6 22.1 22.2
+    ['Khung CS2023', `SF-Design: tiêu chí thiết kế, bản thiết kế tổng quan|K|2.5 5.4
+SF-Reliability: bug, fault, failure; redundancy|K|40.1 40.2 40.3
+SPD-Mobile: thiết kế API cho app, ràng buộc của máy, pin|K|22.1 22.2 22.6
 SPD-Mobile: native hay cross-platform|V|32.7
 SPD-Mobile: cảm biến, AR, telephony|X||là lập trình thiết bị, không phải thiết kế hệ thống
 DM-NoSQL|K|28.1
-DM-Distributed|K|25.1 25.2 27.1`],
+DM-Distributed|K|25.2 27.2 33.3`],
     ['Gergely Orosz', `State, navigation, DI, build time, app size|V|32.1 32.2 32.6
 Forced upgrading, feature flag hell, experimentation|K|42.3 42.6 42.bài4
 Client-side data migration|K|43.6 43.bài3
@@ -419,14 +419,14 @@ Localization, accessibility|D|21.3 52.6|khoá SwiftUI`],
     ['Bài báo khoa học', `Metastable failures|K|38.2
 TAO, DynamoDB|V|28.4`],
     ['Blog kỹ thuật', `Messenger Iris/MQTT, LightSpeed, ảnh xem trước 200 byte|K|14.4 17.5 46.5
-Slack realtime, phân trang, job queue|K|8.2 20.3 20.6
-Discord tin nhắn, gateway, fan-out|K|27.4 46.7
-Dropbox sync, test ngẫu nhiên|K|49.bài5 49.5 49.6
+Slack realtime, phân trang, job queue|K|8.2 20.3 20.6 31.1
+Discord tin nhắn, gateway, fan-out|K|20.3 27.4 46.2
+Dropbox sync, test ngẫu nhiên|K|49.5 49.6
 Dropbox viết chung C++|V|32.7
-Stripe idempotency, versioning, migration, ledger, webhook|K|7.5 11.4 35.2
-X algorithm (nguồn ứng viên, xếp hạng)|V|45.5 45.2 45.6
+Stripe idempotency, versioning, migration, ledger, webhook|K|7.5 11.4 35.2 35.5
+X algorithm (nguồn ứng viên, xếp hạng)|V|45.5
 Uber H3|K|29.3
-local-first, CRDT (Yjs, Automerge)|V|18.5 18.6`]
+local-first, CRDT (Yjs, Automerge)|V|18.5`]
   ];
 
   const list = () => COURSE.flatMap(p => p.chapters), part = c => COURSE.findIndex(p => p.chapters.includes(c));

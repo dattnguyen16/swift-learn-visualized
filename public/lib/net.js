@@ -49,10 +49,11 @@ const netDraw = (c, f) => {
   const zones = (c.walls || []).map(([X, Y, zw, zd, s, col, sx = 0]) => `<g transform="translate(${X} ${Y})"><path d="${poly([P(-zw / 2, -zd / 2, -PH), P(zw / 2, -zd / 2, -PH), P(zw / 2, zd / 2, -PH), P(-zw / 2, zd / 2, -PH)], 12)}" fill="${col || C.sage}" fill-opacity=".22" stroke="${col || C.sage}" stroke-width="2" stroke-dasharray="6 5"/>${s ? word('T', sx, zd / 2 - 8, -PH, s, 13.5, { c: 'var(--soft)' }) : ''}</g>`).join('');
   const base = zones + rods + pads(...Object.entries(c.nodes).map(([k, [X, Y, kind, label, col, R]]) => pad(X, Y, w, d, f.name?.[k] || label, (f.dim || '').split(' ').includes(k) ? ghost(DEV[kind](c.nodes[k].tint), .3) : DEV[kind](c.nodes[k].tint), { hot: hot.includes(k), c: col, R }))) + names +
     Object.entries(f.tag || {}).map(([k, s]) => { const [X, Y] = at_(k), t = [s].flat(); return tag(X, Y - 74, t[0], { c: t[1] || 'act' }); }).join('');
-  const seat = {}, items = (f.p || []).map(([where, s, col, side], i) => { const [a, b] = where.split('>'), A = at_(a), n = seat[where] = (seat[where] || 0) + 1;
-    const p = b ? [(A[0] + at_(b)[0]) / 2, (A[1] + at_(b)[1]) / 2 + 4] : [A[0] + 4 + (n - 1) * 30, A[1] + 30 - (n - 1) * 12];
+  // tra xong cả hai đầu rồi mới dùng where làm khoá: Safari 15.4 đọc nửa chuỗi chưa dùng tới thành ký tự rỗng nếu chuỗi gốc có dấu tiếng Việt
+  const seat = {}, items = (f.p || []).map(([where, s, col, side], i) => { const [a, b] = where.split('>'), A = at_(a), B = b && at_(b), n = seat[where] = (seat[where] || 0) + 1;
+    const p = B ? [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 4] : [A[0] + 4 + (n - 1) * 30, A[1] + 30 - (n - 1) * 12];
     // dây dốc lên về bên phải hoặc gần thẳng đứng: phía trên giữa dây là tên của bệ kia, nên treo nhãn xuống dưới
-    const dx = b ? at_(b)[0] - A[0] : 0, dy = b ? at_(b)[1] - A[1] : 0, low = side === undefined ? Math.abs(dy) > 8 && dx * dy < 0 || Math.abs(dy) > 60 && Math.abs(dx) < 60 : side === 'dưới'; return item(i, p, parcel(s, col, low)); });
+    const dx = B ? B[0] - A[0] : 0, dy = B ? B[1] - A[1] : 0, low = side === undefined ? Math.abs(dy) > 8 && dx * dy < 0 || Math.abs(dy) > 60 && Math.abs(dx) < 60 : side === 'dưới'; return item(i, p, parcel(s, col, low)); });
   return [base, items];
 };
 const kv = rows => rows ? `<div class="kv">${rows.map(([a, b, hot]) => `<span${hot ? ' class="hot"' : ''}><small>${a}</small><b>${inline(String(b))}</b></span>`).join('')}</div>` : '';

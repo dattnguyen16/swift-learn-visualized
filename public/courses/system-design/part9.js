@@ -1619,7 +1619,7 @@ ${AUDIT.fixed(20, 36, grid('Tiêu chí|Kết quả|Kiểm bằng gì', [
   ['**Dùng được**', `${PROBLEMS.length} trên ${PROBLEMS.length} đề phỏng vấn công khai`, 'Giải từng đề, chỉ dùng những gì khoá đã dạy'],
   ['**Chiều sâu**', `${AUDIT.full()} trên ${deep} chương về kỹ thuật`, 'Đủ vấn đề, cách chạy bên dưới, con số, khi nào không cần, và app thấy gì khi hỏng'],
   ['**Mục tiêu**', `${got} trên ${goals} mục tiêu có bài kiểm`, 'Máy soát từng câu ôn và bài tập'],
-  ['**Câu ôn**', '204 câu trắc nghiệm, câu nào cũng kể một tình huống', '31 quy tắc viết câu trắc nghiệm của nhóm Haladyna, máy soát trước rồi người đọc lại'],
+  ['**Câu ôn**', '204 câu trắc nghiệm, câu nào cũng kể một tình huống', '31 quy tắc viết câu trắc nghiệm của nhóm Haladyna, máy soát trước rồi đọc lại từng câu'],
   ['**Cách dạy**', `${AUDIT.whole()} trên ${made} chương`, 'Năm nguyên tắc dạy học của Merrill, gồm bài toán thật, gợi bài cũ, làm mẫu, tự làm, và dùng vào việc của mình'],
   ['**Dễ hiểu**', 'Không từ nào dùng trước khi dạy, mỗi câu trung bình 15 chữ', 'Máy soát, rồi đọc lại cả khoá'],
   ['**Truy cập**', `${AUDIT.wcagPass()} tiêu chí đạt, ${na} tiêu chí không áp dụng`, 'WCAG 2.2, chuẩn quốc tế để ai cũng dùng được trang web, mức A và AA'],
@@ -1628,7 +1628,7 @@ ${AUDIT.fixed(20, 36, grid('Tiêu chí|Kết quả|Kiểm bằng gì', [
 
 Đạt đủ mười ba dòng vẫn chưa phải là hoàn hảo. Có những điều chưa kiểm được, và bạn nên biết trước khi tin vào bảng:
 
-- **Khoá tự chấm.** Chưa có người thứ hai nào chấm lại từ đầu.
+- **Khoá tự chấm.** Bên viết cũng là bên chấm, chưa có ai khác chấm lại từ đầu.
 - **Chưa đo được người học.** Chưa ai học hết khoá rồi làm bài kiểm tra, nên chưa biết học xong thật sự làm được tới đâu.
 - **Số đo từ một máy.** Máy thuê 4 nhân, nên cỡ của con số thì tin được, còn từng con số thì máy của bạn sẽ khác.
 - **Bốn đoạn code cho iPhone** mới chỉ được biên dịch, chưa chạy trên máy thật.

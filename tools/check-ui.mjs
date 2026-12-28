@@ -46,7 +46,7 @@ async function walk(size, dark, touch) {
       const empty = [...document.querySelectorAll('.scene')].some(s => { const b = s.querySelector('svg')?.getBBox(); return !b || b.width < 50; });
       // chữ trần nằm cạnh <code>, <b> trong khối flex thì mỗi mảnh thành một cột riêng, phải bọc cả câu trong một thẻ
       const split = [...main.querySelectorAll('code,b,strong,a')].map(e => e.parentElement).find(e => /flex|grid/.test(getComputedStyle(e).display) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))?.textContent.trim().slice(0, 40);
-      return { wide, empty, split, odd: text.match(/\bundefined\b|\bNaN\b|\[object|[«»]/)?.[0], blank: text.length < 40, scroll: stage ? stage.scrollHeight - stage.clientHeight : 0 };
+      return { wide, empty, split, odd: text.match(/\bundefined\b|\bNaN\b|\[object|[«»\0\uFFFD]/)?.[0], blank: text.length < 40, scroll: stage ? stage.scrollHeight - stage.clientHeight : 0 };
     });
     if (r.wide > 1) bad.push(`${p.where}: tràn ngang ${r.wide}px`);
     const tall = await p.evaluate(TALL); if (tall > 1) bad.push(`${p.where}: trang cao hơn cửa sổ ${tall}px`);
@@ -64,14 +64,15 @@ async function walk(size, dark, touch) {
       await p.evaluate(h => new Promise(r => { location.hash = h; setTimeout(r, 30); }), h);
       await look(`${id}#${h}`);
       // bấm qua mọi khung của mô phỏng, rồi thử các nút còn lại một lượt
-      const over = await p.evaluate(async () => {
-        const dock = document.querySelector('.dock'), doc = document.documentElement; let most = 0; if (!dock) return 0;
-        const press = b => { b.click(); most = Math.max(most, doc.scrollWidth - doc.clientWidth); };
+      const [over, torn] = await p.evaluate(async () => {
+        const dock = document.querySelector('.dock'), doc = document.documentElement; let most = 0, torn = false; if (!dock) return [0, false];
+        const press = b => { b.click(); most = Math.max(most, doc.scrollWidth - doc.clientWidth); torn ||= /[\0\uFFFD]/.test(document.querySelector('main').textContent); };
         for (let i = 0; i < 12; i++) { const b = dock.querySelector('.go'); if (b) press(b); }
         for (const b of [...dock.querySelectorAll('button:not(.copy)')]) if (b.isConnected && !b.disabled) press(b);
-        await new Promise(r => setTimeout(r, 10)); return most;
+        await new Promise(r => setTimeout(r, 10)); return [most, torn];
       });
       if (over > 1) bad.push(`${p.where}: bấm mô phỏng thì tràn ngang ${over}px`);
+      if (torn) bad.push(`${p.where}: bấm mô phỏng thì có chữ biến thành ký tự rỗng`);   // Safari 15.4 cắt chuỗi có dấu bị sai, xem netDraw trong lib/net.js
       const tall = await p.evaluate(TALL); if (tall > 1) bad.push(`${p.where}: bấm mô phỏng thì trang cao hơn cửa sổ ${tall}px`);
       // trả lời hết câu ôn, mở hết gợi ý và lời giải rồi xem lại trang
       const more = await p.evaluate(() => { const q = [...document.querySelectorAll('.quiz fieldset')], d = [...document.querySelectorAll('main details.fold')]; q.forEach(f => { f.querySelector('button').click(); f.querySelector('.bar [data-a]')?.click(); }); d.forEach(x => { x.open = true; }); return q.length + d.length; });
