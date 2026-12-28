@@ -44,6 +44,273 @@ func sentTotal(_ kind: String, _ nights: Int, _ pay: String) -> Int? {
     screen.confirm()
     return sent
 }
+
+// ---- app của chương 32 ----
+struct Room: Identifiable, Hashable, Sendable {
+    let id: Int
+    let name: String
+    let price: Int
+}
+
+struct Stay: Hashable, Sendable {
+    var room: Room
+    var nights = 1
+    var isMember = false
+}
+
+struct RateRule: Sendable {
+    let name: String
+    let change: @Sendable (Stay, Int) -> Int
+    static let longStay = RateRule(
+        name: "ở từ 7 đêm",
+        change: { stay, total in
+            stay.nights >= 7 ? -total * 10 / 100 : 0
+        }
+    )
+    static let member = RateRule(
+        name: "thẻ thành viên",
+        change: { stay, total in
+            stay.isMember ? -total * 5 / 100 : 0
+        }
+    )
+}
+
+struct Pricing: Sendable {
+    var rules: [RateRule] = [.longStay, .member]
+    func total(_ stay: Stay) -> Int {
+        let base = stay.room.price * stay.nights
+        return rules.reduce(base) { total, rule in
+            total + rule.change(stay, total)
+        }
+    }
+}
+
+import Foundation
+struct RoomDTO: Decodable {
+    let number: Int
+    let title: String
+    let price_vnd: Int
+    var room: Room {
+        Room(id: number, name: title, price: price_vnd)
+    }
+}
+
+protocol RoomRepository: Sendable {
+    func rooms() async throws -> [Room]
+}
+
+import Foundation
+struct RemoteRooms: RoomRepository {
+    let fetch: @Sendable () async throws -> Data
+    func rooms() async throws -> [Room] {
+        let data = try await fetch()
+        return try JSONDecoder()
+            .decode([RoomDTO].self, from: data)
+            .map(\.room)
+    }
+}
+
+actor SavedRooms: RoomRepository {
+    let inner: any RoomRepository
+    var saved: [Room] = []
+    init(_ inner: any RoomRepository) {
+        self.inner = inner
+    }
+    func rooms() async throws -> [Room] {
+        do {
+            saved = try await inner.rooms()
+        } catch where !saved.isEmpty {
+            print("rớt mạng, dùng bản lần trước")
+        }
+        return saved
+    }
+}
+
+struct Offline: Error {}
+
+struct StubRooms: RoomRepository {
+    let result: Result<[Room], any Error>
+    func rooms() async throws -> [Room] {
+        try result.get()
+    }
+}
+
+import Observation
+@MainActor @Observable
+final class RoomListModel {
+    enum Phase: Equatable {
+        case loading, loaded([Room]), failed
+    }
+    private(set) var phase = Phase.loading
+    private let repository: any RoomRepository
+    init(repository: any RoomRepository) {
+        self.repository = repository
+    }
+    func load() async {
+        if phase == .failed { phase = .loading }
+        do {
+            phase = .loaded(
+                try await repository.rooms()
+            )
+        } catch {
+            phase = .failed
+        }
+    }
+}
+
+struct Trip: Identifiable, Hashable, Sendable {
+    let id: String
+    let stay: Stay
+    let paid: Int
+}
+
+protocol BookingService: Sendable {
+    func book(
+        _ stay: Stay, total: Int
+    ) async throws -> Trip
+}
+
+import Observation
+@MainActor @Observable
+final class Trips {
+    private(set) var all: [Trip] = []
+    func add(_ trip: Trip) { all.append(trip) }
+}
+
+import Observation
+@MainActor @Observable
+final class BookingModel {
+    enum Phase { case editing, sending, done, failed }
+    var stay: Stay
+    private(set) var phase = Phase.editing
+    private let pricing: Pricing
+    private let service: any BookingService
+    private let trips: Trips
+    init(
+        stay: Stay, pricing: Pricing,
+        service: any BookingService, trips: Trips
+    ) {
+        self.stay = stay
+        self.pricing = pricing
+        self.service = service
+        self.trips = trips
+    }
+    var total: Int { pricing.total(stay) }
+    func confirm() async {
+        guard phase == .editing || phase == .failed
+        else { return }
+        phase = .sending
+        do {
+            let trip = try await service.book(
+                stay, total: total
+            )
+            trips.add(trip)
+            phase = .done
+        } catch {
+            phase = .failed
+        }
+    }
+}
+
+enum Screen: Hashable { case booking(Room), trips }
+
+import Observation
+@MainActor @Observable
+final class Flow {
+    var path: [Screen] = []
+    func open(_ room: Room) {
+        path.append(.booking(room))
+    }
+    func finishBooking() { path = [.trips] }
+}
+
+struct DemoBooking: BookingService {
+    func book(
+        _ stay: Stay, total: Int
+    ) async throws -> Trip {
+        Trip(
+            id: "HA-\(stay.room.id)", stay: stay, paid: total
+        )
+    }
+}
+
+import Foundation
+@MainActor
+struct AppParts {
+    let repository: any RoomRepository
+    let service: any BookingService
+    var pricing = Pricing()
+    let trips = Trips()
+    let flow = Flow()
+    static func demo() -> AppParts {
+        let json = """
+            [{"number": 101, "title": "Phòng đơn",
+              "price_vnd": 500000},
+             {"number": 201, "title": "Phòng đôi",
+              "price_vnd": 800000}]
+            """
+        let remote = RemoteRooms { Data(json.utf8) }
+        return AppParts(
+            repository: SavedRooms(remote),
+            service: DemoBooking()
+        )
+    }
+    func listModel() -> RoomListModel {
+        RoomListModel(repository: repository)
+    }
+    func bookingModel(for room: Room) -> BookingModel {
+        BookingModel(
+            stay: Stay(room: room), pricing: pricing,
+            service: service, trips: trips
+        )
+    }
+}
+
+import SwiftUI
+struct RoomListView: View {
+    @State private var model: RoomListModel
+    let open: (Room) -> Void
+    init(
+        model: RoomListModel,
+        open: @escaping (Room) -> Void
+    ) {
+        self.model = model
+        self.open = open
+    }
+    var body: some View {
+        Group {
+            switch model.phase {
+            case .loading:
+                ProgressView()
+            case .failed:
+                Button("Rớt mạng, bấm để thử lại") {
+                    Task { await model.load() }
+                }
+            case .loaded(let rooms):
+                List(rooms) { room in
+                    Button(
+                        "\(room.name), \(vnd(room.price))"
+                    ) {
+                        open(room)
+                    }
+                }
+            }
+        }
+        .navigationTitle("Khách sạn Hải Âu")
+        .task { await model.load() }
+    }
+}
+
+import SwiftUI
+struct TripsView: View {
+    let trips: Trips
+    var body: some View {
+        List(trips.all) { trip in
+            Text("\(trip.id), \(vnd(trip.paid))")
+        }
+        .navigationTitle("Chuyến đi của tôi")
+    }
+}
 `);
 
 // code trong ô bảng hẹp chỉ xuống dòng trước dấu chấm, trước dấu mở ngoặc hoặc sau dấu hai chấm, không cắt giữa một tên

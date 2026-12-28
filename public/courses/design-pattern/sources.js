@@ -188,4 +188,12 @@ sources({
   'mf-strangler': [`${MF}/bliki/StranglerFigApplication.html`, 'Martin Fowler, Strangler Fig'],
   'mf-branch': [`${MF}/bliki/BranchByAbstraction.html`, 'Martin Fowler, Branch By Abstraction'],
   'mf-prep': [`${MF}/articles/preparatory-refactoring-example.html`, 'Martin Fowler, An example of preparatory refactoring'],
+  'hws-iv': ['https://www.hackingwithswift.com/interview-questions', 'Hacking with Swift, Swift interview questions'],
+  'hws-note': ['https://www.hackingwithswift.com/interview-questions/can-you-give-some-examples-of-where-singletons-might-be-a-good-idea', 'Hacking with Swift, câu hỏi về singleton và lời khuyên cách trả lời'],
+  'hws-phantom': ['https://www.hackingwithswift.com/interview-questions/what-are-phantom-types-and-when-would-you-use-them', 'Hacking with Swift, câu hỏi về phantom type'],
+  viblo: ['https://viblo.asia/p/nhung-cau-hoi-co-the-ban-se-gap-khi-di-phong-van-phan-2-gAm5yb6VKdb', 'Viblo, những câu hỏi có thể gặp khi đi phỏng vấn (phần 2)'],
+  sundell: ['https://www.swiftbysundell.com/articles/phantom-types-in-swift/', 'Swift by Sundell, Phantom types in Swift'],
+  'mob-design': ['https://github.com/weeeBox/mobile-system-design', 'weeeBox, A simple framework for mobile system design interviews'],
+  'ap-kvo': [`${AP}/swift/using-key-value-observing-in-swift`, 'Apple, Using Key-Value Observing in Swift'],
+  'ap-progress': [`${AP}/webkit/wkwebview/estimatedprogress`, 'Apple, WKWebView.estimatedProgress'],
 });

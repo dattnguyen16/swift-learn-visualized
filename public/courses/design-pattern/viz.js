@@ -175,7 +175,7 @@ VIZ.reducer = (el, c) => {
     if (modes.length) press(el, 'm', m);
     paint(plan(defs.map(([n, x, col, hot]) => [n, sign(x, col), hot ? 'x' : '']), { rods: [] }, {}, () => true));
     $(el, '.note').innerHTML = inline(c.say(k, was, s)); $(el, '.back').disabled = !i; $(el, '.go').disabled = i >= log.length; if (c.log) $(el, '.cnt').textContent = `${i} / ${log.length}`;
-    $(el, '.console').textContent = log.slice(from, from + (c.lines || 4)).map((x, j) => `${from + j === i - 1 ? '>' : ' '} ${from + j + 1}. ${acts()[x][2] || x}`).join('\n') || '(chưa có action nào)';
+    $(el, '.console').textContent = log.slice(from, from + (c.lines || 4)).map((x, j) => `${from + j === i - 1 ? '>' : ' '} ${from + j + 1}. ${acts()[x][2] || x}`).join('\n') || c.none || '(chưa có action nào)';
     tell(el, `Đã chạy ${i} action${k ? `, gần nhất là ${acts()[k][2] || k}` : ''}${modes.length ? `, bằng ${modes[m]}` : ''}. State: ${defs.map(([n, x]) => `${n} là ${x}`).join(', ')}.`);
   };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; draw(); });
@@ -247,3 +247,23 @@ VIZ.edits = (el, c) => {
   });
 };
 const edits = (title, frames, o = {}) => ['edits', { title, frames, ...o }];
+
+/* Luyện trả lời thành lời: đọc câu hỏi, tự nói, mở ý chính ra so rồi tự chấm. Câu nào cần ôn thì quay lại cuối hàng.
+   talk('Tên', [['câu hỏi', ['ý chính', …], 'mã-bước để ôn'], …]) */
+VIZ.talk = (el, c) => {
+  const n = c.items.length, paint = live(lay(el, c, '<div class="ask"></div>'), VB), box_ = $(el, '.ask'); let line, good;
+  const pile = (k, col) => k ? Array.from({ length: k }, (_, i) => box(-34, -23, i * 4.500, 68, 46, 3.600, i === k - 1 ? col : '#fffaf5')).join('') : slot(0, 0, 90, 62);
+  const chapterOf = id => COURSE.flatMap(p => p.chapters).findIndex(x => x.id === id.replace(/-\d+$/, ''));
+  const draw = (open, focus) => {
+    const x = c.items[line[0]], bar_ = s => $(el, '.bar').innerHTML = s + `<span class="cnt">Đã trôi ${good} trên ${n}</span>`;
+    paint(plan([['Câu đang hỏi', x ? at(-22, 0, 0, pawn(C.lav)) + at(26, 6, 0, card('?', C.amber)) : sign('xong', C.sage), 'x'], ['Còn phải nói', pile(line.length, C.peach)], ['Nói trôi rồi', pile(good, C.sage)]], { rods: [[0, 1], [0, 2]] }, {}, () => true));
+    box_.innerHTML = `<p class="${x ? 'case' : 'big'}">${x ? `<b>${inline(x[0])}</b>` : `Nói trôi cả ${n} câu`}</p><div class="note" aria-live="polite">${!x ? 'Vài hôm nữa quay lại nói một lượt. Quên câu nào thì ôn đúng chương của câu đó.' : open ? `<ul style="margin:0;padding-left:1.2em;list-style:disc">${x[1].map(s => `<li>${inline(s)}</li>`).join('')}</ul>${x[2] ? `<a href="#${x[2]}">Ôn lại ở chương ${chapterOf(x[2])}</a>` : ''}` : 'Nói thành lời trong khoảng một phút rồi hãy mở ý chính ra so.'}</div><div class="bar"></div>`;
+    bar_(!x ? '<button type="button" class="go" data-z>Luyện lại từ đầu</button>' : open ? '<button type="button" class="go" data-ok>Nói trôi rồi</button><button type="button" data-no>Cần ôn lại</button>' : '<button type="button" class="go" data-open>Mở ý chính</button>');
+    const on_ = (k, f) => { const b = $(el, `[${k}]`); if (b) b.onclick = f; };
+    on_('data-open', () => draw(true, 1)); on_('data-ok', () => { line.shift(); good++; draw(false, 1); }); on_('data-no', () => { line.push(line.shift()); draw(false, 1); }); on_('data-z', start);
+    if (focus) $(el, '.go').focus({ preventScroll: true });
+    tell(el, x ? `Còn ${line.length} câu phải nói, đã nói trôi ${good} câu. Đang hỏi: ${x[0].replace(/[«»]/g, '')}${open ? ' Ý chính đang mở.' : ''}` : `Đã nói trôi cả ${n} câu.`);
+  };
+  const start = () => { line = c.items.map((_, i) => i); good = 0; draw(); }; start();
+};
+const talk = (title, items, hint) => ['talk', { title, items, hint }];
