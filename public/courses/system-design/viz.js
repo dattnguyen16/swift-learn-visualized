@@ -86,8 +86,29 @@ VIZ.grade = (el, c) => {
   el.querySelectorAll('fieldset').forEach((f, i) => f.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; got = c.rows.map((_, j) => j === i ? +b.dataset.k : got[j]); keep(id, got); draw(); }); draw();
 };
 
+/* Nhiều máy cùng thử lại: mỗi cột là một giây, phần xanh là số máy vào được, phần đỏ là số lần bị từ chối.
+   n: số máy, cap: số máy server nhận được mỗi giây, no: giá của một lần từ chối so với một lần nhận, secs: số giây vẽ,
+   modes: [{ name, next: (số lần đã thử, ngẫu nhiên) => số giây chờ, note }] */
+VIZ.burst = (el, c) => {
+  const many = 2000, each = c.n / many, cap = c.cap, no = c.no ?? .1, secs = c.secs, W = 540, H = 214, w = W / secs, Y = v => H / 2 - H * v / c.n, X = t => -W / 2 + t * w;
+  const run = m => { const rnd = dice(c.seed || 5), at_ = Array.from({ length: many }, () => m.next(0, rnd)), tries = Array(many).fill(0), out = []; let left = many;
+    for (let t = 0; t < secs; t++) { const now = at_.map((x, i) => [x, i]).filter(([x]) => x < t + 1).sort((a, b) => a[0] - b[0]), all = now.length, ok = Math.min(all, Math.max(0, Math.round((cap / each - no * all) / (1 - no))));
+      now.forEach(([x, i], k) => { at_[i] = k < ok ? Infinity : Math.max(t + 1, x + m.next(++tries[i], rnd)); }); left -= ok; out.push([ok * each, (all - ok) * each, left * each]); }
+    return out; };
+  const v = lay(el, c, bar(pick('m', c.modes.map(m => m.name))) + NOTE + '<div class="facts"></div>'), K_ = c.modes.map(run);
+  const show = k => { const m = c.modes[k], B = K_[k], top = Math.max(...B.map(b => b[0] + b[1])), all = B.reduce((a, b) => a + b[0] + b[1], 0), done = B.findIndex(b => b[2] < 1); press(el, 'm', k);
+    v.innerHTML = scene([.25, .5, .75, 1].map(f => `<path d="M${-W / 2} ${Y(c.n * f)}H${W / 2}" stroke="var(--line)" stroke-width="1"/>${txt(vn(c.n * f), 12, { x: -W / 2 - 8, y: Y(c.n * f) + 4, a: 'end', c: 'var(--soft)', b: 500 })}`).join('') +
+      B.map(([ok, bad], t) => (bad ? `<rect x="${r1(X(t) + .8)}" y="${r1(Y(ok + bad))}" width="${r1(w - 1.6)}" height="${r1(Math.max(1, Y(ok) - Y(ok + bad) - (ok ? 1 : 0)))}" rx="1.500" fill="${C.coral}"/>` : '') + (ok ? `<rect x="${r1(X(t) + .8)}" y="${r1(Y(ok))}" width="${r1(w - 1.6)}" height="${r1(Math.max(1, H / 2 - Y(ok)))}" rx="1.500" fill="${C.sage}"/>` : '')).join('') +
+      `<path d="M${-W / 2} ${H / 2}H${W / 2}" stroke="var(--soft)" stroke-width="2"/><path d="M${-W / 2} ${Y(cap)}H${W / 2}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${W / 2 - 92} ${Y(cap) - 16})">${pill(`server nhận nổi ${vn(cap)}`, { c: 'bad', k: .9 })}</g>` +
+      Array.from({ length: Math.floor(secs / 10) + 1 }, (_, i) => txt(i * 10, 12, { x: X(i * 10), y: H / 2 + 18, c: 'var(--soft)', b: 500 })).join('') + txt('giây kể từ lúc đứt', 13, { y: H / 2 + 38, c: 'var(--soft)', b: 500 }) + txt('số lần thử trong mỗi giây', 12, { x: -W / 2 - 42, y: -H / 2 - 16, a: 'start', c: 'var(--soft)', b: 500 }), `-330 ${-H / 2 - 40} 640 ${H + 100}`);
+    $(el, '.note').innerHTML = inline(m.note); $(el, '.facts').innerHTML = kv([['Giây đông nhất', `${vn(top)} lần thử`, top > cap * 3], ['Tổng số lần thử', vn(all)], ['Vào được hết sau', done < 0 ? `chưa xong sau ${secs} giây` : `${done + 1} giây`, done < 0]]);
+    tell(el, `Biểu đồ mô phỏng ${vn(c.n)} máy nối lại trong ${secs} giây, cột xanh là vào được, cột đỏ là bị từ chối. ${m.name}: giây đông nhất có ${vn(top)} lần thử, tổng cộng ${vn(all)} lần, ${done < 0 ? `sau ${secs} giây vẫn còn ${vn(B.at(-1)[2])} máy chưa vào được` : `sau ${done + 1} giây thì mọi máy đều vào được`}.`);
+  };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => show(+b.dataset.m)); show(0);
+};
+
 // các phần nằm trong app
-Object.assign(KIT, { ui: ['phone', 'Màn hình'], wait: ['queue', 'Hàng chờ gửi'], wire: ['ap', 'Phần gọi mạng'], box: ['switch', 'Phần đồng bộ'], turn: ['gate', 'Đoạn đổi'] });
+Object.assign(KIT, { ui: ['phone', 'Màn hình'], wait: ['queue', 'Hàng chờ gửi'], wire: ['ap', 'Phần gọi mạng'], box: ['switch', 'Phần đồng bộ'], turn: ['gate', 'Đoạn đổi'], hub: ['switch', 'Trạm phát tin'], os: ['gate', 'Hệ điều hành'] });
 
 /* Vài dải song song, mỗi dải là một hàng thẻ, thẻ trượt sang vị trí mới khi hàng thay đổi.
    v: strips('Tên', 'Server App', [[lời, ['[88 87 86] 85 84', '88 87 86'], kv], …]) hoặc { 'tên nút': [khung, …] }

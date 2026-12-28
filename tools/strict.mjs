@@ -23,7 +23,7 @@ export default function strict({ INFO, COURSE, chapters, renderBody, md, SRC, CA
   const learn = s => Object.keys(s.new || {}).forEach(t => t.toLowerCase().split(/[\s/,-]+/).forEach(w => known.add(w)));
   const partOf = c => COURSE.findIndex(p => p.chapters.includes(c));
   // chữ của một khối, bỏ code; mỗi «code» tính là một từ
-  const text = h => plain(h).replace(/<code[^>]*>[\s\S]*?<\/code>/g, ' x ').replace(/<br>|<\/(?:p|li|h3|td|th|tr|legend)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&\w+;/g, ' ');
+  const text = h => plain(h).replace(/<code[^>]*>[\s\S]*?<\/code>/g, ' x ').replace(/<br>|<\/(?:p|li|h3|td|th|tr|legend|caption)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&\w+;/g, ' ');
   const check = (where, h) => { const odd = new Set(); for (const w of text(h).match(/[\p{L}][\p{L}\d+]*/gu) || []) if (foreign(w) && !known.has(w.toLowerCase()) && !known.has(w.toLowerCase().replace(/s$/, ''))) odd.add(w); if (odd.size) say(where, `dùng từ chưa dạy: ${[...odd].join(', ')} (khai báo trong new của bước dạy nó, hoặc trong known của course.js nếu người học đã biết)`); };
   const all = [];
   for (const c of chapters) {
