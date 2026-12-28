@@ -50,7 +50,7 @@ final class FakeServer {
 const grid = (head, rows, cap) => { const h = head.split('|'), b = s => String(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   return `<div class="wrap"><table class="stack">${cap ? `<caption class="sr">${esc(cap)}</caption>` : ''}<thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => `<td>${i && h[i] ? `<span class="vh">${h[i]}: </span>` : ''}${b(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
 // liên kết tới một bước: to('uoc-luong-2', 'chương 3')
-const to = (id, s) => `<a href="#${id}">${s}</a>`;
+const to = (id, s) => `<a href="#${id}">${s.replace(/^chương (\d)/, 'chương&nbsp;$1')}</a>`;
 // vài khối giá trị nối nhau, đứng yên: flowOf('lời tả', [['nhãn', 'chữ', màu], …])
 const flowOf = (alt, list, rods) => pic(alt, () => scene(plan(list.map(([n, v, c]) => [n, v === null ? '' : typeof v === 'function' ? v() : sign(v, c)]), { rods: rods || list.slice(1).map((_, i) => [i, i + 1]) }, {}, () => false), VB));
 
@@ -73,3 +73,52 @@ const PACE = [
   ['Nhìn lại', 5, 'Khối nào sẽ hỏng trước? Có thêm một tuần thì bạn làm gì tiếp?']];
 const examClock = id => ['clock', { title: '45 phút cho đề này', id, phases: PACE }];
 const examSheet = (id, own, say) => ['grade', { title: 'Chấm bản vẽ của bạn', id, hint: 'Đọc kỹ từng mức rồi bấm mức khớp với bản vẽ, đừng chấm theo cảm giác. Điểm được lưu trong trình duyệt này.', rows: [RUBRIC[0], ...own, RUBRIC[4], RUBRIC[5]], say: n => say[n < 8 ? 0 : n < 13 ? 1 : 2] }];
+
+// Chương tra cứu tự gom từ các bước đã khai báo, nên không bao giờ lệch với bài. Chỉ gọi lúc vẽ, khi mọi phần đã nạp xong
+const everyStep = () => COURSE.flatMap(p => p.chapters).flatMap((c, no) => c.steps.map((s, i) => ({ ...s, no, at: `${c.id}-${i + 1}` })));
+const allTerms = () => everyStep().flatMap(s => Object.entries(s.new || {}).map(([t, mean]) => ({ t, mean, no: s.no, at: s.at }))).sort((a, b) => a.t.localeCompare(b.t, 'vi'));
+const fold = (name, html) => `<details class="fold"><summary>${name}</summary>${html}</details>`;
+const glossary = () => [['A tới B', /^[ab]/i], ['C tới D', /^[cdđ]/i], ['E tới H', /^[e-h]/i], ['I tới N', /^[i-n]/i], ['O tới R', /^[o-r]/i], ['S', /^s/i], ['T tới Z', /^[t-z]/i]]
+  .map(([n, re]) => { const list = allTerms().filter(x => re.test(x.t.normalize('NFD'))); return fold(`${n}, ${list.length} từ`, grid('Từ|Nghĩa|Học ở', list.map(x => [`**${esc(x.t)}**`, esc(x.mean), to(x.at, `chương ${x.no}`)]), `Các từ từ ${n}, nghĩa và nơi học`)); }).join('');
+// nhóm nguồn theo nơi viết ra nó
+const MAKERS = [['Apple', /apple/], ['Android, Kotlin và Firebase', /android|firebase|okhttp|kotlin/i], ['Google SRE', /sre\.google/], ['Google', /google/], ['Amazon', /aws\.amazon/], ['Microsoft', /microsoft/], ['Chuẩn Internet và an toàn', /ietf|rfc-editor|w3c|w3\.org|owasp|mozilla|tus-resumable|open-telemetry|grpc/i],
+  ['Phần mềm chạy ở server', /postgres|pgbouncer|redis|cassandra|etcd|kafka|elastic|debezium|rocksdb|h3geo|kubernetes|envoy|npmjs|libjpeg|yjs|automerge/], ['Kinh nghiệm của các công ty', /fb\.com|facebook|slack|discord|dropbox|stripe|cloudflare|netflix|twitter|scientist|openai/i], ['Đề và cách phỏng vấn', /weeebox|hellointerview|bytebytego|system-design-primer/i], ['Số đo của khoá', /^(#|do\/)/], ['Trường đại học, sách và nơi khác', /./]];
+const sourceGroups = () => { const where = {}; everyStep().forEach(s => (s.src || []).forEach(k => (where[k] ??= new Set()).add(s.no))); const list = Object.keys(SRC).filter(k => SRC[k][0]), seen = new Set();
+  return MAKERS.map(([n, re]) => [n, list.filter(k => !seen.has(k) && re.test(SRC[k][0]) && seen.add(k)), where]).filter(g => g[1].length); };
+const sourceList = () => sourceGroups().map(([n, keys, where]) => fold(`${n}, ${keys.length} nguồn`, `<p class="src">${keys.map(k => `${srcOf(k)}${where[k] ? `, chương ${[...where[k]].join(', ')}` : ', ở bài tập'}`).join('<br>')}</p>`)).join('');
+
+// 31 đề thiết kế có phần app, gom từ Hello Interview, ByteByteGo và weeeBox: [tên đề, phần khó nhất, trang có lời giải, chương]
+const PROBLEMS = [
+  ['Bảng tin như Facebook', 'Gộp bài lúc người dùng mở, hay chép sẵn lúc có người đăng.', 'bang-tin-4', 45],
+  ['Chat như WhatsApp', 'Mạng đứt lúc nào cũng được, mà tin không mất, không trùng và đúng thứ tự.', 'chat-4', 46],
+  ['Chat với trợ lý AI', 'Câu trả lời ra dần từng chữ, và rớt mạng giữa câu thì đọc tiếp từ chữ nào.', 'chat-9', 46],
+  ['Danh bạ hiện ai đang online', 'Chỉ báo cho người đang nhìn vào danh bạ, đừng báo cho cả triệu người.', 'chat-9', 46],
+  ['Hệ thống gửi thông báo', 'Không gửi trùng, không gửi lúc nửa đêm, và một kênh hỏng thì kênh khác vẫn đi.', 'chat-9', 46],
+  ['Gọi xe như Uber', 'Một khách một tài xế, dù cả chục người cùng gọi trong một khu.', 'ban-do-9', 47],
+  ['Bảng giá cổ phiếu', 'Giá đổi nhanh hơn mắt người đọc kịp, còn lệnh mua thì không được sai.', 'ban-do-9', 47],
+  ['App ghi đường chạy bộ', 'Ghi cả tiếng đồng hồ không cần mạng mà máy vẫn còn pin.', 'chay-nen-8', 22],
+  ['Quán ăn quanh đây như Yelp', 'Mười triệu địa điểm, và người dùng kéo bản đồ liên tục.', 'o-gan-8', 29],
+  ['Đấu giá trực tuyến', 'Hai người trả giá cùng lúc ở giây cuối cùng.', 'tranh-nhau-8', 34],
+  ['Vé concert như Ticketmaster', 'Giữ ghế có thời hạn trong lúc cả trăm nghìn người đứng ngoài cửa.', 'voucher-9', 48],
+  ['Đặt phòng khách sạn', 'Đếm số phòng còn trống theo từng đêm, chứ không theo từng lần đặt.', 'voucher-9', 48],
+  ['Đặt vé máy bay', 'Khách đang điền dở thì app bị tắt, mà giá với ghế lại thuộc về server.', 'voucher-9', 48],
+  ['Hệ thống thanh toán', 'Không bao giờ trừ tiền hai lần, kể cả khi mất câu trả lời của ngân hàng.', 'thanh-toan-2', 35],
+  ['Giới hạn số lần gọi', 'Mười hai server phải đếm chung một con số.', 'qua-tai-3', 37],
+  ['Kho tệp như Dropbox', 'Chia tệp thành khối và chỉ gửi khối còn thiếu.', 'ghi-chu-9', 49],
+  ['App chỉnh ảnh', 'Quay lại được ảnh gốc mà không phải giữ mười bản của một tấm ảnh.', 'ghi-chu-9', 49],
+  ['Sao lưu ảnh trong máy', 'Tám nghìn ảnh cũ phải gửi suốt đêm, còn ảnh vừa chụp thì chen lên trước.', 'ghi-chu-9', 49],
+  ['Xem video như YouTube', 'Nén mỗi video thành nhiều mức nét, rồi đặt sẵn gần người xem.', 'video-ngan-9', 50],
+  ['Video xem nhiều nhất trong giờ qua', 'Đếm trên luồng sự kiện, kể cả những lượt xem tới muộn.', 'video-ngan-9', 50],
+  ['Phần tin chỉ sống 24 giờ', 'Tải trước đúng người kế tiếp, và hết hạn theo giờ của server.', 'video-ngan-9', 50],
+  ['App công thức nấu ăn', 'Lưu trọn công thức để nấu trong bếp không có sóng, và hẹn giờ khi app đã đóng.', 'bang-tin-9', 45],
+  ['Thư viện tải ảnh', 'Ô nào đang hiện thì tải trước, ô nào cuộn qua rồi thì thôi.', 'thu-vien-anh-4', 51],
+  ['Thư viện tải tệp xuống', 'Tải tiếp phần còn thiếu mà không ghép nhầm hai bản của một tệp.', 'phong-van-9', 44],
+  ['Thư viện gửi tệp lên', 'App chết giữa chừng thì mở lại vẫn biết tệp nào đã xong.', 'tai-len-7', 15],
+  ['Thư viện gọi mạng', 'Đổi token, thử lại và gộp lời gọi trùng, tất cả ở một nơi.', 'thu-vien-anh-9', 51],
+  ['Thư viện cache', 'Hai tầng bộ nhớ và ổ đĩa, có hạn mức và có nơi duy nhất được ghi.', 'thu-vien-anh-9', 51],
+  ['Thư viện phân trang', 'Dùng được cho mọi danh sách, và chỉ tải một lần dù cuộn nhanh.', 'thu-vien-anh-9', 51],
+  ['Thư viện chia sẻ vị trí', 'Xin quyền đúng lúc, giữ pin, và gửi bù khi có mạng lại.', 'ban-do-9', 47],
+  ['Thư viện gửi số liệu', 'Gọi một dòng là xong, không mất sự kiện và không làm chậm app.', 'theo-doi-9', 39],
+  ['Thư viện chia nhóm thử nghiệm', 'Mỗi người luôn ở một nhóm, kể cả khi không lấy được cấu hình.', 'phat-hanh-8', 42]
+];
+const problemTable = list => grid('Đề|Phần khó nhất|Lời giải', list.map(([n, hard, at, no]) => [`**${n}**`, hard, to(at, `chương ${no}`)]), 'Các đề để luyện, phần khó nhất và nơi có lời giải');

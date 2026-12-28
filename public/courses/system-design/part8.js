@@ -21,12 +21,14 @@ ${grid('Đường lui|Bao lâu thì có tác dụng|Phải chuẩn bị gì', [
         { name: 'Lỗi ở server', note: 'Chạy lại bản hôm qua, năm phút sau là hết. Trên hình chỉ còn một vạch mỏng.', lanes: [{ n: 'Nhóm server', segs: [[0, .15, '', 'run']] }, { n: 'Khách', segs: [[0, .15, '', 'block']] }] },
         { name: 'Lỗi ở app', note: 'Sửa nửa ngày, đợi duyệt có khi hai ngày, rồi đợi từng người cập nhật. Hai tuần sau vẫn có thể còn người dùng bản lỗi.', lanes: [{ n: 'Nhóm app', segs: [[0, .5, '', 'run']] }, { n: 'App Store', segs: [[.5, 2, 'duyệt', 'wait']] }, { n: 'Khách', segs: [[0, 14, 'vẫn còn người dùng bản lỗi', 'block']] }] },
         { name: 'App có công tắc', note: 'Gạt công tắc là khách quay về màn hình cũ. Sửa và duyệt vẫn mất chừng đó thời gian, nhưng không còn ai bị lỗi trong lúc đợi.', lanes: [{ n: 'Nhóm app', segs: [[0, .15, '', 'run'], [.3, .5, '', 'run']] }, { n: 'App Store', segs: [[.8, 2, 'duyệt', 'wait']] }, { n: 'Khách', segs: [[0, .2, '', 'block']] }] }] }] },
-    { t: 'Đưa bản mới cho 1% số máy trước', s: 'Phát dần', g: 'c', src: ['ap-phased', 'and-testopt', 'and-staged', 'and-gp25', 'srw-canary', 'tinh'], d: [`
+    { t: 'Đưa bản mới cho 1% số máy trước', s: 'Phát dần', g: 'c', src: ['ap-phased', 'and-testopt', 'and-staged', 'and-gp25', 'srw-canary', 'fb-chat', 'tinh'], new: { 'dark launch': 'Cho app âm thầm gọi server như thật để thử tải, còn người dùng chưa thấy tính năng.' }, d: [`
 Một trăm người dùng thử trong công ty khó mà gặp hết lỗi. Giả sử cứ 1.000 khách thì có một người dính lỗi. Cả trăm người thử đều không dính là chuyện thường, vì khả năng có ít nhất một người gặp chỉ được ${calc('(1 - 0.999 ** 100) * 100', '9,5')}%. Còn đưa cho 20.000 khách thật thì bạn sẽ có chừng ${calc('20000 / 1000', '20')} báo cáo, quá đủ để biết là có chuyện.
 
 Nên người ta đưa bản mới cho một phần nhỏ khách trước, xem số liệu rồi mới tăng dần. App Store có sẵn lịch phát trong bảy ngày, lần lượt 1%, 2%, 5%, 10%, 20%, 50% rồi 100%. Apple chọn ngẫu nhiên trong số máy bật tự cập nhật, và bạn được tạm ngừng tổng cộng 30 ngày. Bên Google Play thì bạn tự đặt phần trăm, và ngừng được cả khi đã phát tới 100%.
 
 Trong những ngày đó, hãy so **hai nhóm khách của cùng một ngày**, bên dùng bản mới và bên còn dùng bản cũ. So với tuần trước thì dễ nhầm, vì hôm nay trời mưa hay đang có voucher cũng đủ làm con số đổi khác. Và phải so tỉ lệ chứ đừng so tổng số lỗi, vì hai nhóm đông ít khác nhau.
+
+Tính năng nặng cho server thì còn thử trước được bằng **dark launch**. Trước ngày mở Facebook Chat cho 70 triệu người, Facebook cho trang web âm thầm nối tới server chat và gửi tin giả, còn trên màn hình không hiện gì. Khách không hay biết, mà nhóm server thì đã thấy đủ tải thật.
 
 ! Tạm ngừng chỉ có nghĩa là không đưa thêm cho ai. Người đã cài vẫn giữ bản lỗi, và ai tự vào App Store bấm cập nhật thì vẫn tải được nó. Muốn đưa mọi người ra khỏi bản lỗi, bạn vẫn phải gửi một bản sửa mang số phiên bản cao hơn.`],
       v: ['cols', { title: 'Bao nhiêu máy đã có bản mới?', x: 'Ngày thứ', show: v => `${v}%`, at: 2, top: 104, modes: [

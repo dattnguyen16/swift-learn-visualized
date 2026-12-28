@@ -1428,7 +1428,23 @@ Một thiết kế chạy được:
 - **Địa chỉ hết hạn.** Địa chỉ có hạn 15 phút dễ quá giờ khi mạng yếu. Gặp lỗi này thì xin địa chỉ mới, và không tính là một lần thất bại.
 - **Shipper thấy.** “Đã gửi 14 trên 20, đang đợi mạng”, và chỉ hiện nút thử lại cho ảnh nào hỏng thật.
 
-Điểm hay thiếu trong câu trả lời là lúc app mở lại. Nếu app chỉ tin vào trạng thái của mình thì ảnh đã gửi xong sẽ bị gửi lần nữa.`)],
+Điểm hay thiếu trong câu trả lời là lúc app mở lại. Nếu app chỉ tin vào trạng thái của mình thì ảnh đã gửi xong sẽ bị gửi lần nữa.`),
+  ex('Thiết kế thư viện gửi tệp', [HARD, 1], `
+Đề phỏng vấn. “Ba app của công ty đều phải gửi ảnh và video lên server, và app nào cũng tự viết một kiểu. Em thiết kế một thư viện gửi tệp dùng chung.”
+
+Hãy viết các hàm mà app khác sẽ gọi, kể tên các khối bên trong, rồi nói rõ ba trường hợp: mạng đứt giữa chừng, app bị tắt, và người dùng bấm gửi hai lần.`,
+    'Trước khi gửi byte đầu tiên, thư viện phải ghi gì xuống ổ đĩa để lỡ app chết thì mở lại vẫn biết đường làm tiếp?', `
+Một cách làm:
+
+- **Cách gọi.** «upload(file, to: order)» trả về ngay một mã việc. Màn hình nào cầm mã đó cũng xem được tiến độ, tạm dừng hoặc huỷ, kể cả sau khi app được mở lại.
+- **Ghi trước, gửi sau.** Thư viện chép tệp vào thư mục của mình, ghi một dòng vào database, rồi mới gửi. Người dùng có xoá ảnh gốc thì việc gửi vẫn chạy.
+- **Các khối bên trong** gồm sổ việc, bộ xếp hàng cho ba tệp cùng lúc, phần xin địa chỉ có hạn, phần gửi từng khúc, và phần giao việc cho hệ điều hành.
+- **Mạng đứt.** Hỏi server đã nhận tới byte nào rồi gửi tiếp từ đó. Địa chỉ hết hạn thì xin địa chỉ mới, và không tính là một lần hỏng.
+- **App bị tắt.** Hệ điều hành gửi nốt. Lúc mở lại, thư viện so sổ việc của mình với danh sách của hệ điều hành, việc nào không rõ thì hỏi server.
+- **Bấm gửi hai lần.** Mỗi tấm ảnh có mã riêng từ lúc chụp, và mã đó làm luôn khoá chống trùng như chương 7. Lần bấm thứ hai nhận lại đúng mã việc cũ.
+- **Phần để app tự chỉnh** là chỉ gửi bằng wifi hay không, và việc nào gấp hơn. Cả hai đều có sẵn giá trị hợp lý, nên gọi một dòng là chạy.
+
+Người chấm hay hỏi thêm “đang gửi mà người dùng xoá đơn thì sao”. Thư viện không biết đơn hàng là gì, nên nó chỉ cần cho app huỷ theo mã việc, và huỷ xong thì dọn cả tệp đã chép.`)],
 'mat-mang': [
   ex('Sáu thao tác, ba kiểu ghi', [EASY, 0], `
 Bạn xếp từng thao tác vào một trong ba kiểu, gồm chỉ khi có mạng, ghi trong máy trước, và xếp hàng rồi quên:

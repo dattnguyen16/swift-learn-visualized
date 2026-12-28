@@ -111,6 +111,8 @@ App chỉ nhìn thấy hai lúc: lúc gửi đi và lúc nhận về. Những g�
 - **Từ server tới database** thì rất nhanh. Hai máy nằm trong cùng một trung tâm dữ liệu chỉ cách nhau chưa tới 1 ms.
 - **Sóng di động** thì thất thường. Cùng một request, lúc mất 40 ms, lúc vào thang máy mất cả chục giây.
 
+<p>Đoạn Internet ở giữa chạy ra sao, làm thế nào để tìm được đúng server, đã có <a href="../networking/">khoá Mạng máy tính</a> nói kỹ. Khoá này chỉ cần biết đoạn đó tốn bao lâu và có lúc bị đứt.</p>
+
 ~ Bạn thả lá thư vào thùng, vài hôm sau nhận được giấy báo đã phát. Thư đi qua bao nhiêu bưu cục, nằm ở đâu bao lâu, bạn không thấy gì cả.`],
       v: sys('Khách bấm “Đặt đơn”', 'app net api db', 'app-net net-api api-db', [
         ['Khách bấm nút. App gói thông tin đơn thành một request.', 'app ask đặt đơn', { kv: [['Đã trôi qua', '0 ms'], ['Màn hình', 'Vòng quay']] }],

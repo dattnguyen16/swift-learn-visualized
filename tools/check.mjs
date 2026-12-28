@@ -109,7 +109,7 @@ for (const id of pick.length ? pick : IDS) {
     for (const [, to, text] of h.matchAll(/<a href="#([^"]*)"[^>]*>(.*?)<\/a>/g)) {
       const [, ch, k] = to.match(/^(.+)-(\d+)$/) || [];
       if (to !== 'bai-tap' && !(pages.get(ch) >= +k)) say(w, `liên kết #${to} không tới đâu`);
-      const said = text.replace(/<[^>]+>/g, '').match(/chương (\d+)/i)?.[1], c = chapters.find(c => c.id === ch);
+      const said = text.replace(/<[^>]+>/g, '').match(/chương(?: |&nbsp;)(\d+)/i)?.[1], c = chapters.find(c => c.id === ch);
       if (said && c && +said !== c.no) say(w, `nói "chương ${said}" nhưng liên kết tới chương ${c.no}`);
     }
     const text = h.replace(/<pre>[\s\S]*?<\/pre>/g, ''), odd = text.match(/\bundefined\b|\[object|«|»|\*\*/); if (odd && !/<code/.test(text.slice(odd.index - 40, odd.index))) say(w, `còn sót "${odd[0]}" trong chữ`);

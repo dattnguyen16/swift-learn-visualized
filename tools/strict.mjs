@@ -74,7 +74,9 @@ export default function strict({ INFO, COURSE, chapters, renderBody, md, SRC, CA
     let v; try { v = Function(`return (${expr})`)(); } catch (e) { say('Phép tính', `"${expr}" không tính được: ${e.message}`); continue; }
     const s = shownValue(shown); if (!s) say('Phép tính', `không đọc được số trong "${shown}"`); else if (!(Math.abs(s.v - v) <= s.near)) say('Phép tính', `${expr} = ${v}, trong bài ghi "${shown}"`);
   }
-  const spare = Object.keys(SRC).filter(k => SRC[k][0] && !used.has(k)); if (spare.length) console.log(`  sources.js còn nguồn chưa dùng ở bước nào: ${spare.join(', ')}`);
+  // lời giải bài tập cũng ghi được nguồn, bằng ${srcLine(['mã'])}
+  const sol = chapters.flatMap(c => c.ex.map(e => e.why || '')).join(' ').replace(/&amp;/g, '&'); for (const k in SRC) if (SRC[k][0] && sol.includes(`href="${SRC[k][0]}"`)) used.add(k);
+  const spare = Object.keys(SRC).filter(k => SRC[k][0] && !used.has(k)); if (spare.length) console.log(`  sources.js còn nguồn chưa dùng ở đâu: ${spare.join(', ')}`);
   if (count.mc >= 20 && count.fact / count.mc > .3) say('Câu ôn', `${Math.round(count.fact / count.mc * 100)}% câu trắc nghiệm chỉ hỏi định nghĩa, cần tối đa 30%`);
   const mean = all.reduce((a, b) => a + b, 0) / all.length;
   console.log(`  ${INFO.id}: ${CALCS.length} phép tính, ${taught.size} thuật ngữ, ${used.size} nguồn, câu trung bình ${mean.toFixed(1)} chữ, ${count.mc} câu trắc nghiệm (${count.mc - count.fact} tình huống), ${count.own} câu tự trả lời, ${count.old} câu nhắc bài cũ`);

@@ -201,7 +201,7 @@ Cả chương này là các cách để nói “không” cho đúng người v�
       v: ['cols', { title: 'Server làm được 100 việc mỗi giây', x: 'Số khách tới mỗi giây', at: 3, top: 110, modes: [
         { name: 'Cho tất cả vào hàng', list: [['50', 50], ['80', 80], ['100', 100], ['120', 35], ['150', 17], ['200', 11], ['300', 8]], note: (n, v) => +n <= 100 ? `Mỗi giây có ${n} khách tới và ai cũng được phục vụ kịp.` : `${n} khách tới thì chỉ còn ${v} người mỗi giây được phục vụ kịp. Server vẫn làm đủ 100 việc, phần lớn cho người đã đi.` },
         { name: 'Giữ hàng ngắn', list: [['50', 50], ['80', 80], ['100', 100], ['120', 100], ['150', 100], ['200', 100], ['300', 100]], note: (n, v) => +n <= 100 ? `Mỗi giây có ${n} khách tới và ai cũng được phục vụ kịp.` : `${n} khách tới, 100 người được phục vụ và ${n - 100} người bị từ chối ngay.` }] }] },
-    { t: 'Mỗi người chỉ được gọi một số lần nhất định', s: 'Giới hạn từng người', g: 'c', src: ['stripe-rate', 'bl-fair', 'rfc-429', 'rfc-share', 'cf-count', 'dr-rate', 'chay'], new: { 'rate limit': 'Số lần tối đa một người được gọi trong một khoảng thời gian. Quá thì server trả mã 429.', 'token bucket': 'Cách đếm bằng một cái xô: gọi một lần thì lấy ra một lượt, và lượt mới được thêm vào đều đặn theo thời gian.' }, d: [`
+    { t: 'Mỗi người chỉ được gọi một số lần nhất định', s: 'Giới hạn từng người', g: 'c', src: ['stripe-rate', 'bl-fair', 'rfc-429', 'rfc-share', 'cf-count', 'chay'], new: { 'rate limit': 'Số lần tối đa một người được gọi trong một khoảng thời gian. Quá thì server trả mã 429.', 'token bucket': 'Cách đếm bằng một cái xô: gọi một lần thì lấy ra một lượt, và lượt mới được thêm vào đều đặn theo thời gian.' }, d: [`
 Đôi khi server mệt không phải vì đông khách. Có thể một bản app bị lỗi gọi tìm kiếm liên tục trong vòng lặp, hoặc ai đó viết công cụ quét hết menu. Một người như vậy chiếm phần của cả nghìn người khác. **Rate limit** đặt ra số lần tối đa cho từng người, quá thì server trả ngay mã «429».
 
 Cách đếm hay dùng nhất là **token bucket**, một cái xô đựng lượt gọi. Xô của ô tìm kiếm trong server của khoá chứa được 3 lượt, và cứ 2 giây lại thêm một lượt. Bạn thử gọi liền năm lần:`, http({ title: 'Ba lần đầu được nhận, hai lần sau thì không', run: `200
@@ -225,7 +225,7 @@ Quan trọng không kém là **đếm theo ai**. Đã đăng nhập thì đếm 
       v: ['bucket', { title: 'Bạn thử gọi dồn xem', modes: [
         { name: 'Token bucket', cap: 5, per: 1, note: 'Xô có 5 lượt, mỗi giây được thêm một. Hãy gọi dồn cho tới khi bị từ chối, rồi đợi.' },
         { name: 'Đếm trong 10 giây', cap: 5, every: 10, at: 9, note: 'Mỗi 10 giây được 5 lần, và bây giờ là giây thứ 9. Gọi dồn 5 lần, đợi 1 giây, rồi gọi dồn 5 lần nữa.' }] }] },
-    { t: 'Mười hai server phải đếm chung một con số', s: 'Đếm ở đâu', g: 'c', src: ['redis-rate', 'stripe-rate', 'cf-count', 'do-redis', 'tinh'], d: [`
+    { t: 'Mười hai server phải đếm chung một con số', s: 'Đếm ở đâu', g: 'c', src: ['redis-rate', 'stripe-rate', 'cf-count', 'dr-rate', 'do-redis', 'tinh'], d: [`
 Giả sử mỗi người được gọi 10 lần mỗi giây, và mỗi server tự đếm lấy. Load balancer chia lời gọi của một người ra cả 12 server, nên thật ra người đó gọi được ${calc('10 * 12', '120')} lần. Vì vậy con số phải nằm ở một nơi chung, thường là Redis. Việc đếm thì đặt ngay ở cổng vào (chương 32), để request thừa không chạm tới server nào bên trong.
 
 Hai điều dễ làm sai:
@@ -233,7 +233,9 @@ Hai điều dễ làm sai:
 - **Đọc rồi mới ghi.** Hai cổng cùng đọc thấy còn một lượt thì cùng cho qua, y hệt lỗi hai shipper nhận một đơn ở chương 34. Tăng số đếm và kiểm tra phải gói trong một lệnh duy nhất, như «INCR» của Redis.
 - **Quên nghĩ tới lúc kho đếm bị mất.** Cho qua hết hay chặn hết là điều phải chọn trước. Tìm quán thì cho qua, vì thà chịu tải còn hơn để cả app không tìm được gì. Gửi tin nhắn xác nhận thì chặn, vì mỗi tin tốn tiền thật.
 
-Đếm như vậy không đắt. Trên máy đo của khoá, Redis đếm được khoảng 130.000 lần mỗi giây, mỗi lần chừng 0,3 ms. Cả app lúc giờ trưa mới có 2.200 request mỗi giây.`],
+Đếm như vậy không đắt. Trên máy đo của khoá, Redis đếm được khoảng 130.000 lần mỗi giây, mỗi lần chừng 0,3 ms. Cả app lúc giờ trưa mới có 2.200 request mỗi giây.
+
+Đã đếm rồi thì nên nói luôn cho app biết còn bao nhiêu lượt, để app tự chậm lại trước khi bị từ chối. IETF đang soạn header «RateLimit» cho việc này. Tới tháng 11/2026 nó vẫn là bản nháp, nên mỗi dịch vụ còn đặt một tên riêng.`],
       v: sys('An gọi 10 lần liền, giới hạn là 5', 'app gate1 cache / . gate2 api', 'app-gate1 app-gate2 gate1-cache gate2-cache gate1-api gate2-api', {
         'Mỗi cổng tự đếm': [['Năm lời gọi rơi vào cổng 1, năm lời gọi rơi vào cổng 2.', 'app>gate1 ask 5 lần; app>gate2 ask 5 lần', { name: { gate1: 'Cổng 1', gate2: 'Cổng 2', cache: 'Kho đếm' }, dim: 'cache', kv: [['Cổng 1 đếm', '5'], ['Cổng 2 đếm', '5']] }], ['Cổng nào cũng thấy chưa quá 5, nên cả mười lần đều đi qua.', 'gate1>api ask 5; gate2>api ask 5 lần', { name: { gate1: 'Cổng 1', gate2: 'Cổng 2', cache: 'Kho đếm' }, dim: 'cache', kv: [['Được nhận', '10 lần', 1]] }]],
         'Đếm chung': [['Mỗi lời gọi tới cổng nào thì cổng đó tăng số đếm chung.', 'gate1>cache ask tăng 5; gate2>cache ask tăng 5', { name: { gate1: 'Cổng 1', gate2: 'Cổng 2', cache: 'Kho đếm' }, kv: [['Kho đếm', '10']] }], ['Kho đếm trả về con số mới. Lần thứ sáu trở đi nhận 429.', 'cache>gate1 ans 3 được; gate1>api ask 3; gate2>api ask 2', { name: { gate1: 'Cổng 1', gate2: 'Cổng 2', cache: 'Kho đếm' }, kv: [['Được nhận', '5 lần', 1], ['Bị từ chối', '5 lần']] }]],
@@ -844,7 +846,7 @@ API nào nhận mã thì API đó phải kiểm tra, kể cả lúc huỷ đơn 
       v: seq('Khách số 7 hỏi đơn 89', 'user=Khách_số_7 api=Server db=Database', {
         'Quên kiểm tra': [['0>1 ask cho xem đơn 89', 'Lời gọi kèm token của khách số 7. Token còn hạn, nên server cho qua.'], ['1>2 ask tìm đơn 89', 'Server chỉ hỏi theo mã đơn, không nhắc gì tới người đang hỏi.'], ['2>1 data đơn của khách 9', 'Database tìm thấy và đưa ra. Nó không biết ai đang hỏi.'], ['1>0 bad địa chỉ khách 9', 'Khách số 7 đọc được địa chỉ của người lạ. Viết một vòng lặp từ 1 tới 100.000 là có địa chỉ của tất cả mọi người.']],
         'Có kiểm tra': [['0>1 ask cho xem đơn 89', 'Vẫn lời gọi đó, vẫn token đó.'], ['1 amber token này là khách 7', 'Server lấy số khách từ token, không lấy từ nội dung lời gọi.'], ['1>2 ask đơn 89 của khách 7', 'Câu hỏi giờ có thêm điều kiện chủ đơn.'], ['1>0 ans 404', 'Không có đơn nào như vậy. Khách số 7 cũng không biết được là có đơn 89 hay không.']] }) },
-    { t: 'Con số nào app gửi lên, server cũng phải xem lại', s: 'Xem lại mọi con số', g: 'c', src: ['owasp', 'ow-prop', 'ow-ssrf'], new: { SSRF: 'Lỗi khiến server đi tải hộ kẻ xấu một địa chỉ mà chúng không tự vào được.' }, d: [`
+    { t: 'Con số nào app gửi lên, server cũng phải xem lại', s: 'Xem lại mọi con số', g: 'c', src: ['owasp', 'ow-prop', 'ow-ssrf', 'ow-config'], new: { SSRF: 'Lỗi khiến server đi tải hộ kẻ xấu một địa chỉ mà chúng không tự vào được.' }, d: [`
 App của bạn không cho gõ số lượng âm và cũng không cho sửa giá. Nhưng người ta đâu cần dùng app. Họ gửi thẳng cho server bất cứ nội dung nào họ thích:
 
 ${grid('App gửi lên|Kẻ xấu sửa thành|Server phải làm gì', [
@@ -854,6 +856,8 @@ ${grid('App gửi lên|Kẻ xấu sửa thành|Server phải làm gì', [
   ['Đường dẫn ảnh đại diện', 'Địa chỉ một máy nội bộ của công ty', 'Chỉ tải ảnh từ những nơi có trong danh sách']], 'Bốn con số app gửi lên, cách kẻ xấu sửa chúng và việc server phải làm')}
 
 Dòng cuối gọi là **SSRF**. Kẻ xấu không vào được mạng nội bộ của bạn, nhưng server của bạn thì vào được. Nhờ server “tải giúp tấm ảnh” là họ mượn được chân của nó.
+
+Có khi chẳng cần sửa gì, vì cửa đã mở sẵn. Kho ảnh giấy tờ để ai có link cũng xem được, câu báo lỗi kèm cả tên bảng và đường dẫn trong server, hay tin nhắn riêng thiếu «no-store» nên nằm lại trong ổ đĩa của máy. OWASP gọi nhóm này là **cấu hình sai**, và nó rất phổ biến.
 
 App vẫn nên kiểm tra, vì khách gõ sai thì biết ngay, khỏi đợi mạng. Có điều phép kiểm tra đó là để khách đỡ mất công, còn phép kiểm tra để giữ tiền thì phải nằm ở server. Dữ liệu từ đối tác cũng vậy. Lời báo “đã trả tiền” phải có chữ ký đúng của cổng thanh toán thì mới tin (chương 35).
 

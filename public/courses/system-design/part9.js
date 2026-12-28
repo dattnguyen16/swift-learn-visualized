@@ -1452,6 +1452,165 @@ Mức mid chia được các mảnh và nói tới hai tầng cache. Mức senio
     { q: 'Người hỏi nói: “Bản 2.0 của thư viện ra buổi sáng, tới trưa một app báo là ảnh chụp dọc bị xoay ngang. Hôm nay em làm gì, và sau đó làm gì để khỏi lặp lại?”', g: 0, at: 6, own: 'Hôm nay thì tắt bản mới bằng công tắc để app đó quay về thư viện cũ, và báo bốn app còn lại khoan nâng lên. Sau đó tìm lỗi. Nhiều khả năng bản 2.0 thu nhỏ khi giải nén mà quên xoay theo chiều lúc chụp. Để khỏi lặp lại, tôi thêm một bộ ảnh mẫu chạy tự động mỗi lần sửa, có ảnh dọc, ảnh ngang, ảnh xoay ngược, ảnh trong suốt và tệp hỏng. Bản mới từ nay đi qua app ít người dùng nhất trước một tuần, và số ảnh lỗi được xem riêng theo từng phiên bản của thư viện.' },
     { q: 'Kho ảnh chập chờn mười phút. Ô ảnh nào lỗi cũng tự thử lại ba lần, nên kho vừa sống dậy đã nghẽn tiếp. Thư viện nên đổi gì?', old: 'thu-lai', at: 4, a: ['Tăng lên năm lần thử, để ảnh nào cũng có thêm cơ hội tải xong', 'Cho mọi ô đợi đúng một giây rồi cùng thử lại cho đều nhau', 'Đặt một hạn mức thử lại chung cho cả app, hết hạn mức thì dừng'], c: 2, w: 'Cùng đợi đúng một giây thì mọi máy vẫn gọi lại cùng lúc. Hạn mức chung làm tổng số lời gọi chỉ tăng thêm một ít, dù bao nhiêu ô đang lỗi.' }]
 }
+,
+{
+  id: 'tra-cuu', name: 'Tra cứu', sum: 'Con số, bản vẽ đầy đủ, 31 đề để luyện, thuật ngữ, nguồn và bảng điểm của khoá. Mở lại mỗi khi cần.',
+  steps: [
+    { t: 'Những con số nên nhớ khi ước lượng', s: 'Con số', g: 't', src: ['tinh', 'do-pg', 'do-redis', 'do-ketnoi', 'hi-numbers', 'sre-avail'], d: [`
+Bạn không cần thuộc cả bảng. Nhớ được hàng nào hơn hàng nào bao nhiêu lần là đủ nhẩm trong lúc vẽ. Số của PostgreSQL và Redis được đo trên một máy 4 nhân, nên máy của bạn sẽ ra số khác, nhưng cùng cỡ.
+
+${grid('Con số|Cỡ|Học ở', [
+  ['**Một ngày**', '86.400 giây, nhẩm là 100.000', to('uoc-luong-2', 'chương 3')],
+  ['**Giờ đông nhất**', 'Gấp 3 tới 5 lần trung bình', to('uoc-luong-2', 'chương 3')],
+  ['**2 mũ 10, 20, 30**', 'Khoảng một nghìn, một triệu, một tỷ', to('uoc-luong-1', 'chương 3')],
+  ['**Số nguyên 32 bit**', `Hết ở khoảng ${calc('2 ** 31', '2,1 tỷ')}, nên mã đơn phải dùng 64 bit`, to('doi-du-lieu-2', 'chương 43')],
+  ['**Hai máy cạnh nhau**', 'Dưới 1 ms', to('uoc-luong-5', 'chương 3')],
+  ['**Hai châu lục**', '50 tới 150 ms', to('uoc-luong-5', 'chương 3')],
+  ['**Sóng di động**', '40 ms, có lúc cả chục giây', to('mot-cu-bam-1', 'chương 1')],
+  ['**Một khung hình**', `${calc('1000 / 60', '16,7')} ms ở 60 Hz, ${calc('1000 / 120', '8,3')} ms ở 120 Hz`, to('thu-vien-anh-2', 'chương 51')],
+  ['**Tìm một đơn**', 'Có index 0,13 ms, không có thì 38 ms', to('mot-may-2', 'chương 23')],
+  ['**PostgreSQL**', 'Đọc 80.000 câu, ghi 45.000 đơn mỗi giây', to('mot-may-5', 'chương 23')],
+  ['**Redis**', 'Ghi 110.000 vị trí mỗi giây', to('o-gan-4', 'chương 29')],
+  ['**Một kết nối giữ sẵn**', '10 KB bộ nhớ', to('trieu-ket-noi-2', 'chương 20')],
+  ['**Một đơn hàng**', '2 KB', to('uoc-luong-3', 'chương 3')],
+  ['**Ảnh 12 triệu điểm**', 'Tệp 3 MB, mở ra thành 49 MB', to('anh-video-1', 'chương 14')],
+  ['**Video 720p**', `Một phút nặng ${calc('2.5e6 * 60 / 8', '19 MB')}`, to('video-ngan-2', 'chương 50')],
+  ['**Chạy được 99,9%**', `Hỏng tối đa ${calc('30 * 24 * 60 * 0.001', '43')} phút mỗi tháng`, to('theo-doi-2', 'chương 39')],
+  ['**Chạy được 99,99%**', `Hỏng tối đa ${calc('30 * 24 * 60 * 0.0001', '4,3')} phút mỗi tháng`, to('theo-doi-2', 'chương 39')]], 'Mười bảy con số nên nhớ, cỡ của chúng và nơi đã học')}
+
+Trong hình là máy tính nhẩm cho đề của bạn. Kéo bốn con số đầu vào là biết ngay cần lo số lời gọi hay lo dung lượng.`],
+      v: ['sum', { title: 'Nhẩm nhanh cho đề của bạn', in: [['Người mỗi ngày', [1e4, 1e5, 5e5, 2e6, 1e7, 1e8], 3], ['Mỗi người gọi', [1, 5, 20, 50, 200], 2, x => `${x} lần`], ['Mỗi lần nặng', [200, 2e3, 2e4, 1e5, 5e5], 1, bytes], ['Giữ lại', [1, 30, 365, 1825], 2, x => ({ 1: '1 ngày', 30: '30 ngày', 365: '1 năm', 1825: '5 năm' })[x]]],
+        out: (u, k, b, d) => [['Trung bình', `${vn(u * k / 86400)}/giây`, C.lav], ['Giờ đông nhất', `${vn(u * k / 86400 * 5)}/giây`, u * k / 86400 * 5 > 3e4 ? C.coral : u * k / 86400 * 5 > 3e3 ? C.amber : C.sage], ['Đường truyền', `${vn(u * k * b * 8 / 86400 * 5 / 1e6)} Mbps`, C.lav], ['Phải giữ', bytes(u * k * b * d), u * k * b * d > 2e13 ? C.coral : u * k * b * d > 2e12 ? C.amber : C.sage]],
+        say: (u, k, b, d) => { const top = u * k / 86400 * 5, all = u * k * b * d; return `${top > 3e4 ? 'Giờ đông nhất đã vượt sức một database. Hãy nghĩ tới cache, bản sao để đọc, rồi mới tới chia dữ liệu.' : top > 3e3 ? 'Một database vẫn kham nổi, nhưng nên có cache đứng trước và vài server.' : 'Một database dư sức. Thêm máy chỉ để phòng khi hỏng.'} ${all > 2e13 ? 'Dung lượng thì quá lớn cho database, phải đưa sang kho tệp.' : all > 2e12 ? 'Dung lượng đã đáng kể, nên tách phần nặng ra kho tệp và xoá bớt bản cũ.' : 'Dung lượng thì vừa một ổ đĩa.'}`; } }] },
+    { t: 'Bản vẽ đầy đủ, và vì sao có từng khối', s: 'Bản vẽ đầy đủ', g: 't', src: ['bai', 'tinh', 'do-pg'], d: [`
+Khoá bắt đầu với một app, một server và một database. Tới đây bản vẽ đã có mười bốn khối, và khối nào cũng có mặt vì một con số hoặc vì một chuyện đã hỏng:
+
+${grid('Khối|Vì sao phải có|Học ở', [
+  ['**Kho trong máy**', 'Mất mạng vẫn mở được đơn, còn thao tác thì xếp hàng chờ gửi', to('mat-mang-3', 'chương 16')],
+  ['**CDN, kho ảnh**', '6 TB ảnh được xem mỗi ngày', to('cache-server-4', 'chương 26')],
+  ['**Load balancer**', '2.200 lời gọi mỗi giây, và thay được server ngay giữa trưa', to('them-server-1', 'chương 24')],
+  ['**Cache**', 'Menu bị hỏi 880 lần mỗi giây, vị trí shipper đổi 5.000 lần', to('cache-server-2', 'chương 26')],
+  ['**Bản dự phòng**', 'Máy chính chết thì có máy lên thay', to('ban-sao-5', 'chương 25')],
+  ['**Cổng thanh toán**', '40% đơn trả bằng thẻ hoặc ví', to('thanh-toan-2', 'chương 35')],
+  ['**Hàng đợi, worker**', 'Khách khỏi phải đợi hoá đơn và thông báo', to('hang-doi-2', 'chương 31')],
+  ['**Giữ kênh**', '50.400 đơn cùng chạy lúc giờ trưa', to('trieu-ket-noi-3', 'chương 20')],
+  ['**APNs, FCM**', 'Báo tin khi app đang đóng', to('push-2', 'chương 21')]], 'Các khối trong bản vẽ cuối cùng, lý do có mặt và nơi đã học')}
+
+Những khối **không** có mặt cũng đáng kể ra. Database chưa phải chia, vì phút đông nhất mới có 83 đơn mỗi giây trong khi một máy ghi được 45.000. Server chưa phải tách thành nhiều dịch vụ, vì mới có một nhóm làm. Nói được vì sao chưa cần một khối cũng khó như nói vì sao phải thêm nó.`],
+      v: sys('App giao đồ ăn sau 51 chương', 'local=Trong_máy cdn file cache pay=Thanh_toán / app lb api db db2=Dự_phòng / gate=Giữ_kênh push work queue .', 'app-local app-cdn cdn-file app-lb lb-api api-cache api-db db-db2 api-pay api-queue queue-work work-push push-app gate-app api-gate', {
+        'Xem menu': [
+          ['App hiện menu đã lưu trong máy trước, trong lúc đi hỏi bản mới.', 'local>app data menu đã lưu', { dim: 'pay db db2 gate push work queue', kv: [['Khách phải đợi', 'không', 1]] }],
+          ['Server lấy menu từ cache nên database không phải làm gì.', 'app>lb ask; lb>api ask; cache>api data menu', { dim: 'pay db db2 gate push work queue', kv: [['Hỏi database', '0 lần', 1]] }],
+          ['Ảnh thì app tải thẳng từ CDN, không đi qua server.', 'cdn>app data ảnh món', { dim: 'pay db db2 gate push work queue lb api cache', kv: [['Ảnh mỗi ngày', '6 TB']] }]],
+        'Đặt đơn': [
+          ['App đánh số cho đơn rồi mới gửi. Lỡ bấm hai lần thì vẫn là số đó.', 'app>lb ask đơn kèm khoá; lb>api ask', { dim: 'cdn file cache gate push work', kv: [['Idempotency key', 'app tự sinh', 1]] }],
+          ['Server ghi đơn cùng các việc cần làm trong một transaction, và bản dự phòng chép theo.', 'api>db data đơn 88; db>db2 data', { dim: 'cdn file cache gate push work', kv: [['Phút đông nhất', '83 đơn mỗi giây', 1]] }],
+          ['Tiền đi qua cổng thanh toán. Hoá đơn và thông báo thì để worker lo, khách không phải đợi.', 'api>pay ask; api>queue data hoá đơn', { dim: 'cdn file cache gate', run: ['queue-work'], kv: [['Đơn trả qua thẻ, ví', '40%']] }]],
+        'Theo dõi đơn': [
+          ['Shipper gửi vị trí bốn giây một lần. Server chỉ giữ vị trí mới nhất, trong cache.', 'app>lb ask vị trí; lb>api ask; api>cache data', { dim: 'cdn file pay db db2 push work queue', kv: [['Lúc đông', '5.000 lần mỗi giây', 1]] }],
+          ['Khách đang mở bản đồ thì nhận vị trí qua kênh giữ sẵn.', 'api>gate data; gate>app data vị trí', { dim: 'cdn file pay db db2 push work queue', kv: [['Đơn đang chạy', '50.400', 1]] }],
+          ['App đã đóng thì worker nhờ Apple hoặc Google báo giúp.', 'queue>work data; work>push ask; push>app amber shipper tới rồi', { dim: 'cdn file pay db db2 cache gate', kv: [['Push', 'chỉ là lời nhắc', 1]] }]],
+        'Khi hỏng': [
+          ['Mất mạng. Đơn cũ vẫn mở được, thao tác mới thì xếp hàng trong máy.', 'app>local amber chờ gửi', { cut: ['app-lb', 'app-cdn', 'gate-app', 'push-app'], dim: 'cdn file cache pay lb api db db2 gate push work queue', kv: [['Có mạng lại', 'tự gửi', 1]] }],
+          ['Cache mất. Server gộp những câu hỏi giống nhau thành một rồi mới hỏi database.', 'db>api data menu', { tag: { cache: ['mất', 'bad'] }, cut: ['api-cache'], dim: 'cdn file pay gate push work queue', kv: [['Menu', 'chậm hơn, vẫn hiện', 1]] }],
+          ['Cổng thanh toán treo. Server ngừng gọi một lúc, app mời khách trả tiền mặt.', 'api>app amber trả tiền mặt nhé', { tag: { pay: ['treo', 'bad'] }, cut: ['api-pay'], dim: 'cdn file gate push work queue', kv: [['Đặt đơn', 'vẫn được', 1]] }],
+          ['Máy chính chết. Bản dự phòng lên thay, app thử lại lần nữa là xong.', 'api>db2 data đơn 89', { tag: { db: ['chết', 'bad'], db2: ['máy chính mới', 'fin'] }, cut: ['api-db', 'db-db2'], dim: 'cdn file pay gate push work queue', kv: [['Gửi lại', 'cùng một khoá', 1]] }]] }) },
+    { t: 'App bị thế này thì mở lại chương nào', s: 'Tra theo triệu chứng', g: 't', src: ['bai'], d: [`
+Lúc đi làm, bạn hiếm khi bắt đầu từ tên một kỹ thuật. Bạn bắt đầu từ một lời kêu của khách, nên bảng này xếp theo lời kêu:
+
+${grid('Khách hoặc app bị thế này|Cách chữa chính|Học ở', [
+  ['Bấm một lần mà ra hai đơn', 'App tự đánh số cho mỗi thao tác', to('dat-mot-don-3', 'chương 7')],
+  ['Danh sách lặp dòng hoặc sót dòng', 'Phân trang theo dòng cuối đang có', to('phan-trang-3', 'chương 8')],
+  ['Tự nhiên bị đăng xuất', 'Gộp các lần đổi token thành một', to('dang-nhap-5', 'chương 10')],
+  ['Bản app cũ hiện màn hình trắng', 'API chỉ thêm, không bớt', to('doi-api-2', 'chương 11')],
+  ['Hai màn hình nói hai điều khác nhau', 'Cùng đọc từ một kho trong máy', to('nguon-du-lieu-2', 'chương 12')],
+  ['Giá đã đổi mà app hiện giá cũ', 'Đặt hạn dùng, hết hạn thì hỏi lại', to('cache-trong-app-2', 'chương 13')],
+  ['Cuộn giật, app tự thoát', 'Tải ảnh đúng cỡ khung', to('anh-video-2', 'chương 14')],
+  ['Gửi video mãi không xong', 'Hỏi server đã nhận tới đâu rồi gửi tiếp', to('tai-len-2', 'chương 15')],
+  ['Thao tác lúc mất mạng biến mất', 'Hàng chờ gửi, ghi xuống ổ đĩa', to('mat-mang-3', 'chương 16')],
+  ['Đã xoá rồi mà vẫn còn hiện', 'Để lại dấu đã xoá khi đồng bộ', to('dong-bo-4', 'chương 17')],
+  ['Hai người sửa, mất phần của một người', 'Gửi kèm số phiên bản', to('xung-dot-2', 'chương 18')],
+  ['Trạng thái đứng im, phải kéo mới đổi', 'Kênh giữ sẵn, đứt thì hỏi bù', to('trieu-ket-noi-5', 'chương 20')],
+  ['Push tới trễ hoặc tới hai lần', 'Mã gộp, hạn dùng, và app tự hỏi lại', to('push-3', 'chương 21')],
+  ['App hao pin', 'Gom việc lại, để hệ điều hành chọn giờ', to('chay-nen-3', 'chương 22')],
+  ['Càng nhiều đơn càng chậm', 'Index đúng với câu hỏi', to('mot-may-2', 'chương 23')],
+  ['Vừa đặt xong mà danh sách trống', 'Đọc ở máy chính trong vài giây đầu', to('ban-sao-3', 'chương 25')],
+  ['Hai người cùng nhận một việc', 'Đặt điều kiện ngay trong câu sửa', to('tranh-nhau-2', 'chương 34')],
+  ['Tiền đã trừ mà không thấy đơn', 'Ghi ý định trước, đối chiếu sau', to('thanh-toan-2', 'chương 35')],
+  ['Server vừa sống lại đã sập tiếp', 'Thử lại có hạn, và mở cửa từ từ', to('sap-day-chuyen-6', 'chương 38')],
+  ['Server báo tốt mà khách vẫn kêu', 'Đo từ phía khách', to('theo-doi-1', 'chương 39')],
+  ['Bản mới bị lỗi, không thu về được', 'Phát dần, và có công tắc để tắt', to('phat-hanh-3', 'chương 42')]], 'Hai mươi mốt triệu chứng, cách chữa chính và chương cần mở lại')}`],
+      v: ['decide', { title: 'Khoanh vùng trước, rồi mới sửa', nodes: {
+        start: { q: 'Chuyện này chỉ xảy ra lúc mạng yếu hoặc mất mạng?', y: 'mang', n: 'dong' },
+        mang: { q: 'Có thao tác nào của khách bị mất hoặc bị làm hai lần không?', y: 'ghi', n: 'doc' },
+        ghi: { r: 'Hàng chờ gửi và khoá chống trùng', d: 'Bắt đầu từ chương 7 và chương 16. Hai phần này phải đi cùng nhau, vì có gửi lại thì mới có trùng.' },
+        doc: { r: 'Kho trong máy', d: 'Màn hình trống khi mất mạng nghĩa là nó đang đợi server. Xem chương 12 và chương 13.' },
+        dong: { q: 'Có phải nó chỉ xảy ra lúc đông khách?', y: 'day', n: 'moi' },
+        day: { q: 'Server có trả mã 429 hoặc 503 không?', y: 'qua', n: 'cham' },
+        qua: { r: 'Quá tải', d: 'App phải chậm lại trước đã, chương 36 và 37. Sau đó mới bàn chuyện thêm máy.' },
+        cham: { r: 'Một câu hỏi chậm', d: 'Tìm câu hỏi chạy lâu nhất ở chương 23, rồi xem có cache được không ở chương 26.' },
+        moi: { q: 'Nó bắt đầu ngay sau một lần phát hành app hoặc server?', y: 'phat', n: 'khop' },
+        phat: { r: 'Hai phiên bản không hiểu nhau', d: 'Tắt công tắc hoặc quay lại bản cũ trước, chương 42. Sau đó xem chương 11 và chương 43.' },
+        khop: { r: 'Hai nơi giữ hai bản khác nhau', d: 'Hỏi xem khách đang nhìn bản nào, trong máy, trong cache hay ở bản sao. Xem chương 17, 25 và 33.' } } }] },
+    { t: 'Ba mươi mốt đề để luyện', s: '31 đề để luyện', g: 'q', src: ['msd-de', 'hi-de', 'bbg-khung'], d: [`
+Các đề này lấy từ ba nơi ai cũng xem được là Hello Interview, ByteByteGo và kho đề của weeeBox. Đề nào cũng có lời giải trong khoá, dựng từ những gì bạn đã học. Cột giữa là phần dễ mất điểm nhất, nên bạn hãy che lại và tự đoán trước.
+
+Mỗi tuần luyện một đề thì vừa. Bấm giờ 45 phút, nói thành lời, rồi chấm bằng tờ phiếu ở chương 44.`, () => fold('22 đề về app và cả hệ thống', problemTable(PROBLEMS.slice(0, 22))) + fold('9 đề về thư viện dùng chung', problemTable(PROBLEMS.slice(22)))],
+      v: ['deck', { title: 'Bốc một đề', id: 'de', cards: () => PROBLEMS.map(([n, hard, at, no]) => [n, hard, at, `Xem lời giải ở chương ${no}`]), piles: ['Chưa luyện', 'Đang làm', 'Đã luyện'], go: ['Bốc một đề', 'Xem phần khó nhất', 'Đã luyện xong'], later: 'Để lần khác',
+        start: 'Bốc một đề bất kỳ, giống như lúc vào phòng phỏng vấn. Đề nào luyện rồi thì trang này nhớ giúp bạn.', ask: 'Theo bạn thì phần khó nhất của đề này là gì? Hãy nói thành lời rồi mới bấm xem.', end: 'Bạn đã đi hết cả 31 đề. Xếp lại từ đầu rồi luyện lần hai, lần này nhờ một người bạn ngồi nghe.' }] },
+    { t: 'Các từ đã học, kèm thẻ để tự hỏi', s: 'Thuật ngữ', g: 't', src: ['bai'], d: [
+      () => `Khoá đã dạy ${allTerms().length} thuật ngữ, và từ nào cũng nằm ở đúng bước dùng nó lần đầu. Quên từ nào thì mở nhóm chữ cái của nó ra, bấm vào số chương là về lại bài cũ.
+
+Đọc lướt cả bảng thì từ nào trông cũng quen, nhưng quen mặt chưa phải là nhớ. Bộ thẻ trong hình chỉ cho bạn thấy từ trước. Hãy nói nghĩa của nó thành lời, kèm một ví dụ trong app của bạn, rồi mới lật thẻ. Mỗi ngày mười thẻ là chưa tới một tháng đã đi hết.`,
+      () => glossary()],
+      v: ['deck', { title: 'Lật thẻ thuật ngữ', id: 'tu', cards: () => allTerms().map(x => [x.t, x.mean, x.at, `Xem lại ở chương ${x.no}`]), piles: ['Chưa hỏi', 'Đang hỏi', 'Đã nhớ'], go: ['Rút một thẻ', 'Lật thẻ', 'Nhớ rồi'], later: 'Chưa nhớ',
+        start: 'Rút một thẻ, nói nghĩa thành lời rồi mới lật. Thẻ nào đã nhớ thì trang này để riêng cho bạn.', ask: 'Từ này nghĩa là gì, và bạn gặp nó ở đâu trong app của mình?', end: 'Bạn đã nhớ hết các từ trong khoá. Tháng sau xếp lại từ đầu để thử lần nữa.' }] },
+    { t: 'Học tiếp ở đâu', s: 'Học tiếp', g: 'k', src: ['msd', 'mit', 'sre-toc', 'hi-assess'], d: [`
+Khoá này cố ý để lại vài phần, vì đã có nơi dạy kỹ hơn:
+
+${grid('Muốn biết thêm|Học ở đâu|Xem trước phần nào', [
+  ['**Mạng chạy ra sao**', '<a href="../networking/">Khoá Mạng máy tính</a>', 'Tên miền, kết nối và chứng chỉ, tức là ba đoạn làm app chậm ở lần gọi đầu tiên'],
+  ['**Dựng màn hình**', '<a href="../swiftui/">Khoá SwiftUI</a>', 'Trạng thái, danh sách dài, và làm app dùng được cho người khiếm thị'],
+  ['**Nhiều việc cùng lúc**', '<a href="../swift-concurrency/">Khoá Swift Concurrency</a>', 'Huỷ một việc đang chạy, và giữ dữ liệu chung cho an toàn'],
+  ['**Kho trong máy**', '<a href="../swiftdata/">Khoá SwiftData</a>', 'Đổi cấu trúc dữ liệu mà người dùng cũ không mất gì'],
+  ['**Vận hành hệ thống lớn**', `<a href="${SRC['sre-toc'][0]}">Sách của Google</a>, đọc tự do trên web`, 'Hai chương về quá tải và lỗi dây chuyền'],
+  ['**Nhiều máy đồng ý với nhau**', `<a href="${SRC.mit[0]}">Môn 6.5840 của MIT</a>, có bài giảng và bài tập`, 'Bài về Raft, nếu bạn muốn tự viết nó']], 'Sáu hướng học tiếp, nơi học và phần nên xem trước')}
+
+Có một cuốn sách rất đáng đọc mà khoá này không dùng làm nguồn, vì sách bán chứ không mở trên mạng. Đó là «Designing Data-Intensive Applications» của Martin Kleppmann và Chris Riccomini, bản thứ hai. Bạn đã qua phần V và phần VI rồi thì đọc cuốn đó sẽ thấy dễ hơn nhiều.
+
+Dù chọn hướng nào, việc nên làm trước vẫn là mở app của bạn ra. Mỗi chương đều có một việc nhỏ gợi ý sẵn ở đầu trang. Sửa được một lỗi thật thì nhớ lâu hơn đọc thêm mười chương.`],
+      v: ['decide', { title: 'Học xong rồi thì làm gì tiếp?', nodes: {
+        start: { q: 'Bạn có buổi phỏng vấn trong vòng một tháng không?', y: 'pv', n: 'app' },
+        pv: { q: 'Bạn đã từng nói trọn một đề thành lời, có người ngồi nghe chưa?', y: 'deu', n: 'noi' },
+        noi: { r: 'Rủ một người bạn ngồi nghe', d: 'Đưa họ tờ phiếu ở chương 44 để chấm. Nói cho người khác nghe mới lộ ra đoạn nào mình chưa hiểu.' },
+        deu: { r: 'Mỗi tuần hai đề', d: 'Bốc ở bước 4, một đề về app và một đề về cả hệ thống. Chấm xong thì ghi lại đúng một điều phải sửa cho lần sau.' },
+        app: { q: 'App bạn đang làm có lần nào gửi trùng, mất dữ liệu hoặc hiện sai không?', y: 'sua', n: 'be' },
+        sua: { r: 'Sửa ngay trong app của bạn', d: 'Tìm triệu chứng ở bước 3, viết nửa trang về cách sửa rồi đưa cho cả nhóm đọc. Đó cũng là system design.' },
+        be: { q: 'Bạn có muốn tự viết phần server không?', y: 'server', n: 'doc' },
+        server: { r: 'Viết lại server nhỏ của khoá', d: 'Lấy «server.py» ở chương 0 làm mẫu. Thay phần giữ dữ liệu trong bộ nhớ bằng PostgreSQL, rồi chạy hai bản sau một load balancer.' },
+        doc: { r: 'Đọc báo cáo sự cố', d: 'Mỗi tháng đọc một bản, như những bản ở chương 40. Đọc tới đâu thử đoán bước kế tiếp tới đó.' } } }] },
+    { t: 'Nguồn của từng bài', s: 'Nguồn', g: 't', src: ['bai'], d: [
+      () => `Bước nào trong khoá cũng ghi nguồn ở cuối bài. Đây là toàn bộ ${Object.keys(SRC).filter(k => SRC[k][0]).length} nguồn, gom theo nơi viết ra và kèm những chương đã dùng. Nguồn nào cũng đã được mở ra đọc trong tháng 12/2026.
+
+${grid('Nếu chỉ đọc năm bài|Được gì', [
+  [`<a href="${SRC['bl-timeout'][0]}">Chờ và thử lại cho đúng</a>, Amazon`, 'Đọc xong là sửa được phần gọi mạng của app ngay'],
+  [`<a href="${SRC['and-offline'][0]}">Dựng app dùng được khi mất mạng</a>, Android`, 'Viết cho Android, nhưng dân iOS cũng theo được từng bước'],
+  [`<a href="${SRC['stripe-idem'][0]}">API gọi lại mà không sợ trùng</a>, Stripe`, 'Vì sao khoá chống trùng phải do app sinh ra'],
+  [`<a href="${SRC['sre-overload'][0]}">Xử lý khi quá tải</a>, Google`, 'Server từ chối thế nào, và app nên nghe lời ra sao'],
+  [`<a href="${SRC['mk-lock'][0]}">Khoá dùng chung và thẻ có số</a>, Martin Kleppmann`, 'Một lỗi khó thấy, được giảng rất dễ hiểu']], 'Năm bài nên đọc trước và điều học được từ mỗi bài')}
+
+Vài chương của Hello Interview, ByteByteGo và mấy cuốn sách phải trả tiền mới đọc được. Khoá chỉ xem mục lục của chúng để biết mình có bỏ sót chủ đề nào không, chứ không lấy làm nguồn cho bài nào.`,
+      () => sourceList()],
+      v: ['sorter', { title: 'Có tin được để đem vào bản vẽ không?', ask: 'Dùng luôn được chưa, hay phải tìm bản gốc?', yes: 'Dùng được', no: 'Tìm bản gốc', items: [
+        { txt: 'Tài liệu của Apple ghi rằng push chạy nền không chắc tới đúng giờ.', yes: true, why: 'Người làm ra hệ thống nói về chính nó. Chỉ cần xem câu đó viết cho iOS bản nào.' },
+        { txt: 'Một bài blog tóm tắt lại bài của Discord, có kèm con số.', yes: false, why: 'Con số hay bị chép sai hoặc đã cũ. Bài gốc của Discord vẫn mở được, và có ghi ngày.' },
+        { txt: 'Số do chính bạn đo trên máy chủ của công ty.', yes: true, why: 'Đây là nguồn đáng tin nhất cho app của bạn. Nhớ ghi lại cách đo để nửa năm sau còn đo lại.' },
+        { txt: 'Câu trả lời của trợ lý AI, viết rất trơn tru nhưng không có link.', yes: false, why: 'Nghe xuôi tai chưa chắc đã đúng. Xin nó link rồi tự mở ra đọc.' },
+        { txt: 'Một RFC về khuôn báo lỗi của API.', yes: true, why: 'RFC đã ban hành thì không đổi nữa. Bản nháp thì khác, có thể đổi hoặc bị bỏ, nên phải xem ngày.' },
+        { txt: 'Báo cáo của chính công ty bị sập, có ghi từng mốc giờ.', yes: true, why: 'Người trong cuộc viết nên rất cụ thể. Chỉ nhớ rằng họ viết cho khách hàng của họ đọc.' }] }] }
+  ],
+  quiz: []
+}
 );
 
 three('phong-van-5', 'Bản vẽ', 'Lúc trục trặc', 'Quanh bản vẽ');
@@ -2318,7 +2477,9 @@ Một cách làm:
 - **Nối với thư viện ảnh.** iPhone có «PHAdjustmentData» để cất danh sách này cạnh tấm ảnh, nhờ vậy máy khác cũng quay về ảnh gốc được. Trên Android thì cất trong database của app.
 - **Bộ lọc cũng có phiên bản.** Hãy ghi số phiên bản vào danh sách, để ảnh chỉnh từ năm ngoái mở lại vẫn ra đúng màu cũ.
 
-Người chấm muốn nghe câu “ảnh gốc không bao giờ bị sửa”. Có câu đó rồi thì hoàn tác, đồng bộ và bộ nhớ đều dễ hẳn đi.`),
+Người chấm muốn nghe câu “ảnh gốc không bao giờ bị sửa”. Có câu đó rồi thì hoàn tác, đồng bộ và bộ nhớ đều dễ hẳn đi.
+
+${srcLine(['ap-adjust', 'tinh'])}`),
   ex('Sao lưu 8.000 ảnh có sẵn trong máy', [HARD, 2], `
 Đề phỏng vấn. “Thiết kế phần sao lưu ảnh. Người dùng có sẵn 8.000 ảnh trong máy, bật lên là cả ảnh cũ lẫn ảnh mới chụp đều được đưa lên server. Đừng làm nóng máy, cũng đừng ăn hết dung lượng mạng của họ.”
 
@@ -2334,7 +2495,9 @@ Một cách làm:
 - **Quyền truy cập.** Người dùng có thể chỉ cho app xem vài chục tấm. Phần sao lưu phải chạy đúng với danh sách đó và không đòi thêm mãi.
 - **Người dùng thấy** “Còn 1.240 ảnh, đang đợi wifi”, kèm nút gửi ngay bằng mạng di động.
 
-Người chấm muốn thấy bạn coi việc này là một công việc chạy nhiều đêm, tắt máy giữa chừng vẫn tiếp tục được, chứ không phải một vòng lặp chạy khi app đang mở.`),
+Người chấm muốn thấy bạn coi việc này là một công việc chạy nhiều đêm, tắt máy giữa chừng vẫn tiếp tục được, chứ không phải một vòng lặp chạy khi app đang mở.
+
+${srcLine(['ap-photos', 'and-media', 'tinh'])}`),
   ex('Thiết kế Dropbox', [HARD, 1], `
 Đề phỏng vấn. “Thiết kế Dropbox. Bỏ một tệp vào thư mục thì mọi máy của người đó đều có, tệp nặng tới 50 GB cũng được. Thư mục còn chia sẻ được cho người khác.”
 

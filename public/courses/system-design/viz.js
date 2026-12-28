@@ -315,3 +315,23 @@ VIZ.drive = (el, c) => {
   }
   draw();
 };
+
+/* Rút thẻ để tự hỏi mình. cards: () => [[mặt trước, mặt sau, mã bước, chữ của liên kết], …], piles: ba tên chồng thẻ, go: chữ trên nút ở ba lúc (rút, lật, nhớ rồi), later: chữ của nút thứ hai.
+   Thẻ đã nhớ được lưu trong trình duyệt theo chữ ở mặt trước, nên thêm bớt thẻ không làm lệch */
+VIZ.deck = (el, c) => {
+  const id = `the-${c.id}`, all = c.cards(), done = new Set((read(id) || []).filter(x => all.some(k => k[0] === x))); let now = null, back = false;
+  const paint = live(lay(el, c, NOTE + bar('<button type="button" class="go"></button><button type="button" class="back"></button>')), VB);
+  const H = n => n ? Math.max(4, n / all.length * 58) : 0, pile = (n, col) => n ? box(-21, -27, 0, 42, 54, H(n), col) : slot(0, 0, 44, 56);
+  const draw = () => {
+    const left = all.length - done.size - (now && !done.has(now[0]) ? 1 : 0), put = (x, name, n, col) => pad(x, 30, 116, 96, name, pile(n, col) + `<g transform="translate(0 ${-H(n) - 34})">${pill(n)}</g>`);
+    paint(pads(put(-200, c.piles[0], left, C.cream), pad(0, 30, 116, 96, c.piles[1], now ? '' : slot(0, 0, 54, 70)), put(200, c.piles[2], done.size, C.sage)),
+      now ? [[now[0], 0, 30, box(-29, -36, 0, 58, 72, 7, back ? C.peach : '#fff8f2') + word('T', 0, 9, 7, back ? '✓' : '?', 32)]] : []);
+    $(el, '.note').innerHTML = !now ? (left ? c.start : c.end) : `<strong>${esc(now[0])}</strong><br>${back ? `${inline(now[1])} <a href="#${now[2]}">${esc(now[3])}</a>` : c.ask}`;
+    $(el, '.go').textContent = c.go[now ? back ? 2 : 1 : 0]; $(el, '.go').disabled = !now && !left;
+    $(el, '.back').textContent = now ? c.later : 'Xếp lại từ đầu'; $(el, '.back').disabled = now ? !back : !done.size;
+    tell(el, `Ba chồng thẻ: ${c.piles[0].toLowerCase()} ${left}, ${c.piles[2].toLowerCase()} ${done.size}. ${now ? `Thẻ đang cầm là ${now[0]}, ${back ? 'đã lật sang mặt sau' : 'chưa lật'}.` : 'Chưa cầm thẻ nào.'}`);
+  };
+  const next = () => { const rest = all.filter(k => !done.has(k[0]) && k !== now); now = rest[Math.floor(Math.random() * rest.length)] || (now && !done.has(now[0]) ? now : null); back = false; };
+  $(el, '.go').onclick = () => { if (now && back) { done.add(now[0]); keep(id, [...done]); next(); } else if (now) back = true; else next(); draw(); };
+  $(el, '.back').onclick = () => { if (now) next(); else { done.clear(); keep(id, []); } draw(); }; draw();
+};

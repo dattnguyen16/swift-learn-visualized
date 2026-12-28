@@ -229,7 +229,7 @@ Thay xong máy đầu tiên thì dừng lại nhìn số lỗi một lúc. Nếu
         { name: 'Tắt cả loạt', lanes: [1, 2, 3, 4].map(i => ({ n: `Server ${i}`, segs: [[0, 20, 'bản cũ', 'run'], [20, 30, 'khởi động', 'other'], [50, 90, 'bản mới', 'run']] })).concat([{ n: 'Khách', segs: [[20, 30, 'lỗi hết', 'block']] }]), note: 'Nhanh nhất, nhưng 30 giây liền không còn máy nào nhận việc.' },
         { name: 'Từng máy, tắt ngang', lanes: [0, 1, 2, 3].map(i => ({ n: `Server ${i + 1}`, segs: [[0, 10 + i * 30, 'bản cũ', 'run'], [10 + i * 30, 30, 'khởi động', 'other'], ...(i < 3 ? [[40 + i * 30, 100 - i * 30, 'bản mới', 'run']] : [])] })).concat([{ n: 'Khách', segs: [0, 1, 2, 3].map(i => [10 + i * 30, 3, '', 'block']) }]), note: 'Luôn còn ba máy phục vụ. Nhưng mỗi lần tắt là đứt những lời gọi máy đó đang làm dở, và vài lời gọi tới trước khi load balancer kịp biết.' },
         { name: 'Từng máy, rút dần', lanes: [0, 1, 2, 3].map(i => ({ n: `Server ${i + 1}`, segs: [[0, 5 + i * 33, 'bản cũ', 'run'], [5 + i * 33, 8, '', 'wait'], [13 + i * 33, 24, 'khởi động', 'other'], [37 + i * 33, 103 - i * 33, i < 3 ? 'bản mới' : '', 'run']].filter(s => s[1] > 0) })).concat([{ n: 'Khách', segs: [] }]), note: 'Mỗi máy ngừng nhận việc mới, làm nốt việc dở rồi mới tắt. Lâu hơn một chút, và không khách nào gặp lỗi.' }] }] },
-    { t: 'Tính số máy, kể cả lúc hỏng mất một máy', s: 'Bao nhiêu máy', g: 'm', src: ['slack-outage', 'tinh'], d: [`
+    { t: 'Tính số máy, kể cả lúc hỏng mất một máy', s: 'Bao nhiêu máy', g: 'm', src: ['slack-outage', 'aws-cold', 'tinh'], new: { 'AWS Lambda': 'Dịch vụ chạy từng hàm khi có lời gọi, không phải tự thuê và trông server.', 'cold start': 'Lần chạy phải dựng máy mới trước nên chậm hơn hẳn những lần sau.' }, d: [`
 Giả sử bạn đo được một server chịu được 400 lời gọi mỗi giây trước khi chậm hẳn. Giờ trưa có 2.200, chia ra là ${calc('2200 / 400', '5,5')}, vậy sáu máy là đủ?
 
 Chưa đủ, vì chương 4 đã cho thấy máy chạy gần đầy thì hàng đợi dài ra rất nhanh. Muốn mỗi máy chỉ bận chừng 60% thì cần ${calc('2200 / (400 * 0.6)', '9,2')}, làm tròn thành 10 máy. Cộng thêm một máy phòng khi có máy hỏng, và một máy đang được thay, thành **12 máy**.
@@ -240,7 +240,7 @@ Bản thân load balancer cũng phải có ít nhất hai bản, không thì nó
 
 @ Server chết giữa chừng thì app thấy kết nối bị đứt, hoặc nhận «502», «503». Gọi lại ngay thường là được, vì lời gọi sau vào máy khác. Lời gọi chỉ đọc thì cứ tự thử lại một lần. Lời gọi ghi thì phải kèm idempotency key, vì có thể máy kia đã làm xong rồi mới chết.
 
-# App nội bộ vài trăm người thì một server là đủ. Chọn lúc vắng mà khởi động lại, và viết sẵn script dựng được máy mới trong vài phút. Server còn giữ riêng dữ liệu của khách mà đã chạy hai máy thì rắc rối hơn là chạy một máy.`],
+# App nội bộ vài trăm người thì một server là đủ. Chọn lúc vắng mà khởi động lại, và viết sẵn script dựng được máy mới trong vài phút. Ít việc hơn nữa thì dùng dịch vụ như **AWS Lambda**. Bạn chỉ đưa lên một hàm, có lời gọi thì nó mới chạy, và chạy bao nhiêu trả tiền bấy nhiêu. Đổi lại, lời gọi nào rơi đúng lúc phải dựng máy mới (**cold start**) thì chậm hơn hẳn. AWS nói chuyện này gặp ở dưới 1% số lời gọi, nhưng app càng vắng khách thì càng hay gặp.`],
       v: ['sum', { title: 'Cần bao nhiêu server?', in: [['Lời gọi mỗi giây', [300, 900, 2200, 6000, 20000], 2], ['Một server chịu được', [100, 200, 400, 1000], 2, x => `${vn(x)} mỗi giây`], ['Muốn mỗi máy bận tối đa', [50, 60, 75, 90, 100], 1, x => `${x}%`]],
         out: (n, cap, u) => { const m = Math.ceil(n / (cap * u / 100)); return [['Số server nên có', `${m + 2} máy`, C.amber], ['Lúc bình thường, mỗi máy bận', `${Math.round(n / ((m + 2) * cap) * 100)}%`, C.sage], ['Mất hai máy thì bận', `${Math.round(n / (m * cap) * 100)}%`, n / (m * cap) > .8 ? C.coral : C.sage]]; },
         say: (n, cap, u) => { const m = Math.ceil(n / (cap * u / 100)); return u > 80 ? `Mất hai máy thì các máy còn lại bận ${Math.round(n / (m * cap) * 100)}%. Lúc đó hàng đợi dài ra, máy nào cũng chậm rồi lần lượt bị rút.` : `${m} máy để gánh việc, cộng một máy phòng hỏng và một máy đang được thay. Mất hai máy thì vẫn còn thở được.`; } }] }
@@ -730,7 +730,7 @@ Vì thế app nào ghi liên tục mà ít đọc lại, như nhật ký, số �
         ['Xả thêm một lần. Giờ đơn 88 có mặt ở cả hai tệp.', ['', '88_giao 90_nấu', '!88_nấu 89_nấu']],
         ['Đọc đơn 89 phải tìm trong bộ nhớ, rồi tệp mới, rồi mới tới tệp cũ.', ['', '[88_giao 90_nấu]', '88_nấu =89_nấu'], [['Số nơi phải tìm', '3', 1]]],
         ['Lúc rảnh máy gộp hai tệp thành một, bản cũ của đơn 88 bị bỏ đi.', ['', '88_giao 89_nấu 90_nấu', ''], [['Số nơi phải tìm', '2', 1]]]]) },
-    { t: 'Bảng chọn kho dữ liệu', s: 'Bảng chọn kho', g: 't', src: ['gh-primer', 'fs-model', 'cass-store', 'redis-persist', 'ddb-hot'], new: { 'wide column': 'Kho xếp mỗi khoá thành một dãy dòng liền nhau, hợp với dữ liệu ghi nhiều theo thời gian.', 'graph database, Neo4j': 'Kho giữ các mối quan hệ, dùng khi phải đi qua nhiều tầng như bạn của bạn của bạn. Neo4j là một kho như vậy.', 'S3, Cloud Storage': 'Kho tệp của AWS và của Google.', 'BigQuery, ClickHouse': 'Hai kho dành cho báo cáo, cộng dồn hàng trăm triệu dòng rất nhanh.', Elasticsearch: 'Kho tìm kiếm chữ, hay dùng làm ô tìm kiếm.' }, d: [`
+    { t: 'Bảng chọn kho dữ liệu', s: 'Bảng chọn kho', g: 't', src: ['gh-primer', 'fs-model', 'cass-store', 'redis-persist', 'ddb-hot', 'fb-tao'], new: { 'TAO': 'Lớp cache của Facebook đứng trước MySQL, giữ mạng bạn bè và các lượt thích.', 'wide column': 'Kho xếp mỗi khoá thành một dãy dòng liền nhau, hợp với dữ liệu ghi nhiều theo thời gian.', 'graph database, Neo4j': 'Kho giữ các mối quan hệ, dùng khi phải đi qua nhiều tầng như bạn của bạn của bạn. Neo4j là một kho như vậy.', 'S3, Cloud Storage': 'Kho tệp của AWS và của Google.', 'BigQuery, ClickHouse': 'Hai kho dành cho báo cáo, cộng dồn hàng trăm triệu dòng rất nhanh.', Elasticsearch: 'Kho tìm kiếm chữ, hay dùng làm ô tìm kiếm.' }, d: [`
 Bảng này trả lời câu “loại kho nào hợp với cách đọc của mình”. Hãy đọc cột giữa trước, thấy giống câu hỏi của app thì mới nhìn sang tên.
 
 ${grid('Loại kho|Hợp khi|Khó khi', [
@@ -744,6 +744,8 @@ ${grid('Loại kho|Hợp khi|Khó khi', [
   ['**Graph database** Neo4j', 'Đi qua nhiều tầng quan hệ', 'Những việc bình thường khác']], 'Tám loại kho dữ liệu, khi nào hợp và khi nào khó')}
 
 Kho nằm trong bộ nhớ như Redis vẫn cất được xuống ổ đĩa, nhưng tuỳ cài đặt mà mất điện có thể mất vài giây hoặc vài phút dữ liệu cuối. Vì vậy hãy coi nó là nơi giữ bản sao, và để bản gốc của đơn hàng ở database.
+
+Tên gọi nghe hợp chưa chắc đã là lựa chọn đúng. Mạng bạn bè của Facebook là một đồ thị khổng lồ, vậy mà họ giữ nó trong MySQL. Phía trước là **TAO**, lớp cache họ tự viết, trả lời hơn một tỷ lượt đọc mỗi giây.
 
 Mỗi loại kho thêm vào là một hệ thống phải học, theo dõi, sao lưu và trực đêm. Nhóm nhỏ thì một PostgreSQL cộng một kho tệp đã đủ cho rất nhiều app.`],
       v: ['decide', { title: 'Dữ liệu này nên nằm ở đâu?', nodes: {
