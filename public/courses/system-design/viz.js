@@ -275,3 +275,43 @@ VIZ.ring = (el, c) => {
   $(el, 'input').oninput = e => { was = n; n = 3 + +e.target.value; draw(); };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; draw(); }); draw();
 };
+
+
+/* Con đường có hai khúc cua, 4 giây mới có một điểm đo. Hai cách dùng:
+   - c.modes có how (jump, slide, guess) và gap [từ, tới giây] mất sóng: kéo thời gian hoặc bấm Chạy để xem chấm lệch bao nhiêu so với chỗ shipper đang đứng thật
+   - c.raw = [[lệch x, lệch y, bán kính sai số]…]: vẽ mọi điểm đo, mỗi mode có keep(điểm, điểm trước) để lọc và snap để kéo về đường */
+VIZ.drive = (el, c) => {
+  const W = 24, D = 16, u = 16.5, M = 12, V = 8, S = 4, road = [[2, 12.5], [12, 12.5], [12, 3.5], [22, 3.5]], legs = road.slice(1).map((b, i) => [road[i], b, Math.hypot(b[0] - road[i][0], b[1] - road[i][1])]), full = legs.reduce((a, l) => a + l[2], 0) * M, T = Math.floor(full / V), N = Math.floor(T / S), gone = N * S * V;
+  const spotAt = m => { let left = Math.min(full, Math.max(0, m)) / M; for (const [a, b, L] of legs) { if (left <= L + 1e-9) return [a[0] + (b[0] - a[0]) * left / L, a[1] + (b[1] - a[1]) * left / L]; left -= L; } return road.at(-1); };
+  const nearest = p => legs.map(([a, b, L]) => { const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L ** 2)), q = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; return [Math.hypot(p[0] - q[0], p[1] - q[1]), q]; }).sort((a, b) => a[0] - b[0])[0][1];
+  const at_ = ([x, y]) => P((x - W / 2) * u, (y - D / 2) * u), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) * M, line = ps => 'M' + ps.map(p => at_(p).join(' ')).join('L'), put = (p, s) => { const [X, Y] = at_(p); return `<g transform="translate(${X} ${Y})">${s}</g>`; };
+  const house = (x, y, w, d, h, col) => box((x - W / 2) * u, (y - D / 2) * u, 0, w * u, d * u, h, col, { r: 4, sw: 1.2 });
+  const town = box(-W / 2 * u - 7, -D / 2 * u - 7, -14, W * u + 14, D * u + 14, 14, C.pad, { r: 8, t: lite(C.pad, .4), l: deep(C.pad, .08), sw: 1.6 }) + `<path d="${line(road)}" fill="none" stroke="${deep(C.pad, .2)}" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/><path d="${line(road)}" fill="none" stroke="#fffaf5" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/>` +
+    [[2, 1, 3.4, 3, 12], [6.2, 1, 4, 3, 9], [2, 5.4, 3.4, 5, 9], [6.2, 5.4, 4, 5, 13], [13.8, .4, 3.4, 1.4, 8], [18, .4, 4, 1.4, 8], [13.8, 5.4, 3.6, 4.2, 12], [18.2, 5.4, 4, 4.2, 9], [2, 14.2, 8, 1.5, 8], [13.8, 11, 3.6, 4.2, 9], [18.2, 11, 4, 4.2, 12]].map(([x, y, w, d, h], i) => house(x, y, w, d, h, [C.stone, lite(C.sage, .45), lite(C.peach, .5)][i % 3])).join('');
+  const dotOf = (r, col, o = '') => `<ellipse rx="${r}" ry="${r1(r * .62)}" fill="${col}" stroke="${OL}" stroke-width="1.2" ${o}/>`, who = (s, o = 1) => `<g opacity="${o}">${zoom(.72, s)}</g>`;
+  let m = 0, t = c.from || 0, stop = null; const v = lay(el, c, bar(pick('m', c.modes.map(x => x.name))) + (c.raw ? '' : slider('Giây thứ', T, t, 0)) + NOTE + (c.raw ? '<div class="facts"></div>' : bar('<button type="button" class="go"></button>')));
+  const raw = () => {
+    const o = c.modes[m], pts = c.raw.map(([dx, dy, r], i) => { const [x, y] = spotAt(i * S * V); return { p: [x + dx, y + dy], r }; }); let last = null;
+    const kept = pts.map(f => { const kmh = last ? far(f.p, last.p) / (S * (pts.indexOf(f) - pts.indexOf(last))) * 3.6 : 0, ok = !o.keep || o.keep(f.r, kmh); if (ok) last = f; return ok; }), drawn = pts.filter((_, i) => kept[i]).map(f => o.snap ? nearest(f.p) : f.p), long = drawn.reduce((a, p, i) => i ? a + far(p, drawn[i - 1]) : 0, 0);
+    v.innerHTML = scene(town + pts.map((f, i) => put(f.p, `<ellipse rx="${r1(f.r / M * u * 1.2247)}" ry="${r1(f.r / M * u * .7071)}" fill="${kept[i] ? C.lav : C.red}" fill-opacity=".16" stroke="${kept[i] ? C.lav : C.red}" stroke-width="1" stroke-opacity=".7"/>`)).join('') + `<path d="${line(drawn)}" fill="none" stroke="${C.coral}" stroke-width="4" stroke-linejoin="round"/>` +
+      pts.map((f, i) => kept[i] ? '' : put(f.p, mark(false, 0))).join('') + drawn.map(p => put(p, dotOf(6, C.sage))).join(''), VB);
+    $(el, '.note').innerHTML = inline(o.note); $(el, '.facts').innerHTML = kv([['Điểm được vẽ', `${drawn.length} trên ${pts.length}`, drawn.length < pts.length], ['Đường vẽ ra dài', `${Math.round(long)} m`, long > gone * 1.15], ['Đường đi thật', `${gone} m`]]);
+    tell(el, `Bản đồ một khu phố với ${pts.length} điểm đo của shipper, ${pts.length - drawn.length} điểm bị bỏ. Đường nối các điểm còn lại dài ${Math.round(long)} m, trong khi đường đi thật dài ${gone} m.`);
+  };
+  const run = () => {
+    const o = c.modes[m], heard = Array.from({ length: N + 1 }, (_, i) => i * S).filter(x => x <= t && !(o.gap && x > o.gap[0] && x < o.gap[1])), b = heard.at(-1), a = heard.at(-2) ?? b, A = spotAt(a * V), B = spotAt(b * V), k = b - a > 0 && b - a <= 10 ? Math.min(1, (t - b) / S) : 1, age = t - b, real = spotAt(t * V);
+    const shown = o.how === 'jump' ? B : o.how === 'guess' ? (b > a ? [B[0] + (B[0] - A[0]) / (b - a) * age, B[1] + (B[1] - A[1]) / (b - a) * age] : B) : [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k], off = far(shown, real), old = o.gap && age > 10;
+    v.innerHTML = scene(town + `<path d="${line(road)}" fill="none" stroke="${C.lav}" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>` + put(road.at(-1), flag(C.sage)) + heard.map(x => put(spotAt(x * V), dotOf(4.5, C.cream))).join('') + (off > 3 ? `<path d="${line([shown, real])}" stroke="${C.red}" stroke-width="2" stroke-dasharray="4 4"/>` : '') +
+      [[real, who(pawn(C.lav), .42)], [shown, old ? who(pawn(C.steel, '', { cap: 1 }), .75) + `<g transform="translate(0 -46)">${pill(`${age} giây trước`, { c: C.cream })}</g>` : who(pawn(C.sage, '', { cap: 1 }))]].sort((p, q) => at_(p[0])[1] - at_(q[0])[1]).map(([p, s]) => put(p, s)).join(''), VB);
+    $(el, '.row b').textContent = t; $(el, 'input').value = t; $(el, 'input').setAttribute('aria-valuetext', `giây thứ ${t}`); $(el, '.go').textContent = stop ? 'Dừng' : t >= T ? 'Chạy lại' : 'Chạy';
+    $(el, '.note').innerHTML = inline(o.note(t, Math.round(off), age, Math.round(far(shown, nearest(shown)))));
+    tell(el, `Bản đồ một khu phố, đường có hai khúc cua. Giây thứ ${t}, chấm shipper trên bản đồ lệch ${Math.round(off)} m so với chỗ shipper đang đứng thật. Điểm đo mới nhất ${age ? `cách đây ${age} giây` : 'vừa tới'}.`);
+  };
+  const draw = c.raw ? raw : run, halt = () => { stop?.(); stop = null; };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; press(el, 'm', m); draw(); }); press(el, 'm', 0);
+  if (!c.raw) {
+    $(el, 'input').oninput = e => { halt(); t = +e.target.value; draw(); };
+    $(el, '.go').onclick = () => { if (stop) { halt(); return draw(); } if (t >= T) t = 0; stop = every(300, () => { t++; if (t >= T) halt(); draw(); }); draw(); };
+  }
+  draw();
+};

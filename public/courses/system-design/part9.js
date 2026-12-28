@@ -512,10 +512,395 @@ Meta kể rằng vì lý do này mà họ phải làm lại nhiều tính năng 
     { q: 'Người hỏi nói: “Server ghi tin vào database xong thì chết, chưa kịp trả lời app. Kể cho anh nghe chuyện gì xảy ra tiếp, ở cả hai máy.”', g: 0, at: 4, own: 'App của khách không nhận được phản hồi nên vẫn để tin trong hàng chờ và gửi lại với đúng mã cũ. Server khác nhận, thấy mã đó đã có trong cuộc trò chuyện 88 nên không ghi thêm, chỉ trả về số 41 đã đánh lần trước. Phía shipper, có thể chưa ai đẩy tin 41 xuống vì server chết đúng lúc đó. Lần gửi lại sẽ đẩy tin này, hoặc khi tin 42 tới thì app shipper thấy thiếu 41 và tự hỏi bù. Khách chỉ thấy biểu tượng đồng hồ lâu hơn thường lệ một chút, còn shipper thấy đúng một tin.' },
     { q: 'App chat lớn tới 3 tỉ tin mỗi ngày. Gần như chỉ có ghi thêm, và người ta đọc phần mới nhất của từng cuộc trò chuyện. Lý do nào đủ vững để chọn kho dữ liệu?', old: 'chon-kho', at: 3, a: ['Kho cứ ghi thêm rồi gộp sau, vì ghi rất nhiều mà đọc theo một khoá', 'Kho có index trên mọi cột, vì sau này sẽ có lúc cần tìm trong tin cũ', 'Kho giữ hết trong bộ nhớ, vì tin phải tới tay người nhận thật nhanh'], c: 0, w: 'Cách đọc quyết định cách cất. Mọi câu hỏi ở đây đều có dạng “cuộc trò chuyện này, từ số kia trở đi”, nên xếp theo đúng hai cột đó là đủ. Tin tới nhanh là nhờ kênh, còn tìm trong tin cũ thì để cho một kho tìm kiếm riêng.' }]
 }
+,
+{
+  id: 'ban-do', name: 'Thiết kế bản đồ theo dõi shipper', sum: 'Khách thấy shipper đang tới đâu và mấy giờ thì tới nơi. Cái khó là chấm phải chạy mượt mà vẫn nói thật khi mất sóng hay khi điểm đo bị sai.',
+  goals: ['Vẽ đường đi của một vị trí từ máy shipper tới màn hình của khách, và tính được mỗi giây phải ghi, phải đẩy bao nhiêu', 'Làm chấm trên bản đồ chạy mượt, bỏ được điểm sai, và nói thật khi dữ liệu đã cũ', 'Báo giờ tới sao cho khách tin được, cả khi máy đang khoá'],
+  mine: 'Đặt một chuyến xe hoặc một đơn hàng có bản đồ theo dõi, rồi nhìn chấm chạy trong năm phút. Ghi lại mấy giây nó mới có điểm mới, lúc nào nó nhảy hay đứng im, và giờ tới đổi bao nhiêu lần. Sau đó khoá máy và xem màn hình khoá còn nói được những gì.',
+  steps: [
+    { t: 'Đề bài, rồi bấm giờ 45 phút', s: 'Đề bài', g: 'q', src: ['msd-de', 'hi-de'], d: [`
+**“Em thiết kế màn hình theo dõi đơn. Khách thấy shipper đang ở đâu trên bản đồ, còn bao lâu nữa thì tới, và khoá máy rồi vẫn liếc xem được.”**
+
+Bấm đồng hồ rồi vẽ. Đề này có ba chiếc máy cùng làm việc, là điện thoại của shipper, server và điện thoại của khách. Nhiều người dành gần hết giờ cho server, trong khi hai chiếc điện thoại mới là nơi một dev mobile có nhiều điều để nói nhất.
+
+Trước khi vẽ, bạn thử hỏi mình một câu. Mỗi vị trí mà shipper gửi lên thì có bao nhiêu người đọc? Trả lời xong hãy nhớ lại đề bảng tin, rồi xem những khối đã dùng ở đó có còn giúp được gì không.
+
+! Đề chỉ có hai câu, nên phần chưa nói ra khá nhiều. Hãy viết xuống ít nhất bốn câu bạn sẽ hỏi lại, trước khi cầm bút vẽ.`],
+      v: examClock('ban-do') },
+    { t: 'Ghi xuống năm nghìn lần, đọc ra một nửa', s: 'Yêu cầu và con số', g: 'm', src: ['do-redis', 'tinh'], d: [`
+${grid('Bạn hỏi|Người hỏi đáp|Bản vẽ đổi ra sao', [
+  ['Vị trí được trễ bao lâu?', 'Mười giây là cùng', 'Gửi 4 giây một lần là đủ'],
+  ['Ai được xem?', 'Khách của đơn đó, từ lúc lấy món tới lúc giao', 'Phải kiểm quyền, và ngừng khi giao xong'],
+  ['Có chở nhiều đơn một lượt không?', 'Có, tối đa ba đơn', 'Giờ tới phải cộng cả những nhà ghé trước'],
+  ['Có xem lại đường đi không?', 'Có, trong 30 ngày', 'Gom điểm lại rồi cất vào kho rẻ']], 'Bốn câu hỏi về theo dõi shipper, câu trả lời và ảnh hưởng tới bản vẽ')}
+
+Mức phải đạt có ba điều. Chấm chạy đều, giờ tới lệch không quá ba phút ở chín phần mười số đơn, và shipper chạy cả ngày không phải sạc giữa chừng.
+
+20.000 shipper gửi 4 giây một lần là ${calc('20000 / 4', '5.000')} lần ghi mỗi giây. Giờ trưa có 50.400 đơn đang chạy, giả sử cứ năm khách thì một người đang mở bản đồ. Vậy mỗi giây server đẩy xuống ${calc('50400 / 5 / 4', '2.520')} vị trí.
+
+Đề này ghi nhiều gấp đôi đọc, ngược hẳn với bảng tin. Mỗi vị trí chỉ có một khách quan tâm, và bốn giây sau là cũ. Cache cho nhiều người hay CDN vì thế không giúp được gì. Giờ đào sâu nên dành cho đường đi của một vị trí, và cho việc vẽ nó ra màn hình.`],
+      v: ['sum', { title: 'Đổi nhịp gửi thì được gì, mất gì?', in: [['Gửi mỗi', [1, 2, 4, 10, 30], 2, x => `${x} giây`], ['Khách đang xem', [.05, .2, .6, 1], 1, x => `${x * 100}%`]],
+        out: (s, p) => [['Ghi vị trí', `${vn(20000 / s)}/giây`, C.cream], ['Đẩy cho khách', `${vn(50400 * p / s)}/giây`, C.cream], ['Giữa hai điểm', `${8 * s} m`, s > 4 ? C.coral : C.sage]],
+        say: (s, p) => s >= 10 ? `Giữa hai điểm shipper đã chạy ${8 * s} m, qua mấy ngã rẽ. Nhịp này hợp với lúc không ai mở bản đồ.` : s < 4 ? 'Chấm khít hơn một chút, đổi lại server ghi gấp mấy lần. Khách khó mà thấy khác, vì đằng nào app cũng phải tự vẽ phần ở giữa hai điểm.' : p === .2 ? 'Đây là con số của đề bài. Redis trên máy đã đo ghi được hơn 100.000 vị trí mỗi giây, nên còn rất dư.' : p > .2 ? 'Nhiều khách mở bản đồ hơn thì chỉ phần đẩy xuống tăng lên. Số lần ghi vẫn thế, vì shipper không chạy thêm vòng nào.' : 'Ít người xem mà shipper vẫn gửi đều. Lúc này nên cho shipper gửi thưa lại để đỡ hao pin.' }] },
+    { t: 'Từ túi áo shipper tới màn hình của khách', s: 'API và bản vẽ', g: 'm', src: ['ap-live2', 'do-redis', 'tinh'], d: [`
+${grid('Việc|Gửi và nhận gì', [
+  ['Shipper gửi', `«POST /me/positions» với một cụm điểm. Điểm nào cũng có giờ đo, toạ độ và độ sai. Server đáp lại số giây cho lần gửi kế tiếp (${to('chay-nen-6', 'chương 22')})`],
+  ['Khách mở bản đồ', '«GET /orders/88/tracking» trả về vị trí cuối, tuyến đường sẽ đi và giờ tới'],
+  ['Nhận tiếp', 'Kênh đang mở đẩy xuống từng điểm mới, và giờ tới khi nó đổi'],
+  ['Khoá máy', 'Server đẩy giờ tới lên màn hình khoá, qua APNs hoặc FCM']], 'Bốn đường gửi nhận của phần theo dõi shipper')}
+
+<p>Vị trí cuối của từng shipper nằm trong Redis (${to('o-gan-4', 'chương 29')}), còn điểm cũ được gom lại rồi ghi vào kho lịch sử. Server biết khách của đơn 88 đang nối vào máy nào, nên đẩy thẳng điểm mới sang máy đó (${to('trieu-ket-noi-3', 'chương 20')}).</p>
+
+Server cũng là nơi kiểm quyền. Khách chỉ xem được shipper của đơn mình, và chỉ từ lúc lấy món tới lúc giao xong. Shipper đang ghé nhà người khác trước thì app chỉ ghi “đang giao một đơn gần đây”, để khỏi lộ nhà của khách kia.
+
+Hỏi đường thì tốn hơn ghi vị trí rất nhiều, nên server không hỏi theo từng điểm. Nó giữ sẵn tuyến đường của đơn, và chỉ hỏi lại khi shipper chạy lệch khỏi tuyến đó.`],
+      v: sys('Theo dõi đơn 88', 'rider api cache=Vị_trí_cuối / push gate=Giữ_kênh map=Tính_đường / . app .', 'rider-api api-cache api-push api-gate api-map gate-app push-app', {
+        'Khách đang xem': [['Shipper gửi vị trí mới. Server xem người này có đúng là đang giữ đơn 88 không.', 'rider>api data vị trí', { hot: 'rider', dim: 'push' }], ['Vị trí mới đè lên vị trí cũ, kèm giờ đo của điện thoại.', 'api>cache data ghi đè', { hot: 'cache', dim: 'push' }], ['Vẫn còn trên tuyến đã vạch nên server không hỏi đường nữa. Điểm mới sang thẳng máy đang giữ kênh của khách.', 'api>gate data vị trí', { hot: 'gate', dim: 'push map' }], ['Khách nhận được điểm mới, chưa tới một giây sau khi điện thoại shipper đo xong.', 'gate>app data vị trí', { hot: 'app', dim: 'push map' }]],
+        'Khách khoá máy': [['Không còn ai mở bản đồ, nên server dặn shipper một phút mới gửi một cụm.', 'api>rider ans 60 giây nữa', { hot: 'rider', dim: 'gate', cut: ['gate-app'] }], ['Shipper rẽ sang đường khác để tránh kẹt xe. Server hỏi lại đường, giờ tới đổi từ 12:15 thành 12:19.', 'api>map ask đường mới', { hot: 'map', dim: 'gate', cut: ['gate-app'] }], ['Giờ tới đổi bốn phút là đáng báo, nên server nhờ APNs hoặc FCM.', 'api>push ask 12:19', { hot: 'push', dim: 'gate', cut: ['gate-app'] }], ['Màn hình khoá đổi số. Máy không rung, vì khách chưa phải làm gì.', 'push>app data 12:19', { hot: 'app', dim: 'gate', cut: ['gate-app'] }]],
+        'Shipper mất sóng': [['Shipper chui vào hầm xe. Điện thoại vẫn đo, và ghi từng điểm xuống máy.', 'rider>api bad mất sóng', { hot: 'rider', dim: 'push map', cut: ['rider-api'] }], ['Vị trí cuối trong Redis cũ dần. App của khách thấy điểm cuối đã quá mười giây nên cho chấm xám lại.', 'gate>app bad không có gì mới', { hot: 'app', dim: 'push map', cut: ['rider-api'] }], ['Có sóng lại, shipper gửi cả cụm 15 điểm.', 'rider>api data 15 điểm', { hot: 'api', dim: 'push map' }], ['Chỉ điểm mới nhất tới máy khách. Những điểm cũ ghi vào lịch sử, để sau này còn xem lại.', 'gate>app data điểm mới nhất', { hot: 'app', dim: 'push map' }]] }) },
+    { t: 'Chấm chạy mượt dù bốn giây mới có một điểm', s: 'Vẽ chấm cho mượt', g: 'c', src: ['chay', 'tinh'], d: [`
+Shipper chạy chừng 29 km/giờ, tức 8 m mỗi giây, nên trong bốn giây đi được ${calc('8 * 4', '32')} m. Có điểm nào app dời chấm tới điểm đó thì khách thấy chấm đứng im, rồi nhảy một phát qua cả căn nhà.
+
+Cách làm quen thuộc là **cho chấm đi sau thực tế một nhịp**. Điểm mới tới thì app chưa nhảy theo, mà cho chấm trượt từ điểm trước tới điểm mới trong đúng bốn giây. Trượt xong cũng là lúc điểm kế tiếp về tới. Chấm lúc nào cũng trễ bốn giây, nhưng khách không nhận ra, vì trên màn hình đâu có gì để so.`, swift({ title: 'Vẽ lại vị trí của bốn giây trước', run: `giây 8: chấm ở 32 m
+giây 9: chấm ở 40 m
+giây 10: chấm ở 48 m
+giây 12: chấm ở 64 m
+giây 15: chấm ở 64 m` })`
+// giờ đo tính bằng giây, toạ độ tính bằng mét
+struct Fix {
+  let time: Double
+  let x: Double, y: Double
+}
+
+struct Dot {
+  var fixes: [Fix] = []
+  let delay = 4.0     // đi sau thực tế một nhịp
+
+  func place(at now: Double) -> (x: Double, y: Double)? {
+    let t = now - delay
+    guard let b = fixes.firstIndex(where: { $0.time > t })
+    else { return fixes.last.map { ($0.x, $0.y) } }
+    guard b > 0 else { return (fixes[0].x, fixes[0].y) }
+    let from = fixes[b - 1], to = fixes[b]
+    let k = (t - from.time) / (to.time - from.time)
+    return (from.x + (to.x - from.x) * k,
+            from.y + (to.y - from.y) * k)
+  }
+}
+
+var dot = Dot()
+dot.fixes = [Fix(time: 0, x: 0, y: 0),
+             Fix(time: 4, x: 32, y: 0),
+             Fix(time: 8, x: 64, y: 0)]
+for now in [8.0, 9, 10, 12, 15] {
+  let p = dot.place(at: now)!
+  print("giây \(Int(now)): chấm ở \(Int(p.x)) m")
+}
+`, `
+App gọi «place» mỗi lần vẽ lại màn hình. Tới giây 15 không còn điểm nào mới hơn, nên chấm dừng ở điểm cuối cùng.
+
+! Có người chữa độ trễ bằng cách đoán shipper sẽ đi tiếp theo hướng cũ. Đường thẳng thì đoán đúng, còn tới ngã rẽ thì chấm đâm thẳng vào nhà người ta rồi giật ngược lại. Với bản đồ giao hàng, trễ bốn giây dễ chịu hơn sai ba mươi mét.
+
+@ Mất sóng quá mười giây thì chấm chuyển sang màu xám, kèm chữ “12 giây trước”. Khách hiểu là mạng đang chậm, chứ không tưởng shipper đang ngồi uống cà phê.`],
+      v: ['drive', { title: 'Bốn giây mới có một điểm, vẽ chấm ra sao?', from: 6, modes: [
+        { name: 'Nhảy theo điểm', how: 'jump', note: (t, off) => off < 4 ? 'Điểm mới vừa về nên chấm nằm đúng chỗ shipper. Kéo thêm vài giây nữa xem.' : `Chấm đứng im ở điểm cuối, còn shipper thật đã chạy trước ${off} m. Điểm sau về thì chấm lại nhảy.` },
+        { name: 'Trượt tới điểm mới', how: 'slide', note: (t, off) => t < 8 ? 'App đợi có đủ hai điểm rồi mới bắt đầu trượt.' : `Chấm chạy đều, đi sau shipper thật chừng ${off} m. Khách đang xem lại đúng những gì diễn ra bốn giây trước.` },
+        { name: 'Đoán đi tiếp', how: 'guess', note: (t, off, age, out) => out > 5 ? `Shipper đã rẽ mà app chưa biết, nên chấm đâm vào dãy nhà, lệch tới ${off} m. Điểm sau về thì nó giật ngược lại.` : off < 5 ? 'Đường đang thẳng nên đoán trúng, chấm trùng với shipper thật. Thử bấm Chạy cho tới khúc cua.' : `App đang đoán theo hướng cũ nên lệch ${off} m.` },
+        { name: 'Mất sóng', how: 'slide', gap: [16, 33], note: (t, off, age) => t < 16 ? 'Đang chạy bình thường. Từ giây 16 shipper vào đoạn mất sóng.' : age > 10 ? `Chấm xám lại và nói rõ điểm này đo từ ${age} giây trước. App không tự nghĩ ra chỗ shipper đang đứng.` : t > 33 ? (t < 36 ? 'Vẫn đang đợi điểm mới.' : 'Có sóng lại. Quãng trống dài quá nên app đặt thẳng chấm vào chỗ mới, rồi chạy đều như cũ.') : 'Chưa quá mười giây nên app cứ để chấm trượt nốt rồi dừng ở điểm cuối.' }] }] },
+    { t: 'Có điểm đo sai cả một dãy nhà', s: 'Lọc điểm sai', g: 'c', src: ['ap-corelocation', 'ap-saiso', 'and-saiso', 'chay'], d: [`
+Điện thoại ước lượng vị trí từ vệ tinh, Wi-Fi và trạm sóng. Đứng giữa hai dãy nhà cao tầng hay dưới hầm xe, nó có thể sai cả trăm mét. Vẽ hết những điểm đó ra thì khách thấy shipper bay qua sông.
+
+Mỗi điểm đo đều kèm một bán kính sai số tính bằng mét, là «horizontalAccuracy» trên iOS và «getAccuracy()» trên Android. iOS trả về số âm khi toạ độ không dùng được. Còn Android nói rõ con số này chỉ đúng khoảng 68% số lần, tức là cứ ba điểm thì một điểm sai nhiều hơn mức nó tự nhận. Vì vậy phải lọc thêm bằng lẽ thường:`, swift({ title: 'Ba lý do để bỏ một điểm', run: `giây 0: vẽ
+giây 4: vẽ
+giây 8: bỏ, quá nhoè
+giây 12: vẽ
+giây 16: bỏ, phải chạy 108 km/giờ
+giây 8: bỏ, cũ hơn điểm đang vẽ
+giây 20: vẽ` })`
+struct Fix {
+  let time: Double
+  let x: Double, y: Double
+  let error: Double     // máy tự nhận sai mấy mét
+}
+
+struct Filter {
+  var last: Fix?
+
+  mutating func check(_ f: Fix) -> String {
+    if f.error < 0 || f.error > 50 { return "bỏ, quá nhoè" }
+    if let p = last {
+      let dt = f.time - p.time
+      if dt <= 0 { return "bỏ, cũ hơn điểm đang vẽ" }
+      let kmh = hypot(f.x - p.x, f.y - p.y) / dt * 3.6
+      if kmh > 90 { return "bỏ, phải chạy \(Int(kmh)) km/giờ" }
+    }
+    last = f
+    return "vẽ"
+  }
+}
+
+var filter = Filter()
+let fixes = [Fix(time: 0, x: 0, y: 0, error: 10),
+             Fix(time: 4, x: 32, y: 3, error: 12),
+             Fix(time: 8, x: 60, y: -70, error: 90),
+             Fix(time: 12, x: 96, y: 4, error: 14),
+             Fix(time: 16, x: 190, y: 80, error: 15),
+             Fix(time: 8, x: 64, y: 1, error: 10),
+             Fix(time: 20, x: 160, y: 2, error: 11)]
+for f in fixes {
+  print("giây \(Int(f.time)): \(filter.check(f))")
+}
+`, `
+Xe thì phải chạy trên đường, nên bước cuối là kéo mỗi điểm về con đường gần nhất.
+
+Việc lọc nên nằm ở server. Máy shipper cứ gửi điểm thô kèm độ sai, để khi cần đổi con số 50 hay 90 thì sửa một nơi, khỏi đợi shipper cập nhật app. Điểm thô vẫn được giữ lại, vì đó là bằng chứng khi có khiếu nại.
+
+~ Bưu tá gọi về báo đang ở cách đây hai mươi cây số, trong khi năm phút trước còn đứng ngay đầu phố. Người trực nghe là biết báo nhầm, nên chưa vội sửa tấm bảng.
+
+# App chỉ cần biết shipper đã tới quán hay chưa thì khỏi lọc cầu kỳ. Cứ xem ba điểm gần nhất, có hai điểm nằm trong vòng 100 m quanh quán là coi như đã tới.`],
+      v: ['drive', { title: 'Mười một điểm đo của một cuốc giao', raw: [[.1, .4, 10], [-.2, -.6, 12], [.6, -5.6, 90], [.2, .5, 12], [-.5, .3, 14], [.7, -.3, 12], [9.4, 4.5, 15], [-.6, .2, 12], [.2, .6, 13], [-.2, -.6, 11], [.3, .5, 12]], modes: [
+        { name: 'Vẽ hết', note: 'Hai điểm sai làm shipper bay qua mấy dãy nhà. Vòng tròn quanh mỗi điểm là mức sai mà máy tự nhận.' },
+        { name: 'Bỏ điểm quá nhoè', keep: r => r <= 50, note: 'Bỏ được điểm mà máy tự nhận là sai tới 90 m. Còn một điểm nữa sai xa mà vòng tròn của nó lại rất nhỏ.' },
+        { name: 'Bỏ thêm điểm nhảy xa', keep: (r, kmh) => r <= 50 && kmh <= 90, note: 'Muốn tới điểm kia thì xe phải chạy gần 100 km/giờ trong hẻm, nên nó cũng bị bỏ. Đường vẽ hơi run, vì điểm nào cũng lệch vài mét.' },
+        { name: 'Kéo về đường', keep: (r, kmh) => r <= 50 && kmh <= 90, snap: 1, note: 'Kéo từng điểm về con đường gần nhất. Đường vẽ ra giờ dài gần bằng đường đi thật.' }] }] },
+    { t: 'Báo giờ tới, và chỉ báo lại khi nó đổi nhiều', s: 'Giờ tới và khoá máy', g: 'm', src: ['ap-live', 'ap-live2', 'and-liveup', 'chay', 'tinh'], d: [`
+Khách nhìn bản đồ vài giây, còn điều họ dựa vào để xuống sảnh là giờ tới. Server tính nó bằng cách cộng những đoạn còn lại, gồm món nấu xong, shipper tới quán, những nhà phải ghé trước, rồi mới tới nhà khách.
+
+Hãy gửi **giờ tới** như 12:15, đừng gửi “còn 8 phút”. Số phút vừa gửi xong đã cũ, còn giờ tới thì máy khách tự đếm ngược được, kể cả lúc mất sóng. Và đừng đổi theo từng lần tính lại. Con số cứ nhảy 15, 16, 14 thì khách không còn tin nữa.`, swift({ title: 'Đổi từ hai phút mới báo', run: `báo khách 12:15
+báo khách 12:19` })`
+struct Arrival {
+  var shown: Int?   // phút trong ngày, 735 là 12:15
+
+  // trả về nil khi chưa đáng báo
+  mutating func update(_ fresh: Int) -> Int? {
+    if let shown, abs(fresh - shown) < 2 { return nil }
+    shown = fresh
+    return fresh
+  }
+}
+
+var arrival = Arrival()
+for fresh in [735, 736, 734, 735, 739, 740, 738] {
+  if let t = arrival.update(fresh) {
+    print("báo khách \(t / 60):\(t % 60)")
+  }
+}
+`, `
+Màn hình khoá cũng theo đúng quy tắc này. Live Activity trên iOS không tự gọi mạng và không nhận được vị trí, nên mọi thay đổi phải do server đẩy qua APNs. Số tin ưu tiên 10 mỗi giờ lại có hạn mức, vượt quá thì iOS có thể hãm bớt.
+
+${grid('Chuyện xảy ra|Server làm gì', [
+  ['Đã lấy món, hoặc sắp tới nơi', 'Đẩy ngay ở mức ưu tiên 10'],
+  ['Giờ tới đổi từ hai phút', 'Đẩy ở mức 5, không tính vào hạn mức'],
+  ['Shipper chạy thêm 30 m', 'Không đẩy']], 'Chuyện nào thì đẩy lên màn hình khoá, ở mức ưu tiên nào')}
+
+Đẩy theo từng điểm thì giờ trưa là ${calc('50400 / 4', '12.600')} tin mỗi giây. Theo bảng trên, một đơn 30 phút chỉ cần chừng 8 tin, nên cả hệ thống còn ${calc('50400 * 8 / 1800', '224')} tin mỗi giây.
+
+@ Tin nào cũng nên kèm «stale-date». Quá giờ đó mà chưa có tin mới thì Live Activity chuyển sang trạng thái cũ. Lúc ấy app hiện “đang đợi cập nhật”, thay vì để khách nhìn một giờ tới đã trôi qua. Android 16 có kiểu thông báo riêng cho việc này, tên là «ProgressStyle».`],
+      v: strips('Giờ tới qua bảy lần tính lại', 'Server_tính Khách_thấy', {
+        'Lần nào cũng báo': [['Bốn lần tính đầu chỉ lệch nhau một phút, mà khách đã thấy số đổi ba lần.', ['12:15 12:16 12:14 12:15', '12:15 !12:16 !12:14 !12:15'], [['Số lần khách thấy đổi', '3', 1]]], ['Shipper gặp kẹt xe. Lần đổi đáng nói nhất lại chìm giữa những lần đổi vặt.', ['12:15 12:16 12:14 12:15 12:19 12:20 12:18', '12:15 !12:16 !12:14 !12:15 !12:19 !12:20 !12:18'], [['Số lần khách thấy đổi', '6', 1]]]],
+        'Đổi hai phút mới báo': [['Lệch một phút thì khách không cần biết. Màn hình đứng yên ở 12:15.', ['12:15 12:16 12:14 12:15', '12:15 12:15 12:15 12:15'], [['Số lần khách thấy đổi', '0']]], ['Kẹt xe làm trễ bốn phút. Khách thấy đúng một lần đổi, và lần đó đáng để ý.', ['12:15 12:16 12:14 12:15 12:19 12:20 12:18', '12:15 12:15 12:15 12:15 +12:19 12:19 12:19'], [['Số lần khách thấy đổi', '1']]]] }) },
+    { t: 'Chấm bản vẽ, và những câu người ta hỏi thêm', s: 'Chấm và hỏi thêm', g: 'q', src: ['do-redis', 'ap-vitri', 'tinh'], d: [`
+Che cột giữa lại rồi thử trả lời trước:
+
+${grid('Người hỏi nói|Ý chính nên có|Xem lại', [
+  ['“Lớn gấp 20 lần thì sao?”', 'Thành 100.000 lần ghi mỗi giây, sát sức của một máy Redis. Chia theo thành phố, vì tìm shipper ở gần cũng chỉ hỏi trong một thành phố', to('chia-du-lieu-2', 'chương 27')],
+  ['“Hai mươi người cùng chờ một đơn?”', 'Vị trí vẫn ghi một lần. Máy giữ kênh tự chia ra cho cả nhóm', to('trieu-ket-noi-3', 'chương 20')],
+  ['“Shipper dùng app giả vị trí?”', 'Không tin hẳn điện thoại. So với tốc độ hợp lý và với giờ quán bấm “đã đưa món”, rồi xem lại những ai lệch nhiều lần', to('bao-mat-2', 'chương 41')],
+  ['“Shipper ngại bị theo dõi?”', 'Chỉ lấy vị trí trong ca làm. Chỉ khách của đơn đang giao được xem, và xoá sau 30 ngày', to('bao-mat-6', 'chương 41')]], 'Bốn câu hỏi thêm về theo dõi shipper, ý trả lời và chương xem lại')}
+
+Người ở mức mid thường dừng lại khi vị trí đã tới được máy khách. Mức senior kể được lúc mất sóng, lúc điểm đo sai, và giải thích vì sao chấm nên đi trễ một nhịp. Mức staff thì hỏi ngược lại một câu. Khách cần cái bản đồ, hay cần một giờ tới đáng tin? Hai việc này tốn công khác hẳn nhau, và giờ tới có khi đáng làm trước.`],
+      v: examSheet('ban-do', [
+        ['Đường đi của một vị trí', ['Chỉ nói “server gửi vị trí cho app”.', 'Có gửi, có lưu, có kênh đẩy xuống.', 'Tính được số lần ghi và số tin đẩy, nói được vì sao cache không giúp gì.', 'Nói thêm được nhịp gửi đổi theo lúc có người xem, lúc mất sóng, và ai được phép xem.']],
+        ['Chấm trên bản đồ', ['Có điểm mới thì dời chấm.', 'Biết chấm sẽ nhảy và có nhắc tới việc cho nó trượt.', 'Cho chấm đi sau một nhịp, bỏ điểm nhoè và điểm nhảy xa.', 'Diễn được lúc mất sóng và lúc rẽ, nói được vì sao nên lọc ở server.']],
+        ['Giờ tới và lúc khoá máy', ['Chưa nhắc tới.', 'Gửi số phút còn lại sau mỗi lần tính.', 'Gửi giờ tới, chỉ báo khi đổi đáng kể, có phần màn hình khoá.', 'Nói thêm được hạn mức đẩy, dữ liệu quá cũ và những nhà phải ghé trước.']]],
+        ['Vẽ lại sau ba ngày, bắt đầu từ chiếc điện thoại của shipper rồi đi dần tới màn hình của khách.', 'Khung đã đúng. Thử kể lại cảnh shipper chui xuống hầm xe hai phút, và nói cả ba chiếc máy làm gì.', 'Rất tốt. Thử thêm yêu cầu khách chạm lên bản đồ để chỉ chỗ đón, xem bản vẽ phải đổi ra sao.']) }],
+  quiz: [
+    { q: 'Khách kêu chấm shipper cứ đứng im vài giây rồi nhảy sang con phố khác. Một bạn đề nghị gửi vị trí mỗi giây một lần cho mượt. Bạn chọn cách nào?', a: ['Giữ nhịp 4 giây, app cho chấm trượt dần tới điểm mới', 'Gửi mỗi giây một lần, vì điểm càng dày thì chấm càng mượt', 'Giữ nhịp 4 giây, app đoán trước hướng shipper sẽ đi tiếp'], c: 0, g: 1, at: 4, w: 'Gửi dày gấp bốn thì server ghi gấp bốn, mà chấm vẫn nhảy từng đoạn 8 m. Muốn mượt thì app phải tự vẽ phần ở giữa hai điểm. Đoán trước thì sai ngay ở ngã rẽ đầu tiên.' },
+    { q: 'Shipper chui qua một đoạn hầm, ra ngoài có sóng thì app gửi một cụm 15 điểm. Trên máy khách, chấm chạy ngược về đầu hầm rồi mới chạy tới. Lỗi nằm ở đâu?', a: ['App của shipper vẫn đo vị trí trong lúc không có sóng', 'Kênh tới máy khách bị đứt nên các tin đảo lộn thứ tự', 'Server đẩy cho khách cả những điểm đo trước điểm đang vẽ'], c: 2, g: 1, at: 5, w: 'Trên bản đồ thì chỉ điểm mới nhất có ích, điểm nào đo trước điểm đang vẽ thì bỏ qua. Cả cụm vẫn được ghi vào lịch sử, để xem lại đường đi cho đủ.' },
+    { q: 'Mười phút đầu, giờ tới trên màn hình khoá đổi rất đều. Sau đó nó gần như đứng yên, dù server vẫn tính lại đều đặn. Nhật ký cho thấy cứ có điểm mới là server gửi một tin ưu tiên 10. Bạn nghi điều gì trước?', a: ['Live Activity chỉ sống được mười phút rồi tự dừng', 'iOS đang hãm bớt tin vì app đã dùng quá hạn mức', 'Khách đã tắt thông báo của app trong lúc chờ đơn'], c: 1, g: 2, at: 6, w: 'Tin ưu tiên 10 nào cũng tính vào hạn mức mỗi giờ, mà bốn giây một tin thì hết rất nhanh. Mức 10 nên để dành cho lúc sắp tới nơi, những lần đổi nhỏ thì gửi mức 5. Live Activity sống được tới tám giờ.' },
+    { q: 'Người hỏi nói: “Shipper chạy vào hầm xe hai phút, không có sóng. Kể cho anh nghe điện thoại shipper, server và điện thoại khách làm gì trong hai phút đó, rồi lúc có sóng lại.”', g: 0, at: 3, own: 'Điện thoại shipper vẫn đo và ghi điểm xuống máy, gửi chưa được thì để trong hàng chờ. Server không nhận được gì nên vị trí cuối trong Redis cũ dần, và quá 30 giây thì nó không giao thêm đơn cho shipper này. Máy khách cho chấm trượt tới điểm cuối rồi dừng, quá mười giây thì chấm xám lại, kèm chữ cho biết điểm này đo lúc nào. Giờ tới vẫn hiện được vì nó là một mốc giờ, không phải số phút. Có sóng lại, shipper gửi cả cụm. Điểm mới nhất lên bản đồ ngay, điểm cũ chỉ vào lịch sử, và server tính lại giờ tới một lần.' },
+    { q: 'Hệ thống giao đơn cho shipper gần quán nhất, tính theo đường chim bay. Đơn nào gần bờ sông cũng trễ. Hỏi đường cho cả nghìn shipper quanh đó thì server chịu không nổi. Bạn sửa thế nào?', old: 'o-gan', at: 5, a: ['Lọc ra 20 người gần nhất rồi mới hỏi đường cho 20 người đó', 'Nhân khoảng cách chim bay với 1,5 rồi vẫn xếp như trước đây', 'Chia bản đồ thành ô nhỏ hơn để tính khoảng cách cho thật khít'], c: 0, w: 'Lượt đầu lọc cho rẻ, lượt sau mới hỏi câu đắt. Nhân với 1,5 thì thứ tự không đổi gì cả, và ô nhỏ tới mấy cũng không biết giữa hai người có một con sông.' }]
+}
+,
+{
+  id: 'voucher', name: 'Thiết kế đợt bán voucher giờ trưa', sum: 'Đúng 12 giờ mở bán 10.000 voucher, cả triệu người cùng bấm. Phải bán cho đủ, không bán lố, và nói sớm với 99 trên 100 người là họ hụt.',
+  goals: ['Chỉ ra nút thắt thật của một đợt bán dồn, rồi dùng phòng chờ để dàn người ra theo sức của server', 'Bán đúng số lượng, mỗi người một cái, kể cả khi khách giữ chỗ rồi bỏ đi', 'Thiết kế màn hình đợi và lúc bán hết sao cho cả triệu máy không cùng gọi lại server'],
+  mine: 'Tìm xem app của bạn có lúc nào mà rất nhiều người cùng làm một việc trong một phút không, như giờ mở bán, giờ có kết quả, hay lúc gửi push cho mọi người. Ước lượng số lời gọi trong mười giây đầu, rồi so với sức của server.',
+  steps: [
+    { t: 'Đề bài, rồi bấm giờ 45 phút', s: 'Đề bài', g: 'q', src: ['msd-de', 'hi-de'], d: [`
+**“Đúng 12 giờ trưa thứ sáu, app bán 10.000 voucher. Voucher giảm 200.000 đồng mà chỉ bán giá 10.000 đồng, mỗi người một cái. Phòng marketing đoán có một triệu người chờ sẵn. Em thiết kế sao cho không bán lố, app không sập, và người mua hụt cũng không quá bực.”**
+
+Bấm đồng hồ rồi vẽ. Đề này nghe là ai cũng nghĩ ngay tới chuyện database bị tranh nhau. Trước khi đào vào đó, bạn hãy tính hai con số. Một là database mất bao lâu để trừ xong 10.000 lần. Hai là có bao nhiêu lời gọi tới server trong mười giây đầu tiên.
+
+Tính xong hai số đó, bạn sẽ biết nên dành mười tám phút đào sâu cho phần nào.
+
+! Câu cuối của đề, về người mua hụt, cũng là một yêu cầu. Họ đông gấp chín mươi chín lần người mua được, nên màn hình của họ mới là màn hình chính.`],
+      v: examClock('voucher') },
+    { t: 'Bán hết trong hai giây, còn cả triệu người đứng ngoài', s: 'Yêu cầu và con số', g: 'm', src: ['do-pg', 'tinh'], d: [`
+${grid('Bạn hỏi|Người hỏi đáp|Bản vẽ đổi ra sao', [
+  ['Được bán lố vài cái không?', 'Không, một cái cũng không', 'Con số cuối cùng nằm ở database'],
+  ['Ai bấm trước thì được trước à?', 'Không cần, miễn là công bằng', 'Bốc số ngẫu nhiên được, bot bấm nhanh cũng vô ích'],
+  ['Giữ chỗ bao lâu để trả tiền?', 'Năm phút', 'Phải có cách trả voucher lại cho đợt bán'],
+  ['Phần đặt món có được chậm không?', 'Không, đang giờ trưa', 'Chạy trên server và database riêng']], 'Bốn câu hỏi về đợt bán voucher, câu trả lời và ảnh hưởng tới bản vẽ')}
+
+Trên máy đã đo ở chương 23, khi mọi người cùng tranh một dòng thì mỗi giây vẫn ghi tên và trừ được 4.908 lần. Bán 10.000 cái mất chừng ${calc('10000 / 4908', '2')} giây.
+
+Còn ở ngoài cửa thì khác. Một triệu người, mỗi người bấm ba lần trong mười giây đầu, là ${calc('1e6 * 3 / 10', '300.000')} lời gọi mỗi giây. Mười hai server của app chịu được 4.800, tức là đông gấp ${calc('300000 / 4800', '62,5')} lần.
+
+Vậy nút thắt là đám đông trước cửa, không phải câu trừ voucher. Chia nhỏ dòng voucher cho ghi nhanh hơn thì cũng chỉ rút hai giây xuống còn một giây, trong khi app vẫn sập.`],
+      v: ['sum', { title: 'Nghẽn ở đâu trước?', in: [['Người chờ', [1e4, 1e5, 1e6, 1e7], 2, x => x < 1e6 ? `${vn(x / 1e3)} nghìn` : `${vn(x / 1e6)} triệu`], ['Voucher', [1e3, 1e4, 1e5], 1]],
+        out: (n, k) => [['Lời gọi lúc mở', `${vn(n * 3 / 10)}/giây`, n * 3 / 10 > 4800 ? C.coral : C.sage], ['Database bán hết', k / 4908 < 1 ? 'dưới 1 giây' : `sau ${vn(Math.round(k / 4908))} giây`, C.sage], ['Người mua hụt', n <= k ? 'không ai' : `${String(Math.round((1 - k / n) * 1000) / 10).replace('.', ',')}%`]],
+        say: (n, k) => n * 3 / 10 <= 4800 ? 'Ít người thế này thì mười hai server vẫn đỡ được. Bán như một món hàng bình thường, khỏi cần phòng chờ.' : n <= k ? 'Ai cũng mua được mà server vẫn nghẽn, vì mọi người cùng bấm trong mười giây.' : `Database chỉ bận trong chốc lát. Lời gọi ngoài cửa thì gấp ${vn(n * 3 / 10 / 4800)} lần sức của mười hai server.` }] },
+    { t: 'Phòng chờ đứng trước, server bán đứng sau', s: 'API và bản vẽ', g: 'm', src: ['cf-cho', 'cf-cho2', 'tinh'], d: [`
+${grid('Việc|Gửi và nhận gì', [
+  ['Xem trước', '«GET /sales/9» trả về nội dung, giờ mở bán và giờ của server. Nằm ở CDN'],
+  ['Lấy số', '«POST /sales/9/ticket» trả về số của khách, có chữ ký của server. Gọi lại thì vẫn là số đó'],
+  ['Đợi tới lượt', '«GET /sales/9/now» trả về hai con số chung cho mọi người, là cửa đang mở tới số nào và còn mấy voucher. Cũng nằm ở CDN'],
+  ['Mua', '«POST /sales/9/claims» gửi số kèm khoá chống trùng, nhận về hạn trả tiền']], 'Bốn lời gọi của một đợt bán voucher')}
+
+**Phòng chờ** (waiting room) là một lớp mỏng đứng trước server bán hàng. Nó phát số, mở cửa dần cho từng nhóm, và chặn người chưa tới lượt. Cloudflare có sẵn dịch vụ này, ra đời từ hồi các trang đăng ký tiêm phòng Covid liên tục bị sập.
+
+Hai server dành riêng cho đợt bán nhận được 800 lời gọi mỗi giây, mỗi người mua cần hai lời gọi. Vậy mỗi giây cho vào ${calc('800 / 2', '400')} người, và bán hết sau ${calc('10000 / 400', '25')} giây. Người mua thấy nhanh như nhau, còn server thì làm việc đều đều từ đầu tới cuối.
+
+Phần bán chạy tách khỏi phần đặt món, có server và database riêng. Có trục trặc thì chỉ hỏng đợt voucher, còn bữa trưa của hai triệu khách vẫn bình thường.`], new: { 'phòng chờ, waiting room': 'Lớp đứng trước một hệ thống sắp quá tải. Nó phát số cho người tới, rồi cho vào từng nhóm vừa sức của phần bên trong.' },
+      v: sys('Từ lúc xem trước tới lúc mua', 'app gate=Phòng_chờ api=Server_bán / cdn pay db', 'app-gate gate-api api-db api-pay app-cdn gate-cdn', {
+        'Trước 12 giờ': [['Khách vào sớm. Trang bán và giờ mở bán đều nằm ở CDN, nên server chưa phải làm gì.', 'cdn>app ans trang bán', { hot: 'cdn', dim: 'api db pay' }], ['App xin số trong mười phút trước giờ bán. Xin sớm hay muộn cũng như nhau, vì số không đi theo thứ tự tới.', 'app>gate ask xin số', { hot: 'gate', dim: 'api db pay' }], ['Khách được số 950. Phòng chờ không ghi lại điều đó ở đâu cả.', 'gate>app ans số 950', { hot: 'app', dim: 'api db pay' }]],
+        'Đúng 12 giờ': [['Mỗi giây cửa mở thêm 400 số, và phòng chờ báo con số mới cho CDN.', 'gate>cdn data mở tới 1.200', { hot: 'cdn', dim: 'api db pay' }], ['Cả triệu máy hỏi cùng một câu nên CDN trả lời hết. Số 950 thấy mình đã được vào.', 'cdn>app ans mở tới 1.200', { hot: 'app', dim: 'api db pay' }], ['Khách bấm Mua. Phòng chờ xem chữ ký và con số, rồi mới cho đi tiếp.', 'app>gate ask mua, số 950', { hot: 'gate', dim: 'db pay' }], ['Server giữ cho khách một voucher trong năm phút.', 'api>db ask giữ 1 cái', { hot: 'db' }], ['Giữ được rồi mới tới lúc thu tiền.', 'api>pay ask 10.000 đồng', { hot: 'pay' }]],
+        'Đã bán hết': [['Voucher cuối cùng đã có người giữ.', 'db>api ans còn 0', { hot: 'db', dim: 'pay' }], ['Phòng chờ đóng cửa và báo cho CDN.', 'gate>cdn data đã hết', { hot: 'gate cdn', dim: 'pay' }], ['Một hai giây sau, cả triệu máy đều biết mà không ai phải gọi tới server bán.', 'cdn>app ans đã hết', { hot: 'app', dim: 'api db pay' }]] }) },
+    { t: 'Phát số ngẫu nhiên, rồi mở cửa dần', s: 'Phòng chờ', g: 'c', src: ['cf-cho2', 'chay', 'tinh'], d: [`
+Xếp hàng theo thứ tự tới nghe thì công bằng, nhưng lại bất lợi cho người mạng chậm và có lợi cho bot. Nó còn bắt server nhớ một triệu người theo đúng thứ tự.
+
+Cách nhẹ hơn là **bốc số**. Số của mỗi khách được tính ra từ mã khách, mã đợt bán và một khoá bí mật. Cùng một khách thì tính lại lần nào cũng ra số đó, nên server không phải cất gì, và mở năm máy cũng không được năm số. Tới giờ bán, mỗi giây cửa mở thêm 400 số:`, swift({ title: 'Một triệu người, mỗi giây vào khoảng 400', run: `khách 7 hỏi: 169666
+khách 7 hỏi lại: 169666
+mở tới số 400: 399 người vào
+mở tới số 800: 793 người vào
+mở tới số 1200: 1185 người vào` })`
+// cùng một khách thì lần nào cũng ra cùng một số
+func number(of customer: Int, sale: Int) -> Int {
+  let secret = "chỉ server biết"
+  let hash = scramble("\(secret)|\(sale)|\(customer)")
+  return Int(hash % 1_000_000)
+}
+
+print("khách 7 hỏi:", number(of: 7, sale: 9))
+print("khách 7 hỏi lại:", number(of: 7, sale: 9))
+
+let all = (1...1_000_000).map { number(of: $0, sale: 9) }
+for second in 1...3 {
+  let open = second * 400
+  let inside = all.count { $0 < open }
+  print("mở tới số \(open): \(inside) người vào")
+}
+`, `
+Mỗi giây có xấp xỉ 400 người vào mà không ai phải đếm. App cũng không hỏi “tới lượt tôi chưa”. Nó tải về một con số chung cho mọi người, rồi tự so với số của mình. Câu trả lời giống nhau nên CDN trả giúp được hết. Một triệu máy hỏi 5 giây một lần là ${calc('1e6 / 5', '200.000')} lời gọi mỗi giây tới CDN, còn phòng chờ thì mỗi giây chỉ ghi một con số.
+
+Ai tới sau 12 giờ thì cộng thêm một triệu vào số của họ, để không chen lên trước người đã đợi sẵn. Phòng chờ của Cloudflare cũng tránh theo dõi từng người, họ gom những ai tới trong cùng một phút thành một nhóm.
+
+~ Ngày phát tem kỷ niệm, bưu cục cho mọi người bốc số trong nửa tiếng trước giờ mở. Bảng điện chỉ ghi “đang phục vụ tới số 1.200”. Ai cũng nhìn chung một tấm bảng, chứ không chen lên quầy hỏi tới lượt mình chưa.`],
+      v: strips('Số của bảy khách, từ nhỏ tới lớn', 'Số_đã_bốc Cửa_mở_tới', [
+        ['12:00:00, cửa chưa mở. Bảy người cầm bảy con số bốc được từ trước, và cùng nhìn con số ở hàng dưới.', ['120 377 950 1180 1950 2300 8700', '0'], [['Đã vào', '0 người'], ['Voucher còn', '10.000']]],
+        ['Một giây sau, cửa mở tới số 400. Hai người đầu tự thấy mình được vào.', ['[120 377] 950 1180 1950 2300 8700', '+400'], [['Đã vào', '2 người'], ['Voucher còn', '9.600']]],
+        ['Giây thứ ba, cửa mở tới 1.200. Không ai phải gọi server để hỏi xem đã tới lượt chưa.', ['[120 377 950 1180] 1950 2300 8700', '+1200'], [['Đã vào', '4 người'], ['Voucher còn', '8.800']]],
+        ['Giây thứ sáu, cửa mở tới 2.400. Người mang số 8.700 còn phải đợi chừng 16 giây.', ['[120 377 950 1180 1950 2300] 8700', '+2400'], [['Đã vào', '6 người'], ['Voucher còn', '7.600']]]]) },
+    { t: 'Giữ một voucher trong năm phút, mỗi người một cái', s: 'Không bán lố', g: 'c', src: ['do-pg', 'pg-mvcc', 'chay'], d: [`
+Bên trong cửa thì mọi thứ quay về hai việc đã quen. Trừ số lượng bằng câu có điều kiện, và ghi tên khách với khoá chính là cặp (đợt bán, khách). Ở đây chỉ còn một voucher mà có hai người cùng mua:`, pg({ title: 'Voucher cuối cùng', run: `A: BEGIN
+A: INSERT 0 1
+A: UPDATE 1
+B: BEGIN
+B: INSERT 0 1
+B: đang đợi
+A: COMMIT
+B: UPDATE 0
+B: ROLLBACK
+B: INSERT 0 0
+B: 7
+B: 0` })`
+CREATE TABLE sales(id int PRIMARY KEY, remaining int);
+CREATE TABLE claims(
+  sale int, customer int, until timestamptz,
+  PRIMARY KEY (sale, customer));
+INSERT INTO sales VALUES (9, 1);
+
+-- máy A
+-- khách 7 mua
+BEGIN;
+INSERT INTO claims
+  VALUES (9, 7, now() + interval '5 min')
+  ON CONFLICT DO NOTHING;
+UPDATE sales SET remaining = remaining - 1
+  WHERE id = 9 AND remaining > 0;
+-- máy B
+-- khách 8 cũng mua
+BEGIN;
+INSERT INTO claims
+  VALUES (9, 8, now() + interval '5 min')
+  ON CONFLICT DO NOTHING;
+UPDATE sales SET remaining = remaining - 1
+  WHERE id = 9 AND remaining > 0;
+-- máy A
+COMMIT;
+-- máy B
+-- sửa được 0 dòng là đã hết, nên bỏ cả tên
+ROLLBACK;
+-- khách 7 bấm lần nữa
+INSERT INTO claims
+  VALUES (9, 7, now() + interval '5 min')
+  ON CONFLICT DO NOTHING;
+SELECT customer FROM claims;
+SELECT remaining FROM sales;
+`, `
+Khách 8 nhận “đã hết”. Khách 7 bấm lại thì ghi được 0 dòng, nên server trả về đúng voucher đang giữ cho người đó.
+
+Câu trừ nằm cuối cùng, vì từ lúc trừ tới lúc commit thì mọi người khác phải đợi. Với 64 người cùng bấm, mỗi giây bán được 4.908 cái. Giữ khoá thêm đúng 5 ms là chỉ còn 165 cái mỗi giây.
+
+! Vì vậy đừng gọi cổng thanh toán giữa transaction này. Giữ voucher, commit, rồi mới thu tiền. Quá năm phút chưa trả thì một việc chạy định kỳ xoá tên và cộng voucher trở lại.
+
+# Voucher phát thoải mái, ai bấm cũng có, thì không có gì để trừ. Ghi tên khách lại rồi kiểm lúc dùng là đủ.`],
+      v: ['cols', { title: '64 người cùng bấm mua', x: 'Cách làm', at: 1, show: v => `${vn(v)}/giây`, list: [['Đợi 5 ms', 165], ['Ghi tên, trừ', 4908], ['Chỉ trừ', 5439], ['Chia 10 dòng', 17066]],
+        note: (n, v, i) => ['Trừ xong mà chưa commit ngay, còn đợi một việc khác mất 5 ms. Mọi người xếp thành một hàng, và mỗi người mất gần 0,4 giây.', 'Cách đang dùng ở bài này. 10.000 voucher hết trong hai giây, nhanh hơn nhiều so với mức cần.', 'Bỏ phần ghi tên thì nhanh hơn một chút, nhưng một người mua được nhiều cái.', 'Cất voucher thành mười dòng, mỗi lần chọn đại một dòng. Nhanh gấp ba, đổi lại lúc gần hết phải tìm xem dòng nào còn.'][i] }] },
+    { t: 'Màn hình cho người mua được và cho người hụt', s: 'Phần trong app', g: 'm', src: ['ow-flow', 'and-net', 'tinh'], d: [`
+Đợt bán này có 990.000 người sẽ hụt. Phần việc của app là để họ biết sớm, và không làm server khổ thêm vì họ.
+
+- **Đồng hồ đếm ngược** lấy giờ server một lần, rồi đếm bằng đồng hồ chỉ đi tới. Chỉnh giờ điện thoại cũng không mở được cửa sớm hơn.
+- **Hỏi lại thưa hay dày** tuỳ còn cách bao xa. Còn 9.000 số thì nửa quãng đường nữa mới hỏi lại, sắp tới lượt thì mỗi giây một lần. Cộng thêm một chút ngẫu nhiên để các máy không hỏi cùng lúc.
+- **Nút Mua** chỉ sáng khi số của khách nhỏ hơn số đang mở. Bấm rồi thì khoá lại cho tới khi có câu trả lời.
+- **Thoát app giữa chừng** cũng không mất chỗ, vì số được tính ra từ mã khách. Sắp tới lượt thì có thể nhắc bằng push.
+- **Bán hết** thì nói ngay là hết lúc mấy giờ, và ngừng hỏi lại. Có người bỏ không trả tiền thì vài phút sau sẽ dư ra một ít, nên hãy cho khách bấm “báo tôi nếu còn”.
+
+@ Không tải được con số chung thì app giữ nguyên số cũ và ghi “đang kết nối lại”, chứ đừng tự mở nút Mua. Phòng chờ có sập thì cũng chỉ mất đợt voucher, còn tab đặt món vẫn chạy bình thường.`],
+      v: ['tabs', { title: 'App làm gì ở từng lúc', tabs: [
+        { name: 'Trước 12 giờ', s: { 'Màn hình': 'còn 02:10', 'App gọi': 'không gọi gì', 'Thoát app': 'không sao' }, n: 'Số đã lấy xong từ trước, nên hai phút cuối app không gọi gì nữa. Đây là lúc yên tĩnh nhất của server, dù một triệu người đang nhìn màn hình.' },
+        { name: 'Đang đợi', s: { 'Màn hình': 'còn 3.100 số', 'App gọi': 'CDN, 4 giây', 'Thoát app': 'vẫn giữ số' }, n: 'Còn 3.100 số, mỗi giây mở 400, tức là chừng 8 giây nữa. App đợi 4 giây rồi mới hỏi lại CDN.' },
+        { name: 'Tới lượt', s: { 'Màn hình': 'nút Mua sáng', 'App gọi': 'server, 1 lần', 'Thoát app': 'vào lại vẫn được' }, n: 'Khách bấm Mua, app gửi số và khoá chống trùng. Mạng rớt thì gửi lại đúng khoá đó.' },
+        { name: 'Đang giữ', s: { 'Màn hình': 'trả tiền 04:59', 'App gọi': 'cổng thanh toán', 'Thoát app': 'giữ 5 phút' }, n: 'Voucher đã là của khách trong năm phút. App đếm ngược theo hạn mà server trả về.' },
+        { name: 'Bán hết', s: { 'Màn hình': 'hết lúc 12:00:25', 'App gọi': 'ngừng hỏi', 'Thoát app': 'không sao' }, n: 'Ai cũng biết tin trong một hai giây. Màn hình nói thẳng là đã hết, kèm một lời mời khác cho bữa trưa.' }] }] },
+    { t: 'Chấm bản vẽ, và những câu người ta hỏi thêm', s: 'Chấm và hỏi thêm', g: 'q', src: ['ow-flow', 'do-pg', 'tinh'], d: [`
+Che cột giữa lại rồi thử trả lời trước:
+
+${grid('Người hỏi nói|Ý chính nên có|Xem lại', [
+  ['“Bot gom hết thì sao?”', 'Số bốc ngẫu nhiên nên bấm nhanh không có lợi. Phần còn lại là chặn nhiều tài khoản, bằng cách đòi máy thật, tài khoản có đơn cũ, và mỗi máy một cái', to('bao-mat-4', 'chương 41')],
+  ['“Bán 100.000 cái thì sao?”', `Một dòng vẫn đủ, chừng ${calc('100000 / 4908', '20')} giây. Muốn nhanh hơn thì chia thành mười dòng`, to('chia-du-lieu-4', 'chương 27')],
+  ['“Database chết ngay phút đầu?”', 'Giữ nguyên con số đang mở, coi như cửa tạm dừng. Mọi người đang đợi sẵn nên không ai thấy lỗi. Bản sao lên thay thì mở tiếp', to('ban-sao-5', 'chương 25')],
+  ['“Khách trả tiền trễ mất rồi?”', 'Trước khi trừ tiền thì gia hạn giữ chỗ. Gia hạn không được thì không trừ', to('tranh-nhau-6', 'chương 34')]], 'Bốn câu hỏi thêm về đợt bán voucher, ý trả lời và chương xem lại')}
+
+Mức mid giữ được cho khỏi bán lố. Mức senior tính ra database bán xong trong hai giây, nên dồn công cho cánh cửa. Mức staff thì hỏi một câu không nằm trên bản vẽ. Sao lại bán đúng 12 giờ trưa, khi cả hệ thống đang bận nhất trong ngày? Dời sang ba giờ chiều, hoặc cho đăng ký từ hôm trước rồi bốc thăm, thì phần lớn những khối vừa vẽ đều không cần nữa.`],
+      v: examSheet('voucher', [
+        ['Tìm đúng nút thắt', ['Lao vào chuyện khoá dòng trong database.', 'Có nói sẽ rất đông, nhưng không có con số.', 'Tính cả hai con số, và chỉ ra cánh cửa mới là nơi nghẽn.', 'Nói thêm được cách tách khỏi phần đặt món, và gợi ý đổi giờ bán.']],
+        ['Phòng chờ', ['Không có, ai cũng gọi thẳng vào server.', 'Có hàng đợi, app hỏi server xem tới lượt chưa.', 'Mở cửa theo sức của server, câu trả lời chung nằm ở CDN.', 'Nói thêm được số ngẫu nhiên có chữ ký, người tới muộn và lúc phòng chờ hỏng.']],
+        ['Bán đúng số lượng', ['Đọc số còn lại rồi mới trừ.', 'Trừ bằng câu có điều kiện.', 'Mỗi người một cái, giữ chỗ có hạn, thu tiền sau khi đã giữ.', 'Nói được khoá bị giữ bao lâu, voucher quay lại ra sao, trả tiền trễ thì thế nào.']]],
+        ['Làm lại sau ba ngày, và lần này tính hai con số ở đề bài trước khi vẽ khối nào.', 'Đã thấy đúng nút thắt. Thử kể lại bước 4 mà không nhìn bài, nhất là phần vì sao CDN trả lời giúp được.', 'Rất tốt. Thử đổi đề thành bán vé có số ghế, rồi so với bài tập cuối chương.']) }],
+  quiz: [
+    { q: 'Đợt trước app sập ngay lúc 12 giờ, dù database chỉ dùng một phần mười sức. Đội định cất voucher thành mười dòng để ghi nhanh hơn. Đợt sau có đỡ sập không?', a: ['Không, vì nghẽn ở lượng lời gọi đổ vào server', 'Có, vì mười dòng thì ghi được nhanh gấp ba', 'Không, vì chia dòng thì dễ bán lố hơn trước'], c: 0, g: 0, at: 2, w: 'Database còn chín phần mười sức nghĩa là phần lớn lời gọi chưa tới được đó. Ghi nhanh hơn chỉ rút hai giây xuống còn một giây. Phải giảm số người vào cùng một lúc.' },
+    { q: 'Phòng chờ phát số cho từng người, app gọi «GET /queue/{số}» mỗi giây để hỏi tới lượt chưa. Một triệu người đợi thì chính phòng chờ sập. Nên sửa thế nào?', a: ['Mở kênh WebSocket để server báo cho từng người khi tới lượt', 'Để CDN trả một con số chung, app tự so với số của mình', 'Cho app hỏi thưa ra, mười giây một lần thay cho một giây'], c: 1, g: 2, at: 4, w: 'Hỏi thưa ra mười giây thì vẫn là 100.000 lời gọi mỗi giây. Một triệu kênh thì phải nuôi cả dàn máy chỉ để báo đúng một tin. Con số “đang mở tới đâu” giống nhau với mọi người, nên một bản ở CDN là đủ cho tất cả.' },
+    { q: 'Server trừ voucher, gọi cổng thanh toán, trả tiền xong mới commit, để chắc chắn có tiền mới mất voucher. Thử với 64 người cùng bấm thì mỗi giây chỉ bán được vài cái. Vì sao?', a: ['Cổng thanh toán chỉ nhận được vài lời gọi trong mỗi giây', 'Database phải ghi mọi lần trả tiền xuống ổ đĩa rồi mới đi tiếp', 'Ai cũng phải đợi người trước trả tiền xong mới trừ được'], c: 2, g: 1, at: 5, w: 'Cả 64 người cùng sửa một dòng, mà dòng đó bị khoá suốt lúc gọi cổng thanh toán. Hãy giữ voucher rồi commit ngay, ghi rõ giữ tới mấy giờ, sau đó mới thu tiền.' },
+    { q: 'Người hỏi nói: “Còn 990.000 người không mua được. Em làm gì cho họ?”', g: 2, at: 6, own: 'Điều họ cần nhất là biết sớm. Số voucher còn lại nằm chung trong câu trả lời ở CDN, nên một hai giây sau khi hết là mọi máy đều biết, không ai phải gọi server. App nói thẳng là đã hết lúc mấy giờ, dừng đồng hồ và ngừng hỏi lại. Sẽ có người giữ chỗ mà không trả tiền, nên tôi để nút “báo tôi nếu còn”. Voucher quay lại thì server mở cửa thêm cho đúng những số kế tiếp trong danh sách này, và nhắc họ bằng push. Cuối cùng, đây là gần một triệu người đang mở app lúc 12 giờ trưa, nên một mã giảm nhỏ cho bữa trưa có khi đáng giá hơn cả đợt voucher.' },
+    { q: 'Đúng giờ mở bán, một phần lời gọi bị trả mã 503. App đợi đúng một giây rồi gọi lại, máy nào cũng vậy. Biểu đồ của server cứ mỗi giây lại vọt lên một lần. Sửa gì trong app?', old: 'trieu-ket-noi', at: 4, a: ['Gọi lại ngay lập tức để khỏi dồn vào giây sau', 'Đợi lâu dần sau mỗi lần, và chọn ngẫu nhiên trong khoảng đó', 'Tăng thời gian đợi lên ba giây cho mọi máy như nhau'], c: 1, w: 'Các máy hỏng cùng lúc rồi đợi một khoảng bằng nhau thì lại tới cùng lúc. Đợi ba giây cũng chỉ dời đỉnh ra xa hơn. Phần ngẫu nhiên mới làm đám đông tản ra.' }]
+}
 );
 
 three('phong-van-5', 'Bản vẽ', 'Lúc trục trặc', 'Quanh bản vẽ');
 three('bang-tin-6', 'Đang hiện', 'Để riêng', 'Nút tim');
+three('voucher-6', 'Màn hình', 'App gọi', 'Thoát app');
 
 Object.assign(EX, {
 'phong-van': [
@@ -940,5 +1325,307 @@ Một cách làm:
 - **Nhìn lại.** Đo phần trăm tới tay trong 5 giây, tách riêng từng loại. APNs hay FCM báo token không còn thì xoá token.
 
 Người chấm muốn thấy hai hàng đợi tách nhau, vì lời than thứ ba của khách nằm đúng ở đó. Nếu bạn còn hỏi “nhóm nào được quyền gửi tin gấp” thì đó là câu hỏi của mức staff.`),
+],
+'ban-do': [
+  ex('Chấm chạy lùi sau khi ra khỏi hầm', [EASY, 1], `
+Shipper vừa ra khỏi đoạn mất sóng. Điểm mới nhất về trước, còn cụm điểm cũ về sau, nên chấm đang ở mét thứ 224 lại quay về 96 rồi mới chạy tới. Hãy sửa để chấm không chạy lùi.`,
+    'Mỗi điểm đều có giờ đo. Điểm vừa nhận đo trước điểm đang hiện thì có nên hiện nó không?', `
+Giờ đo mới cho biết điểm nào mới hơn, chứ thứ tự tới tay app thì không. Điểm cũ vẫn có ích cho phần lịch sử, chỉ là đừng đem ra vẽ.
+
+Hãy so giờ đo của cùng một chiếc điện thoại với nhau. Lấy giờ của máy khách ra so thì hai đồng hồ lệch nhau vài phút là hỏng hết.`,
+    swift({ now: '[0, 32, 64, 224, 96, 128, 160, 192, 256]' })`
+struct Fix {
+  let time: Int   // giây, đo trên máy shipper
+  let x: Int      // mét
+}
+
+struct Screen {
+  var dot = Fix(time: -1, x: 0)
+
+  mutating func receive(_ f: Fix) {
+    dot = f
+  }
+}
+
+var screen = Screen()
+var seen: [Int] = []
+for t in [0, 4, 8, 28, 12, 16, 20, 24, 32] {
+  screen.receive(Fix(time: t, x: t * 8))
+  seen.append(screen.dot.x)
+}
+print(seen)
+`,
+    swift({ run: '[0, 32, 64, 224, 224, 224, 224, 224, 256]' })`
+struct Fix {
+  let time: Int   // giây, đo trên máy shipper
+  let x: Int      // mét
+}
+
+struct Screen {
+  var dot = Fix(time: -1, x: 0)
+
+  mutating func receive(_ f: Fix) {
+    guard f.time > dot.time else { return }
+    dot = f
+  }
+}
+
+var screen = Screen()
+var seen: [Int] = []
+for t in [0, 4, 8, 28, 12, 16, 20, 24, 32] {
+  screen.receive(Fix(time: t, x: t * 8))
+  seen.append(screen.dot.x)
+}
+print(seen)
+`),
+  ex('Chấm cắt qua góc nhà ở ngã tư', [MID, 1], `
+Ở khúc cua, chấm trượt thẳng từ điểm trước tới điểm sau nên cắt chéo qua một căn nhà. App đã có sẵn tuyến đường của đơn trong tay. Hãy cho chấm trượt dọc theo tuyến đường đó.
+
+Điểm trước nằm cách đầu tuyến 14 m, điểm sau cách đầu tuyến 46 m, và khúc cua ở mét thứ 30.`,
+    'Nếu biết shipper đã đi được bao nhiêu mét trên tuyến, thì chỉ cần trượt con số đó. Đổi từ số mét ra toạ độ là việc của tuyến đường.', `
+Khi đã có tuyến đường, vị trí của shipper gói lại thành một con số, là số mét đã đi. Trượt con số đó từ 14 tới 46 thì chấm tự biết rẽ ở mét thứ 30.
+
+Cách này còn cho hai lợi ích nữa. Tin đẩy xuống nhỏ hơn, vì chỉ cần một con số thay cho cặp toạ độ. Và quãng đường còn lại tính được ngay bằng một phép trừ. Lúc shipper rời khỏi tuyến thì con số này hết đúng, nên server gửi lại toạ độ và một tuyến mới.`,
+    swift({ now: `(18, 4) trong nhà
+(22, 8) trong nhà
+(26, 12) trong nhà` })`
+struct Point { let x: Double, y: Double }
+
+let a = Point(x: 14, y: 0)
+let b = Point(x: 30, y: 16)
+for k in [0.25, 0.5, 0.75] {
+  let x = a.x + (b.x - a.x) * k
+  let y = a.y + (b.y - a.y) * k
+  let onRoad = y == 0 || x == 30
+  print("(\(Int(x)), \(Int(y))) \(onRoad ? "trên đường" : "trong nhà")")
+}
+`,
+    swift({ run: `(22, 0) trên đường
+(30, 0) trên đường
+(30, 8) trên đường` })`
+struct Point { let x: Double, y: Double }
+
+struct Route {
+  let points: [Point]
+
+  // toạ độ của điểm cách đầu tuyến bấy nhiêu mét
+  func at(_ meters: Double) -> Point {
+    var left = meters
+    for (a, b) in zip(points, points.dropFirst()) {
+      let long = hypot(b.x - a.x, b.y - a.y)
+      if left <= long {
+        let k = left / long
+        return Point(x: a.x + (b.x - a.x) * k,
+                     y: a.y + (b.y - a.y) * k)
+      }
+      left -= long
+    }
+    return points.last!
+  }
+}
+
+let route = Route(points: [Point(x: 0, y: 0),
+                           Point(x: 30, y: 0),
+                           Point(x: 30, y: 60)])
+let from = 14.0, to = 46.0
+for k in [0.25, 0.5, 0.75] {
+  let p = route.at(from + (to - from) * k)
+  let onRoad = p.y == 0 || p.x == 30
+  print("(\(Int(p.x)), \(Int(p.y))) \(onRoad ? "trên đường" : "trong nhà")")
+}
+`),
+  ex('Bảng giá cổ phiếu đổi liên tục', [MID, 0], `
+Đề phỏng vấn. “Thiết kế app xem giá cổ phiếu. Khách theo dõi khoảng 30 mã, giá trên màn hình phải đổi theo sàn, và đặt lệnh mua bán được ngay ở đó.”
+
+Lúc cao điểm, sàn phát ra 50.000 lần đổi giá mỗi giây cho 2.000 mã, và có một triệu khách đang mở app. Hãy bắt đầu bằng cách so với đề shipper, xem mỗi con số ở đây có bao nhiêu người đọc.`,
+    'Mỗi mã đổi giá 25 lần một giây. Mắt người đọc kịp mấy lần?', `
+Một cách làm:
+
+- **So với đề shipper.** Vị trí thì một người đọc, còn giá của một mã nóng có cả trăm nghìn người đọc. Vì vậy giá phải ghi một lần rồi phát ra cho thật nhiều người.
+- **Con số.** Mỗi mã đổi ${calc('50000 / 2000', '25')} lần mỗi giây, 30 mã là ${calc('25 * 30', '750')} tin mỗi giây cho một khách. Mắt người không đọc kịp, mà máy thì nóng lên.
+- **Phát giá.** Mỗi máy giữ kênh nhận đủ 2.000 mã, nhớ giá mới nhất của từng mã, rồi 4 lần mỗi giây mới gửi cho khách một gói. Gói chỉ gồm những mã đang nằm trên màn hình. Từ 750 tin còn 4 tin, và giá hiện ra vẫn là giá mới nhất.
+- **Trong app.** Cuộn tới đâu thì báo danh sách mã tới đó. Mất kênh quá năm giây thì giá chuyển màu xám kèm giờ cập nhật.
+- **Đặt lệnh đi đường khác.** Lệnh gửi bằng «POST» với khoá chống trùng, kèm mức giá mà khách đã nhìn thấy. Lúc khớp mà giá lệch quá mức khách cho phép thì từ chối. Đang mất kênh thì khoá nút mua, vì khách đang nhìn giá cũ.
+- **Biểu đồ.** Giá của những ngày trước không đổi nữa nên để ở CDN, chỉ phần hôm nay mới hỏi server.
+
+Người chấm muốn nghe bạn tách hai loại giá. Giá để xem thì bỏ bớt được, còn giá để khớp lệnh thì phải đúng từng đồng.`),
+  ex('Thư viện chia sẻ vị trí cho app khác nhúng vào', [HARD, 1], `
+Đề phỏng vấn. “Viết một thư viện để app nào nhúng vào cũng có tính năng chia sẻ vị trí với bạn bè trong một khoảng thời gian. Người dùng thư viện là lập trình viên của các công ty khác.”
+
+Phần server của họ tự lo. Bạn thiết kế những hàm họ sẽ gọi, và những gì thư viện tự làm bên trong.`,
+    'Người nhúng thư viện không biết gì về pin hay sai số. Họ chỉ biết nói “đang đi xe” hay “đang đi bộ”.', `
+Một cách làm:
+
+- **Chốt lại.** Chạy được khi khoá máy, tự tắt khi hết giờ, và không làm app của người ta bị treo hay hao pin quá mức.
+- **Hàm để gọi.** Ba hàm là đủ, gồm «start(until:mode:)», «stop()» và một dòng trạng thái để app vẽ màn hình. «mode» có ba kiểu là đi xe, đi bộ và tự nhận biết. Đừng bắt họ chọn sai số bao nhiêu mét hay mấy giây gửi một lần.
+- **Phần gửi để họ thay được.** Thư viện đưa ra từng cụm điểm qua một giao diện nhỏ, app muốn gửi về đâu thì tự viết. Thư viện chỉ kèm sẵn một bản gửi bằng HTTP.
+- **Đào sâu 1, quyền và pin.** Thư viện không tự hiện hộp xin quyền, vì app mới biết lúc nào nên hỏi. Chưa có quyền thì trả lỗi nói rõ thiếu quyền gì. Đứng yên thì ngừng đo, app gọi «start» hai lần thì vẫn chỉ có một nguồn vị trí.
+- **Đào sâu 2, mất mạng.** Điểm ghi xuống máy, có trần 5.000 điểm, gửi theo cụm. Hết giờ chia sẻ thì xoá phần chưa gửi, vì người kia không còn quyền xem nữa.
+- **Riêng tư.** Hạn chia sẻ phải do server giữ, vì app bị tắt thì không ai bấm «stop». Màn hình luôn có dấu hiệu là đang chia sẻ.
+- **Nhìn lại.** Có một nguồn vị trí giả để họ viết test, có công tắc ghi nhật ký. Hàm cũ chỉ bỏ sau khi đã báo trước một bản lớn.
+
+Người chấm muốn thấy bạn đứng ở vai người nhúng thư viện. Hàm nào cũng phải trả lời được “gọi sai thì chuyện gì xảy ra”.`),
+  ex('Gọi xe, từ lúc bấm đặt tới lúc có tài xế', [HARD, 0], `
+Đề phỏng vấn. “Thiết kế app gọi xe. Khách chọn điểm đến, thấy giá, bấm đặt, và có tài xế trong vòng một phút.”
+
+Có một triệu tài xế đang bật app, giờ cao điểm có 3.000 chuyến mỗi giây. Phần theo dõi xe trên bản đồ thì chương này đã làm, bạn tập trung vào phần ghép khách với tài xế.`,
+    'Mời cùng lúc hai mươi tài xế thì nhanh có người nhận. Mười chín người còn lại thấy gì?', `
+Một cách làm:
+
+- **Con số.** Một triệu tài xế gửi 4 giây một lần là ${calc('1e6 / 4', '250.000')} vị trí mỗi giây. Một máy Redis đã đo nhận được 110.000, nên cần ít nhất ${calc('Math.ceil(250000 / 110000)', '3')} máy. Chia theo thành phố là vừa, vì không ai ghép tài xế ở thành phố khác.
+- **API.** «POST /quotes» trả về giá kèm một mã báo giá có hạn năm phút. «POST /rides» gửi mã đó cùng khoá chống trùng, và trả về ngay trạng thái “đang tìm”. Kết quả thì tới sau, qua kênh đang mở.
+- **Đào sâu 1, chọn ai.** Lọc 20 tài xế gần nhất theo ô, hỏi đường cho 20 người đó rồi xếp theo thời gian tới. Mời lần lượt từng người, mỗi người 10 giây. Mời cả 20 thì nhanh hơn, nhưng 19 người bấm vào rồi thấy “đã có người nhận”. Vài lần như vậy là họ hết muốn mở app.
+- **Đào sâu 2, một tài xế chỉ một chuyến.** Lúc mời thì giữ chỗ tài xế trong 10 giây. Lúc nhận thì sửa bằng một câu có điều kiện là tài xế còn rảnh, sửa được không dòng nào nghĩa là đã muộn.
+- **Trong app.** Khách thoát ra rồi vào lại vẫn thấy đang tìm, vì trạng thái nằm ở server. Tài xế bấm nhận đúng lúc rớt mạng thì app gửi lại với cùng mã, và nhận lại đúng câu trả lời cũ.
+- **Khi hỏng.** Dịch vụ tính đường chết thì ghép tạm theo đường chim bay. Quá một phút chưa có ai thì nói thật với khách, đừng để vòng xoay chạy mãi.
+
+Người chấm muốn thấy bạn nghĩ cho cả tài xế. Một lựa chọn nhanh cho khách mà làm tài xế bực thì vài tháng sau khách cũng không có xe.`),
+],
+'voucher': [
+  ex('Sắp tới lượt mới cần hỏi dày', [EASY, 2], `
+App đang hỏi CDN mỗi giây một lần để biết cửa mở tới số nào. Người mang số 9.000 phải hỏi 24 lần, trong khi 20 lần đầu chắc chắn chưa tới lượt. Hãy sửa hàm «pause» để càng gần tới lượt thì hỏi càng dày, mà vẫn vào đúng lúc như cũ.`,
+    'Biết còn cách bao nhiêu số và mỗi giây mở bao nhiêu số thì đoán được còn bao nhiêu giây. Đợi hết chừng đó thì hơi liều, vậy đợi một nửa thôi.', `
+Đợi một nửa quãng còn lại thì không bao giờ ngủ quên quá giờ, kể cả khi cửa mở chậm hơn dự tính. Người số 9.000 chỉ hỏi 8 lần mà vẫn vào ở giây 23.
+
+CDN thừa sức trả lời cả khi hỏi dày. Bên được lợi là điện thoại, vì mỗi lần hỏi là một lần sóng phải thức. Trong app thật hãy cộng thêm một khoảng ngẫu nhiên ngắn, để những người có số gần nhau không hỏi cùng một lúc.`,
+    swift({ now: `số 950: hỏi 4 lần, vào ở giây 3
+số 5000: hỏi 14 lần, vào ở giây 13
+số 9000: hỏi 24 lần, vào ở giây 23` })`
+// còn bao nhiêu giây nữa thì hỏi lại
+func pause(mine: Int, open: Int) -> Int {
+  1
+}
+
+for mine in [950, 5_000, 9_000] {
+  var now = 0, calls = 0
+  while true {
+    let open = now * 400             // CDN trả về
+    calls += 1
+    if open > mine { break }
+    now += pause(mine: mine, open: open)
+  }
+  print("số \(mine): hỏi \(calls) lần, vào ở giây \(now)")
+}
+`,
+    swift({ run: `số 950: hỏi 4 lần, vào ở giây 3
+số 5000: hỏi 7 lần, vào ở giây 13
+số 9000: hỏi 8 lần, vào ở giây 23` })`
+// còn bao nhiêu giây nữa thì hỏi lại
+func pause(mine: Int, open: Int) -> Int {
+  let left = (mine - open) / 400     // số giây còn lại
+  return max(1, left / 2)
+}
+
+for mine in [950, 5_000, 9_000] {
+  var now = 0, calls = 0
+  while true {
+    let open = now * 400             // CDN trả về
+    calls += 1
+    if open > mine { break }
+    now += pause(mine: mine, open: open)
+  }
+  print("số \(mine): hỏi \(calls) lần, vào ở giây \(now)")
+}
+`),
+  ex('Voucher hết hạn giữ mà không quay lại', [MID, 1], `
+Đợt bán báo còn 0 voucher, trong khi có hai khách đã giữ quá năm phút mà không trả tiền. Việc chạy định kỳ có xoá tên hai người này, nhưng số voucher vẫn là 0.
+
+Hãy viết lại thành **một câu lệnh** vừa xoá vừa cộng trả đúng số voucher, sao cho chạy hai lần liên tiếp cũng không cộng dư.`,
+    'Câu «DELETE … RETURNING» cho biết đã xoá những ai. Đặt nó trong «WITH», rồi đếm số dòng đó để cộng.', `
+Xoá và cộng nằm trong một câu nên hoặc cả hai cùng xảy ra, hoặc không việc nào xảy ra. Chạy lần thứ hai thì xoá được 0 dòng, nên cộng thêm 0. Hai server cùng chạy câu này một lúc cũng không sao, vì mỗi dòng chỉ có một bên xoá được.
+
+Còn một khe hở là khách bấm trả tiền đúng giây cuối. Vì vậy trước khi trừ tiền, server phải gia hạn cho dòng giữ chỗ, và gia hạn được 0 dòng thì không trừ nữa.`,
+    pg({ now: `0
+1
+4` })`
+CREATE TABLE sales(id int PRIMARY KEY, remaining int);
+CREATE TABLE claims(
+  sale int, customer int, until timestamptz, paid boolean,
+  PRIMARY KEY (sale, customer));
+INSERT INTO sales VALUES (9, 0);
+INSERT INTO claims VALUES
+  (9, 1, now() - interval '1 min', true),
+  (9, 2, now() - interval '2 min', false),
+  (9, 3, now() - interval '1 min', false),
+  (9, 4, now() + interval '3 min', false);
+
+DELETE FROM claims
+WHERE sale = 9 AND NOT paid AND until < now();
+
+SELECT remaining FROM sales WHERE id = 9;
+SELECT customer FROM claims ORDER BY customer;
+`,
+    pg({ run: `2
+1
+4` })`
+CREATE TABLE sales(id int PRIMARY KEY, remaining int);
+CREATE TABLE claims(
+  sale int, customer int, until timestamptz, paid boolean,
+  PRIMARY KEY (sale, customer));
+INSERT INTO sales VALUES (9, 0);
+INSERT INTO claims VALUES
+  (9, 1, now() - interval '1 min', true),
+  (9, 2, now() - interval '2 min', false),
+  (9, 3, now() - interval '1 min', false),
+  (9, 4, now() + interval '3 min', false);
+
+WITH gone AS (
+  DELETE FROM claims
+  WHERE sale = 9 AND NOT paid AND until < now()
+  RETURNING customer)
+UPDATE sales
+SET remaining = remaining + (SELECT count(*) FROM gone)
+WHERE id = 9;
+
+SELECT remaining FROM sales WHERE id = 9;
+SELECT customer FROM claims ORDER BY customer;
+`),
+  ex('Đặt phòng khách sạn theo đêm', [MID, 1], `
+Đề phỏng vấn. “Thiết kế phần đặt phòng cho một app khách sạn. Khách chọn ngày đến, ngày đi, loại phòng rồi trả tiền.”
+
+Có 5.000 khách sạn, mỗi nơi bốn loại phòng, và không có lúc nào đông đột biến. Hãy bắt đầu bằng câu hỏi món hàng đang bán ở đây là gì.`,
+    'Khách ở ba đêm 10, 11 và 12. Đêm 11 đã hết phòng thì hai đêm kia còn bán cho người này được không?', `
+Một cách làm:
+
+- **Món hàng là một đêm.** Mỗi dòng trong bảng là một cặp (loại phòng, đêm) kèm số phòng còn lại. Bán trước một năm thì có ${calc('5000 * 4 * 365', '7.300.000')} dòng, một database dư sức. Số phòng cụ thể thì lúc khách tới mới giao.
+- **Đặt ba đêm** là một transaction trừ ba dòng, theo thứ tự ngày để hai khách không khoá chéo nhau. Có một đêm trừ được 0 dòng thì bỏ cả ba.
+- **Tìm phòng và đặt phòng là hai việc khác nhau.** Tìm thì đọc từ cache hoặc bản sao, trễ vài phút cũng được. Con số phải đúng chỉ vào lúc bấm đặt.
+- **Giữ phòng 15 phút** trong lúc nhập thẻ, và giữ luôn cả giá, để khách không thấy giá nhảy ở màn hình cuối.
+- **Ngày thì theo lịch của khách sạn.** App gửi chữ «2027-03-12», đừng gửi một thời điểm. Khách ở Hà Nội đặt phòng bên Mỹ mà đổi sang giờ địa phương thì rất dễ lệch mất một đêm.
+- **Bán quá số phòng** một chút là chuyện nhiều khách sạn cố ý làm, vì luôn có người huỷ. Hãy để đó là một con số mà chủ khách sạn tự đặt.
+- **Trong app.** Giữ lại những gì khách đã chọn. Mất mạng lúc trả tiền thì hỏi lại bằng mã đặt phòng.
+
+Người chấm muốn thấy bạn nhận ra món hàng là một đêm chứ không phải một căn phòng. Nhận ra rồi thì những phần còn lại gần giống chương này.`),
+  ex('Đặt vé máy bay, đang điền dở thì có điện thoại', [MID, 2], `
+Đề phỏng vấn. “Đặt vé máy bay có năm màn hình, là chọn chuyến, nhập tên hành khách, chọn ghế, mua hành lý và trả tiền. Khách hay bỏ dở để nghe điện thoại hoặc mở app ngân hàng, rồi quay lại thì mất hết. Em sửa giúp anh.”
+
+Hãy nói rõ phần nào nằm trong máy, phần nào nằm ở server, và chuyện gì xảy ra khi trả tiền hỏng.`,
+    'Có những dữ liệu khách tự gõ vào, và có những dữ liệu do hãng bay quyết định. Loại nào cũ đi thì gây ra chuyện?', `
+Một cách làm:
+
+- **Bản nháp nằm trong máy.** Mỗi lần sang màn hình mới, app ghi cả bản nháp xuống database của máy, gồm đang ở bước nào và những gì đã điền. Hệ điều hành có tắt app thì mở lại vẫn còn.
+- **Dữ liệu nhạy cảm.** Số hộ chiếu thì mã hoá, và xoá khi đặt xong hoặc sau một ngày. Số thẻ thì không ghi xuống máy.
+- **Giá và ghế thuộc về server.** Khách quay lại thì app gửi mã giữ chỗ lên hỏi trước. Còn hạn thì đi tiếp. Hết hạn thì giữ nguyên tên hành khách, chỉ mời khách chọn lại ghế.
+- **Giá đổi giữa chừng** thì hiện giá cũ, giá mới và đợi khách đồng ý. Đừng lặng lẽ thay con số ở màn hình cuối.
+- **Trả tiền.** App ngân hàng mở ra thì app của mình có thể bị tắt. Mã của lần trả tiền đã nằm trong máy, nên mở lại là hỏi được kết quả. Thẻ bị từ chối thì chỉ làm lại màn hình cuối, và lần trả mới dùng một mã mới.
+- **Đồng hồ giữ ghế** đếm theo hạn mà server trả về, và vẫn đúng khi khách rời app mười phút rồi quay lại.
+
+Người chấm muốn thấy một ranh giới rõ ràng. Máy giữ những gì khách đã gõ, còn server giữ giá, ghế và tiền.`),
+  ex('Mở bán vé concert có chọn ghế', [HARD, 0], `
+Đề phỏng vấn. “Sân vận động có 50.000 ghế, hai triệu người chờ mở bán lúc 10 giờ. Khách tự chọn ghế trên sơ đồ, mỗi người tối đa bốn vé, và mất chừng bốn phút từ lúc vào tới lúc trả tiền xong.”
+
+Hệ thống bán chịu được 8.000 người cùng chọn ghế một lúc. Hãy so với đợt voucher, xem cánh cửa của phòng chờ phải khác đi thế nào.`,
+    'Mua voucher thì bấm một cái là xong, còn ở đây mỗi người ở trong đó bốn phút. Vậy nên giới hạn số người vào mỗi giây, hay số người đang ở bên trong?', `
+Một cách làm:
+
+- **Con số.** Có 8.000 chỗ, mỗi người ở 240 giây, nên mỗi giây có thêm ${calc('8000 / 240', '33')} người được vào. Trung bình mỗi người mua 2,5 vé thì cần ${calc('50000 / 2.5', '20.000')} người mua, tức là bán hết trong chừng ${calc('20000 / 33 / 60', '10')} phút.
+- **Cánh cửa.** Đếm số người đang ở bên trong, có người ra thì mới cho người khác vào. Ai ngồi im hai phút thì mời ra, vì họ đang chiếm chỗ của người khác.
+- **Sơ đồ ghế chia hai phần.** Hình vẽ sân không đổi nên nằm ở CDN. Tình trạng 50.000 ghế, mỗi ghế một bit, chỉ nặng ${calc('50000 / 8 / 1000', '6,25')} KB. Mỗi giây gộp một bản mới rồi gửi cho 8.000 người bên trong.
+- **Giữ ghế.** Mỗi ghế là một dòng nên ít tranh nhau hơn voucher nhiều, trừ vài khu ghế đẹp. Thêm nút “chọn giúp tôi ghế tốt nhất” để server tự lấy ghế còn trống, đỡ cho khách bấm hụt mười lần.
+- **Trong app.** Chỉ vẽ khu ghế đang nhìn thấy, vì vẽ cả 50.000 ghế thì máy giật. Khách thoát ra vẫn giữ số, sắp tới lượt thì nhắc bằng push.
+- **Chống gom vé.** Tối đa bốn vé mỗi người, vé ghi tên, đổi tên thì phải qua app.
+- **Khi hỏng.** Database của phần giữ ghế chết thì đóng cửa phòng chờ trước, rồi mới lo sửa.
+
+Người chấm muốn nghe sự khác nhau giữa hai cánh cửa. Voucher thì giới hạn số người vào mỗi giây, còn chọn ghế thì giới hạn số người đang ở bên trong.`),
 ],
 });

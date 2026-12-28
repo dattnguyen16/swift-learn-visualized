@@ -318,5 +318,12 @@ sources({
   'fb-multifeed': ['https://engineering.fb.com/2015/03/10/production-engineering/serving-facebook-multifeed-efficiency-performance-gains-through-redesign/', 'Engineering at Meta, Serving Facebook Multifeed'],
   'fb-explore': ['https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/', 'Engineering at Meta, Scaling the Instagram Explore Recommendations System'],
   'x-algo': ['https://github.com/twitter/the-algorithm', 'X, the-algorithm'],
-  'fb-e2ee': ['https://engineering.fb.com/2023/12/06/security/building-end-to-end-security-for-messenger/', 'Engineering at Meta, Building End-to-End Security for Messenger']
+  'fb-e2ee': ['https://engineering.fb.com/2023/12/06/security/building-end-to-end-security-for-messenger/', 'Engineering at Meta, Building End-to-End Security for Messenger'],
+  'ap-corelocation': ['https://developer.apple.com/documentation/corelocation', 'Apple, Core Location'],
+  'ap-saiso': ['https://developer.apple.com/documentation/corelocation/cllocation/horizontalaccuracy', 'Apple, horizontalAccuracy'],
+  'and-saiso': ['https://developer.android.com/reference/android/location/Location', 'Android Developers, Location'],
+  'ap-live2': ['https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities', 'Apple, Displaying Live Data with Live Activities'],
+  'and-liveup': ['https://developer.android.com/about/versions/16/features/progress-centric-notifications', 'Android Developers, Progress-Centric Notifications'],
+  'cf-cho': ['https://blog.cloudflare.com/cloudflare-waiting-room/', 'Cloudflare, Cloudflare Waiting Room'],
+  'cf-cho2': ['https://blog.cloudflare.com/building-waiting-room-on-workers-and-durable-objects/', 'Cloudflare, Building Waiting Room on Workers and Durable Objects']
 });
