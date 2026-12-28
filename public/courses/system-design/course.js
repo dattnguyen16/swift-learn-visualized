@@ -20,7 +20,7 @@ course({
     dropbox uber twitter whatsapp youtube instagram tiktok netflix microsoft azure firebase redis kafka spotify shopify android studio x docker homebrew
     view viewmodel button menu tab enter copy log bug crash test mobile shipper command line tool ctrl v c km singapore mega cent robot
     swiftdata core data meta voucher main thread
-    jpeg png webp logo exoplayer mbps 3x firestore docs game icloud form coroutine cpu router marketing marathon ph pdf safari chrome edge ii iii iv vi vii viii ix module package widget camera c++ link urlsession taxi yoga hello interview gym covid tv kingfisher glide hz bytebytego weeebox concurrency martin kleppmann chris riccomini
+    jpeg png webp logo exoplayer mbps 3x firestore docs game icloud form coroutine cpu router marketing marathon ph pdf safari chrome firefox edge ii iii iv vi vii viii ix module package widget camera c++ link urlsession taxi yoga hello interview gym covid tv kingfisher glide hz bytebytego weeebox concurrency martin kleppmann chris riccomini
     haladyna merrill wcag oscqr new york`,
   feedback: 'https://github.com/dattnguyen16/swift-learn-visualized/issues/new',   // dòng góp ý ở cuối mỗi trang
   path: { name: 'đường ôn phỏng vấn', ids: ['mot-cu-bam', 'hoi-yeu-cau', 'uoc-luong', 'do-tre', 've-so-do', 'dat-mot-don', 'phan-trang', 'bao-loi', 'nguon-du-lieu', 'cache-trong-app', 'mat-mang', 'dong-bo', 'nhan-tin', 'push', 'mot-may', 'cache-server', 'chia-du-lieu', 'hang-doi', 'tranh-nhau', 'thu-lai', 'qua-tai', 'phong-van', 'bang-tin', 'chat', 'thu-vien-anh'] },

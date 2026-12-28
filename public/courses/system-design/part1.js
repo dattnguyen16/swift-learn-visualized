@@ -97,7 +97,7 @@ Trang này không có tài khoản, và cũng không có server nào ghi lại v
 
 Còn ba điều nữa nên biết trước:
 
-- **Trình duyệt** cần Safari từ bản 15.4, hoặc Chrome và Edge từ bản 101. Điện thoại cũng học được, chỉ lúc chạy code mới cần máy tính.
+- **Trình duyệt** cần Safari từ bản 15.4, Chrome và Edge từ bản 101, hoặc Firefox bản mới. Điện thoại cũng học được, chỉ lúc chạy code mới cần máy tính.
 - **Bản quyền** của lời, hình và code thuộc về người làm khoá, còn nguồn ghi cuối bài thuộc về tác giả của chúng. Bạn cứ học và gửi link cho bạn bè. Khoá chưa có giấy phép cho đăng lại, nên muốn chép cả bài sang nơi khác thì hỏi trước.
 - **Góp ý** có ở cuối mỗi trang, số chương và số bước đã được điền sẵn. Bạn cần tài khoản GitHub, và ai cũng đọc được những gì bạn viết ở đó.`],
       v: sys('Bấm Bước tiếp để xem dữ liệu nào đi đâu', 'local=Tiến_độ web=Máy_của_bạn cdn=Cloudflare / local2=Trống web2=Máy_khác .', 'local-web web-cdn web2-cdn local2-web2', [
