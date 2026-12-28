@@ -45,7 +45,7 @@ async function keys() {
     const all = await p.evaluate(() => { let n = 0; document.querySelectorAll('a[href],button,input,textarea,select,summary').forEach(e => { if (e.checkVisibility({ visibilityProperty: true }) && !e.disabled && e.tabIndex >= 0) e.dataset.t = n++; }); return n; });
     for (; loop < all + 20; loop++) {
       await p.keyboard.press('Tab');
-      const r = await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const b = e.getBoundingClientRect(), s = getComputedStyle(e), at = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, b.x + b.width / 2)), Math.min(innerHeight - 1, Math.max(0, b.y + b.height / 2)));
+      const r = await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; /* liên kết xuống dòng thì lấy đoạn đầu, vì tâm của cả khung có khi rơi vào khoảng trống */ const b = e.getClientRects()[0] || e.getBoundingClientRect(), s = getComputedStyle(e), at = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, b.x + b.width / 2)), Math.min(innerHeight - 1, Math.max(0, b.y + b.height / 2)));
         return { t: e.dataset.t, name: (e.innerText || e.getAttribute('aria-label') || e.id || e.tagName).trim().slice(0, 30), ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 || s.boxShadow !== 'none', shown: b.width > 0 && b.bottom > 0 && b.top < innerHeight && !!at && (e.contains(at) || at.contains(e)) }; });
       if (!r) break; if (r.t !== undefined) seen.add(r.t); if (!r.ring) bare ||= r.name; if (!r.shown) hidden ||= r.name;
     }

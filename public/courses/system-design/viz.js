@@ -87,4 +87,25 @@ VIZ.grade = (el, c) => {
 };
 
 // các phần nằm trong app
-Object.assign(KIT, { ui: ['phone', 'Màn hình'], wait: ['queue', 'Hàng chờ gửi'], wire: ['ap', 'Phần gọi mạng'], box: ['switch', 'Phần đồng bộ'] });
+Object.assign(KIT, { ui: ['phone', 'Màn hình'], wait: ['queue', 'Hàng chờ gửi'], wire: ['ap', 'Phần gọi mạng'], box: ['switch', 'Phần đồng bộ'], turn: ['gate', 'Đoạn đổi'] });
+
+/* Vài dải song song, mỗi dải là một hàng thẻ, thẻ trượt sang vị trí mới khi hàng thay đổi.
+   v: strips('Tên', 'Server App', [[lời, ['[88 87 86] 85 84', '88 87 86'], kv], …]) hoặc { 'tên nút': [khung, …] }
+   Ngoặc vuông là khúc đang đọc. +88 là thẻ mới, !88 là thẻ sai, =88 là thẻ cần nhìn, -88 là thẻ bị xoá hay bị sót. Dấu _ thay cho khoảng trắng */
+const CARD = { '+': [C.sage, 'mới'], '!': [C.red, 'sai'], '=': [C.amber, 'đang xét'], '-': [null, 'thiếu'] };
+const cards = s => { let on = false; const seen = {}; return s.split(/\s+/).filter(Boolean).map(w => { if (w[0] === '[') on = true; const t = w.replace(/^\[|\]$/g, ''), kind = CARD[t[0]] ? t[0] : '', x = { t: (kind ? t.slice(1) : t).replaceAll('_', ' '), kind, on }; if (w.endsWith(']')) on = false; seen[x.t] = (seen[x.t] || 0) + 1; return { ...x, k: `${x.t}#${seen[x.t]}` }; }); };
+VIZ.strips = (el, c) => {
+  const modes = c.modes || [{ frames: c.frames }], all = modes.flatMap(m => m.frames), many = all.length > modes.length, hasKv = all.some(f => f[2]), rows = all.flatMap(f => f[1].map(cards)), most = Math.max(4, ...rows.map(r => r.length)), long = Math.max(2, ...rows.flat().map(x => x.t.length));
+  const step = Math.max(long * 8 + 16, Math.min(52, 380 / most)), L = most * step + 14, D = 54, G = 24, n = c.lanes.length, H = Math.max(78, Math.max(...c.lanes.map(l => l.length)) * 8.4 + 22);
+  const box_ = lay(el, c, (c.modes ? bar(pick('m', modes.map(m => m.name))) : '') + NOTE + (hasKv ? '<div class="facts"></div>' : '') + (many ? STEPS : '')), paint = live(box_, fit(H, L, Math.max(n, 2) * (D + G) - G, 58));
+  const draw = ([say, list, facts]) => {
+    const R = list.map(cards), X = i => 12 + step * (i + .5), Y = i => i * (D + G);
+    const spans = R.map((r, i) => { const a = r.findIndex(x => x.on), b = r.findLastIndex(x => x.on); return a < 0 ? '' : `<path d="${poly([P(X(a) - step / 2, Y(i) + 3, 0), P(X(b) + step / 2, Y(i) + 3, 0), P(X(b) + step / 2, Y(i) + D - 3, 0), P(X(a) - step / 2, Y(i) + D - 3, 0)], 6)}" fill="${C.peach}" fill-opacity=".55" stroke="${C.coral}" stroke-width="1.800"/>`; }).join('');
+    paint(lanesOf(c.lanes, { H, L, D, G }) + spans, R.flatMap((r, i) => r.map((x, k) => { const s = key(x.t, CARD[x.kind]?.[0] || C.cream, step - 8, 34); return [`${i}-${x.k}`, ...P(X(k), Y(i) + D / 2, 0), x.kind === '-' ? ghost(s, .32) : s]; })));
+    $(el, '.note').innerHTML = inline(say); if (hasKv) $(el, '.facts').innerHTML = kv(facts || []);
+    tell(el, R.map((r, i) => `${c.lanes[i]}: ${r.map(x => x.t + (x.kind ? ` (${CARD[x.kind][1]})` : '')).join(', ') || 'trống'}${r.some(x => x.on) ? `, đang đọc ${r.filter(x => x.on).map(x => x.t).join(', ')}` : ''}`).join('. ') + '.');
+  };
+  const start = i => { if (c.modes) press(el, 'm', i); many ? walk(el, modes[i].frames, draw) : draw(modes[i].frames[0]); };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(+b.dataset.m)); start(0);
+};
+const strips = (title, lanes, frames) => ['strips', { title, lanes: lanes.split(' ').map(l => l.replaceAll('_', ' ')), ...(Array.isArray(frames) ? { frames } : { modes: Object.entries(frames).map(([name, f]) => ({ name, frames: f })) }) }];

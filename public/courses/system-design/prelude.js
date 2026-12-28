@@ -18,6 +18,24 @@ struct Dice: RandomNumberGenerator {
         -mean * log(Double.random(in: .ulpOfOne..<1, using: &self))
     }
 }
+
+// giả làm server: nhớ kết quả theo khoá, và làm rớt vài phản hồi đầu tiên
+final class FakeServer {
+    private(set) var orders: [String] = []
+    private var saved: [String: Int] = [:]
+    private var lost: Int
+    init(lost: Int = 0) { self.lost = lost }
+    func post(_ dish: String, key: String? = nil) -> Int? {
+        let id = key.flatMap { saved[$0] } ?? add(dish)
+        if let key { saved[key] = id }
+        if lost > 0 { lost -= 1; return nil }   // đã làm xong, nhưng phản hồi rớt
+        return id
+    }
+    private func add(_ dish: String) -> Int {
+        orders.append(dish)
+        return 87 + orders.count
+    }
+}
 `);
 
 // bảng nhiều cột, «…» là code, **…** là đậm. cap là lời tả bảng cho người nghe bằng trình đọc màn hình
