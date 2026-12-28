@@ -1,4 +1,4 @@
-# Tự học trực quan
+# Học lập trình bằng hình
 
 Các khoá tự học lập trình bằng tiếng Việt. Mỗi bài nói một ý ngắn, có hình để bấm thử và code đã chạy thật. Chương nào cũng có câu ôn và bài tập kèm lời giải.
 

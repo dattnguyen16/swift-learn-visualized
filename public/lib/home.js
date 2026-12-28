@@ -15,7 +15,7 @@
   const draw = () => {
     const now = COURSES.filter(c => read('vi-tri', c.id) && didIn(c) < c.size.learn).sort((a, b) => (read('luc', b.id) || 0) - (read('luc', a.id) || 0))[0];
     const groups = [...new Set(COURSES.map(c => c.group))];   // theo thứ tự các khoá trong index.html
-    q$('main').innerHTML = `<header class="hello"><h1>Tự học lập trình qua hình vẽ và mô phỏng</h1><p>Mỗi bài nói một ý ngắn, có hình để bấm thử và code đã chạy thật. Bạn không cần tài khoản, tiến độ được lưu ngay trong trình duyệt này.</p></header>
+    q$('main').innerHTML = `<h1 class="sr">${esc(SITE)}</h1>
       ${now ? `<section class="group"><h2>Đang học dở</h2>${card(now, true)}</section>` : ''}
       ${groups.map(g => { const list = COURSES.filter(c => c.group === g); return `<section class="group"><h2>${esc(g)}<small>${list.length} khoá${list.length > 1 ? ', xếp theo thứ tự nên học' : ''}</small></h2><div class="shelf">${list.map(c => card(c)).join('')}</div></section>`; }).join('')}`;
   };

@@ -1,5 +1,5 @@
 // Lõi dùng chung: khai báo khoá học, định dạng chữ, đoạn code. Mọi trang đều nạp tệp này đầu tiên.
-const SITE = 'Tự học trực quan';
+const SITE = 'Học lập trình bằng hình', MOTTO = 'Nhìn cho hiểu, làm cho nhớ';
 const COURSES = [];     // trang chủ có mọi khoá, trang khoá học chỉ có một
 let INFO = {};          // khoá đang mở, xem course.js của từng khoá
 const course = o => { COURSES.push(o); INFO = o; };

@@ -1,4 +1,4 @@
-# Tự học trực quan
+# Học lập trình bằng hình
 
 Web tĩnh chứa nhiều khoá tự học lập trình bằng tiếng Việt. Người dùng nêu một chủ đề, bạn làm trọn khoá học. Không có bước build: `public/` là toàn bộ những gì được đưa lên mạng.
 

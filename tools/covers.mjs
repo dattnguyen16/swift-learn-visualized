@@ -2,7 +2,7 @@
 //   node tools/covers.mjs [mã khoá…]      không ghi mã nào thì vẽ lại tất cả
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { SITE, IDS, loadCourse, order } from './load.mjs';
+import { SITE, IDS, NAME, MOTTO, loadCourse, order } from './load.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const pick = process.argv.slice(2), browser = await chromium.launch(), css = fs.readFileSync(`${SITE}/lib/style.css`, 'utf8');
@@ -17,14 +17,14 @@ const shoot = async (file, size, body, more) => {
   await p.screenshot({ path: file, ...more });
   console.log(`${file.slice(SITE.length + 1)}  ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
 };
-const card = (title, text, scene) => `<div class="og"><div class="l"><span class="brand">${LOGO}<b>Tự học trực quan</b></span><h1>${title}</h1><p>${text}</p></div><div class="scene">${scene}</div></div>`;
+const card = (title, text, scene) => `<div class="og"><div class="l"><span class="brand">${LOGO}<b>${NAME}</b></span><h1>${title}</h1><p>${text}</p></div><div class="scene">${scene}</div></div>`;
 for (const id of pick.length ? pick : IDS) {
   const { INFO } = loadCourse(id);
   await shoot(`${SITE}/courses/${id}/cover.jpg`, { width: 1200, height: 630 }, card(INFO.title, INFO.sum, INFO.cover()), { type: 'jpeg', quality: 86 });
 }
 if (!pick.length) {
   const first = loadCourse(order()[0]).INFO;
-  await shoot(`${SITE}/cover.jpg`, { width: 1200, height: 630 }, card('Tự học lập trình qua hình vẽ và mô phỏng', 'Các khoá học miễn phí bằng tiếng Việt, mỗi bài có một hình để bấm thử và code đã chạy thật.', first.cover()).replace('<h1>', '<h1 style="font-size:46px">'), { type: 'jpeg', quality: 86 });
+  await shoot(`${SITE}/cover.jpg`, { width: 1200, height: 630 }, card(MOTTO, 'Các khoá học miễn phí bằng tiếng Việt, mỗi bài có một hình để bấm thử và code đã chạy thật.', first.cover()).replace('<h1>', '<h1 style="font-size:52px">'), { type: 'jpeg', quality: 86 });
   fs.writeFileSync(`${SITE}/icon.svg`, LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', '') + '\n');
   await shoot(`${SITE}/icon.png`, { width: 180, height: 180 }, `<div style="width:180px;height:180px;display:grid;place-items:center">${LOGO.replace('<svg ', '<svg width="140" height="140" ')}</div>`);
 }
