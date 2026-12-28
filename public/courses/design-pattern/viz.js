@@ -184,6 +184,35 @@ VIZ.reducer = (el, c) => {
 };
 const reducer = (title, start, acts, show, say_, o = {}) => ['reducer', { title, start, acts, show, say: say_, ...o }];
 
+/* Bốn vòng của Clean Architecture nhìn chếch từ trên xuống. Mỗi câu là một dòng code nằm ở vòng from và nhắc tới một tên ở vòng to (0 ngoài cùng, 3 trong cùng).
+   rings('Tên', [['RefundRule.swift', 3, 'import SwiftData', 'SwiftData', 0, 'lời giải thích'], …]). Mũi tên đi vào trong hoặc cùng vòng thì được */
+const RING = [['Frameworks', 186, C.stone], ['Adapters', 142, C.lav], ['Use cases', 98, C.sage], ['Entities', 52, C.amber]];
+VIZ.rings = (el, c) => {
+  let i = 0, got = []; const n = c.items.length, paint = live(lay(el, c, '<div class="ask"></div>'), VB), ask = $(el, '.ask');
+  const where = (l, side) => l === 3 ? [side * 26, -20] : [side * (RING[l][1] + RING[l + 1][1]) / 2 * 1.2247, 36 - 18 * l];
+  const cake = RING.map(([, r, col], l) => `<g transform="translate(0 ${58 - 18 * l})">${cyl(0, 0, 0, r, 18, deep(col, .06), lite(col, .45))}</g>`).join('') + RING.map(([name], l) => `<g transform="translate(0 ${[160, 111, 61, 8][l]})">${txt(name, 13.5)}</g>`).join('');
+  const show = () => {
+    const x = c.items[Math.min(i, n - 1)], g = got[i], over = i >= n, [file, from, , name, to] = x, ok = to >= from, [ax, ay] = where(from, -1), [bx, by] = where(to, 1), mx = (ax + bx) / 2, my = Math.min(ay, by) - 74, d = Math.hypot(bx - mx, by - my), [ux, uy] = [(bx - mx) / d, (by - my) / d], col = ok ? '#4f9a5b' : C.red;
+    paint(cake, over ? [] : [['file', ax, ay, card('', C.cream) + tag(0, -128 - ay, file, { to: -40 })],
+      ...(g ? [['line', 0, 0, `<path d="M${r1(ax + 14)} ${r1(ay - 26)}Q${r1(mx)} ${r1(my)} ${r1(bx - ux * 8)} ${r1(by - uy * 8)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/><path d="M${r1(bx)} ${r1(by)}L${r1(bx - ux * 15 - uy * 8)} ${r1(by - uy * 15 + ux * 8)}L${r1(bx - ux * 15 + uy * 8)} ${r1(by - uy * 15 - ux * 8)}Z" fill="${col}"/>`], ['name', bx, by + .5, tag(0, -168 - by, name, { to: -4, c: ok ? 'fin' : 'bad' })]] : [])]);
+    tell(el, over ? `Đã xong ${n} câu, đúng ${got.filter(g => g.ok).length} câu.` : `Bốn vòng, ngoài cùng là Frameworks, rồi Adapters, Use cases, trong cùng là Entities. Tệp ${file} nằm ở vòng ${RING[from][0]}.${g ? ` Nó nhắc tới ${name} ở vòng ${RING[to][0]}, nên mũi tên ${to === from ? 'ở lại trong vòng đó' : ok ? 'đi vào trong' : 'đi ra ngoài, trái luật'}.` : ''}`);
+  };
+  const draw = () => {
+    show();
+    if (i >= n) { ask.innerHTML = `<p class="big">${got.filter(g => g.ok).length} trên ${n} đúng</p>` + bar('<button type="button" class="go">Chơi lại</button>'); $(el, '.go').onclick = () => { i = 0; got = []; draw(); }; return; }
+    const [file, from, line, , to, why] = c.items[i], cnt = `<span class="cnt">Câu ${i + 1} trên ${n}</span>`;
+    ask.innerHTML = `<div class="code"><pre><code>${codeLines(line)}</code></pre></div><p class="note" aria-live="polite">Dòng này có được nằm trong tệp ${esc(file)} không?</p>` + bar(`<button type="button" class="go" data-y="1">Được</button><button type="button" class="go" data-y="">Không được</button>${cnt}`);
+    el.querySelectorAll('[data-y]').forEach(b => b.onclick = () => {
+      const ok = !!b.dataset.y === (to >= from); got[i] = { ok }; show();
+      $(el, '.note').innerHTML = `<span class="${ok ? 'good' : 'no'}">${ok ? 'Đúng.' : 'Chưa đúng.'}</span> ${inline(why)}`;
+      $(el, '.bar').innerHTML = `<button type="button" class="go">${i < n - 1 ? 'Câu tiếp' : 'Xem điểm'}</button>${cnt}`;
+      const nx = $(el, '.go'); nx.onclick = () => { i++; draw(); }; nx.focus({ preventScroll: true });
+    });
+  };
+  draw();
+};
+const rings = (title, items) => ['rings', { title, items }];
+
 /* Chọn vài tuỳ chọn rồi xem kết quả. groups: [['Tên nhóm', ['lựa chọn', …], đang chọn (mảng nếu được chọn nhiều)]], out: (...chọn) => ({ defs: [[nhãn, chữ hoặc hình, màu, 1 nếu sáng]], rods, n: lời, o, kv }) */
 VIZ.mix = (el, c) => {
   const now = c.groups.map(g => g[2] ?? 0), lines_ = c.lines || 0, hasKv = c.kv;

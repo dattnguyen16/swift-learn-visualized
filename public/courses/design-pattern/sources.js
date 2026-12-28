@@ -174,4 +174,9 @@ sources({
   'tca': ['https://github.com/pointfreeco/swift-composable-architecture', 'Point-Free, The Composable Architecture'],
   'tca-faq': ['https://github.com/pointfreeco/swift-composable-architecture/blob/main/Sources/ComposableArchitecture/Documentation.docc/Articles/FAQ.md', 'Point-Free, câu hỏi thường gặp về TCA'],
   'an-udf': ['https://developer.android.com/topic/architecture/ui-layer', 'Android Developers, UI layer'],
+  'ub-clean': ['https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html', 'Robert C. Martin, The Clean Architecture'],
+  'ob-viper': ['https://www.objc.io/issues/13-architecture/viper/', 'objc.io, Architecting iOS Apps with VIPER'],
+  'an-domain': ['https://developer.android.com/topic/architecture/domain-layer', 'Android Developers, Domain layer'],
+  'ap-localpkg': ['https://developer.apple.com/documentation/xcode/organizing-your-code-with-local-packages', 'Apple, Organizing your code with local packages'],
+  'se-0386': [`${EV}/0386-package-access-modifier.md`, 'Swift Evolution, SE-0386'],
 });

@@ -1542,6 +1542,302 @@ Cái giá là nhiều khái niệm phải học và cả đội phải viết th
     { q: 'App của đội bạn đang dùng MVVM và chạy ổn. Có người đề nghị chuyển cả app sang TCA. Bạn nghĩ sao?', g: 2, at: 6, own: 'Em sẽ hỏi mình đang đau ở đâu trước. TCA có lợi khi một màn có nhiều nguồn cùng đổi trạng thái và cần test cả chuỗi việc, còn đổi lại thì cả đội phải học thêm khái niệm và viết theo một khuôn. Nếu chỉ một hai màn hay lỗi, em viết cho màn đó một enum «Action» và một hàm «send», không cần thêm thư viện. Nếu đội thấy cách này giúp được thật thì em thử TCA ở một tính năng mới, đo lại sau vài tuần, rồi mới bàn chuyện chuyển những màn cũ.' },
     { q: 'Mỗi action là một giá trị mô tả một việc, nên cất được vào mảng, ghi nhật ký và chạy lại. Ý này bạn đã gặp ở pattern nào?', old: 'command', at: 2, a: ['Observer', 'Command', 'Facade'], c: 1, w: 'Command cũng biến một việc thành một giá trị để cất và chạy lại. Khác ở chỗ command thường tự biết cách thực hiện, còn action chỉ kể chuyện vừa xảy ra, và reducer mới là bên quyết định.' }
   ]
+},
+{
+  id: 'clean-viper', name: 'Clean Architecture và VIPER: tìm đúng tệp cần sửa', sum: 'Nhìn tên thư mục là biết bên trong làm gì, và biết tầng nào thật sự đáng có trong app của bạn.',
+  goals: ['Chỉ ra dòng code nào ở tầng trong đang nhắc tên của tầng ngoài', 'Viết một use case có test, và biết lúc nào nên gọi thẳng repository', 'Đọc được một màn hình VIPER và chia app thành nhiều module'],
+  mine: 'Mở tệp chứa luật quan trọng nhất trong app của bạn và đọc những dòng «import» ở đầu tệp. Nếu có «SwiftUI», «SwiftData» hay tên một SDK, hãy thử tách phần luật sang một tệp chỉ «import Foundation» rồi viết cho nó một bài test.',
+  steps: [
+    { t: 'Đổi nơi lưu đơn mà luật hoàn tiền cũng phải viết lại', s: 'Luật dính database', g: 'v', src: ['ub-clean', 'chay'], d: [`
+Khách huỷ trước 3 ngày thì được hoàn đủ tiền. Luật này đã nằm riêng một tệp, không dính gì tới màn hình, nên trông khá gọn. Rồi đội quyết định thôi lưu đơn bằng SwiftData trên máy và chuyển hết lên server:`, swift({ title: 'Xoá SwiftData xong, dựng lại app', bad: `cannot find type 'BookingRecord' in scope` })`
+// BookingRecord là kiểu SwiftData dùng để lưu một đơn.
+// Đội bỏ SwiftData nên kiểu này đã bị xoá.
+
+enum RefundRule {
+    static func refund(
+        for record: BookingRecord, daysLeft: Int
+    ) -> Int {
+        daysLeft >= 3 ? record.paid : 0
+    }
+}`, `
+Luật không đổi chữ nào, vậy mà tệp của nó không biên dịch được nữa. Lý do là hàm này nhận thẳng «BookingRecord», kiểu mà database dùng để cất một đơn. Database đi thì kiểu đó đi theo, kéo luôn cả luật, các bài test của luật và mọi màn hình gọi tới nó.
+
+Bạn có thể đổi database, đổi server hay làm lại giao diện, còn luật hoàn tiền thì chỉ đổi khi khách sạn đổi ý. Phần sống lâu nhất đang phải dựa vào phần hay bị thay nhất.
+
+@ Khách không thấy gì khác. Nhưng bản cập nhật ra trễ, vì đổi nơi lưu dữ liệu mà phải sửa và test lại cả phần tính tiền.`],
+      v: deps('Bỏ database thì hỏng tới đâu?', 'man=Màn_huỷ_đơn luat=RefundRule / db=SwiftData kho=BookingRecord', {
+        'Luật nhận kiểu của database': [
+          ['Màn hình lấy bản ghi rồi đưa cho luật. Luật đọc thẳng bản ghi đó.', 'man>luat; luat>kho; kho>db', { hot: 'luat' }],
+          ['Đội bỏ SwiftData, nên «BookingRecord» cũng bị xoá.', 'man>luat; luat>kho', { gone: 'db kho' }],
+          ['Luật hỏng, và màn hình hỏng theo.', 'man!luat; luat!kho', { gone: 'db kho', tag: { luat: ['không biên dịch được', 'bad'] } }]],
+        'Luật có kiểu riêng': [
+          ['Luật chỉ biết «Booking», một struct của chính app. Một lớp chuyển đổi đọc database rồi tạo ra «Booking».', 'man>luat; kho>luat tạo Booking; kho>db', { hot: 'luat', name: { kho: 'SavedBookings' } }],
+          ['Đội bỏ SwiftData.', 'man>luat; kho>luat tạo Booking', { gone: 'db', name: { kho: 'SavedBookings' } }],
+          ['Chỉ lớp chuyển đổi phải viết lại để đọc từ server. Luật và bài test của nó đứng yên.', 'man>luat; kho>luat tạo Booking', { gone: 'db', name: { kho: 'ServerBookings' }, tag: { kho: ['viết lại', 'amber'], luat: ['không đổi', 'fin'] } }]] }) },
+    { t: 'Tầng trong không được nhắc tên của tầng ngoài', s: 'Mũi tên trỏ vào trong', g: 'c', src: ['ub-clean', 'chay'], new: { 'clean architecture': 'Cách chia app thành nhiều vòng, trong đó code vòng trong không biết gì về vòng ngoài.', 'dependency rule': 'Luật của Clean Architecture. Phụ thuộc trong code chỉ được trỏ vào trong.', entity: 'Dữ liệu và luật chung nhất của công việc, ít bị đổi nhất khi app thay đổi.' }, d: [`
+**Clean Architecture** là tên một bài viết năm 2012 của Robert C. Martin, gom ý chung của nhiều cách chia tầng có trước đó. Cả bài dựa trên một luật gọi là **Dependency Rule**, nói rằng code ở vòng trong không được nhắc tới bất kỳ tên nào ở vòng ngoài.
+
+${grid('Vòng, từ trong ra ngoài|Chứa gì|Trong app khách sạn', [
+  ['Entities', 'Dữ liệu và luật chung nhất, ít bị đổi nhất', '«Booking», luật hoàn tiền'],
+  ['Use cases', 'Từng việc của riêng app này', 'Huỷ đơn, tải trang chủ'],
+  ['Interface adapters', 'Đổi dữ liệu qua lại giữa bên trong và bên ngoài', 'Presenter, view model, repository, DTO'],
+  ['Frameworks và drivers', 'Thư viện và công cụ có sẵn', 'SwiftUI, SwiftData, «URLSession»']], 'Bốn vòng của Clean Architecture')}
+
+Luật hoàn tiền giờ đứng trong «Booking», còn việc đọc database nằm ở tầng ngoài:`, swift({ title: 'Tầng ngoài tự đổi sang kiểu của tầng trong', run: 'huỷ trước 5 ngày: 1.600.000đ\nhuỷ trước 1 ngày: 0đ' })`
+// Tầng trong: Booking.swift
+struct Booking {
+    let code: String
+    let paid: Int
+
+    func refund(daysLeft: Int) -> Int {
+        daysLeft >= 3 ? paid : 0
+    }
+}
+protocol BookingStore {
+    func booking(code: String) -> Booking?
+}
+
+// Tầng ngoài: SavedBookings.swift
+struct BookingRow {  // một dòng trong database
+    let code: String
+    let paidText: String
+}
+struct SavedBookings: BookingStore {
+    let rows: [BookingRow]
+
+    func booking(code: String) -> Booking? {
+        let row = rows.first { $0.code == code }
+        guard let row, let paid = Int(row.paidText)
+        else { return nil }
+        return Booking(code: row.code, paid: paid)
+    }
+}
+
+let store: any BookingStore = SavedBookings(rows: [
+    BookingRow(code: "HA-201", paidText: "1600000")
+])
+if let booking = store.booking(code: "HA-201") {
+    for days in [5, 1] {
+        let refund = booking.refund(daysLeft: days)
+        print("huỷ trước \(days) ngày:", vnd(refund))
+    }
+}`, `
+<p>Tệp «Booking.swift» không nhắc gì tới «BookingRow», còn chiều ngược lại thì được. Lúc chạy, lời gọi vẫn đi từ trong ra ngoài để lấy dữ liệu, nhưng phụ thuộc trong code thì trỏ vào trong. Bạn đã làm đúng việc này khi ${to('solid-ld-5', 'đảo mũi tên ở chương 4')}, bằng một protocol đặt ở phía cần dùng nó.</p>`, `
+! Nhiều người đọc xong thì tạo ngay bốn thư mục cho mọi app. Tác giả viết rõ bốn vòng chỉ là sơ đồ, và không có luật nào bắt phải đủ đúng bốn. Phần bắt buộc là chiều của mũi tên.`],
+      v: rings('Dòng này có trái luật không?', [
+        ['RefundRule.swift', 3, 'import SwiftData', 'SwiftData', 0, 'Luật hoàn tiền sẽ phải sửa khi đội đổi cách lưu, dù khách sạn không đổi gì.'],
+        ['CancelBooking.swift', 2, 'booking.refund(daysLeft: 5)', 'Booking', 3, 'Use case được dùng dữ liệu và luật ở vòng trong cùng.'],
+        ['CancelBooking.swift', 2, 'let order: BookingDTO', 'BookingDTO', 1, 'DTO theo hình dạng JSON của server. Use case chỉ nên thấy «Booking».'],
+        ['ServerBookings.swift', 1, 'class ServerBookings: BookingStore', 'BookingStore', 2, 'Protocol nằm ở vòng trong, bản thật ở ngoài làm theo nó. Nhờ vậy use case gọi được server mà không biết tên lớp này.'],
+        ['CancelBooking.swift', 2, 'viewModel.message = "Đã huỷ"', 'viewModel', 1, 'Use case chỉ trả ra kết quả. Viết thành câu gì là việc của view model.'],
+        ['BookingMapper.swift', 1, 'Booking(code: dto.code, paid: dto.paid)', 'Booking', 3, 'Vòng chuyển đổi biết cả hai kiểu, và đó đúng là việc của nó.']]) },
+    { t: 'Use case: một việc của app, viết thành một kiểu', s: 'Use case', g: 'm', src: ['an-domain', 'ub-clean', 'chay'], new: { 'use case': 'Một việc trọn vẹn mà app làm cho người dùng, như huỷ đơn, tách khỏi màn hình và khỏi nơi lưu dữ liệu.' }, d: [`
+Màn danh sách, màn chi tiết và widget đều có nút huỷ đơn. Huỷ xong thì phải gỡ luôn lời nhắc “Mai bạn nhận phòng”. Widget được thêm sau và quên mất bước này, nên khách đã huỷ rồi mà tối vẫn nhận lời nhắc.
+
+Bạn gom cả việc đó vào một kiểu, gọi là một **use case**:`, swift({ title: 'Huỷ đơn, đủ mọi bước', run: 'server huỷ HA-201\ngỡ lời nhắc HA-201\nhoàn 1.600.000đ' })`
+struct Booking {
+    let code: String
+    let paid: Int
+    func refund(daysLeft: Int) -> Int {
+        daysLeft >= 3 ? paid : 0
+    }
+}
+protocol BookingStore: Sendable {
+    func cancel(code: String) async throws
+}
+protocol Reminders: Sendable {
+    func remove(code: String) async
+}
+
+struct CancelBooking {
+    let store: any BookingStore
+    let reminders: any Reminders
+
+    /// Trả về số tiền khách được nhận lại.
+    func callAsFunction(
+        _ booking: Booking, daysLeft: Int
+    ) async throws -> Int {
+        try await store.cancel(code: booking.code)
+        await reminders.remove(code: booking.code)
+        return booking.refund(daysLeft: daysLeft)
+    }
+}
+
+struct FakeStore: BookingStore {
+    func cancel(code: String) { print("server huỷ", code) }
+}
+struct FakeReminders: Reminders {
+    func remove(code: String) { print("gỡ lời nhắc", code) }
+}
+let cancel = CancelBooking(
+    store: FakeStore(), reminders: FakeReminders())
+let booking = Booking(code: "HA-201", paid: 1_600_000)
+let refund = try await cancel(booking, daysLeft: 5)
+print("hoàn", vnd(refund))`, `
+Cả ba nơi giờ chỉ còn một dòng «try await cancel(…)». Gọi được như một hàm là nhờ tên «callAsFunction», vì Swift cho phép viết ngoặc ngay sau một giá trị có hàm mang tên này.
+
+Thứ tự hai bước cũng có chủ ý. Server huỷ được rồi mới gỡ lời nhắc, nên nếu rớt mạng thì đơn vẫn còn và lời nhắc cũng còn.
+
+~ Khách gọi lễ tân bảo huỷ phòng. Lễ tân có một tờ quy trình ghi đủ các bước, và ai trực hôm đó cũng làm theo đúng tờ này, dù khách gọi điện, nhắn tin hay tới tận quầy.
+
+# Đừng viết use case chỉ để chuyển tiếp. Nếu bên trong «GetRooms» chỉ có đúng một dòng «store.rooms()» thì bỏ nó đi, cho view model gọi thẳng repository. Tài liệu của Android cũng ghi tầng này là tuỳ chọn, chỉ thêm khi cần.`],
+      v: ripple('Ba nơi cùng huỷ đơn thì sửa mấy tệp?', ['Huỷ xong gửi email', 'Hạn hoàn tiền 5 ngày', 'Thêm nút ở app đồng hồ'], {
+        'Mỗi nơi tự làm': ['ListModel DetailModel Widget Booking WatchModel', ['0 1 2', '3', '+4'], ['Ba nơi phải thêm cùng một bước. Quên một nơi là khách ở đó không nhận được email.', 'Luật đã nằm trong «Booking» nên chỉ sửa một tệp.', 'Người viết phải nhớ đủ ba bước, vì không có nơi nào ghi lại chúng.']],
+        'Một use case': ['ListModel DetailModel Widget Booking CancelBooking WatchModel', ['4', '3', '+5'], ['Thêm một dòng vào «CancelBooking», cả ba nơi cùng có.', 'Luật vẫn nằm trong «Booking».', 'Tệp mới chỉ gọi «cancel», nên các bước tự có đủ.']] }) },
+    { t: 'VIPER: năm vai trong một màn hình', s: 'VIPER', g: 'k', src: ['ob-viper', 'ub-clean', 'chay'], new: { viper: 'Cách chia một màn hình thành View, Interactor, Presenter, Entity và Routing.', interactor: 'Vai làm việc của app trong VIPER, giống một use case.', wireframe: 'Tên mà bài gốc về VIPER dùng cho phần mở màn hình, nay thường gọi là router.' }, d: [`
+**VIPER** ra đời ở công ty Mutual Mobile khi họ thấy app iOS khó viết test. Họ đem Clean Architecture áp vào từng màn hình, rồi ghép tên từ năm vai. Bạn đã gặp gần đủ cả năm, chỉ khác tên gọi:
+
+${grid('Vai|Làm gì|Bạn đã gặp dưới tên', [
+  ['View', 'Hiện đúng những gì được bảo, báo lại cú chạm', `View của MVP, ${to('mvvm-4', 'chương 24')}`],
+  ['Interactor', 'Làm một việc của app', `Use case, ${to('clean-viper-3', 'bước 3')}`],
+  ['Presenter', 'Đổi kết quả thành câu chữ, quyết định làm gì tiếp', `Presenter của MVP, ${to('mvvm-4', 'chương 24')}`],
+  ['Entity', 'Dữ liệu và luật chung', `«Booking», ${to('clean-viper-2', 'bước 2')}`],
+  ['Router', 'Mở màn khác', `Coordinator cho một màn, ${to('coordinator-4', 'chương 25')}`]], 'Năm vai của VIPER')}`, swift({ title: 'Màn huỷ đơn viết theo VIPER', run: 'màn hình: Đã huỷ, hoàn 1.600.000đ\nmở danh sách phòng' })`
+struct Booking {  // Entity
+    let paid: Int
+    func refund(daysLeft: Int) -> Int {
+        daysLeft >= 3 ? paid : 0
+    }
+}
+struct CancelInteractor {  // chỉ trả ra một con số
+    var bookings = ["HA-201": Booking(paid: 1_600_000)]
+
+    func cancel(_ code: String) async -> Int? {
+        bookings[code]?.refund(daysLeft: 5)
+    }
+}
+@MainActor protocol CancelView: AnyObject {
+    func show(_ text: String)
+}
+@MainActor protocol CancelRouter {
+    func openRooms()
+}
+
+@MainActor
+final class CancelPresenter {
+    weak var view: (any CancelView)?
+    private let interactor = CancelInteractor()
+    private let router: any CancelRouter
+    init(router: any CancelRouter) {
+        self.router = router
+    }
+    func cancelTapped() async {
+        if let amount = await interactor.cancel("HA-201") {
+            view?.show("Đã huỷ, hoàn \(vnd(amount))")
+        } else {
+            view?.show("Không tìm thấy đơn")
+        }
+    }
+    func otherRoomsTapped() { router.openRooms() }
+}
+
+final class CancelScreen: CancelView {  // View
+    func show(_ text: String) {
+        print("màn hình:", text)
+    }
+}
+struct AppRouter: CancelRouter {
+    func openRooms() { print("mở danh sách phòng") }
+}
+let screen = CancelScreen()
+let presenter = CancelPresenter(router: AppRouter())
+presenter.view = screen
+await presenter.cancelTapped()
+presenter.otherRoomsTapped()`, `
+Có hai ranh giới giúp bạn đoán đúng tệp. Entity dừng lại ở interactor, nên presenter chỉ nhận một con số hay một struct đơn giản. Còn khi chuyển màn thì presenter biết **lúc nào** cần đi, router biết đi **bằng cách nào**.
+
+! Trong bài gốc về VIPER, một **module** là một màn hình hay một tính năng, gồm đủ các vai ở trên. Còn module của Swift là một nhóm tệp được biên dịch chung, và bước sau nói về loại này. Hai nghĩa khác nhau mà dùng chung một chữ, nên khi họp hãy hỏi lại cho chắc.`],
+      v: deps('Một cú chạm đi qua những vai nào?', 'view=View vm=Presenter hop=Interactor / . chi=Router model=Entity', {
+        'Bấm Huỷ đơn': [
+          ['View báo cho presenter là nút vừa được bấm. Nó không tự làm gì thêm.', 'view>vm cancelTapped', { hot: 'view' }],
+          ['Presenter nhờ interactor làm việc.', 'vm>hop cancel', { hot: 'vm' }],
+          ['Interactor hỏi entity xem khách được hoàn bao nhiêu.', 'hop>model refund', { hot: 'hop' }],
+          ['Trả về presenter là một con số, chưa phải câu chữ.', 'hop>vm 1600000', { hot: 'hop' }],
+          ['Presenter viết thành câu rồi bảo view hiện.', 'vm>view show', { hot: 'vm' }]],
+        'Bấm Xem phòng khác': [
+          ['View lại chỉ báo cú chạm.', 'view>vm otherRoomsTapped', { hot: 'view' }],
+          ['Không có việc gì để làm nên presenter bỏ qua interactor và gọi router.', 'vm>chi openRooms', { hot: 'vm', dim: 'hop model' }]] }) },
+    { t: 'Chia app thành module để trình biên dịch giữ luật', s: 'Module giữ luật', g: 'm', src: ['ap-localpkg', 'se-0386', 'se-0466', 'chay'], new: { module: 'Một nhóm tệp Swift được biên dịch chung. Muốn dùng từ ngoài thì phải «import».' }, d: [`
+Trong một app bình thường, mọi tệp đều nhìn thấy nhau. Dependency Rule khi đó chỉ là lời dặn, và chỉ cần một buổi chiều gấp việc là có người dùng «BookingDTO» ngay trong view.
+
+Đặt mỗi tầng vào một **module** thì trình biên dịch sẽ canh giúp bạn. Một package chứa được nhiều module, và mỗi module phải khai báo nó dùng ai:`, swift({ title: 'Package.swift', skip: 'chỉ chạy qua lệnh swift build', solo: 1 })`
+// swift-tools-version: 6.4
+import PackageDescription
+
+let package = Package(
+    name: "HotelKit",
+    platforms: [.iOS("27.0")],
+    products: [
+        .library(name: "HotelKit", targets: [
+            "HotelDomain", "HotelData", "HotelUI"
+        ])
+    ],
+    targets: [
+        .target(name: "HotelDomain"),  // không dùng ai
+        .target(name: "HotelData",
+                dependencies: ["HotelDomain"]),
+        .target(name: "HotelUI",
+                dependencies: ["HotelDomain"])
+    ]
+)`, `
+Trong Xcode, bạn chọn File, New, Package rồi chuyển code sang, sau đó thêm thư viện này vào mục Frameworks, Libraries, and Embedded Content của app. Từ lúc đó, đi sai chiều là không dựng được app:
+
+- «HotelUI» viết «import HotelData» thì báo «no such module 'HotelData'», vì nó không khai báo là có dùng.
+- «HotelDomain» khai báo dùng «HotelData» thì báo «cyclic dependency declaration found», vì hai module dựa vào nhau thành vòng.
+- Có người cố khai báo thêm «HotelData» cho «HotelUI» thì vẫn báo «cannot find type 'BookingDTO' in scope». Kiểu nào không ghi «public» thì module khác không thấy.
+
+! Lúc chuyển code sang package, hai lỗi hay gặp nhất là quên «public» cho «init» và quên «@MainActor». Dự án app mới tự đặt code của bạn lên MainActor, còn package thì không, nên view model ở đây phải tự ghi.
+
+Khi vài module trong cùng package cần dùng chung một hàm mà bạn không muốn app thấy, hãy viết «package func» thay cho «public func».`],
+      v: deps('Module nào được dùng module nào?', 'app=App man=HotelUI / kho=HotelData luat=HotelDomain', {
+        'Đúng chiều': [
+          ['«HotelDomain» không khai báo dùng ai. Hai module kia đều dùng nó.', 'man>luat; kho>luat', { hot: 'luat' }],
+          ['App biết cả ba, vì app là nơi tạo bản thật và ghép chúng lại.', 'app>man; app>kho; app>luat; man>luat; kho>luat', { hot: 'app' }]],
+        'Domain dùng Data': [
+          ['Có người cho «HotelDomain» dùng «HotelData» để gọi server cho nhanh.', 'kho>luat; luat>kho', { hot: 'luat' }],
+          ['Hai module chờ nhau biên dịch trước, nên package dừng ngay với lỗi “cyclic dependency”.', 'kho!luat; luat!kho', { tag: { luat: ['thành vòng', 'bad'] } }]],
+        'UI dùng Data': [
+          ['Một view viết «import HotelData» để lấy «BookingDTO».', 'man>kho; man>luat; kho>luat', { hot: 'man' }],
+          ['«HotelUI» không khai báo là có dùng «HotelData», nên lỗi hiện ngay ở dòng import.', 'man!kho; man>luat; kho>luat', { tag: { man: ['no such module', 'bad'] } }]] }) },
+    { t: 'Lần theo một nút bấm để hiểu dự án lạ', s: 'Đọc dự án lạ', g: 't', src: ['ob-viper', 'mvvmc', 'an-domain'], d: [`
+Bạn vừa vào đội mới và mở ra một dự án hơn ba trăm tệp. Đừng đọc từ đầu tới cuối. Hãy chọn **một nút bấm** mà bạn thấy trên màn hình rồi lần theo nó:
+
+- Tìm câu chữ trên nút đó trong cả dự án, bạn sẽ tới đúng view.
+- Xem view gọi hàm nào khi được chạm, hàm đó dẫn tới presenter hoặc view model.
+- Đi tiếp tới nơi làm việc thật và nơi gọi server.
+- Mở tệp tạo ra màn hình này để biết nó được ghép từ những bản nào.
+
+Tên tệp cho bạn biết trước bên trong có gì:
+
+${grid('Tên hay gặp|Bên trong làm gì|Xem lại', [
+  ['«Domain», «Entities»', 'Dữ liệu và luật chung', to('clean-viper-2', 'bước 2')],
+  ['«…UseCase», «…Interactor»', 'Từng việc của app', to('clean-viper-3', 'bước 3')],
+  ['«…Repository», «…DTO»', 'Lấy, lưu và đổi dữ liệu', to('repository-3', 'chương 26')],
+  ['«…ViewModel», «…Presenter»', 'Viết kết quả thành chữ cho màn hình', to('mvvm-4', 'chương 24')],
+  ['«…Router», «…Wireframe», «…Coordinator»', 'Mở màn khác', to('coordinator-2', 'chương 25')],
+  ['«…Builder», «…Container»', 'Tạo và ghép các object lại', to('dependency-injection-4', 'chương 6')]], 'Tên tệp và việc bên trong')}
+
+Màn huỷ đơn ở bước 4 cần năm kiểu và hai protocol. Viết theo MVVM thì «Booking» và một view model là đủ. Nhiều tệp nhỏ thì dễ viết test hơn, nhưng thêm một dòng chữ lên màn hình cũng phải đi qua ba bốn tệp.
+
+# App nhỏ, hay màn hình chỉ tải rồi hiện, thì MVVM kèm một repository là vừa. Bạn thêm use case khi một việc được gọi từ nhiều nơi, và tách module khi nhiều người cùng sửa một app. VIPER thì chủ yếu để đọc được dự án đang dùng nó, vì với đa số app nó nhiều tầng hơn mức cần.`],
+      v: ['decide', { title: 'Lỗi này nằm ở tệp nào?', nodes: {
+        start: { q: 'Con số hoặc dữ liệu đúng, chỉ có câu chữ hay định dạng bị sai?', y: 'text', n: 'nav' },
+        nav: { q: 'Bấm xong thì app mở nhầm màn?', y: 'router', n: 'value' },
+        value: { q: 'Mở nhật ký mạng, server trả về đã sai sẵn chưa?', y: 'server', n: 'map' },
+        map: { q: 'Đổi từ DTO sang kiểu của app xong thì giá trị còn đúng không?', y: 'rule', n: 'mapper' },
+        text: { r: 'Mở presenter hoặc view model', d: 'Đây là nơi viết con số thành câu cho khách đọc. Tìm bài test của nó để thêm trường hợp đang sai.' },
+        router: { r: 'Mở router hoặc coordinator', d: 'Xem presenter gọi hàm nào của router, rồi xem hàm đó tạo màn gì.' },
+        server: { r: 'Báo cho đội server', d: 'Gửi kèm địa chỉ đã gọi, dữ liệu trả về và dữ liệu bạn mong đợi.' },
+        mapper: { r: 'Mở DTO và hàm chuyển đổi', d: 'Thường là một trường bị đổi tên, hoặc một giá trị rỗng bị thay bằng số 0.' },
+        rule: { r: 'Mở use case, interactor hoặc entity', d: 'Dữ liệu vào đúng mà kết quả sai thì luật tính đang sai. Viết một bài test với đúng dữ liệu đó trước khi sửa.' } } }] }
+  ],
+  quiz: [
+    { q: 'Để khỏi viết hàm chuyển đổi, đồng nghiệp ghi «import SwiftData» vào tệp chứa luật hoàn tiền. Sau này đội sẽ khổ vì điều gì?', a: ['App mở chậm hơn vì nạp thêm thư viện', 'Đổi cách lưu thì phải sửa cả luật', 'View của SwiftUI không gọi được luật này'], c: 1, g: 0, at: 2, w: 'Luật và database đổi vì những lý do khác nhau, vào những lúc khác nhau. Khi dính vào nhau thì bài test của luật cũng phải dựng database lên mới chạy được.' },
+    { q: 'Dự án có «GetRoomsUseCase» chỉ gồm một dòng gọi «store.rooms()», và ba mươi kiểu khác y như vậy. Bạn đề nghị gì?', a: ['Gộp ba mươi kiểu vào một class', 'Giữ nguyên cho đủ các tầng', 'Cho view model gọi thẳng repository'], c: 2, g: 1, at: 3, w: 'Tầng này là tuỳ chọn. Khi một việc phải ghép hai nguồn dữ liệu, hoặc được gọi từ nhiều màn, thì lúc đó hãy tách ra, và chỉ tách đúng việc ấy.' },
+    { q: 'Trong màn huỷ đơn viết theo VIPER, số tiền hoàn tính đúng nhưng câu hiện ra lại là “hoan 1600000”. Bạn mở tệp nào trước?', a: ['Presenter', 'Interactor', 'Router'], c: 0, g: 2, at: 4, w: 'Interactor trả về con số, còn viết con số đó thành câu cho khách đọc là việc của presenter. Nếu chính con số bị sai thì mới mở interactor.' },
+    { q: 'Ngày đầu vào một dự án VIPER hơn 300 tệp, bạn phải thêm dòng “Giờ nhận phòng” vào màn hoá đơn. Bạn bắt đầu thế nào?', g: 2, at: 6, own: 'Em mở app tới đúng màn hoá đơn, lấy một câu chữ trên màn đó đi tìm trong code để biết view nằm ở tệp nào. Từ view em lần sang presenter xem câu chữ được ghép ở đâu, rồi sang interactor xem dữ liệu lấy từ nguồn nào. Nếu server đã trả giờ nhận phòng thì em thêm vào DTO, vào entity, vào kết quả của interactor rồi tới presenter, còn router thì không đụng tới. Trước khi sửa, em tìm bài test của presenter để thêm một trường hợp mới.' },
+    { q: 'Use case cần lưu đơn, mà nó không được nhắc tên «ServerBookings» ở tầng ngoài. Nguyên tắc nào bạn đã học gỡ được chuyện này?', old: 'solid-ld', at: 2, a: ['Open-closed principle', 'Dependency inversion principle', 'Liskov substitution principle'], c: 1, w: 'Tầng trong khai báo protocol «BookingStore» và tầng ngoài làm theo. Lúc chạy, lời gọi vẫn đi ra ngoài, nhưng khi đọc code thì tầng trong không biết tên của bản thật.' }
+  ]
 }
 );
 
@@ -2605,6 +2901,196 @@ func failedBooking() {
         $0.isBusy = false
         $0.message = "Chưa đặt được"
     }
+}`)
+],
+'clean-viper': [
+  ex('Đổi tên một cột mà khách mất hạng Vàng', [EASY, 0], `
+Khách ở từ 10 đêm trong năm thì lên hạng Vàng. Bản mới vừa đổi tên cột «nights» trong database thành «night_count», và khách ở 13 đêm bỗng tụt xuống hạng Thường. Bạn hãy sửa để luật xếp hạng **không biết gì về tên cột**, và nếu thiếu cột thì phải báo lỗi.`,
+    'Tạo struct «Stay» cho luật dùng. Việc đọc từng dòng đặt vào một kiểu riêng, có hàm ném lỗi khi không thấy cột.', `
+Luật “từ 10 đêm là hạng Vàng” chưa từng sai, nó sai theo vì phải tự mò trong dữ liệu thô. Dấu «?? 0» còn giấu lỗi đi, nên không ai biết cho tới khi khách gọi điện. Giờ thiếu cột thì lỗi hiện ra ngay ở nơi đọc database.`,
+    swift({ title: 'Đề bài', run: 'hạng Thường' })`
+typealias Row = [String: String]  // một dòng trong database
+
+let rows: [Row] = [
+    ["code": "HA-1", "night_count": "8"],
+    ["code": "HA-2", "night_count": "5"]
+]
+enum Membership {
+    static func level(_ rows: [Row]) -> String {
+        let nights = rows.reduce(0) { sum, row in
+            sum + (Int(row["nights"] ?? "") ?? 0)
+        }
+        return nights >= 10 ? "Vàng" : "Thường"
+    }
+}
+print("hạng", Membership.level(rows))`,
+    swift({ title: 'Lời giải', run: 'hạng Vàng\nlỗi: không có cột nights' })`
+typealias Row = [String: String]
+struct Stay { let nights: Int }
+
+enum Membership {  // chỉ biết Stay
+    static func level(_ stays: [Stay]) -> String {
+        let nights = stays.map(\.nights).reduce(0, +)
+        return nights >= 10 ? "Vàng" : "Thường"
+    }
+}
+
+struct MissingColumn: Error { let name: String }
+
+struct StayMapper {  // nơi duy nhất biết tên cột
+    let column: String
+
+    func stay(from row: Row) throws -> Stay {
+        guard let text = row[column], let nights = Int(text)
+        else { throw MissingColumn(name: column) }
+        return Stay(nights: nights)
+    }
+}
+
+let rows: [Row] = [
+    ["code": "HA-1", "night_count": "8"],
+    ["code": "HA-2", "night_count": "5"]
+]
+for column in ["night_count", "nights"] {
+    let mapper = StayMapper(column: column)
+    do {
+        let stays = try rows.map(mapper.stay(from:))
+        print("hạng", Membership.level(stays))
+    } catch let error as MissingColumn {
+        print("lỗi: không có cột", error.name)
+    }
+}`),
+  ex('Dịch vụ thời tiết hỏng kéo theo cả trang chủ', [MID, 1], `
+Trang chủ cần chuyến đi sắp tới và thời tiết hôm nay, lấy từ hai nơi. Hôm nay dịch vụ thời tiết hỏng, thế là khách không xem được cả mã đặt phòng của mình. Bạn viết use case «LoadHome» trả về một «Home», trong đó **thời tiết có thể trống**, rồi viết test cho cả hai trường hợp hỏng.`,
+    'Dùng «async let» với «try?» cho phần không bắt buộc, còn chuyến đi thì vẫn để «try» như thường.', `
+Phần nào bắt buộc và phần nào có cũng được là quyết định của app, nên đặt nó trong use case thì ai đọc cũng thấy. Hai lời gọi chạy cùng lúc nhờ «async let», nên trang chủ cũng không phải đợi thời tiết xong mới hỏi tới chuyến đi.`,
+    swift({ title: 'Đề bài', run: 'Không tải được trang chủ' })`
+struct Offline: Error {}
+
+func nextTrip() async throws -> String { "HA-201" }
+func todayWeather() async throws -> String {
+    throw Offline()  // hôm nay dịch vụ này hỏng
+}
+
+func homeText() async -> String {
+    do {
+        let sky = try await todayWeather()
+        let trip = try await nextTrip()
+        return "\(trip), \(sky)"
+    } catch { return "Không tải được trang chủ" }
+}
+print(await homeText())`,
+    swift({ title: 'Lời giải', run: '✔ Test "Thời tiết hỏng thì vẫn thấy chuyến đi" passed.\n✔ Test "Không tải được chuyến đi thì báo lỗi" passed.\n✔ Test run with 2 tests in 0 suites passed.' })`
+import Testing
+
+struct Home: Equatable {
+    let trip: String
+    let weather: String?
+}
+protocol TripStore: Sendable {
+    func nextTrip() async throws -> String
+}
+protocol WeatherService: Sendable {
+    func today() async throws -> String
+}
+
+struct LoadHome {
+    let trips: any TripStore
+    let weather: any WeatherService
+
+    func callAsFunction() async throws -> Home {
+        async let sky = try? weather.today()
+        let trip = try await trips.nextTrip()
+        return Home(trip: trip, weather: await sky)
+    }
+}
+
+struct Offline: Error {}
+struct FakeTrips: TripStore {
+    var works = true
+    func nextTrip() async throws -> String {
+        if works { return "HA-201" }
+        throw Offline()
+    }
+}
+struct BrokenWeather: WeatherService {
+    func today() async throws -> String { throw Offline() }
+}
+
+@Test("Thời tiết hỏng thì vẫn thấy chuyến đi")
+func weatherDown() async throws {
+    let load = LoadHome(
+        trips: FakeTrips(), weather: BrokenWeather())
+    let home = try await load()
+    #expect(home == Home(trip: "HA-201", weather: nil))
+}
+
+@Test("Không tải được chuyến đi thì báo lỗi")
+func tripDown() async {
+    let load = LoadHome(
+        trips: FakeTrips(works: false),
+        weather: BrokenWeather())
+    await #expect(throws: Offline.self) { try await load() }
+}`),
+  ex('Viết công cụ soát các dòng import trong dự án', [HARD, 2], `
+Đội chưa kịp chia module nên muốn có một công cụ nhỏ chạy mỗi khi có người gửi code. Bản đầu tiên báo không có lỗi, trong khi dự án có hai lỗi. Nó chỉ soát thư mục «Domain» và bỏ sót dòng có chữ đứng trước «import». Bạn sửa để nó soát theo **một bảng cấm cho từng tầng**.`,
+    'Tách mỗi dòng thành các chữ rồi tìm chữ «import», tên module là chữ đứng ngay sau nó.', `
+Bảng cấm là dữ liệu, nên thêm một tầng chỉ là thêm một dòng. Công cụ kiểu này chỉ đọc chữ, nên một dòng chú thích có chữ «import» cũng bị bắt. Khi đội chia module xong thì trình biên dịch làm việc này chắc chắn hơn, và bạn bỏ công cụ đi.`,
+    swift({ title: 'Đề bài', run: 'không thấy lỗi nào' })`
+struct SourceFile {
+    let path: String
+    let text: String
+}
+let files = [
+    SourceFile(path: "Domain/Booking.swift",
+               text: "import Foundation"),
+    SourceFile(path: "Domain/RefundRule.swift",
+               text: "private import SwiftData"),
+    SourceFile(path: "UI/BillView.swift",
+               text: "import SwiftUI\nimport HotelData")
+]
+
+let bad = files.filter {
+    $0.path.hasPrefix("Domain")
+        && $0.text.hasPrefix("import SwiftData")
+}
+print(bad.isEmpty ? "không thấy lỗi nào" : "có lỗi")`,
+    swift({ title: 'Lời giải', run: 'Domain/RefundRule.swift không được dùng SwiftData\nUI/BillView.swift không được dùng HotelData' })`
+struct SourceFile {
+    let path: String
+    let text: String
+}
+let files = [
+    SourceFile(path: "Domain/Booking.swift",
+               text: "import Foundation"),
+    SourceFile(path: "Domain/RefundRule.swift",
+               text: "private import SwiftData"),
+    SourceFile(path: "UI/BillView.swift",
+               text: "import SwiftUI\nimport HotelData")
+]
+let banned: [String: Set<String>] = [
+    "Domain": ["SwiftUI", "SwiftData", "HotelData"],
+    "UI": ["SwiftData", "HotelData"]
+]
+
+func imports(in text: String) -> [String] {
+    text.split(separator: "\n").compactMap { line in
+        let words = line.split(separator: " ")
+        guard let index = words.firstIndex(of: "import"),
+              index + 1 < words.count
+        else { return nil }
+        return String(words[index + 1])
+    }
+}
+func violations(in file: SourceFile) -> [String] {
+    let layer = String(file.path.prefix { $0 != "/" })
+    let names = banned[layer, default: []]
+    return imports(in: file.text)
+        .filter(names.contains)
+        .map { "\(file.path) không được dùng \($0)" }
+}
+for message in files.flatMap(violations) {
+    print(message)
 }`)
 ]
 });
