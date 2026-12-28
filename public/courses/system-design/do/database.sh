@@ -1,6 +1,6 @@
 #!/bin/bash
-# Đo PostgreSQL cho phần V của khoá System design.
-# Chạy:  ./database.sh muc-luc | ket-noi | ghi | ban-sao | o-gan | tim-mon      (mỗi phần dưới một phút)
+# Đo PostgreSQL cho phần V và VI của khoá System design.
+# Chạy:  ./database.sh muc-luc | ket-noi | ghi | ban-sao | o-gan | tim-mon | hang-doi      (mỗi phần dưới một phút)
 # Cần Linux và PostgreSQL 16 kèm contrib (pgbench, pg_trgm, unaccent, pageinspect). PGBIN nếu cài ở thư mục khác.
 # Script dựng một cụm database tạm trong /tmp, đo xong thì tắt và xoá, không đụng tới database đang có trên máy.
 set -e
@@ -82,6 +82,15 @@ o-gan)
   q "create index on shop(cell)"; q "analyze shop"; C="$A and cell = any(array(select (538+i) || ':' || (5335+j) from generate_series(-1,1) i, generate_series(-1,1) j))"
   echo "index theo ô, tra 9 ô: $(ms "$C")"; echo "   số quán trong 9 ô: $(q "select count(*) from shop where cell = any(array(select (538+i) || ':' || (5335+j) from generate_series(-1,1) i, generate_series(-1,1) j))"), tìm ra $(q "select count(*) from ($C) x")"
   q "create index on shop using gist(point(lon, lat))"; q "analyze shop"; N="select id from shop order by point(lon, lat) <-> point(106.70, 10.77) limit 10"; echo "index theo điểm, 10 quán gần nhất: $(ms "$N")"; how "$N" ;;
+hang-doi)
+  q "create table jobs(id bigint generated always as identity primary key, kind text not null, run_at timestamptz not null default now())"
+  fill() { q "truncate jobs; insert into jobs(kind) select 'gui hoa don' from generate_series(1, 1000000)"; q "vacuum analyze jobs"; }
+  echo "insert into jobs(kind) values ('gui hoa don');" > put.sql
+  take() { echo "delete from jobs where id = (select id from jobs where run_at <= now() order by id limit 1 for update$1);"; }
+  take " skip locked" > skip.sql; take "" > wait.sql
+  echo "bỏ việc vào hàng đợi"; for c in 1 16; do bench $c 4 put.sql; done
+  echo "lấy việc ra, dòng nào đang có người giữ thì bỏ qua"; for c in 1 8 32; do fill; bench $c 4 skip.sql; done
+  echo "lấy việc ra, dòng nào đang có người giữ thì đứng đợi"; for c in 8 32; do fill; bench $c 4 wait.sql; done ;;
 tim-mon)
   q "create extension pg_trgm; create extension unaccent"
   q "select setseed(.5); create table dish as select g id, (array['Phở','Bún','Cơm','Bánh mì','Mì','Cháo','Lẩu','Gỏi','Chè','Trà sữa','Cà phê','Hủ tiếu'])[1+floor(random()*12)] || ' ' || (array['bò','gà','heo quay','tôm','cá','chay','sườn','đậu hũ','hải sản','trứng'])[1+floor(random()*10)] || ' ' || (array['đặc biệt','tái','chín','nướng','xào','chiên','hấp','kho','truyền thống','sốt cay','nhỏ','lớn'])[1+floor(random()*12)] || ' quán số ' || (random()*20000)::int as name from generate_series(1,300000) g" > /dev/null

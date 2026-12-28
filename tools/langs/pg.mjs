@@ -29,7 +29,7 @@ if (process.argv[1] === import.meta.filename) {
     // phần trước dòng "-- máy" đầu tiên chạy một lần để dựng bảng
     const [setup, ...parts] = sql.split(/^(?=-- máy [AB]\b)/m); if (setup.trim()) { const r = spawnSync(exe('psql'), ['-X', '-v', 'ON_ERROR_STOP=1', '-d', db, '-qtA', '-f', '-'], { input: setup, encoding: 'utf8' }); if (r.status) { process.stderr.write(r.stderr); process.exit(1); } process.stdout.write(r.stdout); }
     const wait = ms => new Promise(r => setTimeout(r, ms)), S = {};
-    const open = n => { const p = spawn(exe('psql'), ['-X', '-d', db, '-tA', '-F', ' | '], { env: { ...process.env, PGOPTIONS: '-c client_min_messages=warning' } }), s = { p, buf: '', busy: false, n }; p.stdout.on('data', d => s.buf += d); p.stderr.on('data', d => s.buf += d); return s; };
+    const open = n => { const p = spawn(exe('psql'), ['-X', '-v', 'VERBOSITY=terse', '-d', db, '-tA', '-F', ' | '], { env: { ...process.env, PGOPTIONS: '-c client_min_messages=warning' } }), s = { p, buf: '', busy: false, n }; p.stdout.on('data', d => s.buf += d); p.stderr.on('data', d => s.buf += d); return s; };
     let mark = 0;
     const flush = s => { const m = s.buf.match(/^([\s\S]*?)~~(\d+)~~\n/); if (!m) return false; s.buf = s.buf.slice(m[0].length); s.busy = false; const t = m[1].trim(); console.log(t.split('\n').map(l => `${s.n}: ${l || 'xong'}`).join('\n')); return true; };
     for (const part of parts) {

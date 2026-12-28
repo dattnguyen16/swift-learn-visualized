@@ -300,6 +300,27 @@ def events(r):
     r.close_connection = True
 
 
+# ---------- Việc kéo dài (chương 31) ----------
+EXPORTS = {}
+
+
+@route("POST", "/exports")
+def start_export(r):
+    id = len(EXPORTS) + 1
+    EXPORTS[id] = 0
+    r.reply(202, {"id": id, "state": "dang-lam"}, {"Location": f"/exports/{id}", "Retry-After": 3})
+
+
+@route("GET", r"/exports/(\d+)")
+def export(r, id):
+    # server thật thì có worker làm ở phía sau. Ở đây mỗi lần bạn hỏi là làm thêm được một nửa, cho khỏi phải đợi
+    n = EXPORTS[int(id)] = EXPORTS[int(id)] + 1
+    if n < 2:
+        r.reply(200, {"id": int(id), "state": "dang-lam", "done": 2000, "total": 4000}, {"Retry-After": 3})
+    else:
+        r.reply(200, {"id": int(id), "state": "xong", "url": f"/files/hoa-don-{id}.pdf"})
+
+
 # ---------- Giới hạn số request (chương 37) và cấu hình từ xa (chương 42) ----------
 BUCKET = {"left": 3.0, "at": time.time()}
 
