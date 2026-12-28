@@ -4,7 +4,7 @@ const OL = '#3b2d27';
 const C = { coral: '#d67c5c', peach: '#f2a987', amber: '#e5b96c', sage: '#9cc19a', lav: '#b4aedc', cream: '#fbf3ec', stone: '#dacec4', steel: '#aea8a3', dark: '#3d3531', red: '#c4472f', broth: '#e2a552', pad: '#eedccf' };
 const inkOn = c => c === C.red ? '#fff' : c === C.coral ? '#21130e' : OL;   // màu chữ đủ rõ trên từng màu khối
 // khung hình hẹp hoặc thấp (điện thoại, laptop nhỏ) thì hình bị thu nhỏ, nên chữ trong hình phải to hơn
-const K = () => { const w = innerWidth, h = innerHeight; return w < 600 || h < 520 || w >= 1200 && (w < 1280 || h < 780) ? 1.3 : 1; };
+const K = () => { const w = innerWidth, h = innerHeight; return w < 600 || h < 520 || w >= 1200 && (w < 1280 || h < 860) ? 1.3 : 1; };
 const I = (x, y, z = 0) => [(x - y) * .866, (x + y) * .5 - z];
 const r1 = v => +v.toFixed(1), P = (x, y, z) => I(x, y, z).map(r1);
 const mix = (h, to, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + parseInt(to.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
@@ -60,7 +60,8 @@ const pill = (s, o = {}) => {
 const tag = (X, Y, s, o = {}) => { const x = o.x ?? X, far = 299 - pillW(s, o) * K() / 2; if (K() > 1) X = Math.max(-far, Math.min(far, X)); return `${o.to !== undefined ? `<path d="M${x} ${Y}V${o.to}" stroke="#b89c8b" stroke-width="1.4"/><circle cx="${x}" cy="${o.to}" r="2.600" fill="${OL}"/>` : ''}<g transform="translate(${X} ${Y})">${pill(s, o)}</g>`; };
 const num = (X, Y, n) => `<g transform="translate(${X} ${Y}) scale(${K()})"><circle r="11.500" fill="#b95c37" stroke="${OL}" stroke-width="1.300"/><text y="4.500" text-anchor="middle" font-size="13" font-weight="800" style="fill:#fff">${n}</text></g>`;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const rod = (a, b, o = {}) => { const d = `M${a.join(' ')}L${b.join(' ')}`; return `<path d="${d}" stroke="${OL}" stroke-width="7.500" stroke-linecap="round"/><path d="${d}" stroke="${o.c || C.peach}" stroke-width="4.600" stroke-linecap="round"/>${o.run && !calm ? `<circle r="4.500" fill="#fffaf6" stroke="${C.coral}" stroke-width="1.800"><animateMotion dur="${o.run}s" repeatCount="indefinite" path="${d}"/></circle>` : ''}`; };
+// o.run: chấm tín hiệu chạy từ a tới b, mỗi lượt bấy nhiêu giây. Nó chạy vài lượt trong 5 giây rồi thôi, vì hình cứ động mãi thì khó đọc (WCAG 2.2.2)
+const rod = (a, b, o = {}) => { const d = `M${a.join(' ')}L${b.join(' ')}`; return `<path d="${d}" stroke="${OL}" stroke-width="7.500" stroke-linecap="round"/><path d="${d}" stroke="${o.c || C.peach}" stroke-width="4.600" stroke-linecap="round"/>${o.run ? `<circle class="sig" cx="${a[0]}" cy="${a[1]}" r="4.500" fill="#fffaf6" stroke="${C.coral}" stroke-width="1.800" style="--x:${r1(b[0] - a[0])}px;--y:${r1(b[1] - a[1])}px;animation-duration:${o.run}s;animation-iteration-count:${Math.max(1, Math.floor(4.9 / o.run))}"/>` : ''}`; };
 const arc = (a, b, o = {}) => { const up = o.up ?? 70; return `<path class="arc ${o.cls || ''}" d="M${a.join(' ')}Q${(a[0] + b[0]) / 2} ${Math.min(a[1], b[1]) - up} ${b.join(' ')}" fill="none"/>`; };
 
 /* Quân cờ và đồ vật. Hình nào cũng đứng ở gốc toạ độ, đáy nằm trên mặt bệ */

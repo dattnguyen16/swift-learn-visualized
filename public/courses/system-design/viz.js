@@ -56,7 +56,7 @@ VIZ.load = (el, c) => {
 /* Đồng hồ cho buổi thiết kế. phases: [[tên, số phút, việc cần làm]]. Giờ bắt đầu được nhớ lại nên sang bước khác rồi quay về vẫn chạy tiếp */
 VIZ.clock = (el, c) => {
   const all = c.phases.reduce((a, p) => a + p[1], 0) * 60, id = `gio-${c.id || 'chung'}`, box_ = lay(el, c, NOTE + bar('<button type="button" class="go"></button><button type="button" class="back">Đặt lại</button><span class="big" role="timer"></span>') + '<div class="facts"></div>');
-  let s = read(id) || { used: 0, at: 0 }, stop;
+  let s = read(id) || { used: 0, at: 0 }, stop; box_.style.minHeight = '140px';
   const now = () => Math.min(all, s.used + (s.at ? (Date.now() - s.at) / 1000 : 0)), mm = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
   const draw = () => {
     const t = now(), ends = c.phases.map((_, i) => c.phases.slice(0, i + 1).reduce((a, p) => a + p[1], 0) * 60), k = Math.min(c.phases.length - 1, ends.findIndex(e => t < e) < 0 ? c.phases.length - 1 : ends.findIndex(e => t < e)), W = 560, X = x => -W / 2 + W * x / all;
@@ -88,17 +88,20 @@ VIZ.grade = (el, c) => {
 
 /* Cột chồng theo từng giây. B: [[phần dưới, phần trên, …], …], paint: màu của từng phần,
    o: { top: giá trị cao nhất, x, y: tên hai trục, cap: [mức, 'chữ'], at: [giây, 'chữ'] để dựng một vạch đứng } */
+const HATCH = `<defs><pattern id="gach" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${C.coral}"/><path d="M1 0V6" stroke="${OL}" stroke-width="1.200" stroke-opacity=".6"/></pattern></defs>`;
+const stackKey = list => `<div class="key">${list.map(([t, c]) => `<span><i style="background:${c === 'gach' ? `repeating-linear-gradient(135deg,${C.coral} 0 3px,#8d5140 3px 4.200px)` : c}"></i>${t}</span>`).join('')}</div>`;
 const stacks = (B, paint, o) => {
   const W = 540, H = 214, w = W / B.length, Y = v => H / 2 - H * v / o.top, X = t => -W / 2 + t * w;
-  const col = (b, t) => { let lo = 0; return b.map((v, i) => { const a = lo; lo += v; return v > 0 ? `<rect x="${r1(X(t) + .8)}" y="${r1(Y(lo))}" width="${r1(w - 1.6)}" height="${r1(Math.max(1, Y(a) - Y(lo) - (a ? 1 : 0)))}" rx="1.500" fill="${paint[i]}"/>` : ''; }).reverse().join(''); };
-  return scene([.25, .5, .75, 1].map(f => `<path d="M${-W / 2} ${Y(o.top * f)}H${W / 2}" stroke="var(--line)" stroke-width="1"/>${txt(vn(o.top * f), 12, { x: -W / 2 - 8, y: Y(o.top * f) + 4, a: 'end', c: 'var(--soft)', b: 500 })}`).join('') + B.map(col).join('') +
+  const rim = i => { let d = '', was = 0; B.forEach((b, t) => { const v = b.slice(0, i + 1).reduce((a, x) => a + x, 0); if (v !== was) d += `M${r1(X(t))} ${r1(Y(was))}V${r1(Y(v))}`; if (v) d += `M${r1(X(t))} ${r1(Y(v))}H${r1(X(t + 1))}`; was = v; }); return d + (was ? `M${W / 2} ${r1(Y(was))}V${H / 2}` : ''); };
+  const col = (b, t) => { let lo = 0; return b.map((v, i) => { const a = lo; lo += v; return v > 0 ? `<rect x="${r1(X(t) + .8)}" y="${r1(Y(lo))}" width="${r1(w - 1.6)}" height="${r1(Math.max(1, Y(a) - Y(lo) - (a ? 1 : 0)))}" rx="1.500" fill="${paint[i] === 'gach' ? 'url(#gach)' : paint[i]}"/>` : ''; }).reverse().join(''); };
+  return scene(HATCH + [.25, .5, .75, 1].map(f => `<path d="M${-W / 2} ${Y(o.top * f)}H${W / 2}" stroke="var(--line)" stroke-width="1"/>${txt(vn(o.top * f), 12, { x: -W / 2 - 8, y: Y(o.top * f) + 4, a: 'end', c: 'var(--soft)', b: 500 })}`).join('') + B.map(col).join('') + `<path d="${paint.map((_, i) => rim(i)).join('')}" fill="none" stroke="${OL}" stroke-width="1.100"/>` +
     `<path d="M${-W / 2} ${H / 2}H${W / 2}" stroke="var(--soft)" stroke-width="2"/>` +
     (o.cap ? `<path d="M${-W / 2} ${Y(o.cap[0])}H${W / 2}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${W / 2 - 92} ${Y(o.cap[0]) - 16})">${pill(o.cap[1], { c: 'bad', k: .9 })}</g>` : '') +
     (o.at ? `<path d="M${r1(X(o.at[0]))} ${H / 2}V${-H / 2 - 8}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${r1(X(o.at[0]) + pillW(o.at[1], {}) * K() / 2 - 14)} ${-H / 2 - 22})">${pill(o.at[1], { c: 'bad' })}</g>` : '') +
     Array.from({ length: Math.floor(B.length / 10) + 1 }, (_, i) => txt(i * 10, 12, { x: X(i * 10), y: H / 2 + 18, c: 'var(--soft)', b: 500 })).join('') + txt(o.x, 13, { y: H / 2 + 38, c: 'var(--soft)', b: 500 }) + (o.y ? txt(o.y, 12, { x: -W / 2 - 42, y: -H / 2 - 16, a: 'start', c: 'var(--soft)', b: 500 }) : ''), `-330 ${-H / 2 - 40} 640 ${H + 100}`);
 };
 
-/* Nhiều máy cùng thử lại: mỗi cột là một giây, phần xanh là số máy vào được, phần đỏ là số lần bị từ chối.
+/* Nhiều máy cùng thử lại: mỗi cột là một giây, phần dưới là số máy vào được, phần gạch chéo là số lần bị từ chối.
    n: số máy, cap: số máy server nhận được mỗi giây, no: giá của một lần từ chối so với một lần nhận, secs: số giây vẽ,
    modes: [{ name, next: (số lần đã thử, ngẫu nhiên) => số giây chờ, note }] */
 VIZ.burst = (el, c) => {
@@ -107,11 +110,11 @@ VIZ.burst = (el, c) => {
     for (let t = 0; t < secs; t++) { const now = at_.map((x, i) => [x, i]).filter(([x]) => x < t + 1).sort((a, b) => a[0] - b[0]), all = now.length, ok = Math.min(all, Math.max(0, Math.round((cap / each - no * all) / (1 - no))));
       now.forEach(([x, i], k) => { at_[i] = k < ok ? Infinity : Math.max(t + 1, x + m.next(++tries[i], rnd)); }); left -= ok; out.push([ok * each, (all - ok) * each, left * each]); }
     return out; };
-  const v = lay(el, c, bar(pick('m', c.modes.map(m => m.name))) + NOTE + '<div class="facts"></div>'), K_ = c.modes.map(run);
+  const v = lay(el, c, bar(pick('m', c.modes.map(m => m.name))) + NOTE + stackKey([['Vào được', C.sage], ['Bị từ chối', 'gach']]) + '<div class="facts"></div>'), K_ = c.modes.map(run);
   const show = k => { const m = c.modes[k], B = K_[k], top = Math.max(...B.map(b => b[0] + b[1])), all = B.reduce((a, b) => a + b[0] + b[1], 0), done = B.findIndex(b => b[2] < 1); press(el, 'm', k);
-    v.innerHTML = stacks(B.map(b => b.slice(0, 2)), [C.sage, C.coral], { top: c.n, cap: [cap, `server nhận nổi ${vn(cap)}`], x: 'giây kể từ lúc đứt', y: 'số lần thử trong mỗi giây' });
+    v.innerHTML = stacks(B.map(b => b.slice(0, 2)), [C.sage, 'gach'], { top: c.n, cap: [cap, `server nhận nổi ${vn(cap)}`], x: 'giây kể từ lúc đứt', y: 'số lần thử trong mỗi giây' });
     $(el, '.note').innerHTML = inline(m.note); $(el, '.facts').innerHTML = kv([['Giây đông nhất', `${vn(top)} lần thử`, top > cap * 3], ['Tổng số lần thử', vn(all)], ['Vào được hết sau', done < 0 ? `chưa xong sau ${secs} giây` : `${done + 1} giây`, done < 0]]);
-    tell(el, `Biểu đồ mô phỏng ${vn(c.n)} máy nối lại trong ${secs} giây, cột xanh là vào được, cột đỏ là bị từ chối. ${m.name}: giây đông nhất có ${vn(top)} lần thử, tổng cộng ${vn(all)} lần, ${done < 0 ? `sau ${secs} giây vẫn còn ${vn(B.at(-1)[2])} máy chưa vào được` : `sau ${done + 1} giây thì mọi máy đều vào được`}.`);
+    tell(el, `Biểu đồ mô phỏng ${vn(c.n)} máy nối lại trong ${secs} giây, phần dưới là vào được, phần gạch chéo là bị từ chối. ${m.name}: giây đông nhất có ${vn(top)} lần thử, tổng cộng ${vn(all)} lần, ${done < 0 ? `sau ${secs} giây vẫn còn ${vn(B.at(-1)[2])} máy chưa vào được` : `sau ${done + 1} giây thì mọi máy đều vào được`}.`);
   };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => show(+b.dataset.m)); show(0);
 };
@@ -132,12 +135,12 @@ VIZ.fall = (el, c) => {
     });
     return { B, back, left: size(), full };
   };
-  const v = lay(el, c, bar(pick('m', c.modes.map(x => x.name))) + (c.load.length > 1 ? slider('Khách', c.load.length - 1, k, 0) : '') + NOTE + '<div class="facts"></div>');
+  const v = lay(el, c, bar(pick('m', c.modes.map(x => x.name))) + (c.load.length > 1 ? slider('Khách', c.load.length - 1, k, 0) : '') + NOTE + stackKey([['Mở được menu', C.sage], ['Bị lỗi', 'gach'], ...(c.modes.some(x => x.door) ? [['Được mời quay lại sau', C.stone]] : [])]) + '<div class="facts"></div>');
   const draw = () => { const views = c.load[k], x = c.modes[m], { B, back, left, full } = run(views, x), fail = B.reduce((a, b) => a + b[1], 0), t = `${vn(views)} mỗi giây`; press(el, 'm', m);
     if (c.load.length > 1) { $(el, '.row b').textContent = t; $(el, 'input').setAttribute('aria-valuetext', t); }
-    v.innerHTML = stacks(B, [C.sage, C.coral, C.stone], { top: views, at: [when, mark], x: 'giây, mỗi cột là số khách mở menu trong giây đó' });
+    v.innerHTML = stacks(B, [C.sage, 'gach', C.stone], { top: views, at: [when, mark], x: 'giây, mỗi cột là số khách mở menu trong giây đó' });
     $(el, '.note').innerHTML = inline(x.note(back, views)); $(el, '.facts').innerHTML = kv([['Hồi sau', back ? `${back} giây` : 'mãi không hồi', !back], ['Khách bị lỗi', vn(fail)], ['Cache lúc cuối', `${Math.round(full * 100)}%`], ['Còn xếp hàng', vn(left)]]);
-    tell(el, `Biểu đồ mô phỏng ${secs} giây, ${t}, ${mark} ở giây ${when}. Cột xanh là khách mở được menu, cột đỏ là khách bị lỗi${B.some(b => b[2]) ? ', cột xám là khách được mời quay lại sau' : ''}. ${x.name}: ${back ? `sau ${back} giây thì mọi khách lại mở được` : `tới giây ${secs} vẫn còn ${vn(B.at(-1)[1])} khách bị lỗi mỗi giây`}.`); };
+    tell(el, `Biểu đồ mô phỏng ${secs} giây, ${t}, ${mark} ở giây ${when}. Phần dưới của cột là khách mở được menu, phần gạch chéo là khách bị lỗi${B.some(b => b[2]) ? ', phần trên cùng là khách được mời quay lại sau' : ''}. ${x.name}: ${back ? `sau ${back} giây thì mọi khách lại mở được` : `tới giây ${secs} vẫn còn ${vn(B.at(-1)[1])} khách bị lỗi mỗi giây`}.`); };
   if (c.load.length > 1) $(el, 'input').oninput = e => { k = +e.target.value; draw(); };
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; draw(); }); draw();
 };
@@ -150,13 +153,17 @@ Object.assign(KIT, { ui: ['phone', 'Màn hình'], wait: ['queue', 'Hàng chờ g
    Ngoặc vuông là khúc đang đọc. +88 là thẻ mới, !88 là thẻ sai, =88 là thẻ cần nhìn, -88 là thẻ bị xoá hay bị sót. Dấu _ thay cho khoảng trắng */
 const CARD = { '+': [C.sage, 'mới'], '!': [C.red, 'sai'], '=': [C.amber, 'đang xét'], '-': [null, 'thiếu'] };
 const cards = s => { let on = false; const seen = {}; return s.split(/\s+/).filter(Boolean).map(w => { if (w[0] === '[') on = true; const t = w.replace(/^\[|\]$/g, ''), kind = CARD[t[0]] ? t[0] : '', x = { t: (kind ? t.slice(1) : t).replaceAll('_', ' '), kind, on }; if (w.endsWith(']')) on = false; seen[x.t] = (seen[x.t] || 0) + 1; return { ...x, k: `${x.t}#${seen[x.t]}` }; }); };
+// mỗi loại thẻ có thêm một dấu nhỏ ở góc, còn thẻ thiếu chỉ là khung nét đứt, để không phải phân biệt bằng màu
+const BADGE = { '+': 'M-3.200 0H3.200M0-3.200V3.200', '!': 'M-2.500-2.500l5 5M2.500-2.500l-5 5', '=': 'M0 0h.01' };
+const laneCard = (x, w) => x.kind === '-' ? `<path d="${poly([P(-w / 2, -17, 0), P(w / 2, -17, 0), P(w / 2, 17, 0), P(-w / 2, 17, 0)], 5)}" fill="none" stroke="#8a6a58" stroke-width="1.400" stroke-dasharray="4 4"/>` + word('T', 0, 4, 0, x.t, 13, { w: w - 10, c: '#6b5446' }) :
+  key(x.t, CARD[x.kind]?.[0] || C.cream, w, 34) + (x.kind ? `<g transform="translate(${P(-w / 2 + 3, -14, 9).join(' ')})"><circle r="6" fill="#fffaf6" stroke="${OL}" stroke-width="1.100"/><path d="${BADGE[x.kind]}" stroke="${OL}" stroke-width="${x.kind === '=' ? 5 : 1.8}" stroke-linecap="round"/></g>` : '');
 const laneBoard = (lanes, rows) => {
   const most = Math.max(4, ...rows.map(r => r.length)), long = Math.max(2, ...rows.flat().map(x => x.t.length));
   const step = Math.max(long * 8 + 16, Math.min(52, 380 / most)), L = most * step + 14, D = 54, G = 24, n = lanes.length, H = Math.max(78, Math.max(...lanes.map(l => l.length)) * 8.4 + 22);
   const X = i => 12 + step * (i + .5), Y = i => i * (D + G);
   return { vb: fit(H, L, Math.max(n, 2) * (D + G) - G, 58), put: (paint, R) => {
     const spans = R.map((r, i) => { const a = r.findIndex(x => x.on), b = r.findLastIndex(x => x.on); return a < 0 ? '' : `<path d="${poly([P(X(a) - step / 2, Y(i) + 3, 0), P(X(b) + step / 2, Y(i) + 3, 0), P(X(b) + step / 2, Y(i) + D - 3, 0), P(X(a) - step / 2, Y(i) + D - 3, 0)], 6)}" fill="${C.peach}" fill-opacity=".55" stroke="${C.coral}" stroke-width="1.800"/>`; }).join('');
-    paint(lanesOf(lanes, { H, L, D, G }) + spans, R.flatMap((r, i) => r.map((x, k) => { const s = key(x.t, CARD[x.kind]?.[0] || C.cream, step - 8, 34); return [`${i}-${x.k}`, ...P(X(k), Y(i) + D / 2, 0), x.kind === '-' ? ghost(s, .32) : s]; }))); } };
+    paint(lanesOf(lanes, { H, L, D, G }) + spans, R.flatMap((r, i) => r.map((x, k) => [`${i}-${x.k}`, ...P(X(k), Y(i) + D / 2, 0), laneCard(x, step - 8)]))); } };
 };
 VIZ.strips = (el, c) => {
   const modes = c.modes || [{ frames: c.frames }], all = modes.flatMap(m => m.frames), many = all.length > modes.length, hasKv = all.some(f => f[2]), B = laneBoard(c.lanes, all.flatMap(f => f[1].map(cards)));
@@ -173,14 +180,14 @@ const strips = (title, lanes, frames) => ['strips', { title, lanes: lanes.split(
 
 /* Tự bấm gọi để xem việc giới hạn số lần gọi chạy ra sao. modes: [{ name, cap: số lượt, per: số lượt được thêm mỗi giây, hoặc every: cứ mấy giây thì đầy lại, at: giây mở đầu, note }] */
 VIZ.bucket = (el, c) => {
-  const most = 12, B = laneBoard(['Còn được gọi', 'Mười hai lần gần nhất'], [Array(Math.max(...c.modes.map(m => m.cap))).fill({ t: '1' }), Array(most).fill({ t: '429' })]);
+  const most = 8, B = laneBoard(['Còn lượt', 'Vừa gọi'], [Array(Math.max(...c.modes.map(m => m.cap))).fill({ t: '1' }), Array(most).fill({ t: '429' })]);
   const box_ = lay(el, c, bar(pick('m', c.modes.map(m => m.name))) + NOTE + '<div class="facts"></div>' + bar('<button type="button" class="go" data-c="1">Gọi 1 lần</button><button type="button" class="go" data-c="5">Gọi dồn 5 lần</button><button type="button" data-w>Đợi 1 giây</button>')), paint = live(box_, B.vb);
   let m, left, now, log, id;
   const draw = say => {
     const R = [Array.from({ length: Math.floor(left + 1e-9) }, (_, i) => ({ t: '1', kind: '=', k: `t${i}` })), log.slice(-most)], ok = log.filter(x => x.ok), near = ok.filter(x => x.at > now - 2).length;
     B.put(paint, R); $(el, '.note').innerHTML = inline(say);
     $(el, '.facts').innerHTML = kv([['Giây thứ', now], ['Được nhận', ok.length], ['Nhận trong 2 giây', near, near > m.cap], ['Bị từ chối', log.length - ok.length]]);
-    tell(el, `Còn được gọi ${Math.floor(left + 1e-9)} lần. Mười hai lần gần nhất: ${log.slice(-most).map(x => x.t).join(', ') || 'chưa gọi lần nào'}.`);
+    tell(el, `Còn được gọi ${Math.floor(left + 1e-9)} lần. Tám lần gần nhất: ${log.slice(-most).map(x => x.t).join(', ') || 'chưa gọi lần nào'}.`);
   };
   const start = i => { m = c.modes[i]; press(el, 'm', i); left = m.cap; now = m.at || 0; log = []; id = 0; draw(m.note); };
   el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const n = +b.dataset.c; let ok = 0;
@@ -201,7 +208,7 @@ VIZ.cols = (el, c) => {
     if (c.modes) press(el, 'm', m); $(el, '.lab').firstChild.data = `${ax}: `; $(el, '.row b').textContent = name; $(el, 'input').setAttribute('aria-label', ax); $(el, 'input').setAttribute('aria-valuetext', `${name}, ${f(val)}`);
     v.innerHTML = scene([.25, .5, .75, 1].map(q => `<path d="M${-W / 2} ${Y(top * q)}H${W / 2}" stroke="var(--line)" stroke-width="1"/>`).join('') +
       list.map(([n, y], i) => { const t = Math.min(Y(y), H / 2 - 1.5), r = Math.min(4, (H / 2 - t) / 2, w / 4), a = r1(X(i) + gap), b = r1(X(i + 1) - gap), on_ = i === k;
-        return `<path d="M${a} ${H / 2}V${r1(t + r)}q0 ${-r} ${r} ${-r}H${r1(b - r)}q${r} 0 ${r} ${r}V${H / 2}Z" fill="${cap ? y > cap[0] ? C.coral : C.sage : on_ ? C.coral : C.stone}" ${on_ ? `stroke="${OL}" stroke-width="1.800"` : ''}/>` + (i % skip && !on_ ? '' : txt(n, 12, { x: X(i) + w / 2, y: H / 2 + 19, c: on_ ? 'var(--ink)' : 'var(--soft)', b: on_ ? 800 : 500, w: w * skip })); }).join('') +
+        return `<path d="M${a} ${H / 2}V${r1(t + r)}q0 ${-r} ${r} ${-r}H${r1(b - r)}q${r} 0 ${r} ${r}V${H / 2}Z" fill="${cap ? y > cap[0] ? C.coral : C.sage : on_ ? C.coral : C.stone}" stroke="${OL}" stroke-width="${on_ ? 2.400 : 1}"/>` + (i % skip && !on_ ? '' : txt(n, 12, { x: X(i) + w / 2, y: H / 2 + 19, c: on_ ? 'var(--ink)' : 'var(--soft)', b: on_ ? 800 : 500, w: w * skip })); }).join('') +
       `<path d="M${-W / 2} ${H / 2}H${W / 2}" stroke="var(--soft)" stroke-width="2"/>` +
       (cap ? `<path d="M${-W / 2} ${Y(cap[0])}H${W / 2}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${-W / 2 + pillW(cap[1], {}) * K() / 2} ${Y(cap[0]) - 17})">${pill(cap[1], { c: 'bad' })}</g>` : '') +
       `<g transform="translate(${Math.max(-far, Math.min(far, X(k) + w / 2))} ${Math.min(Y(val), H / 2) - 17})">${pill(f(val), { c: 'act' })}</g>` + txt(ax, 13, { y: H / 2 + 41, c: 'var(--soft)', b: 500 }), `-306 ${-H / 2 - 42} 612 ${H + 100}`);
@@ -266,9 +273,9 @@ VIZ.ring = (el, c) => {
     press(el, 'm', m); $(el, '.row b').textContent = `${n} máy`; $(el, 'input').setAttribute('aria-valuetext', `${n} máy`);
     const now = keys.map((_, i) => own[m](i, n)), old = keys.map((_, i) => own[m](i, was)), moved = now.filter((x, i) => x !== old[i]).length, each = Array.from({ length: n }, (_, k) => now.filter(x => x === k).length);
     const arcs = m ? marks.filter(x => x[1] < n).map((x, i, a) => { const from = i ? a[i - 1][0] : a.at(-1)[0] - 1, p = pt(from), q = pt(x[0]); return `<path d="M${p.join(' ')}A${RX} ${RY} 0 0 1 ${q.join(' ')}" fill="none" stroke="${tone[x[1]]}" stroke-width="13"/>`; }).join('') : `<ellipse rx="${RX}" ry="${RY}" fill="none" stroke="${C.stone}" stroke-width="13"/>`;
-    v.innerHTML = scene(`<ellipse rx="${RX}" ry="${RY}" fill="none" stroke="${OL}" stroke-width="16"/>${arcs}` + keys.map((t, i) => { const [x, y] = pt(t, 1), mv = now[i] !== old[i]; return `<circle cx="${x}" cy="${y}" r="${mv ? 8.6 : 5.6}" fill="${tone[now[i]]}" stroke="${mv ? C.red : OL}" stroke-width="${mv ? 3.2 : 1.3}"/>`; }).join('') +
-      each.map((s, k) => { const row = Math.ceil(n / 2), up = k < row, cnt = up ? row : n - row, i = up ? k : k - row; return `<g transform="translate(${(i - (cnt - 1) / 2) * 92} ${up ? -4 : 62})">${zoom(.56, DEV.server(tone[k]))}${txt(`${s} đơn`, 12, { y: 21, c: 'var(--soft)', b: 600 })}</g>`; }).join(''), '-268 -160 536 320');
-    const say = n === was ? 'Bạn đổi số máy để xem có bao nhiêu đơn phải dời sang máy khác. Đơn nào phải dời thì có viền đỏ.' : m ? `Chỉ ${moved} đơn phải dời. Máy ${n > was ? 'mới nhận một ít từ mỗi máy cũ' : 'bị bỏ chia phần của mình cho các máy còn lại'}, còn lại ở yên.` : `Phép chia đổi từ ${was} sang ${n}, nên gần như đơn nào cũng ra một máy khác. Trong lúc dời, tìm đơn nào cũng dễ trượt.`;
+    v.innerHTML = scene(`<ellipse rx="${RX}" ry="${RY}" fill="none" stroke="${OL}" stroke-width="16"/>${arcs}` + keys.map((t, i) => { const [x, y] = pt(t, 1), mv = now[i] !== old[i]; return `<circle cx="${x}" cy="${y}" r="${mv ? 9.6 : 6.8}" fill="${lite(tone[now[i]], .3)}" stroke="${mv ? C.red : OL}" stroke-width="${mv ? 3.2 : 1.2}"/>${txt(now[i] + 1, mv ? 11 : 9, { x, y: y + (mv ? 3.8 : 3.1) })}`; }).join('') +
+      each.map((s, k) => { const row = Math.ceil(n / 2), up = k < row, cnt = up ? row : n - row, i = up ? k : k - row; return `<g transform="translate(${(i - (cnt - 1) / 2) * 92} ${up ? -4 : 62})">${zoom(.56, DEV.server(tone[k]))}<circle cx="-21" cy="-30" r="8.500" fill="${lite(tone[k], .3)}" stroke="${OL}" stroke-width="1.200"/>${txt(k + 1, 11, { x: -21, y: -26.2 })}${txt(`${s} đơn`, 12, { y: 21, c: 'var(--soft)', b: 600 })}</g>`; }).join(''), '-268 -160 536 320');
+    const say = n === was ? 'Bạn đổi số máy để xem có bao nhiêu đơn phải dời sang máy khác. Số trong mỗi chấm là số của máy giữ đơn ấy. Đơn nào phải dời thì được vẽ to hơn, có viền đỏ.' : m ? `Chỉ ${moved} đơn phải dời. Máy ${n > was ? 'mới nhận một ít từ mỗi máy cũ' : 'bị bỏ chia phần của mình cho các máy còn lại'}, còn lại ở yên.` : `Phép chia đổi từ ${was} sang ${n}, nên gần như đơn nào cũng ra một máy khác. Trong lúc dời, tìm đơn nào cũng dễ trượt.`;
     $(el, '.note').innerHTML = inline(say); $(el, '.facts').innerHTML = kv([['Phải dời', `${moved} trên ${N} đơn, ${Math.round(moved / N * 100)}%`, moved > N / 2], ['Đủ để chia đều', `${Math.round(Math.abs(n - was) / Math.max(n, was) * 100)}%`]]);
     tell(el, `${N} đơn chia cho ${n} máy theo cách ${m ? 'vòng tròn' : 'chia lấy dư'}: ${each.map((s, k) => `máy ${k + 1} giữ ${s} đơn`).join(', ')}. ${n === was ? '' : `So với lúc có ${was} máy thì ${moved} đơn phải dời.`}`);
   };

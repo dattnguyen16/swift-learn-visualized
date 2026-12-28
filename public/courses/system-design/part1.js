@@ -42,6 +42,16 @@ Chương nào cũng mở đầu bằng vài mục tiêu và kết thúc bằng c
         offline: { q: 'App của bạn cần dùng được khi mất mạng?', y: 'may', n: 'het' },
         may: { r: 'Học phần I và III, rồi phần IV', d: 'Phần III dạy giữ dữ liệu trong máy và đồng bộ lại. Phần IV nói cách server báo tin mới cho app.' },
         het: { r: 'Đi lần lượt từ chương 1', d: 'Các chương nối tiếp nhau, và app giao đồ ăn cũng lớn dần lên theo từng phần.' } } }] },
+    { t: 'Xem trước đề cương của cả khoá, rồi in ra nếu cần', s: 'Đề cương', g: 't', src: ['bai', 'oscqr-4'], d: [`
+Bạn mở từng phần để xem mỗi chương dạy gì, và học xong thì làm được những việc nào. Thời gian là ước lượng theo tốc độ đọc 170 chữ mỗi phút, chưa tính bài tập.
+
+<div class="bar"><button type="button" onclick="print()">In đề cương</button></div>`,
+      () => syllabus(), `
+Muốn giữ một bản trong máy thì ở hộp thoại in, bạn chọn lưu thành PDF.
+
+Khoá không có hạn nộp bài, và cũng không có ai chấm bạn. Bù lại, câu ôn nào cũng có lời giải thích, bài tập nào cũng có lời giải, còn các đề ở phần IX thì kèm phiếu để bạn tự chấm từng mục.`],
+      get v() { const list = COURSE.map((p, i) => [NUMERAL[i], partTime(p)]);
+        return ['cols', { title: 'Mỗi phần mất khoảng bao lâu', x: 'Phần', list, show: v => hours(v), note: (n, v, i) => `**Phần ${n}, ${COURSE[i].name}** có ${COURSE[i].chapters.length} chương. Đọc và ôn mất khoảng ${hours(v)}, trong tổng số ${hours(list.reduce((a, x) => a + x[1], 0))} của cả khoá.` }]; } },
     { t: 'Bạn cần biết gì trước', s: 'Cần biết trước', g: 'q', src: ['rfc-http', 'chay'], d: [`
 Bạn chỉ cần từng làm một app có gọi API, nhận JSON về rồi hiện thành danh sách. Những từ như request, JSON hay mã 404 thì coi như bạn đã gặp.
 
@@ -78,6 +88,24 @@ export PATH="$(brew --prefix postgresql@16)/bin:$PATH"
 createdb tap`, `
 ! Server này viết để học. Nó giữ mọi thứ trong bộ nhớ, và cố ý hỏng khi bạn yêu cầu, nên đừng dùng cho app thật.`],
       v: chart('web=Cửa_sổ_2 api=server.py / . db=PostgreSQL', 'web-api web-db', 'web>api ask curl; web>db data psql', { hot: 'api db' }) },
+    { t: 'Trang này giữ gì của bạn, và góp ý ở đâu', s: 'Về trang này', g: 'k', src: ['ma-trang', 'oscqr-14', 'oscqr-33'], d: [`
+Trang này không có tài khoản, và cũng không có server nào ghi lại việc học của bạn. Dấu đã học, bài tập đã làm và điểm tự chấm đều nằm trong trình duyệt của máy bạn đang dùng. Nhờ vậy bạn vào học luôn, không phải đăng ký. Đổi lại, sang máy khác thì tiến độ bắt đầu lại từ đầu.
+
+~ Cũng như bạn tự ghi sổ gửi hàng ở nhà. Không ai khác xem được cuốn sổ đó, nhưng lỡ làm mất thì ra bưu cục cũng chẳng có bản thứ hai.
+
+<p>Bài học được đặt ở Cloudflare, còn phông chữ lấy từ Google. Hai bên đó thấy địa chỉ mạng của máy bạn, giống như khi bạn mở mọi trang web khác. Họ dùng nó ra sao thì xem ở <a href="https://www.cloudflare.com/privacypolicy/">chính sách riêng tư của Cloudflare</a> và <a href="https://policies.google.com/privacy">chính sách riêng tư của Google</a>.</p>
+
+Còn ba điều nữa nên biết trước:
+
+- **Trình duyệt** cần Safari từ bản 15.4, hoặc Chrome và Edge từ bản 101. Điện thoại cũng học được, chỉ lúc chạy code mới cần máy tính.
+- **Bản quyền** của lời, hình và code thuộc về người làm khoá, còn nguồn ghi cuối bài thuộc về tác giả của chúng. Bạn cứ học và gửi link cho bạn bè. Khoá chưa có giấy phép cho đăng lại, nên muốn chép cả bài sang nơi khác thì hỏi trước.
+- **Góp ý** có ở cuối mỗi trang, số chương và số bước đã được điền sẵn. Bạn cần tài khoản GitHub, và ai cũng đọc được những gì bạn viết ở đó.`],
+      v: sys('Bấm Bước tiếp để xem dữ liệu nào đi đâu', 'local=Tiến_độ web=Máy_của_bạn cdn=Cloudflare / local2=Trống web2=Máy_khác .', 'local-web web-cdn web2-cdn local2-web2', [
+        ['Bạn mở một bài. Trình duyệt xin bài học, Cloudflare gửi về lời, hình và code. Bài nào cũng giống nhau cho mọi người.', 'cdn>web data bài học', { hot: 'web cdn', run: ['cdn-web'], dim: 'local2 web2' }],
+        ['Bạn bấm Tiếp. Dấu đã học được ghi ngay trong máy, và **không có gì gửi ra ngoài**.', 'web>local amber đã học', { hot: 'local web', run: ['web-local'], dim: 'local2 web2 cdn' }],
+        ['Tắt trang rồi hôm sau mở lại, trình duyệt đọc dấu đó ra để đưa bạn về đúng bài đang học dở.', 'local>web data đang học chương 7', { hot: 'local web', run: ['local-web'], dim: 'local2 web2 cdn' }],
+        ['Mở bằng máy khác thì bài học vẫn đủ, còn kho tiến độ ở đó trống. Hai máy không biết gì về nhau, vì ở giữa không có ai giữ hộ.', 'cdn>web2 data bài học', { hot: 'web2 local2', run: ['cdn-web2'], tag: { local2: ['chưa học gì', 'amber'] } }],
+        ['Muốn hai máy khớp nhau thì phải có tài khoản, một server và một database. Trang này chọn không có, vì lợi thêm chẳng bao nhiêu mà phải giữ dữ liệu của người học. Cả khoá này là những lựa chọn kiểu như vậy.', '', { hot: 'local web' }]]) },
     { t: 'Vẽ thử một đề trước khi học', s: 'Vẽ thử một đề', g: 'q', src: ['msd', 'hi-assess'], d: [`
 Trước khi học, bạn lấy giấy bút và dành 20 phút cho đề này:
 
@@ -221,10 +249,10 @@ Khi phân vân, bạn cứ xếp vào “chưa rõ”. Nhầm một đơn chưa 
         { txt: 'Server trả về mã 500.', yes: false, why: 'Server có trả lời, nhưng chỉ để nói là nó gặp lỗi. Lỗi đó có thể xảy ra sau khi đơn đã được ghi.' }] }] }
   ],
   quiz: [
-    { q: 'Khách bấm “Đặt đơn”, app báo hết giờ. Khách gọi điện hỏi “vậy đơn của tôi có chưa?”. Trả lời thế nào mới đúng?', a: ['Chưa có, vì app không nhận được phản hồi', 'Có rồi, vì request đã rời khỏi điện thoại', 'Chưa biết được, phải hỏi lại server'], c: 2, g: 1, at: 3, w: 'Không có phản hồi thì chỉ biết là không có phản hồi. Request có thể rớt lúc đi, mà cũng có thể là phản hồi rớt lúc về.' },
+    { q: 'Khách bấm “Đặt đơn”, app báo hết giờ. Khách gọi điện hỏi “vậy đơn của tôi có chưa?”. Trả lời thế nào mới đúng?', a: ['Đơn bị mất rồi, vì app đã báo hết giờ', 'Đơn có rồi, vì request đã rời điện thoại', 'Phải hỏi lại server thì mới biết được'], c: 2, g: 1, at: 3, w: 'Không có phản hồi thì chỉ biết là không có phản hồi. Request có thể rớt lúc đi, mà cũng có thể là phản hồi rớt lúc về.' },
     { q: 'Công ty đặt server ở Mỹ, cách khách ở Việt Nam khoảng 13.000 km. Họ đổi sang máy mạnh gấp đôi mà app vẫn chậm gần như cũ. Lý do hợp lý nhất là gì?', a: ['Thời gian chủ yếu nằm ở quãng đường', 'Máy mạnh hơn thì gửi phản hồi nặng hơn', 'App phải giải mã phản hồi thêm một lần nữa'], c: 0, g: 0, at: 1, w: `Riêng tín hiệu đi và về trong cáp đã mất ít nhất ${calc('13000 * 2 / 200000 * 1000', '130')} ms, máy mạnh tới đâu cũng không giảm được. Muốn nhanh hơn thì phải đặt server hoặc dữ liệu lại gần khách.` },
-    { q: 'Để hai bên khỏi lệch nhau, một bạn đề nghị thêm hai lượt xác nhận qua lại sau mỗi lần đặt đơn. Kết quả sẽ ra sao?', a: ['Hai bên từ đó chắc chắn khớp nhau', 'Vẫn còn một bên không chắc', 'Server tạo thêm một đơn cho mỗi lượt'], c: 1, g: 2, at: 4, w: 'Bên gửi tin cuối cùng không bao giờ biết tin đó tới chưa. Thêm lượt chỉ đẩy sự không chắc sang phía kia, và mỗi lượt lại tốn thêm một vòng đi về.' },
-    { q: 'App ngân hàng gửi lệnh chuyển tiền rồi nhận về mã 500. App nên hiểu thế nào?', a: ['Tiền chưa bị trừ, cho khách bấm lại ngay', 'Tiền đã bị trừ, báo chuyển thành công', 'Chưa rõ, phải kiểm tra lại đã'], c: 2, g: 1, at: 5, w: 'Mã 500 chỉ nói là server gặp lỗi, có thể là lỗi sau khi đã trừ tiền. Với tiền bạc thì đừng đoán, cứ hỏi lại lịch sử giao dịch.' },
+    { q: 'Để hai bên khỏi lệch nhau, một bạn đề nghị thêm hai lượt xác nhận qua lại sau mỗi lần đặt đơn. Kết quả sẽ ra sao?', a: ['Từ đó về sau hai bên khớp nhau', 'Vẫn còn một bên phải đoán', 'Server tạo thêm một đơn cho mỗi lượt'], c: 1, g: 2, at: 4, w: 'Bên gửi tin cuối cùng không bao giờ biết tin đó tới chưa. Thêm lượt chỉ đẩy sự không chắc sang phía kia, và mỗi lượt lại tốn thêm một vòng đi về.' },
+    { q: 'App ngân hàng gửi lệnh chuyển tiền rồi nhận về mã 500. App nên hiểu thế nào?', a: ['Tiền còn nguyên, cho khách bấm lại ngay', 'Tiền đã bị trừ, báo chuyển thành công', 'Đằng nào cũng có thể, phải kiểm tra lại'], c: 2, g: 1, at: 5, w: 'Mã 500 chỉ nói là server gặp lỗi, có thể là lỗi sau khi đã trừ tiền. Với tiền bạc thì đừng đoán, cứ hỏi lại lịch sử giao dịch.' },
     { q: 'Đồng nghiệp viết: hễ lời gọi đặt đơn ném lỗi thì hiện “Đặt đơn thất bại”. Bạn giải thích cho họ điểm sai và đề nghị sửa ra sao?', g: 1, at: 5, own: 'Lỗi ném ra có thể là hết giờ hoặc đứt mạng giữa chừng, mà lúc đó đơn có thể đã được tạo. Nói “thất bại” sẽ khiến khách đặt lại và nhận hai phần. Nên tách ít nhất ba nhánh: server đã nhận, server từ chối, và chưa rõ. Ở nhánh chưa rõ, app hỏi lại server xem đơn đã có chưa rồi mới báo cho khách.' }
   ]
 },
@@ -326,10 +354,10 @@ ${grid('Về|Mức', [
   ],
   quiz: [
     { q: 'Người phỏng vấn nói “em thiết kế app nghe nhạc đi” rồi im lặng chờ. Việc đầu tiên nên làm là gì?', a: ['Vẽ ngay sơ đồ gồm app, server và database', 'Hỏi người dùng cần làm được những gì', 'Kể những công nghệ mình đã từng dùng qua'], c: 1, g: 0, at: 1, w: 'Nghe trực tuyến với nghe khi mất mạng đã là hai bản vẽ khác nhau. Hỏi trước hai phút đỡ phải vẽ lại hai mươi phút.' },
-    { q: 'Khách hàng yêu cầu “app phải nhanh”. Nên chốt lại thành câu nào?', a: ['Dùng loại server mạnh nhất mà công ty thuê được', '95% lượt mở danh sách quán dưới 1 giây', 'Màn hình nào cũng phải mở tức thì'], c: 1, g: 1, at: 2, w: 'Câu này nói rõ màn hình nào, bao nhiêu phần lượt mở và trong bao lâu, nên đo được là đạt hay chưa. Hai câu kia thì không ai kiểm được.' },
-    { q: 'Bạn làm app cho nhân viên đi ghi số điện, nhiều nhà nằm sâu trong hẻm. Câu hỏi nào làm bản vẽ thay đổi nhiều nhất?', a: ['App có cần thêm chế độ nền tối không?', 'Nhân viên có phải ghi được khi mất sóng không?', 'Mỗi tháng công ty in bao nhiêu hoá đơn?'], c: 1, g: 2, at: 3, w: 'Nếu có, app cần kho trong máy, hàng việc chờ gửi và cách đồng bộ lại, tức là gần hết phần III của khoá này.' },
+    { q: 'Khách hàng yêu cầu “app phải nhanh”. Nên chốt lại thành câu nào?', a: ['Chạy trên server 64 nhân, loại mạnh nhất', '95% lượt mở danh sách quán dưới 1 giây', 'Màn hình nào cũng phải mở tức thì'], c: 1, g: 1, at: 2, w: 'Câu này nói rõ màn hình nào, bao nhiêu phần lượt mở và trong bao lâu, nên đo được là đạt hay chưa. Cỡ server là một cách làm, còn khách chỉ quan tâm phải đợi bao lâu.' },
+    { q: 'Bạn làm app cho nhân viên đi ghi số điện, nhiều nhà nằm sâu trong hẻm. Câu hỏi nào làm bản vẽ thay đổi nhiều nhất?', a: ['App có cần thêm chế độ nền tối không?', 'App có phải ghi được khi mất sóng không?', 'App có cần thêm phần tiếng Anh không?'], c: 1, g: 2, at: 3, w: 'Nếu có, app cần kho trong máy, hàng việc chờ gửi và cách đồng bộ lại, tức là gần hết phần III của khoá này.' },
     { q: 'Đề là “thiết kế app gọi xe”. Bạn viết ra ba việc phải làm, hai mức phải đạt có con số, và một việc để ngoài.', g: 0, at: 5, own: 'Một cách trả lời: khách đặt được xe, tài xế nhận được chuyến, và hai bên thấy nhau trên bản đồ. Mức phải đạt là 95% lượt đặt tìm được tài xế trong 10 giây, và vị trí trên bản đồ cũ không quá 5 giây. Để ngoài phần chấm sao sau chuyến. Con số của bạn khác cũng được, miễn là đo được và bạn có nói ra.' },
-    { q: 'App đặt đơn báo hết giờ. Lúc này app biết chắc được điều gì?', old: 'mot-cu-bam', at: 3, a: ['Chỉ biết là chưa có phản hồi nào về', 'Biết là đơn chưa được tạo', 'Biết là server lúc này đã ngừng chạy rồi'], c: 0, w: 'Request rớt lúc đi, server hỏng giữa chừng hay phản hồi rớt lúc về đều trông như nhau từ phía app.' }
+    { q: 'App đặt đơn báo hết giờ. Lúc này app biết chắc được điều gì?', old: 'mot-cu-bam', at: 3, a: ['Chỉ biết là mình đã đợi quá lâu', 'Biết là đơn đã bị server từ chối', 'Biết là server lúc này đã ngừng chạy'], c: 0, w: 'Request rớt lúc đi, server hỏng giữa chừng hay phản hồi rớt lúc về đều trông như nhau từ phía app.' }
   ]
 },
 {
@@ -375,7 +403,7 @@ show("Phút đông nhất", worst)`, `
 Nửa triệu đơn một ngày nghe rất lớn, vậy mà phút đông nhất cũng chỉ hơn 80 đơn mỗi giây. Một database bình thường làm được việc đó.
 
 ! Đừng dùng số trung bình để chọn máy. Hệ thống không hỏng lúc 3 giờ sáng, nó hỏng lúc 12 giờ trưa.`],
-      v: ['timeline', { title: 'Một ngày của app giao đồ ăn', unit: 'giờ', tick: 4, keys: { run: 'Vắng', other: 'Vừa', block: 'Đông nhất' }, modes: [{ name: 'Một ngày', lanes: [{ n: 'Đặt đơn', segs: [[0, 6, 'vắng', 'run'], [6, 5, 'vừa', 'other'], [11, 2, '28/giây', 'block'], [13, 4, 'vừa', 'other'], [17, 3, 'tối', 'block'], [20, 4, 'vắng', 'run']] }, { n: 'Nếu chia đều', segs: [[0, 24, '5,8 mỗi giây suốt cả ngày', 'run']] }], note: 'Dải dưới là con số trung bình, còn dải trên là điều thật sự xảy ra. Máy phải chịu được khúc đỏ lúc trưa.' }] }] },
+      v: ['timeline', { title: 'Một ngày của app giao đồ ăn', unit: 'giờ', tick: 4, keys: { run: 'Vắng', other: 'Vừa', block: 'Đông nhất' }, modes: [{ name: 'Một ngày', lanes: [{ n: 'Đặt đơn', segs: [[0, 6, 'vắng', 'run'], [6, 5, 'vừa', 'other'], [11, 2, '28/giây', 'block'], [13, 4, 'vừa', 'other'], [17, 3, 'tối', 'block'], [20, 4, 'vắng', 'run']] }, { n: 'Nếu chia đều', segs: [[0, 24, '5,8 mỗi giây suốt cả ngày', 'run']] }], note: 'Dải dưới là con số trung bình, còn dải trên là điều thật sự xảy ra. Máy phải chịu được 28 đơn mỗi giây lúc trưa.' }] }] },
     { t: 'Dung lượng, và phần nào nặng nhất', s: 'Dung lượng', g: 'm', src: ['tinh'], d: [`
 Dung lượng bằng số bản ghi nhân với cỡ một bản ghi. Bạn tính cho từng loại dữ liệu rồi so với nhau, vì điều cần biết là **phần nào nặng nhất**:
 
@@ -558,11 +586,11 @@ Khi bàn về mục tiêu với cả nhóm, bạn nói “**p95 đo ở app** c�
         { name: 'Server thấy', lanes: [{ n: 'Mạng', segs: [] }, { n: 'Server', segs: [[640, 40, '', 'run']] }, { n: 'App', segs: [] }], note: 'Server chỉ thấy đúng khúc của mình, **40 ms**, nên bảng theo dõi lúc nào cũng đẹp.' }] }] }
   ],
   quiz: [
-    { q: 'Bảng theo dõi ghi độ trễ trung bình 120 ms, vậy mà khách vẫn phàn nàn phải chờ vài giây. Nên xem thêm số nào?', a: ['p99 trong cùng khoảng thời gian', 'Tổng số người dùng trong ngày', 'Độ trễ trung bình của tháng trước'], c: 0, g: 0, at: 1, w: 'Số trung bình bị phần đông nhanh kéo xuống nên che mất cái đuôi. p99 cho thấy đúng nhóm khách đang phải chờ.' },
+    { q: 'Bảng theo dõi ghi độ trễ trung bình 120 ms, vậy mà khách vẫn phàn nàn phải chờ vài giây. Nên xem thêm số nào?', a: ['p99 trong cùng khoảng thời gian', 'p50 trong cùng khoảng thời gian', 'Độ trễ trung bình của tháng trước'], c: 0, g: 0, at: 1, w: 'Số trung bình bị phần đông nhanh kéo xuống nên che mất cái đuôi. p50 cũng chỉ kể về người đứng giữa, còn p99 cho thấy đúng nhóm khách đang phải chờ.' },
     { q: 'Màn hình chính gọi 20 API cùng lúc và đợi đủ mới hiện. Mỗi API có 1% số lần bị chậm. Khoảng bao nhiêu phần lượt mở sẽ chậm?', a: ['Khoảng 1%', 'Khoảng 18%', 'Khoảng 50%'], c: 1, g: 1, at: 3, w: `Khả năng cả 20 đều nhanh là 0,99 nhân với chính nó 20 lần, được ${calc('0.99 ** 20', '0,82')}. Vậy ${calc('1 - 0.99 ** 20', '18%')} số lượt mở gặp ít nhất một lần chậm.` },
-    { q: 'Server chạy ở 90% công suất và chưa ai kêu ca. Chiều nay khách tăng thêm 8% thì app chậm hẳn đi. Vì sao tăng ít mà chậm nhiều?', a: ['Càng gần đầy thì hàng chờ dài ra càng nhanh', 'Khách mới thường gửi những request nặng hơn', 'Máy tự giảm tốc độ để khỏi bị nóng quá mức'], c: 0, g: 2, at: 4, w: `Từ 90% lên khoảng 97%, thời gian chờ tăng từ 10 lần lên gần ${calc('1 / (1 - 0.9 * 1.08)', '36')} lần thời gian làm một việc. Phần cuối của công suất đắt nhất.` },
+    { q: 'Server chạy ở 90% công suất và chưa ai kêu ca. Chiều nay khách tăng thêm 8% thì app chậm hẳn đi. Vì sao tăng ít mà chậm nhiều?', a: ['Càng gần đầy thì hàng chờ dài ra càng nhanh', 'Khách mới thường gửi những request nặng hơn', 'Máy tự giảm tốc độ vì đã chạy quá nóng'], c: 0, g: 2, at: 4, w: `Từ 90% lên khoảng 97%, thời gian chờ tăng từ 10 lần lên gần ${calc('1 / (1 - 0.9 * 1.08)', '36')} lần thời gian làm một việc. Phần cuối của công suất đắt nhất.` },
     { q: 'Nhóm bạn định đặt mục tiêu “độ trễ trung bình ở server dưới 300 ms”. Bạn đề nghị viết lại thế nào, và giải thích ra sao?', g: 0, at: 5, own: 'Nên viết thành “p95 đo ở app của màn hình đơn hàng dưới 1 giây”. Số trung bình che mất những người chờ lâu nhất, nên phải dùng p95 hoặc p99. Đo ở server thì bỏ sót mạng di động, mở kết nối, giải mã và vẽ màn hình, là những đoạn khách phải chờ thật. Nêu tên màn hình thì mới biết sửa ở đâu.' },
-    { q: 'Tính ra trung bình 463 request mỗi giây. Khi chọn cỡ máy thì nên dựa vào con số nào?', old: 'uoc-luong', at: 2, a: ['Số lúc cao điểm, gấp vài lần trung bình', 'Đúng 463, vì đó là số của cả ngày', 'Số lúc nửa đêm, để đỡ tốn tiền thuê'], c: 0, w: 'Với app giao đồ ăn, giờ trưa lên khoảng 2.200 request mỗi giây. Cộng thêm điều vừa học ở chương này thì còn phải chừa thêm khoảng trống nữa.' }
+    { q: 'Tính ra trung bình 463 request mỗi giây. Khi chọn cỡ máy thì nên dựa vào con số nào?', old: 'uoc-luong', at: 2, a: ['Số lúc cao điểm, gấp vài lần trung bình', 'Đúng 463, vì đó là số của cả ngày', 'Số người đã đăng ký, tính từ ngày ra app'], c: 0, w: 'Với app giao đồ ăn, giờ trưa lên khoảng 2.200 request mỗi giây. Cộng thêm điều vừa học ở chương này thì còn phải chừa thêm khoảng trống nữa.' }
   ]
 },
 {
@@ -659,11 +687,11 @@ Bạn chưa cần biết cách sửa hết mọi chỗ. Chỉ ra được khối
         'Database chết': [['Không đặt được đơn, quán không thấy đơn, mọi việc dừng lại. Đây là khối phải lo trước tiên.', 'app>api ask đặt đơn', { cut: ['api-db'], tag: { app: ['dừng hẳn', 'bad'] } }]] }) }
   ],
   quiz: [
-    { q: 'Đề bài có 2.000 người dùng mỗi ngày. Bạn vẽ luôn mười hai khối, có cả hàng đợi và ba kho dữ liệu. Người nghe nhiều khả năng sẽ hỏi gì đầu tiên?', a: ['Con số nào khiến từng khối đó phải có mặt', 'Vì sao bạn chưa vẽ thêm một khối thứ mười ba', 'Bạn định thuê máy chủ của hãng nào'], c: 0, g: 1, at: 2, w: 'Với 2.000 người, một máy là thừa sức. Khối nào không có con số hay yêu cầu chống lưng thì chỉ thêm việc và thêm chỗ hỏng.' },
+    { q: 'Đề bài có 2.000 người dùng mỗi ngày. Bạn vẽ luôn mười hai khối, có cả hàng đợi và ba kho dữ liệu. Người nghe nhiều khả năng sẽ hỏi gì đầu tiên?', a: ['Con số nào khiến từng khối đó phải có mặt', 'Từng khối đó sẽ viết bằng ngôn ngữ nào', 'Bạn định thuê máy chủ của hãng nào'], c: 0, g: 1, at: 2, w: 'Với 2.000 người, một máy là thừa sức. Khối nào không có con số hay yêu cầu chống lưng thì chỉ thêm việc và thêm chỗ hỏng.' },
     { q: 'Trong sơ đồ của bạn có mũi tên từ app tới server nhưng không ghi gì, và người nghe hiểu nhầm thành server gọi app. Sửa thế nào?', a: ['Vẽ mũi tên to và đậm hơn cho dễ thấy', 'Ghi việc được gọi, đặt mũi tên từ bên gọi', 'Đổi tên khối server thành tên sản phẩm'], c: 1, g: 0, at: 1, w: 'Quy ước là mũi tên đi từ bên gọi tới bên được gọi và mang một động từ, như “đặt đơn”. Có chữ thì không ai phải đoán chiều nữa.' },
     { q: 'Câu nào nói trọn một đánh đổi?', a: ['“Em giữ đơn trong máy vì cách đó hiện đại và nhanh”', '“Em giữ đơn trong máy cho nhanh, chấp nhận hơi cũ”', '“Em giữ đơn trong máy vì các app lớn đều làm vậy”'], c: 1, g: 2, at: 4, w: 'Câu này có cả phần được và phần phải chịu. Muốn trọn hơn nữa thì thêm khi nào sẽ đổi sang cách khác.' },
     { q: 'Phường có 10 sân bóng, mỗi ngày khoảng 300 lượt đặt. Bạn vẽ hệ thống gồm những khối nào, và điều gì sẽ khiến bạn thêm máy thứ hai?', g: 1, at: 2, own: 'App, một server và một database là đủ, vì 300 lượt một ngày chưa tới một lượt mỗi phút. Máy thứ hai không phải vì tải, mà chỉ khi phường không chấp nhận việc máy hỏng thì cả ngày không đặt được sân. Điều đáng lo hơn là hai người cùng đặt một sân một giờ, và chuyện đó giải quyết trong database chứ không phải bằng cách thêm máy.' },
-    { q: 'Bản vẽ có một server đang chạy ở 95% công suất lúc trưa. Khách sẽ thấy gì?', old: 'do-tre', at: 4, a: ['App chậm hẳn dù server chưa đầy', 'App nhanh hơn vì server được tận dụng', 'Không có gì khác cho tới khi đủ 100%'], c: 0, w: 'Hàng chờ dài ra rất nhanh khi gần đầy. Ở 95%, thời gian chờ gấp khoảng hai mươi lần thời gian làm một việc.' }
+    { q: 'Bản vẽ có một server đang chạy ở 95% công suất lúc trưa. Khách sẽ thấy gì?', old: 'do-tre', at: 4, a: ['App chậm hẳn dù server còn 5% sức', 'App nhanh hơn vì server được tận dụng', 'Mọi thứ như thường cho tới khi đủ 100%'], c: 0, w: 'Hàng chờ dài ra rất nhanh khi gần đầy. Ở 95%, thời gian chờ gấp khoảng hai mươi lần thời gian làm một việc.' }
   ]
 });
 

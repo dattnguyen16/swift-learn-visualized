@@ -15,7 +15,7 @@ const tell = (el, s) => { const v = el.matches?.('.scene') ? el : $(el, '.scene'
 const flat = v => Array.isArray(v) ? v.map(flat).join(', ') || 'trống' : v && typeof v === 'object' ? Object.values(v).map(flat).join(', ') : v === true ? 'có' : v === false ? 'không' : v === '' || v === undefined || v === null ? 'trống' : v;
 const stateSay = s => 'Hình đang cho thấy ' + Object.entries(s || {}).map(([k, v]) => `${k}: ${flat(v)}`).join('; ');
 const NOTE = '<p class="note" aria-live="polite"></p>', STEPS = bar('<button type="button" class="back">Lùi</button><button type="button" class="go">Bước tiếp</button><span class="cnt"></span>');
-const lay = (el, c, dock) => { el.innerHTML = `<div class="scene"></div><section class="dock"><header><h2>${esc(c.title)}</h2></header>${c.hint ? `<p class="hint">${inline(c.hint)}</p>` : ''}${dock}</section>`; return $(el, '.scene'); };
+const lay = (el, c, dock) => { el.innerHTML = `<div class="scene"></div><section class="dock"><header><h2>${esc(c.title)}</h2></header>${c.hint ? `<p class="hint">${inline(c.hint)}</p>` : ''}${dock}</section>`; const n = $(el, '.facts+.bar'); if (n && $(n, '.cnt')) n.previousElementSibling.classList.add('by'); return $(el, '.scene'); };
 
 /* Sân khấu sống: nền vẽ lại mỗi lần, còn vật [khoá, X, Y, hình] thì trượt sang chỗ mới thay vì nhảy */
 const live = (el, vb) => {
@@ -84,8 +84,7 @@ VIZ.timeline = (el, c) => {
   const segs = c.modes.flatMap(m => m.lanes.flatMap(l => l.segs)), max = Math.max(...segs.map(s => s[0] + s[1])), kinds = [...new Set(segs.map(s => s[3]))];
   const end = m => Math.max(...m.lanes.flatMap(l => l.segs.map(s => s[0] + s[1])));
   const small = K() > 1, names = c.modes.flatMap(m => m.lanes.map(l => l.n.length)), f = small ? 15 : 13.5, H = Math.max(72, Math.max(...names) * f * .6 + 20), L = small ? 270 : 372, u = L / max, n = Math.max(...c.modes.map(m => m.lanes.length)), D = n < 4 ? 50 : 45, G = n < 4 ? 18 : 15, O = { H, L, D, G, f, pic: LOOK.lane };
-  const view = lay(el, c, (c.modes.length > 1 ? bar(pick('m', c.modes.map(m => m.name))) : '') + `<input type="range" min="0" max="${max}" step="0.05" aria-label="Kéo thời gian">
-    <div class="bar"><button type="button" class="go">Chạy lại</button><span class="big" aria-live="off"></span></div><p class="note"></p><div class="key">${kinds.map(k => `<span><i class="${k}"></i>${c.keys?.[k] || INFO.keys?.[k] || KEYS[k]}</span>`).join('')}</div>`);
+  const view = lay(el, c, (c.modes.length > 1 ? bar(pick('m', c.modes.map(m => m.name))) : '') + `<div class="bar"><button type="button" class="go">Chạy lại</button><input type="range" min="0" max="${max}" step="0.05" aria-label="Kéo thời gian"><span class="big" aria-live="off"></span></div><p class="note"></p><div class="key">${kinds.map(k => `<span><i class="${k}"></i>${c.keys?.[k] || INFO.keys?.[k] || KEYS[k]}</span>`).join('')}</div>`);
   view.innerHTML = scene('<g></g><g></g>', fit(H, L, Math.max(n, 2) * (D + G) - G, 46));
   const [base, top] = view.firstChild.children, range = $(el, 'input'), go = $(el, '.go');
   const ticks = Array.from({ length: Math.floor(max) + 1 }, (_, k) => k), every_ = c.tick || (max <= 7 ? 1 : max <= 14 ? 2 : max <= 24 ? 4 : 5);

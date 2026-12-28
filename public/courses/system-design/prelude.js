@@ -48,9 +48,9 @@ final class FakeServer {
 
 // bảng nhiều cột, «…» là code, **…** là đậm. cap là lời tả bảng cho người nghe bằng trình đọc màn hình
 const grid = (head, rows, cap) => { const h = head.split('|'), b = s => String(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  return `<div class="wrap"><table class="stack">${cap ? `<caption class="sr">${esc(cap)}</caption>` : ''}<thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => `<td>${i && h[i] ? `<span class="vh">${h[i]}: </span>` : ''}${b(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
+  return `<div class="wrap"><table class="stack">${cap ? `<caption class="sr">${esc(cap)}</caption>` : ''}<thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => i ? `<td>${h[i] ? `<span class="vh">${h[i]}: </span>` : ''}${b(x)}</td>` : `<th scope="row">${b(x)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
 // liên kết tới một bước: to('uoc-luong-2', 'chương 3')
-const to = (id, s) => `<a href="#${id}">${s.replace(/^chương (\d)/, 'chương&nbsp;$1')}</a>`;
+const to = (id, s) => `<a href="#${id}"${/^\d+$/.test(s) ? ` aria-label="chương ${s}"` : ''}>${s.replace(/^chương (\d)/, 'chương&nbsp;$1')}</a>`;
 // vài khối giá trị nối nhau, đứng yên: flowOf('lời tả', [['nhãn', 'chữ', màu], …])
 const flowOf = (alt, list, rods) => pic(alt, () => scene(plan(list.map(([n, v, c]) => [n, v === null ? '' : typeof v === 'function' ? v() : sign(v, c)]), { rods: rods || list.slice(1).map((_, i) => [i, i + 1]) }, {}, () => false), VB));
 
@@ -80,9 +80,13 @@ const allTerms = () => everyStep().flatMap(s => Object.entries(s.new || {}).map(
 const fold = (name, html) => `<details class="fold"><summary>${name}</summary>${html}</details>`;
 const glossary = () => [['A tới B', /^[ab]/i], ['C tới D', /^[cdđ]/i], ['E tới H', /^[e-h]/i], ['I tới N', /^[i-n]/i], ['O tới R', /^[o-r]/i], ['S', /^s/i], ['T tới Z', /^[t-z]/i]]
   .map(([n, re]) => { const list = allTerms().filter(x => re.test(x.t.normalize('NFD'))); return fold(`${n}, ${list.length} từ`, grid('Từ|Nghĩa|Học ở', list.map(x => [`**${esc(x.t)}**`, esc(x.mean), to(x.at, `chương ${x.no}`)]), `Các từ từ ${n}, nghĩa và nơi học`)); }).join('');
+// đề cương của cả khoá, mỗi phần một nếp gập. Lúc in thì lib/app.js tự mở hết
+const hours = m => [m >= 60 && `${Math.floor(m / 60)} giờ`, m % 60 && `${m % 60} phút`].filter(Boolean).join(' '), NUMERAL = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+const partTime = p => p.chapters.reduce((a, c) => a + minutes(c), 0);
+const syllabus = () => { let no = 0; return COURSE.map((p, i) => fold(`Phần ${NUMERAL[i]}. ${p.name}, khoảng ${hours(partTime(p))}`, `<div class="text">${p.chapters.map(c => `<h3>${no++}. ${c.name}, ${minutes(c)} phút</h3><p>${inline(c.sum)}</p>${c.goals ? `<ul>${c.goals.map(g => `<li>${inline(g)}</li>`).join('')}</ul>` : ''}`).join('')}</div>`)).join(''); };
 // nhóm nguồn theo nơi viết ra nó
 const MAKERS = [['Apple', /apple/], ['Android, Kotlin và Firebase', /developer\.android|android-developers|firebase|okhttp|kotlin/i], ['Google SRE', /sre\.google/], ['Google', /google/], ['Amazon', /aws\.amazon/], ['Microsoft', /microsoft/], ['Chuẩn Internet và an toàn', /ietf|rfc-editor|w3c|w3\.org|owasp|mozilla|tus-resumable|open-telemetry|grpc/i],
-  ['Phần mềm chạy ở server', /postgres|pgbouncer|redis(?!\.sh)|cassandra|etcd|kafka|elastic|debezium|rocksdb|h3geo|kubernetes|envoy|npmjs|libjpeg|yjs|automerge/], ['Kinh nghiệm của các công ty', /fb\.com|facebook|slack|discord|dropbox|stripe|cloudflare|netflix|twitter|scientist|openai/i], ['Đề và cách phỏng vấn', /weeebox|hellointerview|bytebytego|system-design-primer/i], ['Số đo của khoá', /^(#|do\/)/], ['Trường đại học, sách và nơi khác', /./]];
+  ['Phần mềm chạy ở server', /postgres|pgbouncer|redis(?!\.sh)|cassandra|etcd|kafka|elastic|debezium|rocksdb|h3geo|kubernetes|envoy|npmjs|libjpeg|yjs|automerge/], ['Kinh nghiệm của các công ty', /fb\.com|facebook|slack|discord|dropbox|stripe|cloudflare|netflix|twitter|scientist|openai/i], ['Đề và cách phỏng vấn', /weeebox|hellointerview|bytebytego|system-design-primer/i], ['Số đo và mã nguồn của khoá', /^(#|do\/|\.\.\/)/], ['Trường đại học, sách và nơi khác', /./]];
 const sourceGroups = () => { const where = {}; everyStep().forEach(s => (s.src || []).forEach(k => (where[k] ??= new Set()).add(s.no))); const list = Object.keys(SRC).filter(k => SRC[k][0]), seen = new Set();
   return MAKERS.map(([n, re]) => [n, list.filter(k => !seen.has(k) && re.test(SRC[k][0]) && seen.add(k)), where]).filter(g => g[1].length); };
 const sourceList = () => sourceGroups().map(([n, keys, where]) => fold(`${n}, ${keys.length} nguồn`, `<p class="src">${keys.map(k => `${srcOf(k)}${where[k] ? `, chương ${[...where[k]].join(', ')}` : ', ở bài tập'}`).join('<br>')}</p>`)).join('');

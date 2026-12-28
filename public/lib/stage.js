@@ -36,7 +36,7 @@ VIZ.tabs = (el, c) => {
 
 // bảng hai cột, thêm cột số chương nếu dòng có: table('Cột 1|Cột 2', [[ô, ô, số chương, '<mã>-<bước>'], …]). Đầu bảng ghi sẵn chữ Chương hay không đều được
 const table = (head, rows) => { const cols = head.split('|').filter(h => h !== 'Chương'), no = rows[0].length > 2;
-  return `<div class="wrap"><table class="stack"><thead><tr>${[...cols, ...(no ? ['Chương'] : [])].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([a, b, n, to]) => `<tr><td>${a}</td><td>${b}</td>${no ? `<td>${chap(n, to)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`; };
+  return `<div class="wrap"><table class="stack"><thead><tr>${[...cols, ...(no ? ['Chương'] : [])].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([a, b, n, to]) => `<tr><th scope="row">${a}</th><td>${b}</td>${no ? `<td>${chap(n, to)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`; };
 
 /* Ảnh chụp thật từ simulator (tools/shots.mjs tạo ra), đặt trong khung điện thoại.
    crop chọn phần cần xem của màn hình 402 × 874: mid giữa, top nửa trên, low nửa dưới, full cả màn hình */

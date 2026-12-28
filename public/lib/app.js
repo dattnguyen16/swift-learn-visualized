@@ -12,11 +12,12 @@ const link = x => `#${x.c.id}-${x.k}`;
 const PART = c => COURSE.findIndex(p => p.chapters.includes(c)), PIC = i => INFO.icons?.[i] || 'stack', ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const LOOKUP = CH.find(c => c.id === 'tra-cuu');   // chương tra cứu, nếu có thì được một thẻ riêng ở thanh trên
 const short = c => INFO.path?.ids.includes(c.id);   // chương nằm trong đường học ngắn, xem path trong course.js
-// thời gian học ước chừng: đọc 170 chữ một phút, thêm chỗ cho mô phỏng, câu ôn và bài tập
-const minutes = c => { const n = c.steps.reduce((a, s) => a + s.d.reduce((b, d) => b + (typeof d === 'string' ? d.split(/\s+/).length : d.code ? d.code.split(/\s+/).length * .7 : 0), 0) / 170 + (s.v ? 1 : .3), 0) + c.quiz.length * .8; return Math.max(5, Math.round(n / 5) * 5); };
 const goals = c => c.goals ? `<section class="goals"><h3>${icon('target')}Học xong chương này bạn sẽ</h3><ul>${c.goals.map(g => `<li>${inline(g)}</li>`).join('')}</ul><p>Khoảng ${minutes(c)} phút đọc và ôn${c.ex.length ? `, chưa tính ${c.ex.length} bài tập` : ''}.</p></section>` : '';
 const KIND = { k: 'Khái niệm', c: 'Cách hoạt động', v: 'Vấn đề', m: 'Cách làm', t: 'Tra cứu', q: 'Thử sức' };
 const main = q$('main'), nav = q$('#nav'), menu = q$('#menu');
+if (INFO.strict) document.body.classList.add('strict');
+// dòng góp ý ở cuối mỗi trang, chỉ có khi khoá khai báo feedback. Tên trang được điền sẵn để người đọc chỉ phải viết phần của mình
+const feedback = (x, what) => INFO.feedback ? `<p class="src">Thấy sai hoặc khó hiểu? <a href="${esc(`${INFO.feedback}?title=${encodeURIComponent(`${INFO.title}, chương ${x.c.no}, ${what}`)}&body=${encodeURIComponent(`Trang: ${location.href.split('#')[0]}${link(x)}\n\nĐoạn sai hoặc khó hiểu:\n\nMáy và trình duyệt đang dùng:\n`)}`)}">Góp ý cho ${what}</a></p>` : '';
 
 /* Tiến độ: một bước chỉ tính là đã học khi bấm Tiếp, trả lời hết câu ôn hoặc tự đánh dấu, và lúc nào cũng bỏ dấu được */
 let seen = load('da-hoc'), solved = load('bai-tap'), last = read('vi-tri'), undo = null, cur, open = new Set();
@@ -83,12 +84,12 @@ function drawLesson(x) {
   const { c, k } = x, s = c.steps[k - 1];
   document.title = `${titleOf(x)} | ${c.name} | ${INFO.title}`;
   let hold = false;   // vừa tự bỏ dấu ở đây thì Tiếp không đánh dấu lại
-  if (isEx(x)) drawExercises(c, pager(x));
+  if (isEx(x)) drawExercises(c, pager(x), feedback(x, 'bài tập'));
   else {
     const kind = s ? s.g || 'k' : 'q', name = s ? s.t : 'Bạn nhớ được bao nhiêu?';
     main.innerHTML = `<section class="stage">${heading(c, k, name)}<div class="sim" style="display:contents"></div></section>
       <div class="side"><section class="card step"><header><span>${s ? `Bước ${k}<span class="of"> trên ${c.steps.length}</span>` : `${c.quiz.length} câu hỏi`}</span><label class="tick-l"><input type="checkbox" class="ck" id="buoc-nay">Đã học</label><span class="kind ${kind === 'q' ? 't' : kind}">${s ? KIND[kind] : 'Ôn tập'}</span></header>
-      <h2>${esc(name)}</h2>${s ? `<div class="text">${k === 1 ? goals(c) : ''}${renderBody(s.d)}${srcLine(s.src)}</div>` : `<div class="quiz">${c.quiz.map((q, a) => `<fieldset data-q="${a}"><legend>${q.old ? `<span class="old">Nhắc lại chương ${CH.find(y => y.id === q.old).no}</span>` : ''}${a + 1}. ${inline(q.q)}</legend>${q.own ? `<textarea rows="3" aria-label="Câu trả lời của bạn cho câu ${a + 1}" placeholder="Bạn viết hoặc nói ra câu trả lời trước, rồi mới mở câu trả lời mẫu"></textarea><button type="button" class="own" data-own>So với câu trả lời mẫu</button>` : (amounts(q.a) ? x => x : shuffle)(q.a.map((t, b) => `<button type="button" data-a="${b}"><span>${inline(t)}</span></button>`)).join('')}<p aria-live="polite"></p></fieldset>`).join('')}<div class="score" aria-live="polite"></div>${c.mine ? `<aside class="mine">${icon('pen')}<div><p><b>Với app bạn đang làm.</b> ${inline(c.mine)}</p></div></aside>` : ''}</div>`}</section>${learnCard(x)}</div>${pager(x)}`;
+      <h2>${esc(name)}</h2>${s ? `<div class="text">${k === 1 ? goals(c) : ''}${renderBody(s.d)}${srcLine(s.src)}${feedback(x, `bước ${k}`)}</div>` : `<div class="quiz">${c.quiz.map((q, a) => `<fieldset data-q="${a}"><legend>${q.old ? `<span class="old">Nhắc lại chương ${CH.find(y => y.id === q.old).no}</span>` : ''}${a + 1}. ${inline(q.q)}</legend>${q.own ? `<textarea rows="3" aria-label="Câu trả lời của bạn cho câu ${a + 1}" placeholder="Bạn viết hoặc nói ra câu trả lời trước, rồi mới mở câu trả lời mẫu"></textarea><button type="button" class="own" data-own>So với câu trả lời mẫu</button>` : (amounts(q.a) ? x => x : shuffle)(q.a.map((t, b) => `<button type="button" data-a="${b}"><span>${inline(t)}</span></button>`)).join('')}<p aria-live="polite"></p></fieldset>`).join('')}<div class="score" aria-live="polite"></div>${c.mine ? `<aside class="mine">${icon('pen')}<div><p><b>Với app bạn đang làm.</b> ${inline(c.mine)}</p></div></aside>` : ''}${feedback(x, 'phần ôn tập')}</div>`}</section>${learnCard(x)}</div>${pager(x)}`;
     const sim = main.querySelector('.sim');
     if (s) { s.v ? VIZ[s.v[0]](sim, { key: `${c.id}-${k}`, ...s.v[1] }) : sim.innerHTML = `<div class="scene">${SCENES[`${c.id}-${k}`]()}</div>`; if (s.alt) tell(sim, s.alt); }
     else {
@@ -126,7 +127,7 @@ function drawLesson(x) {
 
 /* Bài tập: đề, kết quả bây giờ và cần đạt, gợi ý và lời giải ẩn */
 const lv = e => `<span class="kind ${{ [EASY]: 'm', [MID]: 'k', [HARD]: 'v' }[e.lv]}">${e.lv}</span>`;
-function drawExercises(c, pager) {
+function drawExercises(c, pager, say) {
   const todo = s => s.bad && LANGS[s.lang].todo?.test(s.bad), script = s => LANGS[s.lang].script;
   const now = s => s.now ? s.now : s.hang ? 'Treo, không bao giờ kết thúc' : s.crash ? 'Crash lúc chạy' : !s.bad ? s.run : todo(s) ? `Chưa ${script(s) ? 'chạy' : 'biên dịch'} được: còn thiếu phần bạn viết` : script(s) ? 'Báo lỗi khi chạy' : 'Lỗi biên dịch';
   const one = (e, i) => {
@@ -139,7 +140,7 @@ function drawExercises(c, pager) {
   };
   main.innerHTML = `<div class="wide"><header class="title"><div><h1>Bài tập: ${esc(c.name)}</h1><p>Tự làm trước, bí quá mới mở gợi ý. <span id="exn"></span></p></div>${crumb('Bài học', icon(PIC(PART(c))) + COURSE[PART(c)].name)}</header>
     ${INFO.howto && c.ex.some(e => e.start) ? `<details class="fold"><summary>Cách chạy bài</summary><div class="card text">${md(INFO.howto)}</div></details>` : ''}
-    ${c.ex.map(one).join('')}</div>${pager}`;
+    ${c.ex.map(one).join('')}${say}</div>${pager}`;
   exTicks(() => main.querySelector('#exn').textContent = `Đã xong ${exDone(c)} trên ${c.ex.length} bài.`);
 }
 const exTicks = after => { main.querySelectorAll('[data-ex]').forEach(b => b.onchange = () => { solved[b.checked ? 'add' : 'delete'](b.dataset.ex); save(); after(); refresh(); }); after(); };
@@ -218,6 +219,10 @@ addEventListener('keydown', e => {
 const reread = () => { seen = load('da-hoc'); solved = load('bai-tap'); last = read('vi-tri'); undo = null; refresh(); main.querySelectorAll('[data-ex]').forEach(b => b.checked = solved.has(b.dataset.ex)); };
 addEventListener('storage', e => { if (e.key === null || [`${INFO.id}-da-hoc`, `${INFO.id}-bai-tap`].includes(e.key)) reread(); });
 addEventListener('pageshow', e => e.persisted && reread());
+// in ra giấy: mở mọi phần đang gập, in xong thì gập lại như cũ
+let shutAfter = [];
+addEventListener('beforeprint', () => { shutAfter = [...main.querySelectorAll('details:not([open])')]; shutAfter.forEach(d => d.open = true); });
+addEventListener('afterprint', () => shutAfter.forEach(d => d.open = false));
 addEventListener('hashchange', route);
 route();
 })();

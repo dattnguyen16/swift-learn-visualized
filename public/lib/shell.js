@@ -12,7 +12,7 @@ document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#noi-dung"
   <button type="button" id="look" class="ib" aria-label="Tìm bài">${icon('search')}</button>`}
   <button type="button" id="theme" class="ib"></button>
 </header>
-${HOME ? '' : '<nav id="nav" aria-label="Mục lục"></nav>'}<main id="noi-dung" tabindex="-1">${HOME ? '' : '<p>Đang mở bài học…</p>'}</main>`);
+<p class="sr" role="status" id="bao"></p>${HOME ? '' : '<nav id="nav" aria-label="Mục lục"></nav>'}<main id="noi-dung" tabindex="-1">${HOME ? '' : '<p>Đang mở bài học…</p>'}</main>`);
 q$('.skip').onclick = e => { e.preventDefault(); q$('main').focus(); };
 
 {
@@ -34,5 +34,6 @@ document.addEventListener('click', async e => {
   if (!b) return;
   try { await navigator.clipboard.writeText(fullCode(SNIPPETS[b.dataset.n])); b.textContent = 'Đã chép'; }
   catch { b.textContent = 'Không chép được'; }
-  setTimeout(() => b.textContent = 'Sao chép', 1500);
+  q$('#bao').textContent = `${b.textContent} đoạn code`;   // người dùng trình đọc màn hình không thấy chữ trên nút vừa đổi
+  setTimeout(() => { b.textContent = 'Sao chép'; q$('#bao').textContent = ''; }, 1500);
 });

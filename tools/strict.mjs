@@ -35,6 +35,7 @@ export default function strict({ INFO, COURSE, chapters, renderBody, md, SRC, CA
       learn(s);
       const h = renderBody(s.d); check(w, `<p>${s.t}</p>` + h);
       // độ dài câu: bỏ bảng, vì ô bảng không phải câu
+      for (const t of h.match(/<table[\s\S]*?<\/table>/g) || []) if (!/<caption/.test(t) || /<th[^>]*>\s*<\/th>/.test(t)) say(w, 'bảng thiếu tên hoặc có cột chưa đặt tên');
       for (const l of text(h.replace(/<table[\s\S]*?<\/table>/g, '')).split('\n')) for (const z of l.split(/(?<=[.?!…])\s+/)) { const n = words(z).length; if (n > 2) { len.push(n); if (n > 40) say(w, `câu dài ${n} chữ: "${z.trim().slice(0, 70)}…"`); if (long && n > 30) console.log(`  ${w} (${n} chữ) ${z.trim()}`); } }
     });
     const mean = len.reduce((a, b) => a + b, 0) / len.length; all.push(...len); if (mean > 18) say(at, `câu trung bình ${mean.toFixed(1)} chữ, cần tối đa 18`);
@@ -51,8 +52,9 @@ export default function strict({ INFO, COURSE, chapters, renderBody, md, SRC, CA
       if (/tất cả (?:các )?(?:câu|đáp án|phương án|ý)|không (?:câu|đáp án|phương án|ý) nào|cả (?:hai|ba) (?:câu|đáp án|ý)/i.test(s)) say(w, 'không dùng "tất cả các đáp án" hay "không đáp án nào"');
       if (/(?:điều nào|cách nào|câu nào|phương án nào|ý nào)[^?]{0,40} (?:không|sai|ngoại trừ|trừ)(?!\p{L})/iu.test(q.q)) say(w, 'câu hỏi ở dạng phủ định, viết lại thành câu khẳng định');
       if (new Set(q.a).size !== q.a.length) say(w, 'có hai đáp án giống nhau');
-      for (const a of q.a) if (/^(?:luôn luôn|không bao giờ)|(?:luôn luôn|không bao giờ|tuyệt đối)(?!\p{L})/iu.test(a)) say(w, `đáp án có từ tuyệt đối: "${a}"`);
+      for (const a of q.a) if (/^(?:luôn luôn|không bao giờ)|(?:luôn luôn|không bao giờ|tuyệt đối|lúc nào cũng|chắc chắn|hoàn toàn)(?!\p{L})/iu.test(a)) say(w, `đáp án có từ tuyệt đối: "${a}"`); else if (/(?<!\p{L})(?:không|chưa|đừng|chẳng)(?!\p{L}|\?)/iu.test(a.replace(/“[^”]*”/g, ''))) say(w, `đáp án có lời phủ định, viết lại thành câu khẳng định: "${a}"`);
     });
+    const size = a => a.replace(/[«»*]/g, '').length, longest = c.quiz.filter(q => q.a && q.a.every((a, k) => k === q.c || size(a) < size(q.a[q.c]))).length; if (longest > 2) say(at, `đáp án đúng là câu dài nhất ở ${longest} câu của chương này, nhìn độ dài là đoán ra`);
     c.ex.forEach((e, i) => { if (e.g !== undefined) tests.add(e.g); check(`${c.no} bài ${i + 1}`, md(e.d) + md(e.hint) + md(e.why)); });
     if (look || !c.no) continue;
     if (!(c.goals?.length >= 2)) say(at, 'cần ít nhất hai mục tiêu (goals)');

@@ -17,8 +17,11 @@ const exOf = id => (EX[id] || []).map((e, i) => ({ ...e, i })).sort((a, b) => [E
    Hai mã có sẵn: 'tinh' là phép tính trong bài, 'chay' là đoạn code trong bài đã chạy thật */
 const SRC = { tinh: ['', 'phép tính ngay trong bài'], chay: ['', 'kết quả chạy code trong bài'] };
 const sources = o => Object.assign(SRC, o);
-const srcOf = k => { const [u, s] = SRC[k] || ['', k]; return u ? `<a href="${u}">${esc(s)}</a>` : esc(s); };
+// tên không có dấu tiếng Việt là tên tiếng Anh, ghi lang để trình đọc màn hình đọc đúng giọng (WCAG 3.1.2)
+const srcOf = k => { const [u, s] = SRC[k] || ['', k]; return u ? `<a href="${u}"${/[À-ỹĐđ]/.test(s) ? '' : ' lang="en"'}>${esc(s)}</a>` : esc(s); };
 const srcLine = list => list?.length ? `<p class="src">Nguồn: ${list.map(srcOf).join('; ')}</p>` : '';
+// thời gian học một chương, ước chừng: đọc 170 chữ một phút, thêm chỗ cho mô phỏng và câu ôn
+const minutes = c => { const n = c.steps.reduce((a, s) => a + s.d.reduce((b, d) => b + (typeof d === 'string' ? d.split(/\s+/).length : d.code ? d.code.split(/\s+/).length * .7 : 0), 0) / 170 + ('v' in s ? 1 : .3), 0) + c.quiz.length * .8; return Math.max(5, Math.round(n / 5) * 5); };
 // ${calc('2e6 * 20 / 86400', '463')} in ra "463", còn tools/check.mjs tính lại xem con số viết trong bài có khớp không
 const CALCS = [];
 const calc = (expr, shown) => { CALCS.push({ expr, shown }); return shown; };
