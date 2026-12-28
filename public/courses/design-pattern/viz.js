@@ -43,8 +43,8 @@ const arrowOf = (A, B, size, kind, side = 0) => {
   // mũi tên gần thẳng đứng thì đi lệch sang bên, không thì vật đứng trên bệ dưới che mất
   const o = tall ? [Math.min(size[0] * .4, 40) * (side && dy < 0 ? -1 : 1), 0] : [-u[1] * side * 11, u[0] * side * 11], go = t => [A[0] + dx * t + o[0], A[1] + 10 + dy * t + o[1]];
   let a = 0, b = 1; while (a < .48 && inPad(A, size, 3, ...go(a))) a += .01; while (b > .52 && inPad(B, size, 6, ...go(b))) b -= .01;
-  const s = go(a), e = go(b), t = [e[0] - u[0] * 13, e[1] - u[1] * 13], n = [-u[1] * 8, u[0] * 8], [col, dash] = INKS[kind], f = p => p.map(r1).join(' '), mid = [(s[0] + e[0]) / 2, (s[1] + e[1]) / 2];
-  // nhãn đứng cạnh mũi tên thẳng đứng, đứng trên mũi tên nằm ngang, còn mũi tên chéo thì đủ dài để nằm giữa
+  const s = go(a), e = go(b), t = [e[0] - u[0] * 13, e[1] - u[1] * 13], n = [-u[1] * 8, u[0] * 8], [col, dash] = INKS[kind], f = p => p.map(r1).join(' '), part = side && !tall && !flat ? .28 : .5, mid = [s[0] + (e[0] - s[0]) * part, s[1] + (e[1] - s[1]) * part];
+  // nhãn đứng cạnh mũi tên thẳng đứng, đứng trên mũi tên nằm ngang, còn mũi tên chéo thì đủ dài để nằm giữa. Hai mũi tên chéo ngược chiều nhau thì nhãn nào nằm gần gốc mũi tên đó
   const label = w => { const X = tall ? mid[0] + Math.sign(o[0]) * (w / 2 + 9) : mid[0], Y = flat ? mid[1] + (side && o[1] > 0 ? 24 : -24) : mid[1], far = 300 - w / 2; return [Math.max(-far, Math.min(far, X)), Y]; };
   return { label, line: `<path d="M${f(s)}L${f(t)}" stroke="${col}" stroke-width="4.400" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''}/><path d="M${f(e)}L${f([t[0] + n[0], t[1] + n[1]])}L${f([t[0] - n[0], t[1] - n[1]])}Z" fill="${col}" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` };
 };
@@ -249,15 +249,15 @@ VIZ.edits = (el, c) => {
 const edits = (title, frames, o = {}) => ['edits', { title, frames, ...o }];
 
 /* Luyện trả lời thành lời: đọc câu hỏi, tự nói, mở ý chính ra so rồi tự chấm. Câu nào cần ôn thì quay lại cuối hàng.
-   talk('Tên', [['câu hỏi', ['ý chính', …], 'mã-bước để ôn'], …]) */
+   talk('Tên', [['câu hỏi', ['ý chính', …], 'mã-bước để ôn'], …], hint, lời nhắc trước khi mở) */
+const chapterNo = id => COURSE.flatMap(p => p.chapters).findIndex(x => x.id === id.replace(/-\d+$/, ''));
 VIZ.talk = (el, c) => {
   const n = c.items.length, paint = live(lay(el, c, '<div class="ask"></div>'), VB), box_ = $(el, '.ask'); let line, good;
   const pile = (k, col) => k ? Array.from({ length: k }, (_, i) => box(-34, -23, i * 4.500, 68, 46, 3.600, i === k - 1 ? col : '#fffaf5')).join('') : slot(0, 0, 90, 62);
-  const chapterOf = id => COURSE.flatMap(p => p.chapters).findIndex(x => x.id === id.replace(/-\d+$/, ''));
   const draw = (open, focus) => {
     const x = c.items[line[0]], bar_ = s => $(el, '.bar').innerHTML = s + `<span class="cnt">Đã trôi ${good} trên ${n}</span>`;
     paint(plan([['Câu đang hỏi', x ? at(-22, 0, 0, pawn(C.lav)) + at(26, 6, 0, card('?', C.amber)) : sign('xong', C.sage), 'x'], ['Còn phải nói', pile(line.length, C.peach)], ['Nói trôi rồi', pile(good, C.sage)]], { rods: [[0, 1], [0, 2]] }, {}, () => true));
-    box_.innerHTML = `<p class="${x ? 'case' : 'big'}">${x ? `<b>${inline(x[0])}</b>` : `Nói trôi cả ${n} câu`}</p><div class="note" aria-live="polite">${!x ? 'Vài hôm nữa quay lại nói một lượt. Quên câu nào thì ôn đúng chương của câu đó.' : open ? `<ul style="margin:0;padding-left:1.2em;list-style:disc">${x[1].map(s => `<li>${inline(s)}</li>`).join('')}</ul>${x[2] ? `<a href="#${x[2]}">Ôn lại ở chương ${chapterOf(x[2])}</a>` : ''}` : 'Nói thành lời trong khoảng một phút rồi hãy mở ý chính ra so.'}</div><div class="bar"></div>`;
+    box_.innerHTML = `<p class="${x ? 'case' : 'big'}">${x ? `<b>${inline(x[0])}</b>` : `Nói trôi cả ${n} câu`}</p><div class="note" aria-live="polite">${!x ? 'Vài hôm nữa quay lại nói một lượt. Quên câu nào thì ôn đúng chương của câu đó.' : open ? `<ul style="margin:0;padding-left:1.2em;list-style:disc">${x[1].map(s => `<li>${inline(s)}</li>`).join('')}</ul>${x[2] ? `<a href="#${x[2]}">Ôn lại ở chương ${chapterNo(x[2])}</a>` : ''}` : c.ask || 'Nói thành lời trong khoảng một phút rồi hãy mở ý chính ra so.'}</div><div class="bar"></div>`;
     bar_(!x ? '<button type="button" class="go" data-z>Luyện lại từ đầu</button>' : open ? '<button type="button" class="go" data-ok>Nói trôi rồi</button><button type="button" data-no>Cần ôn lại</button>' : '<button type="button" class="go" data-open>Mở ý chính</button>');
     const on_ = (k, f) => { const b = $(el, `[${k}]`); if (b) b.onclick = f; };
     on_('data-open', () => draw(true, 1)); on_('data-ok', () => { line.shift(); good++; draw(false, 1); }); on_('data-no', () => { line.push(line.shift()); draw(false, 1); }); on_('data-z', start);
@@ -266,4 +266,37 @@ VIZ.talk = (el, c) => {
   };
   const start = () => { line = c.items.map((_, i) => i); good = 0; draw(); }; start();
 };
-const talk = (title, items, hint) => ['talk', { title, items, hint }];
+const talk = (title, items, hint, ask) => ['talk', { title, items, hint, ask }];
+
+/* Tra cứu bằng khung vẽ: chọn nhóm, chọn tên, xem ai biết ai. Chỉ có một nhóm thì không hiện hàng nút nhóm.
+   catalog('Tên', { 'Nhóm': [['Tên', 'mã-bước', mức gặp 0 tới 3 | null | các dòng của kv, 'cách nhận ra trong code', 'lưới của deps', 'mũi tên', { hot, tag… }], …], … }, hint) */
+VIZ.catalog = (el, c) => {
+  const groups = Object.entries(c.groups), paint = live(lay(el, c, (groups.length > 1 ? bar(pick('m', groups.map(g => g[0]))) : '') + '<div class="bar" role="group"></div>' + NOTE + '<div class="facts"></div>'), NETBOX), list = $(el, '.bar[role]');
+  const draw = (m, k) => {
+    const [name, step, fact, say_, rows, e, x] = groups[m][1][k], g = depGrid(rows), f = depFrame(['', e, x]); press(el, 'k', k);
+    paint(depDraw(g, f)); tell(el, `Khung của ${name}. ${depSay(g, f)}`);
+    $(el, '.note').innerHTML = `${inline(say_)} <a href="#${step}">Xem lại chương ${chapterNo(step)}</a>`;
+    $(el, '.facts').innerHTML = kv(Array.isArray(fact) ? fact : [['Hay gặp trong code Swift', fact === null ? 'chưa có số liệu' : `${fact} trên 3 sao`, fact === 3]]);
+  };
+  const open = m => { if (groups.length > 1) press(el, 'm', m); list.setAttribute('aria-label', groups[m][0] || c.title); list.innerHTML = pick('k', groups[m][1].map(p => p[0])); list.querySelectorAll('[data-k]').forEach(b => b.onclick = () => draw(m, +b.dataset.k)); draw(m, 0); };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => open(+b.dataset.m)); open(0);
+};
+const catalog = (title, groups, hint) => ['catalog', { title, groups, hint }];
+
+/* Ô tra thuật ngữ. Từ và nghĩa gom từ mọi `new` trong khoá nên không phải chép lại ở đâu. terms('Tên', hint) */
+VIZ.terms = (el, c) => {
+  const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase(), parts = COURSE.map(p => p.name);
+  const all = COURSE.flatMap((p, part) => p.chapters.flatMap(ch => ch.steps.flatMap((s, k) => Object.entries(s.new || {}).map(([t, x]) => ({ t: t[0].toUpperCase() + t.slice(1), x, part, at: `${ch.id}-${k + 1}` }))))).sort((a, b) => a.t.localeCompare(b.t));
+  const paint = live(lay(el, c, `<input type="text" aria-label="Gõ một từ để lọc" placeholder="Gõ một từ, như proxy hay “bản giả”" autocomplete="off" spellcheck="false">${NOTE}<ul class="glossary" style="list-style:none;margin:0;padding:0;overflow:auto;height:clamp(170px,28vh,330px);border-top:1px solid var(--line)"></ul>`), VB), input = $(el, 'input'), top = Math.max(...parts.map((_, i) => all.filter(x => x.part === i).length));
+  const draw = () => {
+    const q = fold(input.value.trim()), far = x => { const i = fold(x.t).indexOf(q); return fold(x.t) === q ? 0 : i < 0 ? 3 : i ? 2 : 1; };
+    const hit = q ? all.filter(x => fold(x.t).includes(q) || fold(x.x).includes(q)).sort((a, b) => far(a) - far(b)) : all, n = parts.map((_, i) => hit.filter(x => x.part === i).length);
+    paint(plan(parts.map((p, i) => { const h = n[i] ? Math.max(5, 46 * n[i] / top) : 0; return [p, (h ? box(-16, -16, 0, 32, 32, h, q ? C.coral : C.peach) : slot(0, 0, 60, 42)) + `<g transform="translate(0 ${r1(-h - 28)})">${pill(`${n[i]} từ`, { k: .84, c: q && n[i] ? 'act' : undefined })}</g>`, q && n[i] ? 'x' : '']; }), { rods: [] }, {}, () => true));
+    $(el, '.note').textContent = !q ? `Cả khoá có ${all.length} từ, xếp theo bảng chữ cái.` : hit.length ? `${hit.length} từ khớp với “${input.value.trim()}”.` : `Không có từ nào khớp với “${input.value.trim()}”. Thử gõ ngắn hơn, hoặc gõ tên tiếng Anh.`;
+    $(el, '.glossary').innerHTML = hit.map(x => `<li style="padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.55"><b>${esc(x.t)}</b>, <a href="#${x.at}">chương ${chapterNo(x.at)}</a><br>${inline(x.x)}</li>`).join('');
+    $(el, '.glossary').scrollTop = 0;
+    tell(el, `Sáu phần của khoá và số từ đang hiện ở mỗi phần: ${parts.map((p, i) => `${p} ${n[i]}`).join(', ')}.`);
+  };
+  input.oninput = draw; draw();
+};
+const terms = (title, hint) => ['terms', { title, hint }];

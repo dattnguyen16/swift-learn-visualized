@@ -310,7 +310,7 @@ Lúc rớt mạng thì danh sách cũng rỗng, nên câu «if» thứ hai giàn
         const n = net ? 0 : [0, 3][r], truth = net ? 'lỗi' : n ? 'có phòng' : 'hết phòng', shown = fix ? truth : n === 0 ? 'hết phòng' : 'có phòng', ok = truth === shown;
         return { defs: [['Thật ra là', truth, C.cream], ['Màn hình hiện', shown, ok ? C.sage : C.red, 1], ['Số phòng app có', String(n), C.lav]], n: ok ? (net ? 'Xét lỗi trước nên khách biết là do mạng, và thấy nút thử lại.' : n ? 'Có mạng thì hai cách xếp đều đúng, nên lúc viết bạn không thấy lỗi.' : 'Hết phòng thật, và màn hình nói đúng.') : 'Rớt mạng nên danh sách rỗng. Câu «if» xét rỗng chạy trước và trả lời sai.' };
       }) },
-    { t: 'View model giữ trạng thái và không biết màn hình là ai', s: 'View model', g: 'c', src: ['ms-mvvm', 'mf-pm', 'ap-modeldata', 'chay'], new: { 'view model': 'Object giữ trạng thái và phần quyết định của một màn hình, không nhắc tới view nào.', mvvm: 'Cách chia màn hình thành model, view và view model, trong đó view đọc trạng thái từ view model.' }, d: [`
+    { t: 'View model giữ trạng thái và không biết màn hình là ai', s: 'View model', g: 'c', src: ['ms-mvvm', 'mf-pm', 'ap-modeldata', 'chay'], new: { 'view model': 'Object giữ trạng thái và phần quyết định của một màn hình, không nhắc tới view nào.', MVVM: 'Cách chia màn hình thành model, view và view model, trong đó view đọc trạng thái từ view model.' }, d: [`
 Bạn chuyển mọi quyết định sang một object riêng tên là **view model**. Nó giữ đúng một giá trị cho biết màn hình đang ở trường hợp nào, và tự đổi giá trị đó thành câu chữ. View chỉ còn đọc rồi vẽ:`, swift({ title: 'Hỏi view model là biết màn hình hiện gì', run: 'Đang tải…\n2 phòng trống\nMất mạng, bấm để thử lại' })`
 import Observation
 
@@ -435,7 +435,7 @@ Bài test nói bằng những gì **khách nhìn thấy**, không nói về hàm
       v: ['timeline', { title: 'Kiểm tra bốn trường hợp mất chừng bao lâu?', unit: 'giây', tick: 30, keys: { run: 'đang kiểm tra', wait: 'đang chuẩn bị' }, modes: [
         { name: 'Bấm tay', note: 'Ước chừng thôi, nhưng lần nào sửa code cũng phải làm lại từ đầu. Dần dần không ai thử trường hợp hiếm nữa.', lanes: [{ n: 'Bạn', segs: [[0, 25, 'build app', 'wait'], [25, 10, 'có phòng', 'run'], [35, 30, 'sửa server', 'wait'], [65, 10, 'hết', 'run'], [75, 20, 'tắt mạng', 'wait'], [95, 10, 'lỗi', 'run']] }] },
         { name: 'Chạy test', note: 'Phần lâu nhất là build. Bốn trường hợp chạy xong trong vài mili giây, và lần nào cũng chạy đủ.', lanes: [{ n: 'Máy', segs: [[0, 12, 'build', 'wait'], [12, 2, '', 'run']] }] }] }] },
-    { t: 'MVP: presenter cầm view trong tay và ra lệnh', s: 'MVP khác ở đâu', g: 'k', src: ['wiki-mvp', 'mf-ui', 'mf-passive', 'gossman', 'chay'], new: { mvp: 'Cách chia màn hình trong đó presenter quyết định mọi điều và gọi từng hàm của view để hiện ra.', presenter: 'Object nhận thao tác từ view, hỏi model, rồi bảo view hiện gì qua một protocol.' }, d: [`
+    { t: 'MVP: presenter cầm view trong tay và ra lệnh', s: 'MVP khác ở đâu', g: 'k', src: ['wiki-mvp', 'mf-ui', 'mf-passive', 'gossman', 'chay'], new: { MVP: 'Cách chia màn hình trong đó presenter quyết định mọi điều và gọi từng hàm của view để hiện ra.', presenter: 'Object nhận thao tác từ view, hỏi model, rồi bảo view hiện gì qua một protocol.' }, d: [`
 Trước khi có SwiftUI, nhãn và nút của UIKit không tự đọc trạng thái, nên phải có ai đó gán chữ cho chúng. Nhiều dự án chọn **MVP**. **Presenter** quyết định như view model, nhưng nó giữ một tham chiếu tới view và gọi thẳng:`, swift({ title: 'View giả ghi lại những lời gọi nó nhận được', run: 'đang tải\nhiện 2 phòng' })`
 @MainActor
 protocol RoomListView: AnyObject {
@@ -772,7 +772,7 @@ Hai điều nữa hay bị hỏi khi làm thật:
         'Vuốt lùi': [
           ['0>1 ask vuốt từ mép', 'Khách vuốt lùi. Không hàm nào của bạn được gọi.', [['path', '[Phòng 201]']]],
           ['1>2 data bớt phần tử cuối', 'SwiftUI tự bỏ phần tử cuối qua binding, nên mảng lại khớp với màn hình.', [['path', '[]', 1]]]] }) },
-    { t: 'Coordinator trong dự án UIKit', s: 'Bản UIKit', g: 'm', src: ['kh-redux', 'hws-coord', 'mvvmc', 'chay'], new: { 'mvvm-c': 'MVVM có thêm coordinator. View model lo từng màn hình, còn coordinator lo đường đi giữa các màn.' }, d: [`
+    { t: 'Coordinator trong dự án UIKit', s: 'Bản UIKit', g: 'm', src: ['kh-redux', 'hws-coord', 'mvvmc', 'chay'], new: { 'MVVM-C': 'MVVM có thêm coordinator. View model lo từng màn hình, còn coordinator lo đường đi giữa các màn.' }, d: [`
 UIKit không có mảng «path», nên coordinator phải tự đẩy từng màn lên. Soroush Khanlou giới thiệu cách này cho iOS năm 2015, và nhiều dự án vẫn đang viết như vậy. Ở đây «Nav» và «Screen» đóng vai các class của UIKit để bạn chạy thử được:`, swift({ title: 'Coordinator tạo màn, gắn closure rồi đẩy lên', run: '["Danh sách", "Phòng 201", "Trả tiền 201"]' })`
 class Screen {  // đóng vai UIViewController
     let title: String
@@ -991,7 +991,7 @@ Tệ hơn, câu hỏi “lấy phòng từ đâu” được trả lời ở nă
       v: ripple('Yêu cầu này đụng tới tệp nào?', ['Đổi price thành price_vnd', 'Lưu lại để xem lúc mất mạng'], {
         'Màn tự gọi server': ['Danh_sách Chi_tiết Chuyến_đi Ưu_đãi Trả_tiền', ['0 1 2 3 4', '0 1 2 3 4'], ['Màn nào cũng đọc «room.price», nên đổi tên là đụng tới cả năm.', 'Màn nào cũng phải thêm đoạn đọc bản đã lưu và ghi bản mới. Viết sót một màn thì chỉ màn đó trắng khi rớt mạng.']],
         'Hỏi một repository': ['Danh_sách Chi_tiết Chuyến_đi Ưu_đãi Trả_tiền RoomRepository', ['5', '5'], ['Chỉ nơi đọc JSON phải đổi. Năm màn vẫn viết «room.price» như cũ.', 'Viết một lần trong repository, và cả năm màn cùng xem được lúc mất mạng.']] }) },
-    { t: 'Đổi JSON thành kiểu của app ngay ở cửa vào', s: 'DTO', g: 'm', src: ['mf-dto', 'an-data', 'chay'], new: { dto: 'Data transfer object, struct chép đúng hình dạng dữ liệu của server và chỉ dùng trong phần gọi server.' }, d: [`
+    { t: 'Đổi JSON thành kiểu của app ngay ở cửa vào', s: 'DTO', g: 'm', src: ['mf-dto', 'an-data', 'chay'], new: { DTO: 'Data transfer object, struct chép đúng hình dạng dữ liệu của server và chỉ dùng trong phần gọi server.' }, d: [`
 Bạn tách struct đó thành hai. **DTO** chép đúng JSON, kể cả những cái tên xấu và những trường có thể thiếu. Còn «Room» là kiểu của app, chỉ có những giá trị mà màn hình dùng được:`, swift({ title: 'Phòng nào không dùng được thì dừng ở cửa', run: 'nhận 3, dùng được 1\n["101"]' })`
 import Foundation
 
@@ -1267,7 +1267,7 @@ print("nút Đặt", screen.isBusy ? "vẫn mờ" : "sáng")`, `
         ['Khách bấm Đặt khi chưa chọn đêm nào. Hàm này ghi «true» rồi thoát sớm.', 'hop1!kho true', { hot: 'hop1', dim: 'hop2 hop3 hop4 hop5', kv: [['isBusy', 'true', 1]] }],
         ['Khách chọn 2 đêm theo lời nhắc. Không hàm nào chạy để trả nó về «false».', '', { hot: 'kho', tag: { kho: ['nút vẫn mờ', 'bad'] }, kv: [['isBusy', 'true', 1]] }],
         ['Nhìn vào chữ «true» thì không biết ai vừa ghi. Bạn phải đọc cả năm hàm rồi đoán thứ tự.', 'hop1!kho; hop2!kho; hop3!kho; hop4!kho; hop5!kho', { kv: [['isBusy', 'true', 1]] }]]) },
-    { t: 'Một hàm duy nhất đổi trạng thái, và chỉ đổi theo action', s: 'State, action, reducer', g: 'k', src: ['rx-three', 'rx-core', 'chay'], new: { action: 'Giá trị mô tả một chuyện vừa xảy ra, như khách bấm nút hay server vừa trả lời.', reducer: 'Hàm nhận trạng thái hiện tại và một action, rồi cho ra trạng thái tiếp theo.', redux: 'Thư viện cho web làm cho cách viết state, action, reducer trở nên phổ biến.' }, d: [`
+    { t: 'Một hàm duy nhất đổi trạng thái, và chỉ đổi theo action', s: 'State, action, reducer', g: 'k', src: ['rx-three', 'rx-core', 'chay'], new: { action: 'Giá trị mô tả một chuyện vừa xảy ra, như khách bấm nút hay server vừa trả lời.', reducer: 'Hàm nhận trạng thái hiện tại và một action, rồi cho ra trạng thái tiếp theo.', Redux: 'Thư viện cho web làm cho cách viết state, action, reducer trở nên phổ biến.' }, d: [`
 Bạn gom mọi giá trị của màn hình vào một struct «State», rồi liệt kê mọi chuyện có thể xảy ra thành enum «Action». Một hàm duy nhất, gọi là **reducer**, nhận cả hai và quyết định trạng thái mới:`, swift({ title: 'Cả màn đặt phòng nằm trong một câu switch', run: 'nút sáng: Chọn ít nhất 1 đêm\nnút sáng: Bấm Đặt để giữ phòng\nnút mờ: Đang đặt…\nnút sáng: Đặt xong' })`
 struct BookingFeature {
     struct State: Equatable {
@@ -1487,7 +1487,7 @@ Cùng state đầu, cùng chuỗi action thì reducer luôn cho ra cùng kết q
       v: reducer('Phát lại bốn action của khách', { n: 1, b: 0, r: 'chưa có' }, {}, s => [['Số đêm', String(s.n), s.n ? C.cream : C.amber], ['Đang gửi đơn', s.b ? 'có' : 'không', C.lav], ['Hoá đơn', s.r, s.r === '0 đêm' ? C.red : s.r === 'chưa có' ? C.steel : C.sage, s.r !== 'chưa có']],
         (k, a, z) => ({ '': 'State lúc khách vừa mở màn hình. Bấm Bước tiếp để đi từng action.', chon3: 'Khách chọn 3 đêm.', dat: 'Khách bấm Đặt, và đơn đang được gửi đi.', chon0: z.n ? 'Reducer thấy đơn đang gửi nên bỏ qua. Số đêm vẫn là 3.' : 'Khách kéo số đêm về 0 trong lúc chờ. Đây là action gây ra lỗi.', xong: z.n ? 'Server nhận đơn, và hoá đơn ghi đúng 3 đêm.' : 'Server nhận đơn. Hoá đơn đọc số đêm lúc này nên ghi 0 đêm.' })[k],
         { log: 'chon3 dat chon0 xong', modes: Object.fromEntries([['Reducer cũ', 0], ['Đã sửa', 1]].map(([n, fix]) => [n, { chon3: ['', s => ({ ...s, n: 3 }), 'nightsChanged(3)'], dat: ['', s => ({ ...s, b: 1 }), 'bookTapped'], chon0: ['', s => fix && s.b ? s : { ...s, n: 0 }, 'nightsChanged(0)'], xong: ['', s => ({ ...s, b: 0, r: `${s.n} đêm` }), 'booked'] }])) }) },
-    { t: 'Đọc một màn hình TCA, và khi nào nên dùng', s: 'TCA trong dự án', g: 't', src: ['tca', 'tca-faq', 'rx-when'], new: { tca: 'The Composable Architecture, thư viện Swift của nhóm Point-Free, có sẵn store, effect và công cụ test cho cách viết này.' }, d: [`
+    { t: 'Đọc một màn hình TCA, và khi nào nên dùng', s: 'TCA trong dự án', g: 't', src: ['tca', 'tca-faq', 'rx-when'], new: { TCA: 'The Composable Architecture, thư viện Swift của nhóm Point-Free, có sẵn store, effect và công cụ test cho cách viết này.' }, d: [`
 **TCA** là thư viện được nhắc tới nhiều nhất trong nhóm này trên iOS. Bạn vừa tự viết gần hết những phần chính của nó, nên đoạn dưới đây đọc được ngay:`, swift({ title: 'Cùng màn đặt phòng, viết bằng TCA', skip: 'cần cài thư viện Composable Architecture', solo: 1 })`
 import ComposableArchitecture
 
@@ -1574,7 +1574,7 @@ Bạn có thể đổi database, đổi server hay làm lại giao diện, còn 
           ['Luật chỉ biết «Booking», một struct của chính app. Một lớp chuyển đổi đọc database rồi tạo ra «Booking».', 'man>luat; kho>luat tạo Booking; kho>db', { hot: 'luat', name: { kho: 'SavedBookings' } }],
           ['Đội bỏ SwiftData.', 'man>luat; kho>luat tạo Booking', { gone: 'db', name: { kho: 'SavedBookings' } }],
           ['Chỉ lớp chuyển đổi phải viết lại để đọc từ server. Luật và bài test của nó đứng yên.', 'man>luat; kho>luat tạo Booking', { gone: 'db', name: { kho: 'ServerBookings' }, tag: { kho: ['viết lại', 'amber'], luat: ['không đổi', 'fin'] } }]] }) },
-    { t: 'Tầng trong không được nhắc tên của tầng ngoài', s: 'Mũi tên trỏ vào trong', g: 'c', src: ['ub-clean', 'chay'], new: { 'clean architecture': 'Cách chia app thành nhiều vòng, trong đó code vòng trong không biết gì về vòng ngoài.', 'dependency rule': 'Luật của Clean Architecture. Phụ thuộc trong code chỉ được trỏ vào trong.', entity: 'Dữ liệu và luật chung nhất của công việc, ít bị đổi nhất khi app thay đổi.' }, d: [`
+    { t: 'Tầng trong không được nhắc tên của tầng ngoài', s: 'Mũi tên trỏ vào trong', g: 'c', src: ['ub-clean', 'chay'], new: { 'Clean Architecture': 'Cách chia app thành nhiều vòng, trong đó code vòng trong không biết gì về vòng ngoài.', 'dependency rule': 'Luật của Clean Architecture. Phụ thuộc trong code chỉ được trỏ vào trong.', entity: 'Dữ liệu và luật chung nhất của công việc, ít bị đổi nhất khi app thay đổi.' }, d: [`
 **Clean Architecture** là tên một bài viết năm 2012 của Robert C. Martin, gom ý chung của nhiều cách chia tầng có trước đó. Cả bài dựa trên một luật gọi là **Dependency Rule**, nói rằng code ở vòng trong không được nhắc tới bất kỳ tên nào ở vòng ngoài.
 
 ${grid('Vòng, từ trong ra ngoài|Chứa gì|Trong app khách sạn', [
@@ -1684,7 +1684,7 @@ Thứ tự hai bước cũng có chủ ý. Server huỷ được rồi mới g�
       v: ripple('Ba nơi cùng huỷ đơn thì sửa mấy tệp?', ['Huỷ xong gửi email', 'Hạn hoàn tiền 5 ngày', 'Thêm nút ở app đồng hồ'], {
         'Mỗi nơi tự làm': ['ListModel DetailModel Widget Booking WatchModel', ['0 1 2', '3', '+4'], ['Ba nơi phải thêm cùng một bước. Quên một nơi là khách ở đó không nhận được email.', 'Luật đã nằm trong «Booking» nên chỉ sửa một tệp.', 'Người viết phải nhớ đủ ba bước, vì không có nơi nào ghi lại chúng.']],
         'Một use case': ['ListModel DetailModel Widget Booking CancelBooking WatchModel', ['4', '3', '+5'], ['Thêm một dòng vào «CancelBooking», cả ba nơi cùng có.', 'Luật vẫn nằm trong «Booking».', 'Tệp mới chỉ gọi «cancel», nên các bước tự có đủ.']] }) },
-    { t: 'VIPER: năm vai trong một màn hình', s: 'VIPER', g: 'k', src: ['ob-viper', 'ub-clean', 'chay'], new: { viper: 'Cách chia một màn hình thành View, Interactor, Presenter, Entity và Routing.', interactor: 'Vai làm việc của app trong VIPER, giống một use case.', wireframe: 'Tên mà bài gốc về VIPER dùng cho phần mở màn hình, nay thường gọi là router.' }, d: [`
+    { t: 'VIPER: năm vai trong một màn hình', s: 'VIPER', g: 'k', src: ['ob-viper', 'ub-clean', 'chay'], new: { VIPER: 'Cách chia một màn hình thành View, Interactor, Presenter, Entity và Routing.', interactor: 'Vai làm việc của app trong VIPER, giống một use case.', wireframe: 'Tên mà bài gốc về VIPER dùng cho phần mở màn hình, nay thường gọi là router.' }, d: [`
 **VIPER** ra đời ở công ty Mutual Mobile khi họ thấy app iOS khó viết test. Họ đem Clean Architecture áp vào từng màn hình, rồi ghép tên từ năm vai. Bạn đã gặp gần đủ cả năm, chỉ khác tên gọi:
 
 ${grid('Vai|Làm gì|Bạn đã gặp dưới tên', [

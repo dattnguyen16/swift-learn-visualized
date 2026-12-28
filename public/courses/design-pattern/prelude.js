@@ -319,7 +319,7 @@ const tight = x => x.length < 14 ? `<code class="nb">${esc(x)}</code>` : `<code>
 const grid = (head, rows, cap) => { const h = head.split('|'), b = s => String(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/«([^»]+)»/g, (_, x) => tight(x));
   return `<div class="wrap"><table class="stack">${cap ? `<caption class="sr">${esc(cap)}</caption>` : ''}<thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => `<td>${i && h[i] ? `<span class="vh">${h[i]}: </span>` : ''}${b(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
 // liên kết tới một bước: to('singleton-2', 'chương 7'). Khoá khác thì đưa mã khoá: over('swift', 'closure-2', 'chương 9 khoá Swift')
-const to = (id, s) => `<a href="#${id}">${s}</a>`, over = (course_, id, s) => `<a href="../${course_}/#${id}">${s}</a>`;
+const to = (id, s) => `<a href="#${id}"${/^chương \d+$/.test(s) ? ' class="nb"' : ''}>${s}</a>`, over = (course_, id, s) => `<a href="../${course_}/#${id}">${s}</a>`;
 // vài khối giá trị nối nhau, đứng yên: flowOf('lời tả', [['nhãn', 'chữ', màu], …])
 const flowOf = (alt, list, rods) => pic(alt, () => scene(plan(list.map(([n, v, c]) => [n, v === null ? '' : typeof v === 'function' ? v() : sign(v, c)]), { rods: rods || list.slice(1).map((_, i) => [i, i + 1]) }, {}, () => false), VB));
 // tiền trong hình và mô phỏng: tien(1250000) thành 1.250.000đ

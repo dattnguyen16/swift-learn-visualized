@@ -612,7 +612,7 @@ ${grid('So về|Closure|Delegate', [
         so: { q: 'Có từ ba tin trở lên, hoặc cần nơi nhận trả lời lại?', y: 'del', n: 'clo2' },
         del: { r: 'Viết delegate', d: 'Các hàm nằm chung một protocol, và chỉ phải viết «weak» một lần.' },
         clo2: { r: 'Dùng closure, nhớ [weak self]', d: 'Ngắn hơn một protocol. Nhiều nơi cùng cần nghe thì xem chương sau.' } } }] },
-    { t: 'Biến delegate của SDK thành AsyncStream cho code mới', s: 'Delegate thành async', g: 'm', src: ['ap-cllocdelegate', 'ap-asyncstream', 'chay'], new: { asyncstream: 'Dòng giá trị đến dần theo thời gian. Một bên gọi «yield» để đẩy vào, bên kia đọc ra bằng «for await».' }, d: [`
+    { t: 'Biến delegate của SDK thành AsyncStream cho code mới', s: 'Delegate thành async', g: 'm', src: ['ap-cllocdelegate', 'ap-asyncstream', 'chay'], new: { AsyncStream: 'Dòng giá trị đến dần theo thời gian. Một bên gọi «yield» để đẩy vào, bên kia đọc ra bằng «for await».' }, d: [`
 App viết hoàn toàn bằng SwiftUI vẫn gặp delegate, vì nhiều framework của Apple báo tin theo cách này. «CLLocationManagerDelegate» báo vị trí là một ví dụ. Bạn gom các tin đó thành một «AsyncStream» để phần còn lại của app chỉ việc «for await»:`, swift({ title: 'Một lớp chuyển tin delegate thành AsyncStream', run: 'đang ở Huế\nđang ở Đà Nẵng' })`
 protocol LocatorDelegate: AnyObject {
     func locator(_ locator: Locator, didMoveTo place: String)
@@ -1100,7 +1100,7 @@ print("còn chờ:", later.waiting.count)`, `
           ['App mở lại, đọc hàng chờ và gửi việc đầu tiên.', 'queue>api ask huỷ 301', { kv: [['Việc đang chờ', '1']] }],
           ['Server trả lời đã làm xong.', 'api>queue ans đã huỷ', { kv: [['Việc đang chờ', '1']] }],
           ['Lúc này app mới bỏ việc ra khỏi hàng, rồi báo cho khách.', 'queue>app data đã huỷ', { kv: [['Việc đang chờ', '0', 1]] }]] }) },
-    { t: 'Dùng UndoManager có sẵn, và khi nào không cần command', s: 'UndoManager', g: 't', src: ['ap-undo', 'ap-undo-arch', 'ap-undo-env'], new: { undomanager: 'Lớp có sẵn của Apple, giữ chồng hoàn tác và chồng làm lại cho app.' }, d: [`
+    { t: 'Dùng UndoManager có sẵn, và khi nào không cần command', s: 'UndoManager', g: 't', src: ['ap-undo', 'ap-undo-arch', 'ap-undo-env'], new: { UndoManager: 'Lớp có sẵn của Apple, giữ chồng hoàn tác và chồng làm lại cho app.' }, d: [`
 Apple có sẵn lớp quản lý hai chồng đó, tên là «UndoManager». Bạn không đưa cho nó một command, mà **đăng ký cách trả lại** ngay lúc sửa. SwiftUI đưa sẵn nó qua «Environment»:`, swift({ title: 'Hàm sửa tự đăng ký cách trả lại', lib: 1 })`
 import SwiftUI
 

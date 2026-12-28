@@ -209,7 +209,7 @@ ${grid('Protocol viết thế này|Che kín chưa', [
   goals: ['Viết được facade che một API nhiều bước bằng vài hàm ngắn', 'Phân biệt được Facade với Adapter trong code có sẵn', 'Nhận ra facade đã phình to và tách nó theo nơi dùng'],
   mine: 'Tìm trong app một chuỗi từ ba lời gọi trở lên luôn đi cùng nhau, như bật vòng xoay, gọi API, rồi tắt vòng xoay. Đếm xem chuỗi ấy được chép ở mấy nơi, và có nơi nào thiếu một bước không. Chuỗi bị chép nhiều nhất là ứng viên đầu tiên cho một facade.',
   steps: [
-    { t: 'Cất một mã đăng nhập mất hai mươi dòng', s: 'Hai mươi dòng', g: 'v', src: ['ap-keychain', 'ap-dup'], new: { keychain: 'Nơi iOS cất những dữ liệu cần giữ kín của app, như mật khẩu và mã đăng nhập, và mã hoá sẵn cho bạn.' }, d: [`
+    { t: 'Cất một mã đăng nhập mất hai mươi dòng', s: 'Hai mươi dòng', g: 'v', src: ['ap-keychain', 'ap-dup'], new: { Keychain: 'Nơi iOS cất những dữ liệu cần giữ kín của app, như mật khẩu và mã đăng nhập, và mã hoá sẵn cho bạn.' }, d: [`
 Mã đăng nhập phải cất ở **Keychain**, vì nơi đó được mã hoá. API của nó thì ra đời từ lâu, nhận vào một từ điển toàn những khoá dài, và trả về một con số:`, swift({ title: 'Chỉ để cất một chuỗi', lib: 1 })`
 import Foundation
 import Security

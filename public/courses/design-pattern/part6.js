@@ -782,7 +782,7 @@ Foundation cũng làm vậy với «Measurement». Cộng số đo chiều dài 
         const ok = f === x, stop = k && !ok;
         return { defs: [['Đang đưa vào', x ? '201' : 'HA-201', C.cream], ['Compiler', stop ? 'báo lỗi' : 'cho qua', stop ? C.coral : C.sage, stop], ['Lúc khách dùng', stop ? null : ok ? 'chạy đúng' : f ? 'cửa không mở' : 'huỷ nhầm', ok ? C.sage : C.red, !stop && !ok]], n: ok ? 'Đưa đúng loại thì hai cách như nhau.' : stop ? 'Bạn thấy lỗi ngay trong Xcode, trước khi app chạy.' : 'Compiler chỉ thấy một chuỗi nên cho qua. Người phát hiện ra là khách.' };
       }, { hint: 'Chọn một lần đưa nhầm, rồi đổi kiểu của mã.' }) },
-    { t: 'Luyện nói thành lời mười câu hay gặp', s: 'Luyện mười câu', g: 'q', src: ['hws-iv', 'viblo', 'ap-kvo', 'ap-progress'], new: { kvo: 'Key-value observing, cách có từ thời Objective-C để object này theo dõi một property của object kia.' }, d: [`
+    { t: 'Luyện nói thành lời mười câu hay gặp', s: 'Luyện mười câu', g: 'q', src: ['hws-iv', 'viblo', 'ap-kvo', 'ap-progress'], new: { KVO: 'Key-value observing, cách có từ thời Objective-C để object này theo dõi một property của object kia.' }, d: [`
 Bộ của Hacking with Swift để riêng một nhóm cho design pattern, còn một bài trên Viblo gom những câu hay gặp bằng tiếng Việt. Ghép hai danh sách lại thì có sáu nhóm:
 
 ${grid('Nhóm|Câu hay gặp|Ôn ở', [
@@ -1274,7 +1274,7 @@ struct BookingView: View {
         p => [['Danh sách phòng', p.length ? 'nằm dưới' : 'đang hiện', p.length ? C.steel : C.sage, !p.length], ['Đặt phòng', p[0] === 'booking(201)' ? 'đang hiện' : 'không có', p[0] === 'booking(201)' ? C.sage : C.steel, p[0] === 'booking(201)'], ['Chuyến đi', p[0] === 'trips' ? 'đang hiện' : 'không có', p[0] === 'trips' ? C.sage : C.steel, p[0] === 'trips'], ['flow.path', p.length ? p[0] : 'trống', C.lav]],
         (k, was, p) => !k ? 'Mới mở app, «path» còn trống nên khách thấy danh sách phòng.' : was.join() === p.join() ? 'Bấm lúc này không có tác dụng, «path» giữ nguyên.' : k === 'open' ? '«Flow» thêm một màn vào «path», và NavigationStack mở màn đó ra.' : k === 'done' ? '«path» được thay bằng màn chuyến đi. Bấm Quay lại từ đây về thẳng danh sách, không về lại đơn đã gửi.' : 'SwiftUI tự bỏ phần tử cuối khỏi «path», không cần viết dòng nào.', { lines: 3, none: '(chưa bấm gì)' }) },
     { t: 'Kể được vì sao chọn và vì sao bỏ qua', s: 'Chọn và bỏ qua', g: 'q', src: ['yagni', 'metz'], d: [`
-App có tám pattern mà chỉ khoảng hai trăm dòng, vì pattern nào cũng ngắn khi dùng đúng việc. Lúc giới thiệu dự án, phần người nghe tò mò thường là những pattern bạn **không** dùng:
+App có tám pattern mà chỉ khoảng ba trăm dòng, tính cả ba màn hình, vì pattern nào cũng ngắn khi dùng đúng việc. Lúc giới thiệu dự án, phần người nghe tò mò thường là những pattern bạn **không** dùng:
 
 ${grid('Không dùng|Vì sao|Khi nào sẽ thêm', [
   ['Singleton', '«AppParts» giữ đúng một «Trips» và đưa cho nơi cần', 'Chưa thấy lý do'],
@@ -1302,9 +1302,176 @@ Muốn đi tiếp thì làm lần lượt từng việc dưới đây, việc n�
     { q: 'Server đổi tên trường «title» thành «name» trong JSON. Bạn mở kiểu nào ra sửa?', a: ['«Room»', '«RoomDTO»', '«SavedRooms»'], c: 1, g: 0, at: 3, w: 'JSON chỉ được nhắc tới trong DTO, nên thay đổi của server dừng lại ở đó. «Room» là kiểu của app, tên trong đó do bạn đặt.' },
     { q: 'Bài test của «BookingModel» lúc xanh lúc đỏ, và chạy mất ba giây. Bạn nghi điều gì trước?', a: ['Các bài test đang chạy cùng một lúc', 'Máy chạy test chậm hơn máy của bạn', 'Test đang đưa vào một service thật'], c: 2, g: 1, at: 4, w: 'Ba giây là thời gian của mạng, và lúc xanh lúc đỏ cũng là do mạng. Đưa «SpyBooking» vào thì bài test không chờ ai cả.' },
     { q: 'Vì sao cả app chỉ có một nơi tạo ra các bản thật? Trả lời như đang giải thích cho người mới vào nhóm.', g: 2, at: 5, own: '«AppParts» là nơi duy nhất biết dùng server nào và dịch vụ đặt phòng nào. Các phần khác nhận đồ cần dùng qua «init» và chỉ thấy protocol. Nhờ vậy muốn có bản demo thì đổi đúng một nơi, test thì đưa thẳng bản giả vào mà không cần tới «AppParts», và đọc tệp này là thấy cả app gồm những gì.' },
-    { q: 'Khách bấm Đặt hai lần thật nhanh mà server chỉ nhận một đơn. Nhờ đâu mà chắc chắn được như vậy?', old: 'state', at: 4, g: 1, a: ['Model đang ở «sending» nên bỏ qua lần hai', 'Nút bấm đã khoá lại sau lần bấm đầu tiên', 'Actor chỉ cho một lời gọi vào mỗi lúc'], c: 0, w: 'Nút chỉ khoá sau khi màn hình vẽ lại, nên có thể chậm một nhịp. Actor thì cho hai lời gọi vào lần lượt, và như vậy vẫn là hai đơn.' },
+    { q: 'Khách bấm Đặt hai lần thật nhanh mà server chỉ nhận một đơn. Nhờ đâu mà chắc chắn được như vậy?', old: 'state', at: 3, g: 1, a: ['Model đang ở «sending» nên bỏ qua lần hai', 'Nút bấm đã khoá lại sau lần bấm đầu tiên', 'Actor chỉ cho một lời gọi vào mỗi lúc'], c: 0, w: 'Nút chỉ khoá sau khi màn hình vẽ lại, nên có thể chậm một nhịp. Actor thì cho hai lời gọi vào lần lượt, và như vậy vẫn là hai đơn.' },
     { q: 'Khách sạn thứ hai dùng chung app nhưng không giảm giá cho thành viên. Cách nào gọn nhất?', a: ['Thêm câu «if» theo tên khách sạn vào «Pricing»', 'Viết class con của «Pricing» cho khách sạn đó', 'Đưa cho «Pricing» một danh sách luật khác'], c: 2, g: 0, at: 2, w: '«Pricing(rules: [.longStay])» là đủ, và được viết ở nơi ghép app. «Pricing» là struct nên cũng không có class con nào để viết.' }
   ]
+},
+{
+  id: 'tra-cuu', name: 'Tra cứu', sum: 'Đủ 23 pattern, tám cách chia app, dấu hiệu code có vấn đề, thuật ngữ và nguồn để đọc tiếp.',
+  steps: [
+    { t: 'Đủ 23 pattern, dùng khi nào và Swift có sẵn gì', s: 'Đủ 23 pattern', g: 't', src: ['gof', 'rg-nhom', 'rg-swift'], d: [`
+Bạn dò cột bên phải để tìm theo vấn đề đang gặp, rồi bấm vào số chương để về đúng bước đã dạy. Năm pattern đầu lo việc **tạo object**:
+
+${grid('Pattern|Dùng khi, và Swift có sẵn gì', [
+  [`**Factory Method**, ${to('factory-3', 'chương 8')}`, 'Quy trình chung cần một object, mà mỗi kiểu tự tạo một loại khác nhau. Có sẵn ở «makeUIView(context:)» và «ButtonStyle»'],
+  [`**Abstract Factory**, ${to('factory-4', 'chương 8')}`, 'Phải đổi cả bộ object một lượt, như bộ thật và bộ demo. Không có sẵn, bạn viết một struct giữ cả bộ'],
+  [`**Builder**, ${to('builder-3', 'chương 9')}`, 'Object có nhiều phần tuỳ chọn mà chưa biết đủ ngay. Có sẵn ở «URLComponents» và «@ViewBuilder»'],
+  [`**Prototype**, ${to('swift-co-san-4', 'chương 21')}`, 'Cần một bản sao để sửa mà không đụng bản gốc. Struct chỉ cần gán, class của Apple thì có «NSCopying»'],
+  [`**Singleton**, ${to('singleton-2', 'chương 7')}`, 'Cả app phải dùng chung đúng một object. Có sẵn «static let», và «URLSession.shared» là một ví dụ']], 'Năm pattern tạo object')}
+
+Bảy pattern tiếp theo lo việc **ghép các phần** với nhau:
+
+${grid('Pattern|Dùng khi, và Swift có sẵn gì', [
+  [`**Adapter**, ${to('adapter-2', 'chương 10')}`, 'Kiểu có sẵn không khớp với protocol của app. Hay viết bằng «extension», còn callback thì có «withCheckedContinuation»'],
+  [`**Bridge**, ${to('it-gap-1', 'chương 22')}`, 'Hai chiều phân loại làm số class nhân lên. Không có sẵn, bạn dùng một protocol và một thuộc tính'],
+  [`**Composite**, ${to('composite-2', 'chương 14')}`, 'Dữ liệu là cây, và một phần tử hay cả nhóm được dùng như nhau. Có sẵn «indirect enum», «UIView.subviews»'],
+  [`**Decorator**, ${to('decorator-2', 'chương 12')}`, 'Thêm việc quanh một object mà không sửa nó. Có sẵn «ViewModifier» và mọi modifier như «.padding()»'],
+  [`**Facade**, ${to('facade-2', 'chương 11')}`, 'Một việc phải gọi nhiều object theo đúng thứ tự. Không có sẵn, bạn viết một struct vài hàm'],
+  [`**Flyweight**, ${to('it-gap-2', 'chương 22')}`, 'Hàng nghìn object mang cùng một phần dữ liệu nặng. Có sẵn ở «UIImage(named:)», nó giữ lại ảnh đã nạp'],
+  [`**Proxy**, ${to('proxy-2', 'chương 13')}`, 'Cần chặn, hoãn hay làm thay trước khi tới object thật. Có sẵn «lazy var», «LazyVStack», «AsyncImage»']], 'Bảy pattern ghép các phần với nhau')}
+
+Mười một pattern còn lại lo việc **chia việc và báo tin**:
+
+${grid('Pattern|Dùng khi, và Swift có sẵn gì', [
+  [`**Chain of Responsibility**, ${to('chain-2', 'chương 20')}`, 'Nhiều nơi có thể nhận một việc, ai nhận được thì làm. Có sẵn responder chain và «OpenURLAction»'],
+  [`**Command**, ${to('command-2', 'chương 19')}`, 'Cần hoàn tác, xếp hàng hay lưu lại một việc. Có sẵn «UndoManager», việc đơn giản thì chỉ cần một closure'],
+  [`**Interpreter**, ${to('it-gap-5', 'chương 22')}`, 'Luật là dữ liệu gửi từ ngoài vào, app đọc rồi tính. Viết bằng «indirect enum» và một hàm đọc cây'],
+  [`**Iterator**, ${to('swift-co-san-2', 'chương 21')}`, 'Duyệt dữ liệu mà không cần biết nó được cất thế nào. Có sẵn «for-in», «Sequence», «AsyncSequence»'],
+  [`**Mediator**, ${to('it-gap-4', 'chương 22')}`, 'Các phần trên một màn hình cứ gọi chéo nhau. Không có sẵn, view model thường làm luôn việc này'],
+  [`**Memento**, ${to('command-3', 'chương 19')}`, 'Chụp lại trạng thái để sau này quay về. Trạng thái là struct thì chỉ cần gán vào một mảng'],
+  [`**Observer**, ${to('observer-2', 'chương 18')}`, 'Dữ liệu đổi thì nhiều nơi phải biết. Có sẵn «@Observable», «NotificationCenter» và KVO'],
+  [`**State**, ${to('state-2', 'chương 16')}`, 'Object chỉ được đổi theo những đường có sẵn. Viết bằng «enum» mang dữ liệu và một câu «switch»'],
+  [`**Strategy**, ${to('strategy-2', 'chương 15')}`, 'Một việc có nhiều cách làm, chọn lúc đang chạy. Có sẵn ở «sorted(by:)» và «dateDecodingStrategy»'],
+  [`**Template Method**, ${to('strategy-4', 'chương 15')}`, 'Quy trình cố định, chỉ vài bước khác nhau. Có sẵn ở «viewWillAppear» và các hàm cùng nhóm'],
+  [`**Visitor**, ${to('swift-co-san-5', 'chương 21')}`, 'Thêm phép tính mới mà không sửa các kiểu có sẵn. Dùng «enum» với «switch», còn thư viện của Swift có «SyntaxVisitor»']], 'Mười một pattern chia việc và báo tin')}
+
+<p>Vài cái tên bạn gặp suốt khi đọc dự án iOS lại không nằm trong 23 pattern này, vì chúng tới từ nguồn khác. Đó là delegate ở ${to('delegate-2', 'chương 17')}, dependency injection ở ${to('dependency-injection-2', 'chương 6')}, coordinator ở ${to('coordinator-2', 'chương 25')} và repository ở ${to('repository-3', 'chương 26')}.</p>`],
+      v: catalog('Bấm một pattern để xem khung của nó', {
+        'Tạo object': [
+          ['Factory Method', 'factory-3', 3, 'Tới lúc cần, SwiftUI gọi một hàm «make…» và bạn trả về object.', 'sdk=SwiftUI . map=MKMapView / . view=HotelMap .', 'sdk>view makeUIView; view>map tạo', { hot: 'view' }],
+          ['Abstract Factory', 'factory-4', 3, 'Một kiểu có nhiều hàm «make…» đi thành bộ. App chọn bộ đúng một lần.', 'app xuong=DemoKit / that1=DemoStore that2=DemoPayment', 'app>xuong chọn; xuong>that1 tạo; xuong>that2 tạo', { hot: 'xuong' }],
+          ['Builder', 'builder-3', 3, 'Nhiều lời gọi thêm từng phần, rồi một lời gọi cuối mới ráp thành object.', 'man=Màn_lọc . net=URL / . xuong=RoomQuery .', 'man>xuong thêm từng phần; xuong>net ráp lại', { hot: 'xuong' }],
+          ['Prototype', 'swift-co-san-4', 2, 'Struct thì chỉ cần gán. Class thì phải viết hàm chép, và dễ quên chép object nằm bên trong.', 'hop1=Đơn_cũ hop2=Đơn_mới', 'hop1>hop2 chép', { hot: 'hop2' }],
+          ['Singleton', 'singleton-2', 2, 'Có «static let shared» và một «private init». Nơi nào cũng gọi thẳng được nên khó thay khi test.', 'man1=Đăng_nhập man2=Giỏ_hàng man3=Trang_chủ / . hop=SessionStore .', 'man1>hop; man2>hop .shared; man3>hop', { hot: 'hop' }]],
+        'Ghép các phần': [
+          ['Adapter', 'adapter-2', 3, 'Một kiểu của app gọi SDK bên trong, rồi dịch tên hàm, đơn vị và mã lỗi.', 'man=PayButton o=Payment / sdk=VendorPay that=VendorAdapter', 'man>o gọi; that~o; that>sdk dịch', { hot: 'that' }],
+          ['Bridge', 'it-gap-1', 1, 'Nhóm loại tin giữ một thuộc tính là kênh gửi. Bên nào cũng thêm kiểu mới được mà bên kia không đổi.', 'thu=Notice o=Channel / that1=Email that2=Push', 'thu>o gửi qua; that1~o; that2~o', { hot: 'o' }],
+          ['Composite', 'composite-2', 2, 'Kiểu nhóm chứa một mảng phần tử có cùng protocol với chính nó.', '. ds1=Cả_đoàn . / phong1=Phòng_101 phong2=Phòng_201 ds2=Nhóm_nhỏ', 'ds1>phong1; ds1>phong2 cùng một câu hỏi; ds1>ds2', { hot: 'ds1' }],
+          ['Decorator', 'decorator-2', 2, 'Lớp bọc có đúng protocol của object bên trong. Nó thêm một việc rồi chuyển lời gọi vào.', 'man boc1=LoggedAPI / api=RealAPI boc2=CachedAPI', 'man>boc1 gọi; boc1>boc2 ghi rồi chuyển; boc2>api chưa có thì hỏi', { hot: 'boc1 boc2' }],
+          ['Facade', 'facade-2', 2, 'Vài hàm dễ gọi đứng trước một nhóm object phải gọi đúng thứ tự.', 'man quay=BookingDesk . / that1=Giữ_phòng that2=Trả_tiền that3=Gửi_email', 'man>quay gọi; quay>that1; quay>that2; quay>that3', { hot: 'quay' }],
+          ['Flyweight', 'it-gap-2', 0, 'Một kho giữ object dùng chung. Hỏi cùng một tên thì nhận về cùng một object.', 'map1=Ghim_1 map2=Ghim_2 map3=Ghim_2000 / . file=Một_ảnh_ghim .', 'map1>file; map2>file dùng chung; map3>file', { hot: 'file' }],
+          ['Proxy', 'proxy-2', 1, 'Nhìn từ ngoài giống hệt object thật, nhưng nó tự quyết định khi nào tạo hoặc có cho gọi không.', 'ds . that=RoomPhoto / . boc=PhotoProxy .', 'ds>boc show(); boc>that lần đầu mới tạo', { hot: 'boc' }]],
+        'Chia việc': [
+          ['Chain of Responsibility', 'chain-2', 2, 'Một mảng các phần nhận. Phần này trả về «nil» thì tới phần kế tiếp.', 'thu=Link o1=PhotoLinks / o3=Trang_chủ o2=RoomLinks', 'thu>o1 hỏi; o1>o2 không nhận; o2>o3 không nhận', { hot: 'o1' }],
+          ['Command', 'command-2', 3, 'Mỗi việc là một giá trị có tên và hàm chạy, nên xếp được vào mảng.', 'view=Nút_bấm thu=AddNight / ds=Lịch_sử hop=Đơn_nháp', 'view>thu tạo; thu>hop sửa; ds>thu giữ', { hot: 'thu' }],
+          ['Interpreter', 'it-gap-5', null, 'Một cây điều kiện, kèm một hàm đi từ gốc xuống để ra kết quả.', '. luat=allows . / tep1=Từ_3_đêm . tep2=Không_phải_suite', 'luat>tep1 hỏi; luat>tep2 hỏi', { hot: 'luat', name: { luat: 'Tất cả' } }],
+          ['Iterator', 'swift-co-san-2', 3, 'Hàm «next()» đưa ra từng phần tử, hết thì trả về «nil». Viết «for-in» là đang dùng nó.', 'tep=for-in . ds=Stay / . hop=Days .', 'tep>hop next(); ds>hop tạo', { hot: 'hop' }],
+          ['Mediator', 'it-gap-4', 0, 'Mỗi phần chỉ giữ một object ở giữa, không phần nào giữ phần nào.', 'view1=Số_khách ctrl=BookingForm view2=Giường_phụ / . view3=Nút_Đặt .', 'view1>ctrl báo; ctrl>view2 cập nhật; ctrl>view3', { hot: 'ctrl' }],
+          ['Memento', 'command-3', 1, 'Trước mỗi lần sửa thì cất một bản chụp vào mảng. Lùi lại là lấy bản cuối ra gán vào.', 'hop=Đơn_đang_sửa ds=Các_bản_chụp', 'hop>ds chụp; ds>hop trả lại', { hot: 'ds' }],
+          ['Observer', 'observer-2', 3, 'Nơi phát tin giữ danh sách người nghe và báo cho tất cả, không cần biết họ là kiểu gì.', '. loa=BookingNews . / view1=Huy_hiệu view2=Danh_sách view3=Điểm_thưởng', 'loa>view1; loa>view2 báo; loa>view3', { hot: 'loa' }],
+          ['State', 'state-2', 2, 'Một «enum» mang dữ liệu, kèm câu «switch» nói từ trạng thái này đi được tới đâu.', 'phong1=Đang_giữ . phong3=Đang_ở / . phong2=Đã_trả_tiền .', 'phong1>phong2 trả tiền; phong2>phong3 nhận phòng', { hot: 'phong2' }],
+          ['Strategy', 'strategy-2', 3, 'Cách làm là một thuộc tính hay tham số. Gán cách khác vào là đổi kết quả.', 'hop=Quote o=PriceRule / luat1=Normal luat2=Holiday', 'hop>o giữ một cách; luat1~o; luat2~o', { hot: 'o' }],
+          ['Template Method', 'strategy-4', 2, 'Hàm «final» ở class cha gọi xuống vài hàm, và class con ghi đè đúng những hàm đó.', 'tep1=Receipt tep2=CompanyReceipt', 'tep2~tep1 kế thừa; tep1>tep2 gọi footer()', { hot: 'tep1' }],
+          ['Visitor', 'swift-co-san-5', 1, 'Một kiểu có đủ một hàm cho từng loại phần tử. Với «enum» thì nó chỉ còn là một câu «switch».', '. luat=Tính_tổng . / phong=Một_phòng . ds=Một_nhóm', 'phong>luat accept; ds>luat accept', { hot: 'luat' }]]
+      }, 'Số sao do Refactoring.Guru chấm, nhiều nhất là 3.') },
+    { t: 'Chọn cách chia app theo điều đang gây khó', s: 'Cách chia app', g: 't', src: ['ap-mvc', 'mf-pm', 'ms-mvvm', 'kh-coord', 'an-arch', 'tca-faq', 'ub-clean', 'ob-viper'], d: [`
+Tám cái tên dưới đây trả lời những câu hỏi khác nhau, nên một app có thể dùng vài cái cùng lúc. App ở chương 32 dùng MVVM cho từng màn, «Flow» lo đường đi, còn repository lo dữ liệu.
+
+${grid('Cách chia|Hợp khi|Cái giá', [
+  [`**MVC**, ${to('mvc-2', 'chương 23')}`, 'Màn ít quyết định, chủ yếu nối dữ liệu với nhãn và nút', 'Controller dài dần nếu không rút bớt việc ra'],
+  [`**MVP**, ${to('mvvm-4', 'chương 24')}`, 'Màn UIKit cần test được phần quyết định', 'Mỗi màn thêm một protocol cho view'],
+  [`**MVVM**, ${to('mvvm-2', 'chương 24')}`, 'Màn tải dữ liệu, kiểm biểu mẫu hay có nhiều trạng thái', 'View model cũng phình ra được như controller'],
+  [`**MVVM-C**, ${to('coordinator-4', 'chương 25')}`, 'Nhiều đường dẫn tới một màn, hoặc phải mở từ link', 'Thêm một object lo đường đi cho mỗi luồng'],
+  [`**Repository**, ${to('repository-3', 'chương 26')}`, 'Dữ liệu ở cả server và máy, hoặc nhiều màn cùng đọc', 'Thêm DTO và hàm đổi sang kiểu của app'],
+  [`**Một chiều, TCA**, ${to('mot-chieu-3', 'chương 27')}`, 'Nhiều chuyện xảy ra cùng lúc, lỗi khó làm lại được', 'Viết dài hơn, cả đội phải theo một khuôn'],
+  [`**Clean Architecture**, ${to('clean-viper-2', 'chương 28')}`, 'Nhiều luật riêng cần sống lâu, nhiều người cùng sửa', 'Một thay đổi nhỏ đi qua ba bốn tệp'],
+  [`**VIPER**, ${to('clean-viper-4', 'chương 28')}`, 'Chủ yếu là khi dự án bạn vào đang dùng nó', 'Năm vai cho mỗi màn hình']], 'Tám cách chia app, hợp khi nào và cái giá phải trả')}
+
+Khi chưa biết chọn gì, bạn bắt đầu bằng MVVM kèm một repository. Gặp đúng khó khăn ở cột giữa thì hãy thêm phần tiếp theo.
+
+# Đổi cả app sang một cách chia mới chỉ vì nó đang được nhắc tới nhiều thì khách không được lợi gì. Hãy đổi từng màn, bắt đầu từ màn đang hay sinh lỗi nhất.`],
+      v: catalog('Cùng màn đặt phòng, chia theo sáu cách', { '': [
+        ['MVC', 'mvc-2', [['Ai quyết định hiện gì', 'Controller'], ['Nó có biết view không', 'Có, gán thẳng']], 'Controller đứng giữa. Nó đọc model rồi gán chữ cho từng nhãn.', 'view=View . model=Booking / . ctrl .', 'view>ctrl chạm; ctrl>view gán chữ; ctrl>model hỏi', { hot: 'ctrl' }],
+        ['MVP', 'mvvm-4', [['Ai quyết định hiện gì', 'Presenter'], ['Nó có biết view không', 'Có, qua protocol']], 'Presenter ra lệnh cho view qua một protocol, nên test đưa được view giả vào.', 'view=View . model=Booking / . vm=Presenter .', 'view>vm chạm; vm>view show(); vm>model hỏi', { hot: 'vm' }],
+        ['MVVM', 'mvvm-2', [['Ai quyết định hiện gì', 'View model'], ['Nó có biết view không', 'Không']], 'View model chỉ đổi trạng thái của chính nó, còn view tự đọc rồi vẽ lại.', 'view=View . model=Booking / . vm=BookingModel .', 'view>vm gọi, rồi đọc; vm>model hỏi', { hot: 'vm' }],
+        ['MVVM-C', 'coordinator-4', [['Ai quyết định hiện gì', 'View model'], ['Ai mở màn khác', 'Coordinator']], 'Vẫn là MVVM, thêm một object lo đường đi. Màn hình chỉ báo chuyện vừa xảy ra.', 'view=View vm=BookingModel / chi=Coordinator model=Booking', 'view>vm gọi, rồi đọc; vm>model hỏi; view>chi vừa đặt xong', { hot: 'chi' }],
+        ['Một chiều', 'mot-chieu-3', [['Ai quyết định hiện gì', 'Reducer'], ['Nó có biết view không', 'Không']], 'View gửi action vào store. Chỉ reducer được đổi state, và mọi thay đổi đều đi qua đó.', 'view=View . kho=Store / . hop=Reducer .', 'view>kho action; kho>hop state, action; hop>kho state mới', { hot: 'hop' }],
+        ['VIPER', 'clean-viper-4', [['Ai quyết định hiện gì', 'Presenter'], ['Ai mở màn khác', 'Router']], 'Presenter nhờ interactor làm việc và nhờ router mở màn khác. Mỗi vai là một kiểu riêng.', 'view=View vm=Presenter hop=Interactor / . chi=Router model=Entity', 'view>vm chạm; vm>hop nhờ; hop>model hỏi; vm>chi mở màn', { hot: 'vm' }]]
+      }, 'Bấm từng cách rồi so xem phần nào biết phần nào.') },
+    { t: 'Thấy dấu hiệu này thì xem lại chương nào', s: 'Dấu hiệu trong code', g: 't', src: ['smell', 'sm-shotgun', 'sm-divergent', 'sm-primitive', 'sm-switch', 'sm-middle', 'sm-spec', 'metz'], d: [`
+Lúc review hoặc sửa code cũ, bạn dò cột đầu để tìm đúng chuyện đang gặp. Có tên rồi thì nói với đồng đội ngắn hơn, và tra thêm cũng dễ hơn.
+
+${grid('Bạn thấy|Tên gọi|Cách gỡ', [
+  ['Một yêu cầu nhỏ phải sửa nhiều tệp', 'Shotgun surgery', `Gom phần hay đổi về một nơi, ${to('code-kho-sua-1', 'chương 2')}`],
+  ['Yêu cầu nào cũng sửa vào cùng một tệp', 'Divergent change', `Tách theo người xin thay đổi, ${to('solid-soi-2', 'chương 3')}`],
+  ['Một «switch» chép ở nhiều nơi', 'Switch lặp lại', `Gom về một factory, hoặc đưa vào «enum», ${to('factory-2', 'chương 8')}`],
+  ['Đưa nhầm hai chuỗi mà vẫn build', 'Primitive obsession', `Cho mỗi loại dữ liệu một kiểu riêng, ${to('phong-van-5', 'chương 31')}`],
+  ['Nhiều biến Bool chồng chéo', 'Trạng thái vô lý', `Một «enum» mang dữ liệu, ${to('state-2', 'chương 16')}`],
+  ['View controller dài hàng trăm dòng', 'Massive view controller', `Rút dần từng việc, có test giữ, ${to('sua-dan-4', 'chương 30')}`],
+  ['Đóng màn mà object vẫn còn', 'Retain cycle', `Viết «weak» ở một chiều, ${to('delegate-3', 'chương 17')}`],
+  ['Chạy riêng thì xanh, chạy chung thì đỏ', 'Global state', `Nhận object qua «init», ${to('singleton-3', 'chương 7')}`],
+  ['Sửa class cha làm class con tính sai', 'Fragile base class', `Ghép các phần nhỏ thay cho kế thừa, ${to('ghep-thay-ke-thua-3', 'chương 5')}`],
+  ['Kiểu chỉ chuyển tiếp lời gọi', 'Middle man', `Gỡ bỏ, gọi thẳng, ${to('bo-bot-1', 'chương 29')}`],
+  ['Phần viết sẵn mà chưa ai dùng', 'Speculative generality', `Xoá, cần thì viết lại sau, ${to('bo-bot-2', 'chương 29')}`],
+  ['Hàm chung có quá nhiều tham số', 'Gộp sai', `Chép lại từng nơi, rồi mới gộp phần thật sự giống, ${to('bo-bot-4', 'chương 29')}`]], 'Mười hai dấu hiệu trong code, tên gọi, cách gỡ và chương đã dạy')}
+
+! Dấu hiệu chỉ gợi ý nơi cần xem kỹ, chưa phải là lỗi. Một tệp dài mà cả năm không ai sửa thì để yên cũng không sao, như chương 2 đã nói.`],
+      v: talk('Nói tên và cách gỡ trước khi mở đáp án', [
+        ['Thêm phòng gia đình mà phải sửa bốn tệp ở bốn nơi.', ['Tên là shotgun surgery', 'Gom mọi điều về một loại phòng vào một nơi, như «enum» hoặc một struct'], 'code-kho-sua-1'],
+        ['Hàm nhận tên khách rồi mã phòng, cả hai là «String». Có người truyền ngược mà vẫn build.', ['Tên là primitive obsession', 'Cho mã phòng một kiểu riêng, truyền ngược là build đỏ'], 'phong-van-5'],
+        ['Đơn vừa có «isPaid» vừa có «isCancelled», và có lúc cả hai cùng đúng.', ['Ba biến Bool cho ra tám tổ hợp, phần lớn vô nghĩa', 'Đổi thành một «enum», mỗi trạng thái mang dữ liệu của nó'], 'state-2'],
+        ['Chạy riêng bài test nào cũng xanh, chạy cả bộ thì có bài đỏ.', ['Các bài cùng sửa một dữ liệu dùng chung, tức là global state', 'Cho kiểu nhận object qua «init», mỗi bài test tạo bản riêng'], 'singleton-3'],
+        ['Đóng màn chọn ngày rồi mà «deinit» không in ra dòng nào.', ['Hai object giữ mạnh lẫn nhau, tức là retain cycle', 'Viết «weak var delegate», hoặc «[weak self]» trong closure'], 'delegate-3'],
+        ['«RoomManager» có mười hàm, hàm nào cũng gọi đúng một hàm của «RoomAPI».', ['Tên là middle man', 'Gỡ nó đi và gọi thẳng, trừ khi nó dịch, chặn hay ghi lại điều gì'], 'bo-bot-1'],
+        ['Một protocol chỉ có một kiểu làm theo, và test cũng dùng đúng kiểu đó.', ['Tên là speculative generality', 'Bỏ protocol, khi có bản thứ hai thì viết lại cũng nhanh'], 'bo-bot-2'],
+        ['Hàm «row» dùng chung có năm tham số Bool, mỗi màn gọi một kiểu.', ['Đây là một lần gộp sai', 'Chép lại vào từng nơi, xoá nhánh không dùng, rồi mới gộp phần thật sự giống'], 'bo-bot-4']],
+        undefined, 'Tự nói tên và cách gỡ, rồi hãy mở ý chính ra so.') },
+    { t: 'Tra một từ và xem nó được dạy ở đâu', s: 'Thuật ngữ', g: 't', src: ['mf-di', 'mf-double', 'mf-dto', 'ob-viper'], d: [`
+Ô tra gom mọi từ đã được giải nghĩa trong khoá. Gõ vài chữ để lọc, không cần gõ dấu. Bấm vào số chương thì về đúng bước dạy từ đó.
+
+Bảng này dành cho những từ nghe gần giống nhau nên hay bị dùng lẫn:
+
+${grid('Những từ hay lẫn|Khác nhau ở đâu', [
+  ['Dependency injection, dependency inversion', `Một bên là cách đưa object vào từ ngoài. Bên kia là nguyên tắc nói ai được biết ai. Xem ${to('solid-ld-5', 'chương 4')}`],
+  ['Coupling, cohesion', `Coupling đo mức dính **giữa** các phần, nên thấp thì tốt. Cohesion đo mức liên quan **trong** một phần, nên cao thì tốt. Xem ${to('code-kho-sua-2', 'chương 2')}`],
+  ['Stub, spy, mock', `Stub chỉ trả lời sẵn. Spy còn ghi lại đã bị gọi thế nào. Mock được dặn trước, gọi khác đi là hỏng. Xem ${to('dependency-injection-3', 'chương 6')}`],
+  ['Factory method, abstract factory', `Một bên là một hàm tạo một object. Bên kia là một kiểu tạo cả bộ. Xem ${to('factory-4', 'chương 8')}`],
+  ['Template method, hook', `Template method là hàm giữ thứ tự các bước. Hook là bước được phép ghi đè. Xem ${to('strategy-4', 'chương 15')}`],
+  ['Coordinator, router, wireframe', `Cùng lo việc mở màn hình, tên đổi theo từng dự án. Wireframe là tên trong bài gốc về VIPER. Xem ${to('clean-viper-4', 'chương 28')}`],
+  ['DTO, model, entity', `DTO chép đúng JSON của server. Model là dữ liệu và luật của app. Entity là phần model chung nhất, tên dùng trong Clean Architecture. Xem ${to('clean-viper-2', 'chương 28')}`],
+  ['Side effect, effect', `Side effect là việc chạm ra ngoài, như gọi server. Effect là phần việc đó khi reducer trả ra cho store chạy. Xem ${to('mot-chieu-4', 'chương 27')}`]], 'Tám nhóm từ hay bị dùng lẫn và điểm khác nhau')}`],
+      v: terms('Tra nhanh một thuật ngữ') },
+    { t: 'Đọc code thật và học tiếp phần nào', s: 'Đọc và học tiếp', g: 't', src: ['oss-ice', 'oss-ks', 'oss-iso', 'gof', 'metz'], d: [`
+Bước tiếp theo là nhận ra những pattern này trong code của người khác. Ba app dưới đây mở mã nguồn, và trang giới thiệu nói rõ chúng được viết thế nào:
+
+${grid('App|Viết theo kiểu|Nên mở trước', [
+  ['Ice Cubes', 'SwiftUI, phần lớn là MVVM, chia thành nhiều package', '«Router.swift», nơi giữ mảng «path» giống «Flow» ở chương 32'],
+  ['Kickstarter', 'View model nhận sự kiện vào, cho kết quả ra, có rất nhiều test', 'Thư mục «Library/ViewModels»'],
+  ['isowords', 'TCA cho cả app, app và server chia thành 86 module', '«Package.swift», để xem các module dựa vào nhau ra sao']], 'Ba app iOS mã nguồn mở, cách viết và tệp nên mở trước')}
+
+<p>Đừng đọc hết. Bạn chọn một nút bấm rồi lần theo nó, như đã làm ở ${to('clean-viper-6', 'chương 28')}. Sau đó mở lại app của mình, chọn màn hay phải sửa nhất và tách nó theo từng bước ở ${to('sua-dan-4', 'chương 30')}.</p>
+
+Muốn tra thêm thì đây là những nguồn được dùng nhiều nhất khi viết khoá này:
+
+${grid('Nguồn|Có gì', [
+  ['<a href="https://refactoring.guru/design-patterns/swift">Refactoring.Guru</a>', 'Từng pattern kèm sơ đồ và code mẫu Swift, cùng danh sách các dấu hiệu code có vấn đề'],
+  ['<a href="https://developer.apple.com/documentation/swiftui/model-data">Apple, Model data</a>', 'Cách Apple khuyên giữ dữ liệu trong SwiftUI'],
+  ['<a href="https://docs.swift.org/swift-book/documentation/the-swift-programming-language/protocols/">Sách của Swift, phần Protocols</a>', 'Delegate, extension và những phần của ngôn ngữ mà pattern nào cũng dùng tới'],
+  ['<a href="https://martinfowler.com/bliki/">Martin Fowler</a>', 'Bài ngắn về YAGNI, code smell, repository, bản giả trong test'],
+  ['<a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">Sandi Metz</a>', 'Vì sao chép lại còn rẻ hơn gộp sai, và cách gỡ một lần gộp sai']], 'Năm nguồn chính của khoá')}
+
+<p>Trong trang này còn vài khoá đi tiếp được ngay. Gặp lỗi về «Sendable» hay «@MainActor» khi tách code thì học ${over('swift-concurrency', 'bat-dau-1', 'Swift Concurrency')}. Muốn hiểu phần gọi mạng nằm sau repository thì học ${over('networking', 'bat-dau-1', 'Mạng máy tính')}. Còn phỏng vấn có vòng thiết kế cả một tính năng, từ app tới server, thì học ${over('system-design', 'bat-dau-1', 'System design cho dev mobile')}.</p>`],
+      v: ['sorter', { title: 'Hiểu đúng hay hiểu nhầm?', ask: 'Câu này đúng hay là một hiểu nhầm hay gặp?', yes: 'Đúng', no: 'Hiểu nhầm', items: [
+        { txt: 'Swift có closure và «enum» rồi, nên học tên pattern là thừa.', yes: false, why: 'Code ngắn đi nhưng vấn đề thì vẫn còn. Đồng đội và người phỏng vấn vẫn gọi chúng bằng tên cũ.' },
+        { txt: 'Màn này dùng MVVM, màn chỉ hiện chữ thì viết thẳng trong View cũng được.', yes: true, why: 'Mỗi màn chọn theo số quyết định nó phải ra. Cả app không cần giống hệt nhau.' },
+        { txt: 'Singleton thì lúc nào cũng xấu.', yes: false, why: 'Có một object dùng chung là chuyện bình thường. Khó là khi nơi nào cũng tự gọi «.shared», nên test không thay được.' },
+        { txt: 'Class nào cũng cần một protocol đi kèm để test được.', yes: false, why: 'Protocol đáng viết khi có bản thứ hai, kể cả bản giả. Kiểu chỉ tính toán thì test dùng luôn bản thật.' },
+        { txt: 'Chép lại vài dòng ở hai nơi có khi tốt hơn gộp chung quá sớm.', yes: true, why: 'Sandi Metz viết rằng chép lại rẻ hơn nhiều so với gộp sai. Đợi thấy rõ phần nào thật sự giống rồi hãy gộp.' },
+        { txt: 'MVC, MVVM rồi Clean Architecture là ba bậc, app lớn lên thì phải leo dần.', yes: false, why: 'Chúng giải quyết những khó khăn khác nhau. Màn nào chưa gặp khó khăn đó thì chưa cần đổi.' },
+        { txt: 'Trước khi tách một màn hình cũ, nên có test ghi lại nó đang chạy thế nào.', yes: true, why: 'Không có test thì bạn không biết mình vừa đổi cấu trúc hay vừa đổi luôn kết quả.' },
+        { txt: 'Nhớ đủ 23 định nghĩa là qua được vòng phỏng vấn.', yes: false, why: 'Người hỏi muốn nghe bạn gặp vấn đề gì, chọn thế nào và cái giá ra sao. Hai ba ví dụ của chính bạn có ích hơn 23 định nghĩa.' }] }] }
+  ],
+  quiz: []
 }
 );
 

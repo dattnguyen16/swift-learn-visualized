@@ -196,4 +196,9 @@ sources({
   'mob-design': ['https://github.com/weeeBox/mobile-system-design', 'weeeBox, A simple framework for mobile system design interviews'],
   'ap-kvo': [`${AP}/swift/using-key-value-observing-in-swift`, 'Apple, Using Key-Value Observing in Swift'],
   'ap-progress': [`${AP}/webkit/wkwebview/estimatedprogress`, 'Apple, WKWebView.estimatedProgress'],
+  // chương 33
+  'rg-swift': [`${RG}/design-patterns/swift`, 'Refactoring.Guru, Design Patterns in Swift'],
+  'oss-ice': ['https://github.com/Dimillian/IceCubesApp', 'Ice Cubes, app Mastodon viết bằng SwiftUI'],
+  'oss-ks': ['https://github.com/kickstarter/ios-oss', 'Kickstarter, app iOS mã nguồn mở'],
+  'oss-iso': ['https://github.com/pointfreeco/isowords', 'Point-Free, isowords']
 });
