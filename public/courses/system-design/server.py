@@ -171,6 +171,12 @@ def create(r):
     r.reply(201, made, more)
 
 
+def major(r):
+    """Số đứng đầu của phiên bản app. Đổi ra số rồi mới so, vì so bằng chữ thì "10" đứng trước "3" (chương 42)"""
+    first = r.headers.get("App-Version", "9").split(".")[0]
+    return int(first) if first.isdigit() else 9
+
+
 def find(id):
     if int(id) not in ORDERS:
         raise Problem(404, "khong-co-don", "Không có đơn này")
@@ -184,7 +190,7 @@ def orders(r):
 
 @route("GET", r"/orders/(\d+)")
 def order(r, id):
-    o, old = find(id), r.headers.get("App-Version", "9") < "3"
+    o, old = find(id), major(r) < 3
     if old:   # app bản 2 chỉ hiểu tên trường cũ (chương 11)
         o = {"id": o["id"], "state": o["status"].upper()}
         return r.reply(200, o, {"Deprecation": "@1767225600", "Sunset": "Fri, 01 Jan 2027 00:00:00 GMT"})
@@ -339,7 +345,7 @@ def search(r):
 
 @route("GET", "/config")
 def config(r):
-    old = r.headers.get("App-Version", "9") < "3"
+    old = major(r) < 3
     r.reply(200, {"must_update": old, "flags": {"live_map": not old, "voucher": False}, "poll_seconds": 30})
 
 

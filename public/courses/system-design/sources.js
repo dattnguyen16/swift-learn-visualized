@@ -293,5 +293,22 @@ sources({
   'ap-delete': ['https://developer.apple.com/support/offering-account-deletion-in-your-app', 'Apple, Offering Account Deletion in Your App'],
   'ap-privacy': ['https://developer.apple.com/app-store/user-privacy-and-data-use/', 'Apple, User Privacy and Data Use'],
   'ap-fm': ['https://developer.apple.com/documentation/foundationmodels', 'Apple, Foundation Models'],
-  'gc-delete': ['https://docs.cloud.google.com/docs/security/deletion', 'Google Cloud, Data Deletion on Google Cloud']
+  'gc-delete': ['https://docs.cloud.google.com/docs/security/deletion', 'Google Cloud, Data Deletion on Google Cloud'],
+  'ap-review': ['https://developer.apple.com/distribute/app-review/', 'Apple, App Review'],
+  'ap-phased': ['https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/', 'Apple, Release a Version Update in Phases'],
+  'and-testopt': ['https://developer.android.com/topic/performance/app-optimization/test-the-optimization', 'Android Developers, Test the Optimization'],
+  'and-staged': ['https://developer.android.com/games/pgs/play-games-sidekick', 'Android Developers, Play Games Sidekick, phần 5% staged rollout'],
+  'and-gp25': ['https://developer.android.com/blog/posts/notes-from-google-play-a-look-back-at-the-tools-that-powered-your-growth-in-2025', 'Android Developers Blog, Notes from Google Play 2025'],
+  'fb-release': ['https://engineering.fb.com/2017/08/31/web/rapid-release-at-massive-scale/', 'Meta Engineering, Rapid Release at Massive Scale'],
+  'fb-rc': ['https://firebase.google.com/docs/remote-config', 'Firebase, Remote Config'],
+  'fb-rc-load': ['https://firebase.google.com/docs/remote-config/loading', 'Firebase, Remote Config Loading Strategies'],
+  'fb-ab': ['https://firebase.google.com/docs/ab-testing', 'Firebase, A/B Testing'],
+  'swift-hasher': ['https://developer.apple.com/documentation/swift/hasher', 'Apple, Hasher'],
+  'ap-watchdog': ['https://developer.apple.com/documentation/xcode/addressing-watchdog-terminations', 'Apple, Addressing Watchdog Terminations'],
+  'ap-schema': ['https://developer.apple.com/documentation/swiftdata/schemamigrationplan', 'Apple, SchemaMigrationPlan'],
+  'and-roommig': ['https://developer.android.com/training/data-storage/room/migrating-db-versions', 'Android Developers, Migrate Your Room Database'],
+  'stripe-migr': ['https://stripe.com/blog/online-migrations', 'Stripe, Online Migrations at Scale'],
+  'gh-scientist': ['https://github.com/github/scientist', 'GitHub, Scientist'],
+  'pg-alter': ['https://github.com/postgres/postgres/blob/REL_16_STABLE/doc/src/sgml/ref/alter_table.sgml', 'PostgreSQL 16, ALTER TABLE'],
+  'pg-cridx': ['https://github.com/postgres/postgres/blob/REL_16_STABLE/doc/src/sgml/ref/create_index.sgml', 'PostgreSQL 16, CREATE INDEX']
 });

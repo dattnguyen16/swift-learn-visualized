@@ -212,6 +212,24 @@ VIZ.cols = (el, c) => {
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; const s = $(el, 'input'), n = modes[m].list.length; s.max = n - 1; s.value = k = Math.min(modes[m].at ?? k, n - 1); draw(); }); draw();
 };
 
+/* Một trăm khách, công tắc mở cho một phần trong số đó. modes: [{ name, keep: 1 nếu mỗi khách luôn ra đúng một số, note: (phần trăm, đang thấy, vừa bị mất) => lời }] */
+VIZ.flag = (el, c) => {
+  const N = 10, U = 29, levels = [0, 1, 5, 10, 30, 50, 100], rnd = dice(5), seat = Array.from({ length: N * N }, (_, i) => i); for (let i = seat.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [seat[i], seat[j]] = [seat[j], seat[i]]; }
+  let m, k, on, lost; const v = lay(el, c, bar(pick('m', c.modes.map(x => x.name))) + slider('Mở cho', levels.length - 1, 3, 0) + NOTE + '<div class="facts"></div>' + bar('<button type="button" class="go" data-w>Mọi người mở lại app</button>'));
+  const draw_ = () => new Set(seat.map((s, i) => [c.modes[m].keep ? s : rnd() * 100, i]).filter(([s]) => s < levels[k]).map(([, i]) => i));
+  const next = () => { const old = on; on = draw_(); lost = new Set([...old].filter(i => !on.has(i))); draw(); };
+  const draw = () => {
+    const p = `${levels[k]}%`, peg = i => { const x = (i % N - (N - 1) / 2) * U, y = (Math.floor(i / N) - (N - 1) / 2) * U; return on.has(i) ? cyl(x, y, 0, 8.5, 15, C.sage) : lost.has(i) ? cyl(x, y, 0, 8.5, 8, C.red) : cyl(x, y, 0, 8, 4, C.stone); };
+    press(el, 'm', m); $(el, '.row b').textContent = p; $(el, 'input').setAttribute('aria-valuetext', p);
+    v.innerHTML = scene(box(-N * U / 2 - 6, -N * U / 2 - 6, -14, N * U + 12, N * U + 12, 14, C.pad, { r: 8, t: lite(C.pad, .4), l: deep(C.pad, .08), sw: 1.6 }) + seat.map((_, i) => i).sort((a, b) => a % N + Math.floor(a / N) - b % N - Math.floor(b / N)).map(peg).join(''), '-276 -168 552 348');
+    $(el, '.note').innerHTML = inline(c.modes[m].note(levels[k], on.size, lost.size)); $(el, '.facts').innerHTML = kv([['Đang thấy màn hình mới', `${on.size} khách`], ['Vừa thấy đó lại mất', `${lost.size} khách`, lost.size > 0]]);
+    tell(el, `Một trăm khách, công tắc mở cho ${p}. ${on.size} khách đang thấy màn hình mới, ${lost.size} khách vừa thấy ở lần trước mà giờ bị mất.`);
+  };
+  const start = i => { m = i; k = +$(el, 'input').value; lost = new Set(); on = draw_(); draw(); };
+  $(el, 'input').oninput = e => { k = +e.target.value; next(); }; $(el, '[data-w]').onclick = next;
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(+b.dataset.m)); start(0);
+};
+
 /* Bản đồ 24 × 16 km có 320 quán, tìm quán trong vòng tròn quanh khách.
    modes: [{ name, how: all | band | cell, size: cạnh ô (km), ring: số vòng ô, at: [x, y] của khách, r: bán kính, note: (phải xem, tìm ra, số ô) => lời }]
    knob: ['size' | 'ring', tên thanh trượt, [các mức], cách ghi, mức mở đầu] */

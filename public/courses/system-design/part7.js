@@ -193,7 +193,7 @@ for load in [80, 120, 150, 300] {
           "kịp \(useful(load, limit: .max)),",
           "giữ hàng ngắn: \(useful(load, limit: 200))")
 }`, `
-Chỉ đông hơn sức một phần năm mà mỗi giây còn 35 người được phục vụ kịp. Con số bên phải là cùng server đó, nhưng khi hàng đã có 200 người thì nó **từ chối người tới sau ngay lập tức**. Lúc nào cũng có 100 người xong việc, còn người bị từ chối thì biết liền chứ không phải đợi.
+Chỉ đông hơn sức một phần năm mà mỗi giây còn 35 người được phục vụ kịp. Con số thứ hai trên mỗi dòng là cùng server đó, nhưng khi hàng đã có 200 người thì nó **từ chối người tới sau ngay lập tức**. Lúc nào cũng có 100 người xong việc, còn người bị từ chối thì biết liền chứ không phải đợi.
 
 Cả chương này là các cách để nói “không” cho đúng người và đúng lúc.
 
@@ -579,7 +579,7 @@ ${grid('Con số|Cho biết điều gì|Dễ hiểu nhầm ở đâu', [
   ['**Tỉ lệ lỗi**', 'Bao nhiêu lời gọi bị hỏng', 'Có lỗi nấp trong mã 200, như trả về một danh sách trống'],
   ['**Độ đầy**', 'Còn bao nhiêu sức', 'Máy đã chậm từ trước khi đầy 100%']], 'Bốn con số nên đo ở mỗi server và chỗ dễ hiểu nhầm')}
 
-Con số thứ tư hay bị bỏ quên, mà nó lại báo sớm nhất. Nó cho biết thứ gì sắp cạn, như bộ nhớ, ổ đĩa, hay số kết nối tới database. Trong sự cố ở hình bên, kết nối đã dùng tới 78% từ lúc 11 giờ 30, còn khách thì mãi 11 giờ 50 mới bắt đầu gặp lỗi. Hai mươi phút đó đủ để tắt bớt một việc phụ.
+Con số thứ tư hay bị bỏ quên, mà nó lại báo sớm nhất. Nó cho biết thứ gì sắp cạn, như bộ nhớ, ổ đĩa, hay số kết nối tới database. Trong sự cố ở hình của bước này, kết nối đã dùng tới 78% từ lúc 11 giờ 30, còn khách thì mãi 11 giờ 50 mới bắt đầu gặp lỗi. Hai mươi phút đó đủ để tắt bớt một việc phụ.
 
 ! Lời gọi hỏng thường được trả về rất nhanh. Trộn chúng với lời gọi thành công thì biểu đồ thời gian đẹp hẳn lên, đúng lúc hệ thống đang hỏng nặng nhất. Hãy đo riêng hai loại.`],
       v: ['cols', { title: 'Một sự cố giờ trưa, nhìn qua bốn con số (số minh hoạ)', x: 'Giờ', at: 3, modes: [
@@ -615,7 +615,7 @@ for (now, next) in zip(steps, steps.dropFirst()) {
     let gap = Double(next[0])! - Double(now[0])!
     print("\(Int((gap * 1000).rounded())) ms sau “\(now[2])”")
 }`, `
-Chặng đường của một request như vậy gọi là **trace**, và khúc chậm hiện ra ngay. Các công cụ theo dõi thường vẽ nó thành những thanh ngang như hình bên. Header thì đã có chuẩn chung tên là «traceparent», nên server viết bằng ngôn ngữ nào cũng hiểu.
+Chặng đường của một request như vậy gọi là **trace**, và khúc chậm hiện ra ngay. Các công cụ theo dõi thường vẽ nó thành những thanh ngang như trong hình. Header thì đã có chuẩn chung tên là «traceparent», nên server viết bằng ngôn ngữ nào cũng hiểu.
 
 ~ Kiện hàng nào cũng có một mã vận đơn, và trạm nào cũng quét đúng mã đó. Muốn biết kiện hàng kẹt ở đâu thì tra một mã là xong, không ai phải lật sổ của từng trạm.
 
@@ -823,17 +823,17 @@ Sau đó mới tập thật, trên bản thử nghiệm trước. Chọn một p
 Khách số 7 mở đơn 88 của mình và app gọi «GET /orders/88». Người này tò mò, đặt một chương trình đứng giữa điện thoại và mạng để xem app gọi những gì. Ai chịu khó tìm hiểu một buổi cũng làm được. Rồi họ tự gửi lại lời gọi đó, chỉ sửa 88 thành 89. Nếu server trả về địa chỉ nhà của khách số 9 thì bạn vừa dính lỗi đứng đầu danh sách của **OWASP**, một tổ chức phi lợi nhuận về an toàn phần mềm.
 
 Lỗi này rất dễ lọt. Màn hình của app chỉ hiện đơn của chính khách, nên lúc thử chẳng ai thấy gì sai. Bắt đăng nhập cũng không giúp được, vì khách số 7 có đăng nhập đàng hoàng. Server biết đây là ai, nhưng quên hỏi **người này có được xem đơn này không**. Chữa thì chỉ cần thêm một điều kiện:`, pg({ title: 'Khách số 7 hỏi đơn 89', run: '89 | 5 Lý Thái Tổ' })`
-create table orders
-  (id int primary key, user_id int, address text);
-insert into orders values
+CREATE TABLE orders
+  (id int PRIMARY KEY, user_id int, address text);
+INSERT INTO orders VALUES
   (88, 7, '12 Hàng Bông'), (89, 9, '5 Lý Thái Tổ');
 
 -- quên kiểm tra, nên lộ địa chỉ của khách số 9
-select id, address from orders where id = 89;
+SELECT id, address FROM orders WHERE id = 89;
 
 -- có kiểm tra thì không tìm thấy gì
-select id, address from orders
-where id = 89 and user_id = 7;`, `
+SELECT id, address FROM orders
+WHERE id = 89 AND user_id = 7;`, `
 Con số 7 phải lấy từ token, đừng lấy từ nội dung lời gọi, vì phần đó khách cũng sửa được. Không tìm thấy thì trả «404», giống hệt khi đơn không tồn tại, để người dò không biết là có đơn 89 thật.
 
 API nào nhận mã thì API đó phải kiểm tra, kể cả lúc huỷ đơn hay tải hoá đơn. Những API của trang quản trị cũng vậy. App của khách không có nút nào gọi «DELETE /shops/5», nhưng ai đoán ra địa chỉ đó thì vẫn gọi được, nên server phải xem vai trò của người gọi. Hãy viết một bài kiểm thử có hai tài khoản, cho tài khoản này gọi thử đơn của tài khoản kia, rồi chạy nó mỗi lần sửa code.
@@ -1303,32 +1303,32 @@ Khoá chính gồm tên việc và ngày, nên database chỉ nhận dòng đầ
 Nếu máy A ghi xong dòng đó rồi chết trước khi phát thì đêm nay không ai nhận voucher. Như vậy là bỏ sót chứ không làm hai lần, và sáng mai người trực thấy việc chưa có giờ hoàn thành thì cho phát bù.`, pg({ now: `A phát voucher
 B phát voucher
 C phát voucher` })`
-create table job_run (job text, day date, server text);
+CREATE TABLE job_run (job text, day date, server text);
 
-insert into job_run values ('voucher', '2026-12-28', 'A')
-returning server || ' phát voucher';
+INSERT INTO job_run VALUES ('voucher', '2026-12-28', 'A')
+RETURNING server || ' phát voucher';
 
-insert into job_run values ('voucher', '2026-12-28', 'B')
-returning server || ' phát voucher';
+INSERT INTO job_run VALUES ('voucher', '2026-12-28', 'B')
+RETURNING server || ' phát voucher';
 
-insert into job_run values ('voucher', '2026-12-28', 'C')
-returning server || ' phát voucher';`, pg({ run: 'A phát voucher' })`
-create table job_run (
+INSERT INTO job_run VALUES ('voucher', '2026-12-28', 'C')
+RETURNING server || ' phát voucher';`, pg({ run: 'A phát voucher' })`
+CREATE TABLE job_run (
   job text, day date, server text,
-  primary key (job, day)
+  PRIMARY KEY (job, day)
 );
 
-insert into job_run values ('voucher', '2026-12-28', 'A')
-on conflict do nothing
-returning server || ' phát voucher';
+INSERT INTO job_run VALUES ('voucher', '2026-12-28', 'A')
+ON CONFLICT DO NOTHING
+RETURNING server || ' phát voucher';
 
-insert into job_run values ('voucher', '2026-12-28', 'B')
-on conflict do nothing
-returning server || ' phát voucher';
+INSERT INTO job_run VALUES ('voucher', '2026-12-28', 'B')
+ON CONFLICT DO NOTHING
+RETURNING server || ' phát voucher';
 
-insert into job_run values ('voucher', '2026-12-28', 'C')
-on conflict do nothing
-returning server || ' phát voucher';`),
+INSERT INTO job_run VALUES ('voucher', '2026-12-28', 'C')
+ON CONFLICT DO NOTHING
+RETURNING server || ' phát voucher';`),
   ex('Viết kịch bản bật lại sau khi sập toàn bộ', [HARD, 2], `
 App giao đồ ăn sập hoàn toàn từ 11 giờ 40. Nguyên nhân là một index bị xoá nhầm, và 12 giờ 05 thì index đã được tạo lại. Lúc này hàng đợi còn 90.000 việc, cache trống trơn, và khoảng 300.000 app đang mở, app nào cũng đang thử lại. Viết kịch bản cho 30 phút tiếp theo. Nói rõ làm gì trước, mở bao nhiêu phần trăm, nhìn con số nào để đi tiếp, và app hiện gì trong lúc đó.`,
     'Bắt đầu từ việc giảm số khách. Sau đó tự hỏi việc nào trong 90.000 việc kia vẫn còn đáng làm.', `
@@ -1570,27 +1570,27 @@ Người chấm muốn nghe bạn tách hai chuyện, ngăn lỗi xảy ra và h
 'bao-mat': [
   ex('Khách số 7 huỷ được đơn của khách số 9', [EASY, 0], `
 Câu lệnh huỷ đơn chỉ nhìn mã đơn, nên khách số 7 vừa huỷ mất bữa trưa của khách số 9. Sửa lại để ai cũng chỉ huỷ được đơn của mình.`,
-    'Câu «update» cũng có «where» như câu «select». Số khách lấy từ token.', `
+    'Câu «UPDATE» cũng có «WHERE» như câu «SELECT». Số khách lấy từ token.', `
 Thêm một điều kiện là xong. Không dòng nào bị sửa thì server trả «404», khỏi cần hỏi database thêm câu nào. Để ý là phép kiểm tra và phép sửa nằm trong **cùng một câu lệnh**. Tách làm hai câu, xem trước rồi mới sửa, thì giữa hai câu có thể có chuyện khác chen vào (chương 34).`, pg({ now: '89 | đã huỷ' })`
-create table orders
-  (id int primary key, user_id int, state text);
-insert into orders values
+CREATE TABLE orders
+  (id int PRIMARY KEY, user_id int, state text);
+INSERT INTO orders VALUES
   (88, 7, 'đang làm'), (89, 9, 'đang làm');
 
 -- khách số 7 gửi lời huỷ đơn 89
-update orders set state = 'đã huỷ' where id = 89;
+UPDATE orders SET state = 'đã huỷ' WHERE id = 89;
 
-select id, state from orders where id = 89;`, pg({ run: '89 | đang làm' })`
-create table orders
-  (id int primary key, user_id int, state text);
-insert into orders values
+SELECT id, state FROM orders WHERE id = 89;`, pg({ run: '89 | đang làm' })`
+CREATE TABLE orders
+  (id int PRIMARY KEY, user_id int, state text);
+INSERT INTO orders VALUES
   (88, 7, 'đang làm'), (89, 9, 'đang làm');
 
 -- khách số 7 gửi lời huỷ đơn 89
-update orders set state = 'đã huỷ'
-where id = 89 and user_id = 7;
+UPDATE orders SET state = 'đã huỷ'
+WHERE id = 89 AND user_id = 7;
 
-select id, state from orders where id = 89;`),
+SELECT id, state FROM orders WHERE id = 89;`),
   ex('Khách tự phong mình làm quản trị', [MID, 0], `
 Màn hình hồ sơ chỉ cho sửa tên. Server nhận gói dữ liệu rồi chép hết vào hồ sơ, nên có người gửi kèm thêm «role» và tự thành quản trị. Sửa để server chỉ nhận đúng những gì khách được phép đổi.`,
     'Khai báo một kiểu riêng cho lời xin sửa, trong đó chỉ có những trường cho phép.', `

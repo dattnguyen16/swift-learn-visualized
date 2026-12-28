@@ -1,6 +1,6 @@
 #!/bin/bash
-# Đo PostgreSQL cho phần V và VI của khoá System design.
-# Chạy:  ./database.sh muc-luc | ket-noi | ghi | ban-sao | o-gan | tim-mon | hang-doi      (mỗi phần dưới một phút)
+# Đo PostgreSQL cho phần V, VI và VIII của khoá System design.
+# Chạy:  ./database.sh muc-luc | ket-noi | ghi | ban-sao | o-gan | tim-mon | hang-doi | doi-bang | chep-cu      (mỗi phần dưới một phút)
 # Cần Linux và PostgreSQL 16 kèm contrib (pgbench, pg_trgm, unaccent, pageinspect). PGBIN nếu cài ở thư mục khác.
 # Script dựng một cụm database tạm trong /tmp, đo xong thì tắt và xoá, không đụng tới database đang có trên máy.
 set -e
@@ -21,6 +21,8 @@ how() { q "explain (analyze, buffers, timing off, costs off) $1" | grep -E "Scan
 bench() { $P/pgbench -n -M prepared -c "$1" -j 2 -T "$2" -f "$3" ${4:-} 2> /dev/null | awk -v c="$1" '/latency average/{l=$4} /^tps/{printf "   %3d kết nối: %6d câu/giây, mỗi câu %.2f ms\n", c, $3, l}'; }
 orders() { q "create table orders(id bigint generated always as identity primary key, customer int not null, shop int not null, total int not null, created timestamptz not null)
 "; q "insert into orders(customer, shop, total, created) select random()*50000, random()*20000, random()*300, timestamptz '2026-12-01' - random()*interval '90 days' from generate_series(1,2000000)"; q "vacuum analyze orders"; }
+# thời gian một lệnh theo đồng hồ, gồm cả khoảng 10 ms mở kết nối
+took() { local a; a=$(date +%s%3N); q "$1" > /dev/null; echo "$(( $(date +%s%3N) - a ))"; }
 
 case $WHAT in
 muc-luc)
@@ -102,5 +104,22 @@ tim-mon)
   q "create index on dish using gin(plain gin_trgm_ops)"; q "analyze dish"; echo "chữ nằm ở giữa, có index ba chữ: $(ms "$A")"; how "$A" 3; echo "   tìm ra $(q "select count(*) from ($A) x") món"
   echo "index ba chữ nặng $(q "select pg_size_pretty(pg_relation_size('dish_plain_idx1'))"), bảng nặng $(q "select pg_size_pretty(pg_relation_size('dish'))")"
   echo "gõ 'pho': cột có dấu tìm ra $(q "select count(*) from dish where lower(name) like 'pho%'"), cột bỏ dấu tìm ra $(q "select count(*) from dish where plain like 'pho%'")" ;;
+doi-bang)
+  orders; q checkpoint; echo "đổi một bảng có 2 triệu đơn"; N="insert into orders(customer, shop, total, created) values (1, 1, 1, now())"
+  echo "   thêm một cột trống: $(took "alter table orders add column region text") ms"
+  echo "   thêm cột có sẵn một giá trị chung: $(took "alter table orders add column pay text not null default 'cash'") ms"
+  echo "   thêm cột mà mỗi dòng một giá trị riêng: $(took "alter table orders add column code uuid default gen_random_uuid()") ms"
+  echo "   đổi kiểu một cột từ int sang bigint: $(took "alter table orders alter column total type bigint") ms"
+  q "vacuum analyze orders"; q checkpoint; echo "đặt một đơn lúc máy rảnh: $(took "$N") ms"
+  { echo "   dựng index thường: $(took "create index a on orders(customer, created)") ms"; } & sleep .1; echo "   đặt đơn đúng lúc đó: đợi $(took "$N") ms"; wait $!
+  q "drop index a"; q checkpoint; { echo "   dựng index concurrently: $(took "create index concurrently b on orders(customer, created)") ms"; } & p=$!; m=0
+  while kill -0 $p 2> /dev/null; do x=$(took "$N"); [ "$x" -gt $m ] && m=$x; done; wait $p; echo "   đặt đơn liên tục trong lúc đó: lần đợi lâu nhất $m ms" ;;
+chep-cu)
+  orders; q "alter table orders add column region text"; q checkpoint; echo "điền một cột mới cho 2 triệu đơn đang có"
+  { echo "   một lệnh cho tất cả: $(took "update orders set region = 'hcm'") ms"; } & sleep 1; echo "   khách sửa đơn 10 đúng lúc đó: đợi $(took "update orders set shop = 7 where id = 10") ms"; wait $!
+  q "drop table orders"; orders; q "alter table orders add column region text"; q checkpoint
+  for ((i = 0; i < 2000000; i += 5000)); do echo "update orders set region = 'hcm' where id > $i and id <= $((i + 5000)) and region is null;"; done > b.sql
+  { a=$(date +%s%3N); $P/psql -qtAX -f b.sql > /dev/null; echo "   chia 400 lô, mỗi lô 5.000 đơn: $(( $(date +%s%3N) - a )) ms"; } & p=$!; m=0; n=0
+  while kill -0 $p 2> /dev/null; do x=$(took "update orders set shop = 7 where id = $((RANDOM * 60 + 1))"); n=$((n + 1)); [ "$x" -gt $m ] && m=$x; done; wait $p; echo "   khách sửa $n đơn trong lúc đó: lần đợi lâu nhất $m ms" ;;
 *) echo "không có phần $WHAT"; exit 1 ;;
 esac

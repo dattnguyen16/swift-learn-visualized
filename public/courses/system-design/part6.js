@@ -28,30 +28,30 @@ Phần đáng chú ý nằm ở lúc lấy việc ra. Hàng đợi không xoá v
 
 Hàng đợi còn san phẳng giờ cao điểm. Phút đông nhất có 83 đơn mỗi giây, trong khi cả giờ trưa trung bình là 28. Nếu worker chỉ đủ sức gửi 30 email mỗi giây thì phút đó dư ra ${calc('(83 - 30) * 60', '3.180')} email, chúng nằm đợi rồi được gửi dần. Không đơn nào bị từ chối.
 
-Bạn chưa cần cài thêm gì cả, vì một bảng trong PostgreSQL cũng làm được hàng đợi. Chữ «skip locked» có nghĩa là dòng nào đang có người giữ thì bỏ qua, nên hai worker không bao giờ cầm chung một việc:`, pg({ title: 'Hai worker cùng lấy việc', run: `A: BEGIN
+Bạn chưa cần cài thêm gì cả, vì một bảng trong PostgreSQL cũng làm được hàng đợi. Chữ «SKIP LOCKED» có nghĩa là dòng nào đang có người giữ thì bỏ qua, nên hai worker không bao giờ cầm chung một việc:`, pg({ title: 'Hai worker cùng lấy việc', run: `A: BEGIN
 A: 1 | gửi hoá đơn 88
 B: BEGIN
 B: 2 | gửi hoá đơn 89
 A: DELETE 1
 A: COMMIT` })`
-create table jobs (
-  id int generated always as identity,
+CREATE TABLE jobs (
+  id int GENERATED ALWAYS AS IDENTITY,
   what text
 );
-insert into jobs (what) values
+INSERT INTO jobs (what) VALUES
   ('gửi hoá đơn 88'), ('gửi hoá đơn 89');
 
 -- máy A
-begin;
-select * from jobs order by id limit 1
-for update skip locked;
+BEGIN;
+SELECT * FROM jobs ORDER BY id LIMIT 1
+FOR UPDATE SKIP LOCKED;
 -- máy B
-begin;
-select * from jobs order by id limit 1
-for update skip locked;
+BEGIN;
+SELECT * FROM jobs ORDER BY id LIMIT 1
+FOR UPDATE SKIP LOCKED;
 -- máy A
-delete from jobs where id = 1;
-commit;`, `
+DELETE FROM jobs WHERE id = 1;
+COMMIT;`, `
 Worker nào chết thì transaction của nó bị huỷ, và việc nó đang giữ lại hiện ra. Thêm một cột ghi giờ chạy là có luôn việc hẹn giờ, chẳng hạn “15 phút nữa mà đơn 88 chưa trả tiền thì huỷ”. Bài tập cuối chương sẽ làm cái này. Khi cần nhiều hơn thì có **RabbitMQ** để tự cài, hoặc **Amazon SQS** để thuê.`],
       v: sys('Gửi hoá đơn qua hàng đợi', 'app api queue work1 / . db . work2', 'app-api api-db api-queue queue-work1 queue-work2', {
         'Bình thường': [['Server ghi đơn, bỏ một việc vào hàng đợi rồi trả lời khách.', 'app>api ask đặt đơn; api>db data đơn 88; api>queue data hoá đơn 88', { dim: 'work2', name: { work1: 'Worker 1', work2: 'Worker 2' }, kv: [['Khách đã thấy đơn', 'rồi'], ['Việc trong hàng đợi', '1']] }], ['Worker 1 lấy việc ra. Hàng đợi giấu việc đi chứ chưa xoá.', 'queue>work1 data hoá đơn 88', { dim: 'work2', name: { work1: 'Worker 1', work2: 'Worker 2' }, kv: [['Khách đã thấy đơn', 'rồi'], ['Việc trong hàng đợi', '1, đang giấu', 1]] }], ['Gửi email xong, worker báo lại. Lúc này việc mới bị xoá.', 'work1>queue ans đã xong', { dim: 'work2', name: { work1: 'Worker 1', work2: 'Worker 2' }, kv: [['Khách đã thấy đơn', 'rồi'], ['Việc trong hàng đợi', '0']] }]],
@@ -115,24 +115,24 @@ Mỗi tuần có vài đơn khách đặt thành công mà quán không hề nh�
 
 Cách gỡ là đừng ghi vào hai nơi nữa. Tin được ghi vào **một bảng nằm cùng database**, trong cùng transaction với đơn. Có đơn thì chắc chắn có tin, còn huỷ thì huỷ cả đôi:`, pg({ title: 'Đơn và tin đi cùng nhau', run: `có đơn | 88
 có tin | báo quán đơn 88` })`
-create table orders (id int primary key, dish text);
-create table outbox (
-  id int generated always as identity,
+CREATE TABLE orders (id int PRIMARY KEY, dish text);
+CREATE TABLE outbox (
+  id int GENERATED ALWAYS AS IDENTITY,
   message text
 );
 
-begin;
-insert into orders values (88, 'phở bò');
-insert into outbox (message) values ('báo quán đơn 88');
-commit;
+BEGIN;
+INSERT INTO orders VALUES (88, 'phở bò');
+INSERT INTO outbox (message) VALUES ('báo quán đơn 88');
+COMMIT;
 
-begin;
-insert into orders values (89, 'bún chả');
-insert into outbox (message) values ('báo quán đơn 89');
-rollback;   -- như khi server chết giữa chừng
+BEGIN;
+INSERT INTO orders VALUES (89, 'bún chả');
+INSERT INTO outbox (message) VALUES ('báo quán đơn 89');
+ROLLBACK;   -- như khi server chết giữa chừng
 
-select 'có đơn', id from orders;
-select 'có tin', message from outbox;`, `
+SELECT 'có đơn', id FROM orders;
+SELECT 'có tin', message FROM outbox;`, `
 Một tiến trình riêng đọc bảng này, chuyển từng tin sang hàng đợi rồi đánh dấu đã gửi. Cách làm này tên là **transactional outbox**. Bạn đã dựng đúng hình này trong app ở chương 16, khi ghi việc cần gửi vào chung database với đơn hàng, chỉ khác là giờ nó nằm ở server.
 
 Tiến trình chuyển tin cũng có thể chết sau khi gửi mà chưa kịp đánh dấu, nên có tin vẫn tới hai lần. Bước trước đã lo xong chuyện đó.
@@ -243,7 +243,7 @@ Có một kỹ sư chuyên đi tìm lỗi trong các hệ thống nhiều máy k
 ! Hai khối dùng chung một bảng thì coi như chưa tách. Nhóm voucher đổi tên một cột, phần đơn hàng hỏng, mà trình biên dịch không hề báo trước.`],
       v: ['sorter', { title: 'Khối nào giữ dữ liệu của khối nấy', ask: 'Làm vậy có giữ được ranh giới giữa các khối không?', yes: 'Giữ được', no: 'Vượt ranh giới', items: [
         { txt: 'Khối đơn hàng gọi hàm «vouchers.hold("TRUA30")» của khối voucher.', yes: 1, why: 'Đó là cửa mà khối voucher mở ra. Bên trong nó đổi bảng thế nào cũng không ảnh hưởng tới đơn hàng.' },
-        { txt: 'Khối đơn hàng viết «select * from vouchers» để xem còn lượt không.', yes: 0, why: 'Khối voucher đổi tên một cột là câu này hỏng, mà không ai biết cho tới lúc chạy.' },
+        { txt: 'Khối đơn hàng viết «SELECT * FROM vouchers» để xem còn lượt không.', yes: 0, why: 'Khối voucher đổi tên một cột là câu này hỏng, mà không ai biết cho tới lúc chạy.' },
         { txt: 'Khối giao hàng ghi mã đơn 88 vào bảng của mình để nhớ đang giao đơn nào.', yes: 1, why: 'Chỉ giữ mã số thôi. Cần thêm gì về đơn 88 thì hỏi khối đơn hàng.' },
         { txt: 'Khối báo cáo nối bảng đơn, bảng khách và bảng quán trong một câu SQL.', yes: 0, why: 'Ba khối khác không dám đổi bảng của mình nữa. Báo cáo nên đọc từ bản chép riêng, như chương 28.' },
         { txt: 'Khối quán đổi cách lưu giờ mở cửa, và không khối nào khác phải sửa theo.', yes: 1, why: 'Đây chính là dấu hiệu cho thấy ranh giới đang làm tốt việc của nó.' }] }] },
@@ -1030,85 +1030,85 @@ for job in jobs {
 print("bỏ \(dropped) việc hết hạn")`),
   ex('Cộng điểm một lần dù việc tới hai lần', [MID, 1], `
 Hàng đợi vừa giao việc 88 hai lần. Hàm «handle» dưới đây cộng 5 điểm cho An mỗi lần được gọi, nên An có 110 điểm. Bạn sửa «handle» để lần thứ hai không cộng nữa. Bảng «done» đã có sẵn.`,
-    'Lệnh «insert … on conflict do nothing returning job» chỉ trả về dòng khi ghi được dòng mới. Đặt nó trong «with» rồi cho «update» chạy khi có dòng đó.', `
+    'Lệnh «INSERT … ON CONFLICT DO NOTHING RETURNING job» chỉ trả về dòng khi ghi được dòng mới. Đặt nó trong «WITH» rồi cho «UPDATE» chạy khi có dòng đó.', `
 Ghi số của việc và cộng điểm nằm trong cùng một câu lệnh, nên cũng cùng một transaction. Hoặc cả hai cùng xong, hoặc không có gì xảy ra. Tách thành hai lần gọi thì worker chết ở giữa lại sinh ra đúng cái lỗi đang sửa. Bảng «done» lớn dần theo thời gian, nên mỗi ngày xoá bớt những dòng cũ hơn thời gian hàng đợi còn có thể giao lại.`, pg({ now: 'An | 110' })`
-create table points (customer text primary key, total int);
-create table done (job int primary key);
-insert into points values ('An', 100);
+CREATE TABLE points (customer text PRIMARY KEY, total int);
+CREATE TABLE done (job int PRIMARY KEY);
+INSERT INTO points VALUES ('An', 100);
 
-create function handle(job_id int) returns void
-language sql as $$
-  update points set total = total + 5
-  where customer = 'An';
+CREATE FUNCTION handle(job_id int) RETURNS void
+LANGUAGE sql AS $$
+  UPDATE points SET total = total + 5
+  WHERE customer = 'An';
 $$;
 
-do $$ begin
+DO $$ BEGIN
   perform handle(88);
   perform handle(88);
-end $$;
-select customer, total from points;`, pg({ run: 'An | 105' })`
-create table points (customer text primary key, total int);
-create table done (job int primary key);
-insert into points values ('An', 100);
+END $$;
+SELECT customer, total FROM points;`, pg({ run: 'An | 105' })`
+CREATE TABLE points (customer text PRIMARY KEY, total int);
+CREATE TABLE done (job int PRIMARY KEY);
+INSERT INTO points VALUES ('An', 100);
 
-create function handle(job_id int) returns void
-language sql as $$
-  with new as (
-    insert into done values (job_id)
-    on conflict do nothing returning job
+CREATE FUNCTION handle(job_id int) RETURNS void
+LANGUAGE sql AS $$
+  WITH new AS (
+    INSERT INTO done VALUES (job_id)
+    ON CONFLICT DO NOTHING RETURNING job
   )
-  update points set total = total + 5
-  where customer = 'An' and exists (select from new);
+  UPDATE points SET total = total + 5
+  WHERE customer = 'An' AND EXISTS (SELECT FROM new);
 $$;
 
-do $$ begin
+DO $$ BEGIN
   perform handle(88);
   perform handle(88);
-end $$;
-select customer, total from points;`),
+END $$;
+SELECT customer, total FROM points;`),
   ex('Tự huỷ đơn chưa trả tiền sau 15 phút', [MID, 0], `
 Mỗi đơn mới bỏ kèm một việc hẹn giờ vào bảng «jobs», chạy sau 15 phút. Câu lệnh dưới đây lấy mọi việc, kể cả việc chưa tới giờ, và huỷ cả đơn khách đã trả tiền. Bạn sửa để chỉ lấy việc đã tới giờ, và chỉ huỷ đơn còn «cho-tra-tien».`,
     'Thêm điều kiện «run_at <= now()» lúc lấy việc, và điều kiện về «state» lúc sửa đơn.', `
-Lúc bỏ việc vào hàng đợi, bạn chưa biết 15 phút sau khách có trả tiền hay không. Vì vậy việc hẹn giờ nên mang nghĩa “tới giờ thì kiểm tra lại”, đừng mang nghĩa “tới giờ thì huỷ”. Điều kiện nằm ngay trong câu «update» nên khách có trả tiền đúng giây cuối thì đơn vẫn an toàn, và chương 34 sẽ nói kỹ vì sao.`, pg({ now: `87 | huy
+Lúc bỏ việc vào hàng đợi, bạn chưa biết 15 phút sau khách có trả tiền hay không. Vì vậy việc hẹn giờ nên mang nghĩa “tới giờ thì kiểm tra lại”, đừng mang nghĩa “tới giờ thì huỷ”. Điều kiện nằm ngay trong câu «UPDATE» nên khách có trả tiền đúng giây cuối thì đơn vẫn an toàn, và chương 34 sẽ nói kỹ vì sao.`, pg({ now: `87 | huy
 88 | huy
 89 | huy` })`
-create table orders (id int primary key, state text);
-create table jobs ("order" int, run_at timestamptz);
-insert into orders values
+CREATE TABLE orders (id int PRIMARY KEY, state text);
+CREATE TABLE jobs ("order" int, run_at timestamptz);
+INSERT INTO orders VALUES
   (87, 'da-tra-tien'), (88, 'cho-tra-tien'), (89, 'cho-tra-tien');
-insert into jobs values
+INSERT INTO jobs VALUES
   (87, now() - interval '1 minute'),
   (88, now() - interval '1 minute'),
   (89, now() + interval '10 minutes');
 
-with due as (
-  delete from jobs
-  returning "order"
+WITH due AS (
+  DELETE FROM jobs
+  RETURNING "order"
 )
-update orders set state = 'huy'
-from due where orders.id = due."order";
+UPDATE orders SET state = 'huy'
+FROM due WHERE orders.id = due."order";
 
-select * from orders order by id;`, pg({ run: `87 | da-tra-tien
+SELECT * FROM orders ORDER BY id;`, pg({ run: `87 | da-tra-tien
 88 | huy
 89 | cho-tra-tien` })`
-create table orders (id int primary key, state text);
-create table jobs ("order" int, run_at timestamptz);
-insert into orders values
+CREATE TABLE orders (id int PRIMARY KEY, state text);
+CREATE TABLE jobs ("order" int, run_at timestamptz);
+INSERT INTO orders VALUES
   (87, 'da-tra-tien'), (88, 'cho-tra-tien'), (89, 'cho-tra-tien');
-insert into jobs values
+INSERT INTO jobs VALUES
   (87, now() - interval '1 minute'),
   (88, now() - interval '1 minute'),
   (89, now() + interval '10 minutes');
 
-with due as (
-  delete from jobs where run_at <= now()
-  returning "order"
+WITH due AS (
+  DELETE FROM jobs WHERE run_at <= now()
+  RETURNING "order"
 )
-update orders set state = 'huy'
-from due where orders.id = due."order"
-  and state = 'cho-tra-tien';
+UPDATE orders SET state = 'huy'
+FROM due WHERE orders.id = due."order"
+  AND state = 'cho-tra-tien';
 
-select * from orders order by id;`),
+SELECT * FROM orders ORDER BY id;`),
   ex('Đường đi của một tấm ảnh món ăn', [HARD, 0], `
 Quán chụp món mới và bấm Lưu. Server phải tạo bốn cỡ ảnh, kiểm tra ảnh có hợp lệ không, rồi món mới hiện cho khách. Mỗi ảnh mất khoảng 4 giây xử lý. Có hôm đội kinh doanh đưa vào một lúc 3.000 quán, mỗi quán 40 món. Bạn vẽ đường đi của tấm ảnh từ app của quán tới app của khách, và nói rõ mỗi lúc quán nhìn thấy gì.`,
     'Hỏi xem quán cần thấy gì ngay, khách cần thấy gì, và ngày có 3.000 quán vào thì ai bị ảnh hưởng. Xem lại cả chương 14 và 15.', `

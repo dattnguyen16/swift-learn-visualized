@@ -31,7 +31,7 @@ Khoá có 53 chương, học hết thì kỹ nhất, nhưng không phải ai cũ
 - **Đường đầy đủ** đi lần lượt từ chương 1 tới chương 51. Mỗi ngày một chương thì khoảng hai tháng.
 - **Đường ôn phỏng vấn** có 25 chương, là những chương có hình cái bia ở mục lục. Phần còn lại để dành khi cần tra.
 
-Bạn bấm qua cây câu hỏi bên cạnh để xem nên bắt đầu từ đâu.
+Bạn trả lời vài câu hỏi trong hình để xem nên bắt đầu từ đâu.
 
 Chương nào cũng mở đầu bằng vài mục tiêu và kết thúc bằng câu ôn. Trong đó có một câu bạn phải **tự trả lời thành lời** trước khi mở câu mẫu, và một câu **nhắc lại chương cũ**. Bạn đừng bỏ qua hai câu này. Đọc tới đâu thấy hiểu tới đó thì dễ, còn vài hôm sau tự kể lại được cho người khác nghe mới là đã học xong.`],
       v: ['decide', { title: 'Nên bắt đầu từ đâu?', nodes: {
@@ -90,7 +90,7 @@ Nếu chưa biết bắt đầu từ đâu, bạn trả lời lần lượt mấ
 - App giữ dữ liệu gì trong máy? Phía server có những gì?
 - Khách bấm đặt đơn đúng lúc mất sóng thì sao?
 
-Vẽ sai cũng không sao, vì bản này chỉ để so. Xong rồi bạn tự chấm bằng phiếu bên cạnh và **chụp ảnh giữ lại**. Phiếu này sẽ quay lại ở chương 44 và ở các đề cuối khoá, nhờ vậy bạn thấy mình tiến tới đâu.
+Vẽ sai cũng không sao, vì bản này chỉ để so. Xong rồi bạn tự chấm bằng phiếu của bước này và **chụp ảnh giữ lại**. Phiếu này sẽ quay lại ở chương 44 và ở các đề cuối khoá, nhờ vậy bạn thấy mình tiến tới đâu.
 
 ! Người mới thường được dưới 6 điểm. Bạn cứ chấm thật, vì chấm nương tay thì cuối khoá không còn gì để so.`],
       v: ['grade', { title: 'Phiếu tự chấm, lần đầu', id: 'dau-khoa', rows: RUBRIC, say: n => n < 6 ? 'Mức này rất bình thường khi chưa học. Bạn giữ lại bản vẽ, tới chương 44 sẽ dùng.' : n < 12 ? 'Bạn đã có nền rồi. Hãy để ý mục nào đang thấp nhất, vì đó là phần nên học kỹ.' : 'Bạn làm việc này không phải lần đầu. Có thể xem thẳng những chương còn yếu rồi thử các đề ở phần IX.' }] }
@@ -232,7 +232,7 @@ Khi phân vân, bạn cứ xếp vào “chưa rõ”. Nhầm một đơn chưa 
   mine: 'Chọn tính năng bạn sắp làm. Viết ra nửa trang giấy: ba việc nó phải làm, hai mức phải đạt có con số, và một việc bạn chủ động để ngoài. Gửi cho người ra yêu cầu xem trước khi viết code, bạn sẽ thấy có ít nhất một chỗ hai bên hiểu khác nhau.',
   steps: [
     { t: 'Cùng một câu đề ra ba hệ thống khác nhau', s: 'Một câu, ba nghĩa', g: 'v', src: ['srw-nalsd', 'msd', 'tinh'], d: [`
-“Làm app đặt đồ ăn” nghe đã rõ, cho tới khi bạn biết nó dành cho ai. Bạn bấm qua ba nút bên cạnh để thấy cùng một câu mà ba bản vẽ khác hẳn nhau.
+“Làm app đặt đồ ăn” nghe đã rõ, cho tới khi bạn biết nó dành cho ai. Bạn bấm qua ba nút trong hình để thấy cùng một câu mà ba bản vẽ khác hẳn nhau.
 
 Với một quán phở của nhà, cả ngày có 60 đơn. Một server nhỏ là thừa sức, và điều đáng lo là chủ quán có nghe tiếng báo đơn mới không. Với chuỗi 50 cửa hàng, mỗi nơi 300 đơn, thì có ${calc('50 * 300', '15.000')} đơn một ngày, và chuyện khó là menu mỗi nơi một khác. Còn sàn giao đồ ăn cả nước thì có nửa triệu đơn, và lúc đó mới phải lo tới giờ cao điểm, bản đồ và hàng chục nghìn shipper.
 

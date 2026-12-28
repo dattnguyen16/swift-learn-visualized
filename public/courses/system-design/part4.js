@@ -11,7 +11,7 @@ Với vài trăm khách thì cách này chạy ổn. Còn theo tờ yêu cầu �
 
 Phần lớn trong đó là công cốc. Một đơn chỉ đổi trạng thái bốn lần trong 30 phút, mà app hỏi tới ${calc('1800 / 5', '360')} lần, nên hầu hết câu trả lời giống hệt câu ngay trước.
 
-Hỏi thưa ra thì đỡ tốn, nhưng tin lại về trễ. Hỏi 30 giây một lần thì tính trung bình tin trễ 15 giây, vì lúc có tin mới app thường đang ở giữa hai lần hỏi. Bạn kéo thử hai thanh dưới đây để thấy được cái này thì mất cái kia.`],
+Hỏi thưa ra thì đỡ tốn, nhưng tin lại về trễ. Hỏi 30 giây một lần thì tính trung bình tin trễ 15 giây, vì lúc có tin mới app thường đang ở giữa hai lần hỏi. Bạn kéo thử hai thanh trong hình để thấy được cái này thì mất cái kia.`],
       v: ['sum', { title: 'Hỏi dày hay hỏi thưa', in: [['Hỏi lại sau mỗi', [2, 5, 10, 30, 60], 1, x => `${x} giây`], ['Số đơn đang chạy', [5000, 20000, 50400, 100000], 2]],
         out: (t, n) => [['Lời gọi mỗi giây', vn(n / t), n / t > 2200 ? C.coral : C.sage], ['Tin trễ trung bình', `${t / 2 < 10 ? String(t / 2).replace('.', ',') : t / 2} giây`, t > 20 ? C.coral : C.sage], ['Hỏi mà không có gì mới', `${Math.round((1 - 4 * t / 1800) * 100)}%`]],
         say: (t, n) => n / t > 2200 ? `Riêng việc hỏi thăm đã cần **${vn(n / t)}** lời gọi mỗi giây, nhiều hơn cả phần còn lại của app cộng lại.` : t > 20 ? `Server nhẹ rồi, nhưng khách phải đợi trung bình **${t / 2} giây** mới biết quán đã nấu xong.` : `Với chừng này đơn thì hỏi định kỳ vẫn chạy được. Đơn tăng lên gấp mười thì lời gọi cũng tăng gấp mười.` }] },
