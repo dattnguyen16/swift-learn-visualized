@@ -31,7 +31,7 @@ const DEV = {
   store: c => zoom(.8, [0, 1].map(i => cyl(0, 0, i * 15, 17, 13, c || C.sage)).join('')),
   logs: () => box(-24, -4, 0, 48, 8, 44, C.dark, { r: 4 }) + on('L', 0, 4, 0, `<rect x="-20" y="-40" width="40" height="34" rx="2" fill="#26201d"/><path d="M-15-12l8-9 7 5 9-14 7 6" fill="none" stroke="#9cdc9c" stroke-width="2.400" stroke-linejoin="round"/>`)
 };
-const TONE = { ip: C.coral, eth: C.sage, ask: C.amber, ans: C.lav, bad: C.red, data: C.peach, safe: '#7fae8b', plain: C.cream };
+const TONE = { ip: C.coral, eth: C.sage, ask: C.amber, amber: C.amber, ans: C.lav, bad: C.red, data: C.peach, safe: '#7fae8b', plain: C.cream };
 // gói hàng đi trên dây, nhãn (nếu có) nổi phía trên, hoặc nằm dưới khi low
 const parcel = (s, c = 'data', low) => box(-10, -10, 0, 20, 20, 13, TONE[c] || c) + (s ? `<g transform="translate(0 ${low ? 25 : -38})">${pill(s, { c: c === 'bad' ? 'bad' : undefined, k: .82 })}</g>` : '');
 

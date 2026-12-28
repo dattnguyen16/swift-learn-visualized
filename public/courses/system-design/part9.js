@@ -896,6 +896,198 @@ Mức mid giữ được cho khỏi bán lố. Mức senior tính ra database b�
     { q: 'Người hỏi nói: “Còn 990.000 người không mua được. Em làm gì cho họ?”', g: 2, at: 6, own: 'Điều họ cần nhất là biết sớm. Số voucher còn lại nằm chung trong câu trả lời ở CDN, nên một hai giây sau khi hết là mọi máy đều biết, không ai phải gọi server. App nói thẳng là đã hết lúc mấy giờ, dừng đồng hồ và ngừng hỏi lại. Sẽ có người giữ chỗ mà không trả tiền, nên tôi để nút “báo tôi nếu còn”. Voucher quay lại thì server mở cửa thêm cho đúng những số kế tiếp trong danh sách này, và nhắc họ bằng push. Cuối cùng, đây là gần một triệu người đang mở app lúc 12 giờ trưa, nên một mã giảm nhỏ cho bữa trưa có khi đáng giá hơn cả đợt voucher.' },
     { q: 'Đúng giờ mở bán, một phần lời gọi bị trả mã 503. App đợi đúng một giây rồi gọi lại, máy nào cũng vậy. Biểu đồ của server cứ mỗi giây lại vọt lên một lần. Sửa gì trong app?', old: 'trieu-ket-noi', at: 4, a: ['Gọi lại ngay lập tức để khỏi dồn vào giây sau', 'Đợi lâu dần sau mỗi lần, và chọn ngẫu nhiên trong khoảng đó', 'Tăng thời gian đợi lên ba giây cho mọi máy như nhau'], c: 1, w: 'Các máy hỏng cùng lúc rồi đợi một khoảng bằng nhau thì lại tới cùng lúc. Đợi ba giây cũng chỉ dời đỉnh ra xa hơn. Phần ngẫu nhiên mới làm đám đông tản ra.' }]
 }
+,
+{
+  id: 'ghi-chu', name: 'Thiết kế một app ghi chú', sum: 'Điện thoại, máy tính bảng và web cùng sửa một kho ghi chú, lúc có mạng lúc không. Khó ở phía app, và sợ nhất là làm mất chữ.',
+  goals: ['Dựa vào dung lượng để chọn dữ liệu nào nằm sẵn trong máy, dữ liệu nào mở ra mới tải', 'Thiết kế cách gộp để hai máy cùng sửa lúc mất mạng mà không mất chữ nào, và thử được là nó đúng', 'Gửi tệp lớn theo khối, chỉ gửi những khối server chưa có'],
+  mine: 'Tính xem toàn bộ phần chữ của một người dùng lâu năm trong app bạn nặng bao nhiêu MB. Nếu dưới 50 MB, hãy kể ra những màn hình sẽ chạy được không cần mạng khi để hết phần chữ đó trong máy.',
+  steps: [
+    { t: 'Đề bài, rồi bấm giờ 45 phút', s: 'Đề bài', g: 'q', src: ['msd-de', 'hi-de'], d: [`
+**“Em thiết kế một app ghi chú. Một người có điện thoại, máy tính bảng và trang web. Ngồi trên máy bay vẫn viết được, sang máy khác là thấy. Trong ghi chú có chữ, có ảnh, có đoạn ghi âm. Ghi chú viết từ năm năm trước cũng phải tìm lại được.”**
+
+Đề này không dính gì tới app giao đồ ăn nữa. Vào phòng phỏng vấn thì đề nào cũng có thể lạ, nên từ đây bạn tập mang những gì đã học sang một app khác hẳn.
+
+Trước khi vẽ, hãy tự trả lời một câu. Toàn bộ chữ mà một người viết trong năm năm nặng chừng bao nhiêu MB? Con số đó quyết định gần hết bản vẽ của bạn.
+
+! Đừng bắt đầu bằng server. Hãy thử kể lại chuyện gì xảy ra khi người dùng gõ một chữ trên máy bay, rồi vẽ những khối mà câu chuyện đó cần tới.`],
+      v: examClock('ghi-chu') },
+    { t: 'Chữ của cả năm năm chỉ nặng bằng mười tấm ảnh', s: 'Yêu cầu và con số', g: 'm', src: ['local-first', 'tinh'], d: [`
+${grid('Bạn hỏi|Người hỏi đáp|Bản vẽ đổi ra sao', [
+  ['Một người có bao nhiêu ghi chú?', 'Thường vài trăm, nhiều nhất chừng 10.000', 'Để hết chữ trong máy được'],
+  ['Mất một dòng có sao không?', 'Có, đó là lỗi nặng nhất', 'Không dùng được cách ghi sau thắng'],
+  ['Hai máy phải thấy nhau từng chữ?', 'Không, trễ vài giây cũng được', 'Chỉ cần báo là có đổi, rồi máy kia tự tải về'],
+  ['Xoá nhầm có lấy lại được không?', 'Được, trong 30 ngày', 'Dấu đã xoá phải giữ kèm nội dung']], 'Bốn câu hỏi về app ghi chú, câu trả lời và ảnh hưởng tới bản vẽ')}
+
+Mỗi ghi chú chừng 2 KB chữ, nên người viết nhiều nhất cũng chỉ có ${calc('10000 * 2 / 1000', '20')} MB. Vậy hãy để **toàn bộ chữ trong máy**. Mở, tìm và sửa từ đó không còn phụ thuộc vào mạng nữa.
+
+Ảnh thì ngược lại. Ba nghìn ảnh, mỗi ảnh 2 MB, là ${calc('3000 * 2 / 1000', '6')} GB. Máy chỉ giữ bản thu nhỏ, mở ra mới tải ảnh gốc.
+
+Mua máy mới thì cho chữ về trước. Với mạng 20 Mbps, toàn bộ chữ mất ${calc('20 * 8 / 20', '8')} giây, còn ảnh gốc mất ${calc('6000 * 8 / 20 / 60', '40')} phút nên để tải dần.
+
+Phía server lại khá nhàn. Mười triệu người, mỗi người lưu 20 lần một ngày, là ${calc('10e6 * 20 / 86400', '2.315')} lần ghi mỗi giây. Cái khó của đề này nằm trong app, ngược hẳn với đợt bán voucher.`],
+      v: ['sum', { title: 'Để gì trong máy?', in: [['Ghi chú', [200, 1000, 10000, 50000], 2, x => vn(x)], ['Ảnh kèm', [0, 300, 3000, 20000], 2, x => vn(x)]],
+        out: (n, p) => [['Toàn bộ chữ', bytes(n * 2000), n * 2000 > 5e7 ? C.amber : C.sage], ['Toàn bộ ảnh', p ? bytes(p * 2e6) : 'không có', p * 2e6 > 1e9 ? C.coral : C.sage], ['Tải hết chữ', `${vn(Math.max(1, Math.round(n * 2000 * 8 / 20e6)))} giây`, C.sage], ['Tải hết ảnh', p ? `${vn(Math.max(1, Math.round(p * 2e6 * 8 / 20e6 / 60)))} phút` : 'không có', p * 2e6 > 1e9 ? C.coral : C.sage]],
+        say: (n, p) => p * 2e6 > 1e9 ? `Chữ để hết trong máy. Ảnh thì ${bytes(p * 2e6)}, máy nào cũng tải đủ thì vừa lâu vừa hết chỗ, nên chỉ giữ bản thu nhỏ.` : n * 2000 > 5e7 ? 'Chữ đã khá nặng nhưng vẫn để hết trong máy được. Nhớ cho tiêu đề về trước để người dùng khỏi đợi.' : 'Ít thế này thì cả chữ lẫn ảnh đều để trong máy được, khỏi phải phân chia gì.' }] },
+    { t: 'Chữ vừa gõ vào máy trước, lên server sau', s: 'API và bản vẽ', g: 'm', src: ['local-first', 'dbx-sync', 'and-offline'], d: [`
+${grid('Việc|Gửi và nhận gì', [
+  ['Gửi phần vừa sửa', '«POST /changes» gửi một lô thay đổi, mỗi thay đổi có mã riêng. Nhận về số thứ tự mà server đánh cho từng cái'],
+  ['Lấy phần mới', '«GET /changes?since=…» trả về những đoạn đã đổi, dấu đã xoá và mốc mới'],
+  ['Biết là có đổi', 'Kênh SSE khi app đang mở, push im lặng khi app đóng. Cả hai chỉ báo “có đổi” chứ không mang nội dung'],
+  ['Gửi ảnh', '«POST /files» gửi danh sách khối, nhận về những khối còn thiếu và địa chỉ để gửi thẳng lên kho tệp']], 'Bốn lời gọi giữa app ghi chú và server')}
+
+Màn hình chỉ đọc và ghi vào **kho trong máy**. Phần đồng bộ là một khối riêng, đứng giữa kho này với server. Mất mạng thì chỉ mình nó phải đợi, còn người dùng vẫn viết tiếp.
+
+Có hai nhịp lưu khác nhau. Xuống kho trong máy thì nửa giây một lần, vì hệ điều hành có thể tắt app bất cứ lúc nào. Lên server thì đợi ngừng tay hai giây, để một phút gõ liền không biến thành hàng trăm lời gọi. Lúc người dùng rời app thì gửi ngay phần còn lại.
+
+# App chỉ dùng trên một máy thì bỏ được cả phần đồng bộ. Mỗi đêm sao lưu cả kho lên iCloud là đủ.`],
+      v: sys('Từ một chữ vừa gõ tới máy kia', 'local=Kho_trong_máy box=Phần_đồng_bộ api db / . app2=Máy_tính_bảng hub=Trạm_báo_tin .', 'local-box box-api api-db api-hub hub-app2 app2-api', {
+        'Gõ trên điện thoại': [['Bạn gõ một dòng. App ghi xuống kho trong máy, và màn hình lấy chữ từ đó ra.', 'local data đoạn 3', { hot: 'local', dim: 'api db hub app2' }], ['Ngừng tay hai giây, phần đồng bộ lấy những đoạn vừa đổi ra. Nó không gửi cả ghi chú.', 'local>box data đoạn 3', { hot: 'box', dim: 'db hub app2' }], ['Thay đổi lên server kèm một mã riêng, nên có gửi lại cũng không bị tính hai lần.', 'box>api ask đoạn 3', { hot: 'api', dim: 'hub app2' }], ['Server ghi vào cuốn sổ thay đổi và đánh số 1.042.', 'api>db data số 1.042', { hot: 'db', dim: 'hub app2' }], ['App đánh dấu là đã gửi. Góc màn hình chuyển sang “Đã đồng bộ”.', 'api>box ans số 1.042', { hot: 'box', dim: 'hub app2' }]],
+        'Máy kia nhận': [['Server báo cho những máy đang mở của cùng một người.', 'api>hub data có đổi', { hot: 'hub', dim: 'local box' }], ['Tin báo không mang nội dung, nên lỡ có rơi mất cũng không sao.', 'hub>app2 data có đổi', { hot: 'app2', dim: 'local box' }], ['Máy tính bảng hỏi những gì mới từ sau số 1.041.', 'app2>api ask từ 1.041', { hot: 'api', dim: 'local box' }], ['Nó nhận đoạn 3 và mốc mới, rồi ghi cả hai vào kho của mình trong một transaction.', 'api>app2 ans đoạn 3', { hot: 'app2', dim: 'local box' }]],
+        'Trên máy bay': [['Mở, tìm, viết đều chạy bình thường, vì cả ba chỉ đụng tới kho trong máy.', 'local data 4 đoạn', { hot: 'local', cut: ['box-api'], dim: 'api db hub app2' }], ['Phần đồng bộ giữ bốn việc chưa gửi. Bốn việc này cũng nằm trong kho, nên tắt app không mất.', 'local>box amber 4 việc', { hot: 'box', cut: ['box-api'], dim: 'api db hub app2' }], ['Máy bay hạ cánh. Bốn việc đi chung một lời gọi.', 'box>api ask 4 việc', { hot: 'api', dim: 'hub app2' }], ['Gửi xong mới hỏi phần mới của các máy khác.', 'api>box ans 7 đoạn mới', { hot: 'box', dim: 'hub app2' }]] }) },
+    { t: 'Gộp từng đoạn để hai máy không xoá chữ của nhau', s: 'Hai máy cùng sửa', g: 'c', src: ['cam-ds', 'npm-frac', 'chay'], new: { 'fractional indexing': 'Đánh vị trí bằng một giá trị nằm giữa hai hàng xóm, để chen hay kéo một dòng mà không phải đánh số lại cả danh sách.' }, d: [`
+Lưu cả ghi chú thành một chuỗi dài thì hai máy cùng sửa là phải bỏ một bên. Chia ghi chú thành từng **đoạn** có mã riêng thì phần lớn xung đột tự hết, vì hai máy hiếm khi sửa đúng cùng một đoạn.
+
+Chương 18 đã gộp từng trường của một đơn hàng bằng cách so với bản gốc. Ghi chú cũng gộp như vậy, chỉ khác là các đoạn còn phải nằm đúng thứ tự:`, swift({ title: 'Năm đoạn, hai máy cùng sửa lúc mất mạng', run: `1.0 gạo ST25
+1.5 sữa
+2.0 trứng gà + 10 trứng
+3.0 (xoá)
+4.0 trả tiền điện` })`
+// nil là đoạn không có, chưa tạo hoặc đã xoá
+func keep(base: String?, mine: String?,
+          theirs: String?) -> [String] {
+  if mine == theirs || mine == base {
+    return [theirs].compactMap { $0 }  // mình không đổi
+  }
+  if theirs == base {
+    return [mine].compactMap { $0 }    // chỉ mình đổi
+  }
+  return [theirs, mine].compactMap { $0 } // cả hai đổi
+}
+
+// vị trí, bản gốc, điện thoại, máy tính bảng
+let blocks: [(Double, String?, String?, String?)] = [
+  (1, "gạo", "gạo ST25", "gạo"),
+  (1.5, nil, "sữa", nil),
+  (2, "trứng", "10 trứng", "trứng gà"),
+  (3, "báo", nil, "báo"),
+  (4, "điện", nil, "trả tiền điện"),
+]
+for (place, base, phone, tablet) in blocks {
+  let lines = keep(base: base, mine: phone, theirs: tablet)
+  let text = lines.joined(separator: " + ")
+  print(place, text.isEmpty ? "(xoá)" : text)
+}
+`, `
+Dòng “sữa” được chen vào giữa dòng 1 và dòng 2, nên nó nhận vị trí 1,5 và không dòng nào khác phải sửa theo. Cách này gọi là **fractional indexing**. Số thập phân chia đôi chừng 52 lần là hết chỗ, nên thư viện thật dùng một chuỗi chữ, chen bao nhiêu lần cũng được.
+
+Đoạn “trứng” bị cả hai máy sửa thì giữ cả hai dòng, người dùng tự xoá dòng thừa. Đoạn “điện” thì điện thoại xoá mà máy tính bảng lại sửa, nên giữ bản sửa. Luật chung ở đây là thà thừa một dòng còn hơn mất một dòng.`],
+      v: strips('Danh sách đi chợ trên hai máy', 'Điện_thoại Máy_tính_bảng', {
+        'Sửa khác đoạn': [['Hai máy đang có cùng một danh sách, rồi cùng mất mạng.', ['gạo trứng', 'gạo trứng'], [['Cần gộp', 'chưa']]], ['Điện thoại chen “sữa” vào giữa. Máy tính bảng ghi thêm “báo” ở cuối.', ['gạo +sữa trứng', 'gạo trứng +báo'], [['Cần gộp', '2 đoạn', 1]]], ['Có mạng lại. Hai đoạn khác nhau nên ghép vào là xong, không phải hỏi ai.', ['gạo sữa trứng +báo', 'gạo +sữa trứng báo'], [['Cần gộp', 'xong']]]],
+        'Sửa cùng đoạn': [['Lần này cả hai đều sửa đoạn “trứng”.', ['gạo trứng', 'gạo trứng'], [['Cần gộp', 'chưa']]], ['Điện thoại ghi số lượng, máy tính bảng ghi loại.', ['gạo +10_trứng', 'gạo +trứng_gà'], [['Cần gộp', '1 đoạn', 1]]], ['Máy không biết ý nào đúng hơn, nên giữ cả hai dòng cạnh nhau.', ['gạo =trứng_gà =10_trứng', 'gạo =trứng_gà =10_trứng'], [['Cần gộp', 'giữ cả hai']]]],
+        'Xoá gặp sửa': [['Hai máy đang giống nhau.', ['gạo điện', 'gạo điện'], [['Cần gộp', 'chưa']]], ['Điện thoại xoá đoạn “điện”. Máy tính bảng thì ghi rõ hơn.', ['gạo -điện', 'gạo +trả_điện'], [['Cần gộp', '1 đoạn', 1]]], ['Giữ bản sửa. Người đã xoá thấy nó hiện lại thì xoá thêm lần nữa, còn hơn là người kia mất chữ.', ['gạo +trả_điện', 'gạo trả_điện'], [['Cần gộp', 'giữ bản sửa']]]] }) },
+    { t: 'Chia ảnh và ghi âm thành khối, chỉ gửi khối còn thiếu', s: 'Tệp lớn', g: 'c', src: ['dbx-stream', 'chay', 'tinh'], new: { rsync: 'Cách so hai bản của một tệp nằm trên hai máy, để chỉ gửi qua mạng phần khác nhau.' }, d: [`
+Một đoạn ghi âm 100 MB vừa được ghi thêm nửa phút ở cuối. Gửi lại cả tệp thì phí, vì phần đầu không hề đổi.
+
+Dropbox cắt mỗi tệp thành những **khối** 4 MB, rồi tính cho mỗi khối một mã băm từ chính nội dung của nó. Tệp 100 MB trở thành danh sách ${calc('100 / 4', '25')} mã, nặng chưa tới 1 KB. Máy gửi danh sách lên trước, server đáp là đang thiếu khối nào, rồi máy chỉ gửi những khối đó. Thử với khối 100 byte cho dễ nhìn:`, swift({ title: 'Sửa ở đâu thì phải gửi lại bao nhiêu', run: `ghi thêm ở cuối: gửi 1 trên 11 khối
+sửa một chỗ ở giữa: gửi 1 trên 10 khối
+chèn một byte ở đầu: gửi 11 trên 11 khối` })`
+func blocks(of file: [UInt8]) -> [UInt64] {
+  var rest = file[...], codes: [UInt64] = []
+  while !rest.isEmpty {
+    codes.append(scramble("\(rest.prefix(100))"))
+    rest = rest.dropFirst(100)
+  }
+  return codes
+}
+
+let old = (0..<1000).map { UInt8($0 * 31 % 256) }
+let server = Set(blocks(of: old))  // đã có sẵn
+
+func send(_ name: String, _ file: [UInt8]) {
+  let all = blocks(of: file)
+  let missing = all.count { !server.contains($0) }
+  print("\(name): gửi \(missing) trên \(all.count) khối")
+}
+
+send("ghi thêm ở cuối", old + [1, 2, 3])
+var middle = old
+middle[500] = 0
+send("sửa một chỗ ở giữa", middle)
+send("chèn một byte ở đầu", [9] + old)
+`, `
+Rớt mạng giữa chừng thì hỏi lại xem còn thiếu khối nào, rồi gửi tiếp. Một tấm ảnh dán vào ba ghi chú cũng chỉ nằm một bản trên server.
+
+Máy thứ hai làm ngược lại, nhận danh sách rồi tải những khối mình chưa có. Dropbox còn cho nó tải ngay từ lúc máy thứ nhất chưa gửi xong. Họ đo với tệp 100 MB thì hai máy khớp nhau sau 64 giây, trước đó là 89 giây.
+
+! Dòng cuối trong kết quả là điểm yếu của cách cắt theo độ dài. Chèn một byte ở đầu thì mọi khối đều lệch, nên phải gửi lại hết. Dropbox dùng thêm **rsync** cho những lúc như vậy. App ghi chú thì ít gặp, vì ảnh và ghi âm hầu như không bị chèn ở đầu.
+
+~ Trước khi cho xe chở hàng chạy, bưu cục gửi sang kho bên kia danh sách số kiện. Bên đó dò lại, báo còn thiếu ba kiện, và xe chỉ chở đúng ba kiện này.`],
+      v: strips('Một đoạn ghi âm bốn khối', 'Điện_thoại Server', {
+        'Ghi thêm ở cuối': [['Server đã có đủ bốn khối từ lần trước.', ['a7 c2 f9 b4', 'a7 c2 f9 b4'], [['Phải gửi', 'chưa gì']]], ['Ghi thêm nửa phút, tệp có thêm khối thứ năm.', ['a7 c2 f9 b4 +e1', 'a7 c2 f9 b4'], [['Phải gửi', '1 khối']]], ['Điện thoại gửi danh sách mã. Server dò thấy bốn mã quen, thiếu mã e1.', ['[a7 c2 f9 b4 e1]', 'a7 c2 f9 b4 _'], [['Phải gửi', '1 khối', 1]]], ['Chỉ khối e1 đi qua mạng.', ['a7 c2 f9 b4 =e1', 'a7 c2 f9 b4 +e1'], [['Phải gửi', 'xong']]]],
+        'Chèn ở đầu': [['Vẫn bốn khối đó.', ['a7 c2 f9 b4', 'a7 c2 f9 b4'], [['Phải gửi', 'chưa gì']]], ['Chèn một chút vào đầu tệp. Mọi byte phía sau bị đẩy lùi, nên khối nào cũng ra mã khác.', ['!d3 !08 !6b !91 !5e', 'a7 c2 f9 b4'], [['Phải gửi', '5 khối', 1]]], ['Server không nhận ra mã nào, nên cả tệp phải đi lại từ đầu.', ['=d3 =08 =6b =91 =5e', '+d3 +08 +6b +91 +5e'], [['Phải gửi', 'cả tệp', 1]]]] }) },
+    { t: 'Để máy tự nghĩ ra mười nghìn tình huống mà thử', s: 'Thử đồng bộ', g: 'm', src: ['dbx-test', 'chay'], new: { seed: 'Con số khởi đầu của bộ sinh số ngẫu nhiên. Cùng một seed thì ra đúng một dãy số, nên chạy lại được y hệt lần trước.' }, d: [`
+Lỗi đồng bộ hay nấp trong những thứ tự lạ, như máy này xoá, máy kia sửa, rồi mạng rớt giữa chừng. Người viết test khó mà nghĩ ra hết.
+
+Dropbox để máy nghĩ thay. Mỗi lần thử, một bộ sinh số ngẫu nhiên quyết định ai sửa gì, xoá gì, lúc nào thì rớt mạng. Xong xuôi, họ kiểm rằng hai bên khớp nhau. Mỗi đêm họ chạy hàng chục triệu lần như vậy.
+
+Để làm được thế thì mọi sự ngẫu nhiên phải bắt đầu từ một con số gọi là **seed**. Chạy lại đúng seed đó thì ra đúng chuỗi sự việc đó, nên lần hỏng nào cũng xem lại được. Đây là hàm «keep» ở bước 4, khi hai máy tự gộp với nhau mà không qua server:`, swift({ title: 'Tìm seed đầu tiên làm hai máy lệch nhau', run: `seed 6 làm hai máy lệch nhau
+điện thoại: ["gạo", "sữa"]
+máy tính bảng: ["sữa", "gạo"]` })`
+func keep(base: String?, mine: String?,
+          theirs: String?) -> [String] {
+  if mine == theirs || mine == base {
+    return [theirs].compactMap { $0 }
+  }
+  if theirs == base { return [mine].compactMap { $0 } }
+  return [theirs, mine].compactMap { $0 }
+}
+
+let words: [String?] = ["gạo", "sữa", "trứng", nil]
+for seed in 1...10_000 {
+  var dice = Dice(state: UInt64(seed))
+  let base = words.randomElement(using: &dice)!
+  let phone = words.randomElement(using: &dice)!
+  let tablet = words.randomElement(using: &dice)!
+
+  let a = keep(base: base, mine: phone, theirs: tablet)
+  let b = keep(base: base, mine: tablet, theirs: phone)
+  if a != b {
+    print("seed \(seed) làm hai máy lệch nhau")
+    print("điện thoại: \(a)")
+    print("máy tính bảng: \(b)")
+    break
+  }
+}
+`, `
+Không mất chữ nào, nhưng thứ tự hai dòng ngược nhau. Máy nào cũng tưởng bên kia vừa sửa, và hai bên đồng bộ qua lại mãi không dừng. Cách sửa là xếp hai dòng theo một luật chung cho mọi máy, chẳng hạn theo mã của máy đã viết. Sửa xong thì chạy lại seed 6 trước, rồi mới chạy cả mười nghìn.
+
+@ Lỗi đồng bộ mà lọt ra ngoài thì không có thông báo nào hiện lên. Người dùng chỉ thấy thiếu một dòng, và cũng không chắc mình đã viết nó hay chưa. Vì vậy hãy giữ lịch sử các bản cũ của mỗi ghi chú, để họ còn chỗ mà tìm lại.`],
+      v: strips('Ba lần thử với hàm keep', 'Điện_thoại Máy_tính_bảng', {
+        'seed 5': [['Bộ sinh số chọn bản gốc là “sữa”.', ['sữa', 'sữa'], [['Kết quả', 'chưa có']]], ['Nó cho điện thoại xoá dòng này, còn máy tính bảng đổi thành “gạo”.', ['-sữa', '+gạo'], [['Kết quả', 'chưa có']]], ['Xoá gặp sửa thì giữ bản sửa. Hai máy ra giống nhau, thử seed tiếp theo.', ['=gạo', '=gạo'], [['Kết quả', 'đạt']]]],
+        'seed 6': [['Bản gốc là “trứng”.', ['trứng', 'trứng'], [['Kết quả', 'chưa có']]], ['Lần này cả hai máy cùng sửa.', ['+sữa', '+gạo'], [['Kết quả', 'chưa có']]], ['Máy nào cũng đặt dòng của bên kia lên trước, nên thứ tự ngược nhau.', ['!gạo !sữa', '!sữa !gạo'], [['Kết quả', 'hỏng', 1]]]],
+        'seed 6, đã sửa': [['Chạy lại đúng seed 6. Bản gốc vẫn là “trứng”.', ['trứng', 'trứng'], [['Kết quả', 'chưa có']]], ['Hai lần sửa cũng y như trước. Nhờ vậy mới biết chắc là đang thử đúng chuyện đã hỏng.', ['+sữa', '+gạo'], [['Kết quả', 'chưa có']]], ['Xếp theo mã máy thì dòng của điện thoại lúc nào cũng đứng trước.', ['=sữa =gạo', '=sữa =gạo'], [['Kết quả', 'đạt']]]] }) },
+    { t: 'Chấm bản vẽ, và những câu người ta hỏi thêm', s: 'Chấm và hỏi thêm', g: 'q', src: ['dbx-stream', 'dbx-sync', 'local-first'], d: [`
+Che cột giữa lại rồi thử trả lời trước:
+
+${grid('Người hỏi nói|Ý chính nên có|Xem lại', [
+  ['“Chia sẻ một sổ cho người khác?”', 'Mỗi sổ có cuốn sổ thay đổi và mốc riêng. Người được mời theo dõi thêm một cuốn, còn cách gộp vẫn như cũ', to('dong-bo-3', 'chương 17')],
+  ['“Hai người gõ cùng một câu?”', 'Riêng ghi chú đang có hai người mở thì gộp theo từng chữ bằng thư viện CRDT, và đẩy thay đổi qua kênh đang mở', to('xung-dot-5', 'chương 18')],
+  ['“Server không được đọc nội dung?”', 'Mã hoá trong máy trước khi gửi, và phần gộp phải làm trong máy. Mất tìm kiếm trên server, quên khoá là mất hết', to('chat-7', 'chương 46')],
+  ['“Lỡ tay xoá cả sổ thì sao?”', 'Dấu đã xoá giữ nội dung 30 ngày. Lấy lại là một thay đổi mới, nên máy nào cũng thấy', to('dong-bo-4', 'chương 17')]], 'Bốn câu hỏi thêm về app ghi chú, ý trả lời và chương xem lại')}
+
+Mức mid làm được app viết không cần mạng, có mạng thì gửi, và ai ghi sau thì thắng. Mức senior tính ra chữ chỉ có 20 MB nên để hết trong máy, rồi dành thời gian cho phần gộp. Mức staff lo tới những gì khó đổi về sau. Dropbox từng phải viết lại cả phần đồng bộ, một phần vì tệp trong hệ thống cũ không có mã cố định. Mã của từng đoạn cũng vậy, thêm ngay từ bản đầu thì dễ, đợi có triệu người dùng rồi mới thêm thì rất khổ.`],
+      v: examSheet('ghi-chu', [
+        ['Kho trong máy', ['Màn hình gọi mạng, mất mạng là trống.', 'Đọc được khi mất mạng, còn sửa thì phải đợi có mạng.', 'Đọc, sửa, tìm đều trong máy, phần đồng bộ chạy riêng.', 'Nói thêm được máy mới tải gì trước, và lưu lúc nào để tắt app không mất chữ.']],
+        ['Hai máy cùng sửa', ['Không nhắc tới.', 'Bản sửa sau cùng thắng.', 'Gộp theo đoạn, cùng một đoạn thì giữ cả hai.', 'Nói thêm được xoá gặp sửa, thứ tự các đoạn, và cách thử cho chắc.']],
+        ['Ảnh và ghi âm', ['Gửi chung với chữ.', 'Gửi riêng lên kho tệp, rớt thì gửi lại từ đầu.', 'Chia khối và chỉ gửi khối còn thiếu.', 'Nói thêm được khi nào cách này tốn, và máy sắp đầy thì bỏ gì trước.']]],
+        ['Làm lại sau ba ngày, và lần này kể câu chuyện một chữ vừa gõ trước khi vẽ khối đầu tiên.', 'Phần trong máy đã ổn. Thử làm bài tập thứ hai, vì nhiều người hỏng ở lần đồng bộ thứ hai.', 'Rất tốt. Thử đổi đề thành Dropbox ở bài tập cuối, xem phần nào còn dùng được.']) }],
+  quiz: [
+    { q: 'Người dùng có 8.000 ghi chú vừa đăng nhập trên máy mới. App hiện vòng xoay bốn mươi phút để tải đủ chữ lẫn ảnh rồi mới cho vào. Nên đổi thế nào?', a: ['Tải nhiều ảnh cùng lúc hơn để bốn mươi phút còn chừng mười phút', 'Tải chữ trước rồi cho vào ngay, còn ảnh gốc thì mở tới đâu tải tới đó', 'Chỉ tải ghi chú của 30 ngày gần nhất, ghi chú cũ thì xem trên web'], c: 1, g: 0, at: 2, w: '8.000 ghi chú chỉ có 16 MB chữ, tải xong trong vài giây. Gần như cả bốn mươi phút là của ảnh gốc, mà người dùng chưa cần tới chúng. Bỏ ghi chú cũ khỏi máy thì tìm lúc mất mạng sẽ thiếu.' },
+    { q: 'App lưu mỗi ghi chú thành một chuỗi dài. Trên máy bay, bạn thêm một dòng ở cuối bằng điện thoại, rồi sửa dòng đầu trên máy tính bảng. Hạ cánh xong thì chỉ còn một trong hai. Sửa ở đâu?', a: ['Lưu theo từng đoạn có mã riêng, rồi gộp từng đoạn một', 'So giờ sửa của hai máy, rồi giữ lại bản nào mới hơn', 'Đồng bộ sớm hơn, ngay khi máy bay vừa bắt được sóng'], c: 0, g: 1, at: 4, w: 'Hai lần sửa nằm ở hai đoạn khác nhau, nên lẽ ra không đụng nhau. Chúng đụng vì cả ghi chú là một khối. So giờ thì vẫn mất một bên, chỉ là chọn xem mất bên nào.' },
+    { q: 'Đội viết test đồng bộ ngẫu nhiên. Cứ vài hôm nó lại đỏ một lần, chạy lại thì xanh, nên mọi người quen bỏ qua. Nên làm gì trước?', a: ['Chạy lại ba lần, đỏ cả ba lần thì mới tính là hỏng', 'Bớt số tình huống ngẫu nhiên đi cho test ổn định hơn', 'In ra seed của lần đỏ để chạy lại được đúng lần đó'], c: 2, g: 1, at: 6, w: 'Một lần đỏ là một chuỗi sự việc có thật làm hỏng dữ liệu. Có seed thì tái hiện được ngay trên máy mình và thêm log vào xem. Chạy lại cho xanh thì chỉ là giấu lỗi đi.' },
+    { q: 'Người dùng bấm đăng xuất trong lúc ba ghi chú vẫn chưa gửi được vì mất mạng. App nên làm gì?', g: 0, at: 3, own: 'Đăng xuất thường đi kèm với xoá kho trong máy, nên ba ghi chú đó sẽ mất hẳn vì server chưa hề thấy chúng. App thử gửi thêm một lần nữa. Không gửi được thì nói thẳng là còn ba ghi chú chưa lên server, rồi để người dùng chọn giữa ở lại đợi mạng và vẫn đăng xuất. Bị đăng xuất vì token hết hạn thì lại khác. Người dùng không hề chọn chuyện đó, nên app giữ nguyên kho, mời đăng nhập lại đúng tài khoản cũ rồi gửi tiếp. Người khác đăng nhập trên cùng máy thì kho phải để riêng, không được trộn vào.' },
+    { q: 'Bản 3 của app ghi chú thêm vị trí cho từng đoạn trong kho của máy. Đội thử nâng từ bản 2 lên bản 3 thì ổn. Phát hành xong, nhiều máy mở app lên là trống trơn. Những máy đó có gì chung?', old: 'doi-du-lieu', at: 6, a: ['Đang mất mạng nên chưa tải được bản mới của các ghi chú', 'Đang ở bản 1, nên thiếu mất bước chuyển đổi của bản 2', 'Đang sắp đầy bộ nhớ nên không ghi thêm được vị trí nào'], c: 1, w: 'Nhiều người bỏ qua vài bản cập nhật rồi lên thẳng bản mới nhất. Kho của họ phải đi lần lượt qua từng bước chuyển, từ 1 sang 2 rồi mới sang 3. Đội nào chỉ thử từ bản liền trước thì không thấy lỗi này.' }]
+}
 );
 
 three('phong-van-5', 'Bản vẽ', 'Lúc trục trặc', 'Quanh bản vẽ');
@@ -1627,5 +1819,173 @@ Một cách làm:
 - **Khi hỏng.** Database của phần giữ ghế chết thì đóng cửa phòng chờ trước, rồi mới lo sửa.
 
 Người chấm muốn nghe sự khác nhau giữa hai cánh cửa. Voucher thì giới hạn số người vào mỗi giây, còn chọn ghế thì giới hạn số người đang ở bên trong.`),
+],
+'ghi-chu': [
+  ex('Gõ một phút mà gửi 180 lần', [EASY, 0], `
+App gửi thay đổi lên server sau **mỗi phím bấm**. Trong một phút, người dùng gõ 180 phím và dừng tay hai lần. Hãy sửa hàm «sends» để app chỉ gửi khi đã ngừng gõ hai giây. Nếu cứ gõ liền không nghỉ thì mười giây cũng phải gửi một lần.`,
+    'Cả hai điều kiện đều là một khoảng cách. Một cái đo từ phím này tới phím kế tiếp, cái kia đo từ phím đầu tiên chưa gửi tới phím này.', `
+Từ 180 lần gửi còn 5 lần, mà máy kia chỉ thấy trễ thêm vài giây. Điều kiện mười giây vẫn cần, vì có người gõ một mạch năm phút không nghỉ. Nếu chỉ đợi họ ngừng tay thì suốt năm phút đó server chưa có chữ nào.
+
+Nhịp này chỉ dành cho mạng. Kho trong máy vẫn được ghi nửa giây một lần, và khi người dùng rời app thì gửi ngay chứ không đợi đủ hai giây.`,
+    swift({ now: 'bấm 180 phím, gửi 180 lần' })`
+// mỗi đơn vị là 1/4 giây, có hai lần dừng tay
+let keys = Array(0..<80) + Array(100..<160) + Array(200..<240)
+
+func sends(_ keys: [Int]) -> Int {
+  var count = 0
+  for _ in keys {
+    count += 1
+  }
+  return count
+}
+
+print("bấm \(keys.count) phím, gửi \(sends(keys)) lần")
+`,
+    swift({ run: 'bấm 180 phím, gửi 5 lần' })`
+// mỗi đơn vị là 1/4 giây, có hai lần dừng tay
+let keys = Array(0..<80) + Array(100..<160) + Array(200..<240)
+
+func sends(_ keys: [Int]) -> Int {
+  var count = 0
+  var first: Int?                    // phím đầu tiên chưa gửi
+  for (i, key) in keys.enumerated() {
+    let start = first ?? key
+    first = start
+    let next = i + 1 < keys.count ? keys[i + 1] : .max
+    if next - key >= 8 || key - start >= 40 {
+      count += 1                     // ngừng 2 giây, hoặc đủ 10 giây
+      first = nil
+    }
+  }
+  return count
+}
+
+print("bấm \(keys.count) phím, gửi \(sends(keys)) lần")
+`),
+  ex('Đồng bộ lần hai thì một dòng thành hai', [MID, 1], `
+Người dùng báo rằng họ chỉ sửa trên một máy mà ghi chú cứ hiện ra hai dòng. Đội viết một đoạn thử ngẫu nhiên, trong đó mỗi vòng chỉ có **một** máy sửa, và nó hỏng ngay ở seed 1. Lỗi nằm trong «sync», và thêm một dòng là hết. Bạn tìm xem dòng đó là gì.`,
+    'Hàm «keep» so với bản gốc để biết ai đã đổi. Đồng bộ xong vòng một rồi thì bản gốc của vòng hai phải là bản nào?', `
+Gộp xong thì bản vừa gộp phải trở thành **bản gốc mới**. Thiếu dòng đó, vòng hai vẫn so với bản của ngày đầu tiên. Nó thấy cả hai máy đều khác bản gốc, nên tưởng là cả hai cùng sửa và giữ lại hai dòng.
+
+Nếu chỉ đồng bộ một lần thì lỗi này không lộ ra, nên test viết tay rất dễ bỏ sót. Trong app thật, bản gốc mới phải được ghi chung một transaction với nội dung vừa gộp. Tắt app giữa hai lần ghi là lỗi quay lại y như cũ.`,
+    swift({ now: 'seed 1, vòng 2: trứng + sữa' })`
+func keep(base: String, mine: String, theirs: String) -> [String] {
+  if mine == theirs || mine == base { return [theirs] }
+  if theirs == base { return [mine] }
+  return [theirs, mine]
+}
+
+struct Line {
+  var base = "gạo", phone = "gạo", tablet = "gạo"
+
+  mutating func sync() {
+    let lines = keep(base: base, mine: phone, theirs: tablet)
+    phone = lines.joined(separator: " + ")
+    tablet = phone
+  }
+}
+
+// mỗi vòng chỉ một máy sửa, nên không bao giờ được ra hai dòng
+func check(seed: Int) -> String? {
+  var dice = Dice(state: UInt64(seed)), line = Line()
+  for round in 1...3 {
+    let word = ["gạo", "sữa", "trứng"].randomElement(using: &dice)!
+    if Bool.random(using: &dice) { line.phone = word }
+    else { line.tablet = word }
+    line.sync()
+    if line.phone.contains("+") {
+      return "seed \(seed), vòng \(round): \(line.phone)"
+    }
+  }
+  return nil
+}
+
+let bad = (1...10_000).lazy.compactMap(check).first
+print(bad ?? "10.000 tình huống đều ổn")
+`,
+    swift({ run: '10.000 tình huống đều ổn' })`
+func keep(base: String, mine: String, theirs: String) -> [String] {
+  if mine == theirs || mine == base { return [theirs] }
+  if theirs == base { return [mine] }
+  return [theirs, mine]
+}
+
+struct Line {
+  var base = "gạo", phone = "gạo", tablet = "gạo"
+
+  mutating func sync() {
+    let lines = keep(base: base, mine: phone, theirs: tablet)
+    phone = lines.joined(separator: " + ")
+    tablet = phone
+    base = phone                     // bản gốc của lần sau
+  }
+}
+
+// mỗi vòng chỉ một máy sửa, nên không bao giờ được ra hai dòng
+func check(seed: Int) -> String? {
+  var dice = Dice(state: UInt64(seed)), line = Line()
+  for round in 1...3 {
+    let word = ["gạo", "sữa", "trứng"].randomElement(using: &dice)!
+    if Bool.random(using: &dice) { line.phone = word }
+    else { line.tablet = word }
+    line.sync()
+    if line.phone.contains("+") {
+      return "seed \(seed), vòng \(round): \(line.phone)"
+    }
+  }
+  return nil
+}
+
+let bad = (1...10_000).lazy.compactMap(check).first
+print(bad ?? "10.000 tình huống đều ổn")
+`),
+  ex('App chỉnh ảnh, sửa mấy lần vẫn quay lại được', [MID, 0], `
+Đề phỏng vấn. “Thiết kế app chỉnh ảnh. Người dùng cắt, xoay, chỉnh sáng, thêm bộ lọc. Hoàn tác bao nhiêu lần cũng được, và mở trên máy tính bảng thì sửa tiếp được từ chỗ đang dở.”
+
+Ảnh của máy đời mới có 48 triệu điểm ảnh. Trước khi vẽ, hãy tính xem mở một tấm ra trong bộ nhớ thì nặng bao nhiêu.`,
+    'Hoàn tác mà phải giữ mười bản ảnh thì bộ nhớ chịu không nổi. Vậy nên giữ gì để từ đó vẽ lại được mọi bản?', `
+Một cách làm:
+
+- **Con số.** Mỗi điểm ảnh 4 byte, nên mở cả tấm ra là ${calc('48 * 4', '192')} MB. Giữ mười bản để hoàn tác thì gần 2 GB, và hệ điều hành sẽ tắt app.
+- **Ảnh gốc không bao giờ bị sửa.** App chỉ ghi lại danh sách việc đã làm, như “cắt vùng này”, “sáng thêm 10”. Hoàn tác là bỏ dòng cuối. Danh sách nặng vài trăm byte nên gửi sang máy khác rất nhanh.
+- **Xem trước thì vẽ trên bản thu nhỏ** vừa màn hình, nên kéo thanh trượt vẫn mượt. Lúc xuất ra mới áp danh sách lên ảnh gốc, theo từng mảng để khỏi mở cả tấm.
+- **Đồng bộ.** Hai máy cùng chỉnh một ảnh thì giữ cả hai danh sách và cho người dùng chọn. Trộn hai lần cắt ảnh vào nhau thì ra kết quả chẳng ai muốn.
+- **Nối với thư viện ảnh.** iPhone có «PHAdjustmentData» để cất danh sách này cạnh tấm ảnh, nhờ vậy máy khác cũng quay về ảnh gốc được. Trên Android thì cất trong database của app.
+- **Bộ lọc cũng có phiên bản.** Hãy ghi số phiên bản vào danh sách, để ảnh chỉnh từ năm ngoái mở lại vẫn ra đúng màu cũ.
+
+Người chấm muốn nghe câu “ảnh gốc không bao giờ bị sửa”. Có câu đó rồi thì hoàn tác, đồng bộ và bộ nhớ đều dễ hẳn đi.`),
+  ex('Sao lưu 8.000 ảnh có sẵn trong máy', [HARD, 2], `
+Đề phỏng vấn. “Thiết kế phần sao lưu ảnh. Người dùng có sẵn 8.000 ảnh trong máy, bật lên là cả ảnh cũ lẫn ảnh mới chụp đều được đưa lên server. Đừng làm nóng máy, cũng đừng ăn hết dung lượng mạng của họ.”
+
+Tính thời gian gửi trước, với ảnh 2,5 MB và đường gửi lên 20 Mbps. Con số đó cho bạn biết đây là việc của một phút hay của cả đêm.`,
+    'Ba câu cần trả lời là làm sao biết ảnh nào mới, ảnh nào đi trước, và cài lại app thì có phải gửi lại từ đầu không.', `
+Một cách làm:
+
+- **Con số.** Tổng cộng ${calc('8000 * 2.5 / 1000', '20')} GB, gửi liền một mạch cũng mất ${calc('20e9 * 8 / 20e6 / 3600', '2,2')} giờ. Vậy đây là việc của cả đêm, giao cho hệ điều hành làm lúc có wifi và đang sạc.
+- **Biết ảnh nào mới.** Thư viện ảnh của iPhone cho app giữ một mốc, rồi trả về những gì đã đổi từ mốc đó, y như sync token ở chương 17. Android có «MediaStore.getGeneration()», một con số chỉ tăng chứ không giảm. Đừng dựa vào ngày chụp, vì người dùng chỉnh lại giờ máy là sai hết.
+- **Thứ tự.** Bản thu nhỏ của mọi ảnh đi trước, để người dùng xem được trên web ngay. Sau đó tới ảnh gốc, mới nhất trước. Ảnh vừa chụp thì chen lên đầu.
+- **Không gửi trùng.** Mỗi ảnh có mã băm từ nội dung. Server có rồi thì bỏ qua, nên cài lại app không phải gửi lại 20 GB. Video dài thì chia khối như bước 5.
+- **Giải phóng chỗ trống.** Chỉ xoá bản trong máy khi server đã xác nhận có đủ ảnh gốc, và phải hỏi trước. Sai ở đây một lần là mất ảnh thật.
+- **Quyền truy cập.** Người dùng có thể chỉ cho app xem vài chục tấm. Phần sao lưu phải chạy đúng với danh sách đó và không đòi thêm mãi.
+- **Người dùng thấy** “Còn 1.240 ảnh, đang đợi wifi”, kèm nút gửi ngay bằng mạng di động.
+
+Người chấm muốn thấy bạn coi việc này là một công việc chạy nhiều đêm, tắt máy giữa chừng vẫn tiếp tục được, chứ không phải một vòng lặp chạy khi app đang mở.`),
+  ex('Thiết kế Dropbox', [HARD, 1], `
+Đề phỏng vấn. “Thiết kế Dropbox. Bỏ một tệp vào thư mục thì mọi máy của người đó đều có, tệp nặng tới 50 GB cũng được. Thư mục còn chia sẻ được cho người khác.”
+
+Hãy dành phần đào sâu cho hai câu. Một máy biết có gì mới bằng cách nào, và hai người cùng sửa một tệp thì sao?`,
+    'Ghi chú thì gộp theo đoạn được, còn một tệp bất kỳ thì app không hiểu bên trong có gì. Vậy lúc hai người cùng sửa, còn cách nào không làm mất phần của ai?', `
+Một cách làm:
+
+- **Con số.** Tệp 50 GB qua đường gửi 100 Mbps mất ${calc('50e9 * 8 / 100e6 / 3600', '1,1')} giờ, nên phải chia khối và gửi tiếp được sau khi rớt mạng.
+- **Tách làm hai kho.** Một kho chỉ giữ các khối theo mã băm, không biết gì về tên tệp. Một database giữ tên, thư mục và danh sách khối của từng phiên bản.
+- **Biết có gì mới.** Mỗi thư mục chia sẻ có một cuốn sổ thay đổi đánh số riêng, và mỗi máy nhớ mình đã đọc tới đâu trong từng cuốn. Máy đang rảnh thì giữ một kênh để server báo là có dòng mới.
+- **Gửi một tệp.** Đưa danh sách khối lên, server đáp còn thiếu gì, gửi khối thẳng lên kho, rồi cuối cùng mới ghi một dòng vào sổ. Ghi sổ sau cùng thì không máy nào thấy tệp dở dang.
+- **Hai người cùng sửa.** Giữ cả hai tệp, tệp tới sau mang thêm tên người sửa. App không hiểu nội dung bên trong nên không được tự gộp.
+- **Chuyển thư mục.** Tệp có mã cố định, nên chuyển chỗ chỉ là sửa một dòng. Nếu làm thành xoá rồi tạo lại thì rớt mạng ở giữa là mất tệp.
+- **Trên điện thoại** thì không tải hết về. App hiện danh sách, bấm vào mới tải, và cho đánh dấu những tệp cần mở lúc mất mạng.
+- **Có mã băm chưa phải là có quyền.** Server phải kiểm người này được xem tệp đó rồi mới đưa khối ra.
+
+Người chấm muốn thấy hai kho tách rời, và cuốn sổ được ghi sau cùng. Đó cũng là hai ý giữ cho Dropbox không bao giờ đưa ra một tệp hỏng.`),
 ],
 });

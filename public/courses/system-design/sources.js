@@ -325,5 +325,11 @@ sources({
   'ap-live2': ['https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities', 'Apple, Displaying Live Data with Live Activities'],
   'and-liveup': ['https://developer.android.com/about/versions/16/features/progress-centric-notifications', 'Android Developers, Progress-Centric Notifications'],
   'cf-cho': ['https://blog.cloudflare.com/cloudflare-waiting-room/', 'Cloudflare, Cloudflare Waiting Room'],
-  'cf-cho2': ['https://blog.cloudflare.com/building-waiting-room-on-workers-and-durable-objects/', 'Cloudflare, Building Waiting Room on Workers and Durable Objects']
+  'cf-cho2': ['https://blog.cloudflare.com/building-waiting-room-on-workers-and-durable-objects/', 'Cloudflare, Building Waiting Room on Workers and Durable Objects'],
+  'dbx-test': ['https://dropbox.tech/infrastructure/-testing-our-new-sync-engine', 'Dropbox, Testing Sync at Dropbox'],
+  'dbx-stream': ['https://dropbox.tech/infrastructure/streaming-file-synchronization', 'Dropbox, Streaming File Synchronization'],
+  'npm-frac': ['https://www.npmjs.com/package/fractional-indexing', 'fractional-indexing 4.0, tài liệu đi kèm gói npm'],
+  'ap-photos': ['https://developer.apple.com/documentation/photos/phphotolibrary/fetchpersistentchanges(since:)', 'Apple, fetchPersistentChanges(since:)'],
+  'ap-adjust': ['https://developer.apple.com/documentation/photos/phadjustmentdata', 'Apple, PHAdjustmentData'],
+  'and-media': ['https://developer.android.com/training/data-storage/shared/media', 'Android Developers, Access Media Files from Shared Storage']
 });

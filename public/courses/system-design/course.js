@@ -32,7 +32,7 @@ course({
 <p><b>Bài viết bằng SQL.</b> Lưu thành «bai.sql» rồi gõ lệnh dưới đây. Đoạn có dòng «-- máy A» và «-- máy B» thì mở hai cửa sổ «psql», mỗi máy gõ ở một cửa sổ theo đúng thứ tự trong bài.</p>
 
 - «psql -qtA -F ' | ' -d tap -f bai.sql»`,
-  size: { chapters: 48, steps: 289, sims: 285, ex: 166, learn: 337 },
+  size: { chapters: 49, steps: 296, sims: 292, ex: 171, learn: 345 },
   // hình bìa tự vẽ đủ thiết bị, vì trang chủ không nạp lib/net.js
   cover: () => { const M = [0, 6], A = [-204, 10], B = [-96, -118], D = [104, -118], E = [208, 10], F = [104, 124], G = [-96, 124];
     const rack = c => box(-17, -17, 0, 34, 34, 52, c) + [0, 1, 2].map(i => on('L', 0, 17, 0, `<rect x="-13" y="${-46 + i * 14}" width="26" height="9" rx="2" fill="#2a231f"/><circle cx="-8" cy="${-41.5 + i * 14}" r="1.900" fill="#9cdc9c"/>`)).join('');
