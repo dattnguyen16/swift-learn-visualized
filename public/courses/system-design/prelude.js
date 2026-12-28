@@ -19,6 +19,14 @@ struct Dice: RandomNumberGenerator {
     }
 }
 
+// biến chữ thành một số trông như ngẫu nhiên, lần chạy nào cũng ra cùng số
+func scramble(_ text: String) -> UInt64 {
+    var h: UInt64 = 14_695_981_039_346_656_037
+    for byte in text.utf8 { h = (h ^ UInt64(byte)) &* 1_099_511_628_211 }
+    h = (h ^ (h >> 33)) &* 0xFF51_AFD7_ED55_8CCD
+    return h ^ (h >> 33)
+}
+
 // giả làm server: nhớ kết quả theo khoá, và làm rớt vài phản hồi đầu tiên
 final class FakeServer {
     private(set) var orders: [String] = []

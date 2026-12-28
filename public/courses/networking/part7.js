@@ -226,7 +226,9 @@ try() {
 
 sudo ip netns exec srv python3 -m http.server 80 \
   -b 0.0.0.0 > /dev/null 2>&1 & web=$!
-sleep 1
+# đợi server chạy lên
+until sudo ip netns exec cli nc -z 10.60.0.1 80
+do sleep .2; done
 try "bình thường"
 sudo kill $web; wait $web 2> /dev/null
 try "server tắt"

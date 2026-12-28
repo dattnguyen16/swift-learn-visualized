@@ -130,3 +130,70 @@ VIZ.strips = (el, c) => {
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(+b.dataset.m)); start(0);
 };
 const strips = (title, lanes, frames) => ['strips', { title, lanes: lanes.split(' ').map(l => l.replaceAll('_', ' ')), ...(Array.isArray(frames) ? { frames } : { modes: Object.entries(frames).map(([name, f]) => ({ name, frames: f })) }) }];
+
+/* Biểu đồ cột, kéo thanh trượt để xem từng cột. x: tên trục ngang, show: cách ghi số, cap: [giá trị, chữ] là vạch ngang,
+   modes: [{ name, list: [[nhãn, giá trị]], note: lời hoặc (nhãn, giá trị, vị trí) => lời }], at: cột mở đầu. Mỗi mode ghi riêng x và at cũng được */
+VIZ.cols = (el, c) => {
+  const modes = c.modes || [c], f = c.show || vn, W = 540, H = 214, top = c.top || Math.max(...modes.flatMap(m => m.list.map(x => x[1])), c.cap?.[0] || 0) * 1.04, Y = v => H / 2 - H * v / top; let m = 0, k = modes[0].at ?? c.at ?? 0;
+  const v = lay(el, c, (c.modes ? bar(pick('m', modes.map(x => x.name))) : '') + slider(c.x, modes[0].list.length - 1, k, 0) + NOTE);
+  const draw = () => {
+    const { list, note, x: ax = c.x } = modes[m], w = W / list.length, gap = Math.min(9, w * .16), X = i => -W / 2 + i * w, [name, val] = list[k], skip = Math.ceil(list.length / 13), far = W / 2 - 44;
+    if (c.modes) press(el, 'm', m); $(el, '.lab').firstChild.data = `${ax}: `; $(el, '.row b').textContent = name; $(el, 'input').setAttribute('aria-label', ax); $(el, 'input').setAttribute('aria-valuetext', `${name}, ${f(val)}`);
+    v.innerHTML = scene([.25, .5, .75, 1].map(q => `<path d="M${-W / 2} ${Y(top * q)}H${W / 2}" stroke="var(--line)" stroke-width="1"/>`).join('') +
+      list.map(([n, y], i) => { const t = Math.min(Y(y), H / 2 - 1.5), r = Math.min(4, (H / 2 - t) / 2, w / 4), a = r1(X(i) + gap), b = r1(X(i + 1) - gap), on_ = i === k;
+        return `<path d="M${a} ${H / 2}V${r1(t + r)}q0 ${-r} ${r} ${-r}H${r1(b - r)}q${r} 0 ${r} ${r}V${H / 2}Z" fill="${c.cap ? y > c.cap[0] ? C.coral : C.sage : on_ ? C.coral : C.stone}" ${on_ ? `stroke="${OL}" stroke-width="1.800"` : ''}/>` + (i % skip && !on_ ? '' : txt(n, 12, { x: X(i) + w / 2, y: H / 2 + 19, c: on_ ? 'var(--ink)' : 'var(--soft)', b: on_ ? 800 : 500, w: w * skip })); }).join('') +
+      `<path d="M${-W / 2} ${H / 2}H${W / 2}" stroke="var(--soft)" stroke-width="2"/>` +
+      (c.cap ? `<path d="M${-W / 2} ${Y(c.cap[0])}H${W / 2}" stroke="${C.red}" stroke-width="1.800" stroke-dasharray="6 5"/><g transform="translate(${-W / 2 + pillW(c.cap[1], {}) * K() / 2} ${Y(c.cap[0]) - 17})">${pill(c.cap[1], { c: 'bad' })}</g>` : '') +
+      `<g transform="translate(${Math.max(-far, Math.min(far, X(k) + w / 2))} ${Math.min(Y(val), H / 2) - 17})">${pill(f(val), { c: 'act' })}</g>` + txt(ax, 13, { y: H / 2 + 41, c: 'var(--soft)', b: 500 }), `-306 ${-H / 2 - 42} 612 ${H + 100}`);
+    $(el, '.note').innerHTML = inline(typeof note === 'function' ? note(name, val, k) : note);
+    tell(el, `Biểu đồ cột theo ${ax.toLowerCase()}${modes[m].name ? `, ${modes[m].name}` : ''}: ${list.map(([n, y]) => `${n} là ${f(y)}`).join('; ')}.${c.cap ? ` Vạch ngang ở mức ${f(c.cap[0])}: ${c.cap[1]}.` : ''}`);
+  };
+  $(el, 'input').oninput = e => { k = +e.target.value; draw(); };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; const s = $(el, 'input'), n = modes[m].list.length; s.max = n - 1; s.value = k = Math.min(modes[m].at ?? k, n - 1); draw(); }); draw();
+};
+
+/* Bản đồ 24 × 16 km có 320 quán, tìm quán trong vòng tròn quanh khách.
+   modes: [{ name, how: all | band | cell, size: cạnh ô (km), ring: số vòng ô, at: [x, y] của khách, r: bán kính, note: (phải xem, tìm ra, số ô) => lời }]
+   knob: ['size' | 'ring', tên thanh trượt, [các mức], cách ghi, mức mở đầu] */
+VIZ.near = (el, c) => {
+  const W = 24, D = 16, u = 16.5, rnd = dice(11), bell = () => (rnd() + rnd() + rnd() - 1.5) * 3.1, keep = (v, max) => Math.max(.3, Math.min(max - .3, v));
+  const shops = Array.from({ length: 320 }, (_, i) => { const [x, y] = i < 170 ? [8 + bell(), 8 + bell()] : i < 240 ? [18 + bell() * .7, 5 + bell() * .7] : i < 280 ? [15 + bell() * .5, 12.6 + bell() * .5] : [rnd() * W, rnd() * D]; return [keep(x, W), keep(y, D)]; });
+  const at_ = (x, y) => P((x - W / 2) * u, (y - D / 2) * u), area = (x, y, w, d, o) => `<path d="${poly([at_(x, y), at_(x + w, y), at_(x + w, y + d), at_(x, y + d)])}" ${o}/>`;
+  let m = 0, k = c.knob?.[4] || 0; const v = lay(el, c, (c.modes.length > 1 ? bar(pick('m', c.modes.map(x => x.name))) : '') + (c.knob ? slider(c.knob[1], c.knob[2].length - 1, k, 0) : '') + NOTE + '<div class="facts"></div>');
+  const draw = () => {
+    const o = { size: 2, r: 2, at: [8.7, 7.4], ...c.modes[m], ...(c.knob ? { [c.knob[0]]: c.knob[2][k] } : {}) }, [ux, uy] = o.at, s = o.size, n = o.ring ?? Math.ceil(o.r / s), cx = Math.floor(ux / s), cy = Math.floor(uy / s);
+    if (c.modes.length > 1) press(el, 'm', m); if (c.knob) { const t = c.knob[3](c.knob[2][k]); $(el, '.row b').textContent = t; $(el, 'input').setAttribute('aria-valuetext', t); }
+    const cells = []; if (o.how === 'cell') for (let i = cx - n; i <= cx + n; i++) for (let j = cy - n; j <= cy + n; j++) if (i >= 0 && j >= 0 && i * s < W && j * s < D) cells.push([i * s, j * s]);
+    const seen = ([x, y]) => o.how === 'all' || (o.how === 'band' ? Math.abs(y - uy) <= o.r : Math.abs(Math.floor(x / s) - cx) <= n && Math.abs(Math.floor(y / s) - cy) <= n), near = ([x, y]) => o.free ? seen([x, y]) : Math.hypot(x - ux, y - uy) <= o.r;
+    const lines = o.how === 'cell' ? Array.from({ length: Math.floor(W / s) - 1 }, (_, i) => `M${at_((i + 1) * s, 0).join(' ')}L${at_((i + 1) * s, D).join(' ')}`).concat(Array.from({ length: Math.floor(D / s) - 1 }, (_, i) => `M${at_(0, (i + 1) * s).join(' ')}L${at_(W, (i + 1) * s).join(' ')}`)).join('') : '';
+    const look = shops.filter(seen), hit = look.filter(near), dot = p => { const [X, Y] = at_(...p), a = seen(p), b = a && near(p); return `<ellipse cx="${X}" cy="${Y}" rx="${b ? 5.4 : a ? 4.6 : 3.2}" ry="${b ? 3.4 : a ? 2.9 : 2}" fill="${b ? C.sage : a ? C.amber : C.stone}" stroke="${OL}" stroke-width="${a ? 1.1 : .5}" ${a ? '' : 'opacity=".75"'}/>`; };
+    const [X, Y] = at_(ux, uy);
+    v.innerHTML = scene(box(-W / 2 * u - 7, -D / 2 * u - 7, -14, W * u + 14, D * u + 14, 14, C.pad, { r: 8, t: lite(C.pad, .4), l: deep(C.pad, .08), sw: 1.6 }) + (o.how === 'band' ? area(0, Math.max(0, uy - o.r), W, 2 * o.r, `fill="${C.peach}" fill-opacity=".5"`) : '') + cells.map(([x, y]) => area(x, y, Math.min(s, W - x), Math.min(s, D - y), `fill="${C.peach}" fill-opacity=".5"`)).join('') +
+      (lines ? `<path d="${lines}" stroke="#b89c8b" stroke-width="${s < 1 ? .5 : 1}" fill="none"/>` : '') + shops.map(dot).join('') + (o.free ? '' : `<ellipse cx="${X}" cy="${Y}" rx="${r1(o.r * u * 1.2247)}" ry="${r1(o.r * u * .7071)}" fill="none" stroke="${C.red}" stroke-width="2.200" stroke-dasharray="6 4"/>`) + `<g transform="translate(${X} ${Y})">${zoom(.62, pawn(C.coral))}</g>`, '-312 -196 624 402');
+    $(el, '.note').innerHTML = inline(o.note(look.length, hit.length, cells.length)); $(el, '.facts').innerHTML = kv([...(cells.length ? [['Số ô phải hỏi', cells.length]] : []), ['Quán phải xem', look.length, look.length > 150], [o.free ? 'Quán có trong các ô' : 'Quán đúng là ở gần', hit.length]]);
+    tell(el, `Bản đồ có ${shops.length} quán, khách đứng ở ${o.where || 'chỗ đông quán'}. ${o.how === 'all' ? 'Phải xem hết mọi quán' : o.how === 'band' ? 'Chỉ xem các quán trong dải nằm ngang chạy suốt bản đồ' : `Chỉ xem ${cells.length} ô quanh khách, mỗi ô ${String(s).replace('.', ',')} km`}: ${look.length} quán phải xem, ${hit.length} quán ${o.free ? 'tìm thấy' : 'đúng là ở gần'}.`);
+  };
+  if (c.knob) $(el, 'input').oninput = e => { k = +e.target.value; draw(); };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; draw(); }); draw();
+};
+
+/* Chia 72 mã đơn cho vài máy, so chia lấy dư với vòng tròn băm. Kéo số máy để xem bao nhiêu đơn phải dời */
+VIZ.ring = (el, c) => {
+  const N = 72, max = 7, spots_ = 12, tone = [C.coral, C.sage, C.lav, C.amber, C.steel, C.peach, C.red], hash = s => { let h = 2166136261; for (const x of s) h = Math.imul(h ^ x.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); return (h ^ h >>> 16) >>> 0; };
+  const keys = Array.from({ length: N }, (_, i) => hash(`don-${i + 1}`) / 2 ** 32).sort((a, b) => a - b), marks = Array.from({ length: max }, (_, m) => Array.from({ length: spots_ }, (_, k) => [hash(`may-${m + 1}-${k}-423`) / 2 ** 32, m])).flat().sort((a, b) => a[0] - b[0]);
+  const own = [(i, n) => hash(`don-${i + 1}`) % n, (i, n) => { const live_ = marks.filter(x => x[1] < n); return (live_.find(x => x[0] >= keys[i]) || live_[0])[1]; }];
+  let m = 0, n = 4, was = 4; const v = lay(el, c, bar(pick('m', ['Chia lấy dư', 'Vòng tròn'])) + slider('Số máy', max - 3, n - 3, 0) + NOTE + '<div class="facts"></div>');
+  const RX = 236, RY = 122, pt = (t, k = 1) => [r1(Math.sin(t * 2 * Math.PI) * RX * k), r1(-Math.cos(t * 2 * Math.PI) * RY * k)];
+  const draw = () => {
+    press(el, 'm', m); $(el, '.row b').textContent = `${n} máy`; $(el, 'input').setAttribute('aria-valuetext', `${n} máy`);
+    const now = keys.map((_, i) => own[m](i, n)), old = keys.map((_, i) => own[m](i, was)), moved = now.filter((x, i) => x !== old[i]).length, each = Array.from({ length: n }, (_, k) => now.filter(x => x === k).length);
+    const arcs = m ? marks.filter(x => x[1] < n).map((x, i, a) => { const from = i ? a[i - 1][0] : a.at(-1)[0] - 1, p = pt(from), q = pt(x[0]); return `<path d="M${p.join(' ')}A${RX} ${RY} 0 0 1 ${q.join(' ')}" fill="none" stroke="${tone[x[1]]}" stroke-width="13"/>`; }).join('') : `<ellipse rx="${RX}" ry="${RY}" fill="none" stroke="${C.stone}" stroke-width="13"/>`;
+    v.innerHTML = scene(`<ellipse rx="${RX}" ry="${RY}" fill="none" stroke="${OL}" stroke-width="16"/>${arcs}` + keys.map((t, i) => { const [x, y] = pt(t, 1), mv = now[i] !== old[i]; return `<circle cx="${x}" cy="${y}" r="${mv ? 8.6 : 5.6}" fill="${tone[now[i]]}" stroke="${mv ? C.red : OL}" stroke-width="${mv ? 3.2 : 1.3}"/>`; }).join('') +
+      each.map((s, k) => { const row = Math.ceil(n / 2), up = k < row, cnt = up ? row : n - row, i = up ? k : k - row; return `<g transform="translate(${(i - (cnt - 1) / 2) * 92} ${up ? -4 : 62})">${zoom(.56, DEV.server(tone[k]))}${txt(`${s} đơn`, 12, { y: 21, c: 'var(--soft)', b: 600 })}</g>`; }).join(''), '-268 -160 536 320');
+    const say = n === was ? 'Bạn đổi số máy để xem có bao nhiêu đơn phải dời sang máy khác. Đơn nào phải dời thì có viền đỏ.' : m ? `Chỉ ${moved} đơn phải dời. Máy ${n > was ? 'mới nhận một ít từ mỗi máy cũ' : 'bị bỏ chia phần của mình cho các máy còn lại'}, còn lại ở yên.` : `Phép chia đổi từ ${was} sang ${n}, nên gần như đơn nào cũng ra một máy khác. Trong lúc dời, tìm đơn nào cũng dễ trượt.`;
+    $(el, '.note').innerHTML = inline(say); $(el, '.facts').innerHTML = kv([['Phải dời', `${moved} trên ${N} đơn, ${Math.round(moved / N * 100)}%`, moved > N / 2], ['Đủ để chia đều', `${Math.round(Math.abs(n - was) / Math.max(n, was) * 100)}%`]]);
+    tell(el, `${N} đơn chia cho ${n} máy theo cách ${m ? 'vòng tròn' : 'chia lấy dư'}: ${each.map((s, k) => `máy ${k + 1} giữ ${s} đơn`).join(', ')}. ${n === was ? '' : `So với lúc có ${was} máy thì ${moved} đơn phải dời.`}`);
+  };
+  $(el, 'input').oninput = e => { was = n; n = 3 + +e.target.value; draw(); };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; draw(); }); draw();
+};

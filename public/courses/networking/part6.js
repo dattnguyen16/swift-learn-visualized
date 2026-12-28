@@ -201,7 +201,8 @@ sudo ip -n srv addr add 10.41.0.2/24 dev g1
 sudo ip -n srv link set g1 up
 sudo ip netns exec srv python3 -m http.server 22 -b 0.0.0.0 \
   > /dev/null 2>&1 & ssh=$!
-sleep 1
+# đợi server chạy lên
+until nc -z 10.41.0.2 22; do sleep .2; done
 
 rules() { sudo ip netns exec srv nft "$@"; }
 try() {
@@ -605,7 +606,8 @@ done
 cd "$(mktemp -d)"; echo "Chào từ web" > index.html
 sudo ip netns exec web python3 -m http.server 80 -b 0.0.0.0 \
   > /dev/null 2>&1 & web=$!
-sleep 1
+# đợi server chạy lên
+until nc -z 172.30.0.2 80; do sleep .2; done
 
 echo "data gọi web:" \
   "$(sudo ip netns exec data curl -s --noproxy '*' 172.30.0.2)"
@@ -669,7 +671,9 @@ sudo ip netns exec host python3 -m http.server 9090 \
   -b 0.0.0.0 > /dev/null 2>&1 & a=$!
 sudo ip netns exec web python3 -m http.server 80 \
   -b 0.0.0.0 > /dev/null 2>&1 & b=$!
-sleep 1
+# đợi server trong container chạy lên
+until sudo ip netns exec host nc -z 172.17.0.2 80
+do sleep .2; done
 
 try() {
   sudo ip netns exec out timeout 2 nc -z 10.1.0.1 $2 \
