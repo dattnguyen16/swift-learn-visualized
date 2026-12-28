@@ -226,3 +226,24 @@ VIZ.mix = (el, c) => {
   el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = +b.dataset.g, k = +b.dataset.k; now[g] = Array.isArray(now[g]) ? now[g].includes(k) ? now[g].filter(x => x !== k) : [...now[g], k].sort((a, z) => a - z) : k; draw(); }); draw();
 };
 const mix_ = (title, groups, out, o = {}) => ['mix', { title, groups, out, ...o }];
+
+/* Sửa code từng bước nhỏ, mỗi khung là một lần sửa. Mỗi dòng code mở đầu bằng một ký tự: - là dòng bị bỏ, + là dòng viết thêm, cách trống là giữ nguyên.
+   edits('Tên', [[lời, 'Tệp.swift', `code`, [[nhãn, chữ | null | hàm hình, màu, 1 nếu sáng]], kv], …], { at }). Code nằm ở cột chữ như trace, at: đặt sau khối thứ mấy */
+VIZ.edits = (el, c) => {
+  const F = c.frames.map(([n, file, src, defs, facts]) => { const rows = src.replace(/^\n|\n[ \t]*$/g, '').split('\n'); return { n, file, defs, facts, mark: rows.map(r => r[0]), code: rows.map(r => r.slice(1)).join('\n') }; });
+  const paint = live(lay(el, c, NOTE + (F.some(f => f.facts) ? '<div class="facts"></div>' : '') + STEPS + `<div class="key"><span><i style="background:#f2937c"></i>dòng bị bỏ</span><span><i style="background:#8fca97"></i>dòng mới</span></div>`), VB), tall = Math.max(...F.map(f => f.mark.length));
+  const fig = document.createElement('div'), wide = matchMedia('(min-width:1200px) and (min-height:520px)'), text = document.querySelector('.step .text'), spot_ = text && c.at && text.children[c.at - 1]; fig.className = 'follow';
+  const place = () => !wide.matches || !text ? $(el, '.dock').before(fig) : spot_ ? spot_.after(fig) : text.before(fig);
+  wide.addEventListener('change', place); onLeave(() => wide.removeEventListener('change', place)); place();
+  const edited = f => f.mark.some(m => m === '-' || m === '+'), nth = i => edited(F[i]) ? `lần sửa ${F.slice(0, i + 1).filter(edited).length}` : 'chưa sửa';
+  walk(el, F, (f, i) => {
+    fig.innerHTML = `<figure class="code"><figcaption><span>${esc(f.file)}</span><span style="flex:none;padding-right:10px">${nth(i)}</span></figcaption><pre><code style="display:block;min-height:${r1(tall * 1.62)}em">${codeLines(f.code)}</code></pre></figure>`;
+    fig.querySelectorAll('.ln').forEach((x, k) => { const m = f.mark[k]; if (m !== '-' && m !== '+') return;
+      x.style.cssText += m === '-' ? ';background:#f2937c26;box-shadow:inset 3px 0 #f2937c;text-decoration:line-through;text-decoration-color:#f2937c' : ';background:#8fca9726;box-shadow:inset 3px 0 #8fca97'; x.querySelectorAll('.c').forEach(y => y.style.color = '#dccfc4'); const pad_ = $(x, '.in'); if (pad_) pad_.style.cssText = 'display:inline-block;white-space:pre;text-indent:0'; x.insertAdjacentHTML('afterbegin', `<span class="sr">${m === '-' ? 'Bỏ: ' : 'Thêm: '}</span>`); });
+    paint(plan(f.defs.map(([n, x, col, hot]) => [n, x === null ? slot(0, 0, 70, 44) : typeof x === 'function' ? x() : sign(x, col), hot ? 'x' : '']), { rods: [] }, {}, () => true));
+    $(el, '.note').innerHTML = inline(f.n); if ($(el, '.facts')) $(el, '.facts').innerHTML = kv(f.facts || []);
+    const count = m => f.mark.filter(x => x === m).length;
+    tell(el, `${edited(f) ? `${nth(i)[0].toUpperCase()}${nth(i).slice(1)}, tệp ${f.file}: bỏ ${count('-')} dòng, thêm ${count('+')} dòng` : `Tệp ${f.file} chưa sửa gì`}. ${f.defs.map(([n, x]) => typeof x === 'function' ? n : `${n}: ${x === null ? 'trống' : x}`).join(', ')}.`);
+  });
+};
+const edits = (title, frames, o = {}) => ['edits', { title, frames, ...o }];

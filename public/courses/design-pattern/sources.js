@@ -179,4 +179,13 @@ sources({
   'an-domain': ['https://developer.android.com/topic/architecture/domain-layer', 'Android Developers, Domain layer'],
   'ap-localpkg': ['https://developer.apple.com/documentation/xcode/organizing-your-code-with-local-packages', 'Apple, Organizing your code with local packages'],
   'se-0386': [`${EV}/0386-package-access-modifier.md`, 'Swift Evolution, SE-0386'],
+  'mf-beck': [`${MF}/bliki/BeckDesignRules.html`, 'Martin Fowler, Beck Design Rules'],
+  'rg-when': [`${RG}/refactoring/when`, 'Refactoring.Guru, When to refactor'],
+  'mf-refactor': [`${MF}/bliki/DefinitionOfRefactoring.html`, 'Martin Fowler, Definition Of Refactoring'],
+  'sb-attr': [`${SB}/attributes/`, 'Sách Swift, Attributes'],
+  'ft-char': ['https://michaelfeathers.silvrback.com/characterization-testing', 'Michael Feathers, Characterization Testing'],
+  'mf-seam': [`${MF}/bliki/LegacySeam.html`, 'Martin Fowler, Legacy Seam'],
+  'mf-strangler': [`${MF}/bliki/StranglerFigApplication.html`, 'Martin Fowler, Strangler Fig'],
+  'mf-branch': [`${MF}/bliki/BranchByAbstraction.html`, 'Martin Fowler, Branch By Abstraction'],
+  'mf-prep': [`${MF}/articles/preparatory-refactoring-example.html`, 'Martin Fowler, An example of preparatory refactoring'],
 });

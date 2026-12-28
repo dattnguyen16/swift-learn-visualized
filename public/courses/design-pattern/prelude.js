@@ -12,6 +12,38 @@ nonisolated func vnd(_ amount: Int) -> String {
     }
     return (amount < 0 ? "-" : "") + String(out.reversed()) + "đ"
 }
+
+// màn hình cũ của chương 30, đã mở lối cho test
+final class BookingScreen {
+    var nights = 2
+    var kind = "don"
+    var pay = "the"
+    var send: (Int) -> Void = { total in
+        print("GỬI https://api.example.com/bookings \(total)")
+    }
+    func confirm() {
+        var price = 500_000
+        if kind == "doi" { price = 800_000 }
+        if kind == "suite" { price = 2_000_000 }
+        var total = price * nights
+        if nights >= 7 { total = total * 90 / 100 }
+        if pay == "the" { total += total * 2 / 100 }
+        send(total)
+        print("Tổng cộng", vnd(total))
+    }
+}
+
+// chạy màn hình cũ rồi trả về số tiền nó định gửi đi
+func sentTotal(_ kind: String, _ nights: Int, _ pay: String) -> Int? {
+    let screen = BookingScreen()
+    screen.kind = kind
+    screen.nights = nights
+    screen.pay = pay
+    var sent: Int?
+    screen.send = { sent = $0 }
+    screen.confirm()
+    return sent
+}
 `);
 
 // code trong ô bảng hẹp chỉ xuống dòng trước dấu chấm, trước dấu mở ngoặc hoặc sau dấu hai chấm, không cắt giữa một tên
