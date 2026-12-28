@@ -1535,7 +1535,7 @@ ${grid('Nguồn|Có gì', [
 
 ${grid('Phần|Kết quả|Kiểm bằng gì', [
   ['**Nguồn**', `${all.filter(x => x.s.src?.length).length} trên ${all.length} bước có ghi nguồn`, 'Máy soát từng bước. Nguồn nào cũng được mở ra đọc trước khi ghi vào'],
-  ['**Code**', `${SNIPPETS.length - apart} đoạn chạy ra đúng kết quả ghi trong bài`, 'Chạy bằng Swift 6.4 trên Linux, thử cả hai kiểu dự án là app mới và chương trình thường'],
+  ['**Code**', `${SNIPPETS.length - apart} trên ${SNIPPETS.length} đoạn cho đúng kết quả ghi trong bài`, 'Chạy bằng Swift 6.4 trên Linux, thử cả hai kiểu dự án là app mới và chương trình thường. Riêng gói ở bước 28.5 thì dựng tay'],
   ['**Mục tiêu**', `${got} trên ${goals} mục tiêu có câu ôn hoặc bài tập`, 'Máy soát từng chương'],
   ['**Từ mới**', 'Từ tiếng Anh nào cũng được dạy trước khi dùng', 'Máy đọc cả khoá theo đúng thứ tự học'],
   ['**Hình**', 'Hình nào cũng có lời tả bằng chữ', 'Máy bấm từng nút rồi xem lời tả có đổi theo'],

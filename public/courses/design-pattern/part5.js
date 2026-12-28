@@ -570,7 +570,7 @@ Màn này cho kéo xuống để tải lại, nên view model giữ «rooms» ri
 Tuy vậy «init» của View vẫn chạy mỗi lần View cha vẽ lại, tạo ra một view model thừa rồi bỏ đi. Vì vậy «init» của view model chỉ nên cất tham số, còn việc tải để trong «load()».
 
 Trong dự án UIKit viết trước iOS 26, bạn sẽ thấy view model phát tin bằng closure «onChange», bằng «@Published» của Combine hoặc bằng RxSwift. Việc chúng làm giống hệt «updateProperties()» ở trên, là báo cho view biết lúc nào phải đọc lại.`, `
-<p>Khoá SwiftUI nói kỹ hơn về từng phần này, gồm <a href="../swiftui/#tai-du-lieu-2">giao việc tải cho model</a> và <a href="../swiftui/#observable-2">vì sao chỉ View vừa đọc mới vẽ lại</a>.</p>`],
+<p>Khoá SwiftUI nói kỹ hơn về từng phần này, gồm ${over('swiftui', 'tai-du-lieu-2', 'giao việc tải cho model')} và ${over('swiftui', 'observable-2', 'vì sao chỉ View vừa đọc mới vẽ lại')}.</p>`],
       v: seq('Vì sao phải có @State?', 'view=RoomListScreen vm1=Model_1 vm2=Model_2', {
         'Khai báo bằng let': [
           ['0>1 ask tạo mới', 'Màn hình hiện ra và tạo view model đầu tiên.', [['Phòng đang hiện', '0']]],
@@ -976,7 +976,7 @@ Mảng đích có hai phần tử, nên khách xem xong rồi vuốt lùi thì v
   ]
 },
 {
-  id: 'repository', name: 'Repository: gom việc lấy và lưu dữ liệu vào một nơi', sum: 'Server đổi tên trường mà chỉ sửa một tệp, mất mạng vẫn xem được danh sách cũ, và hai màn hình không lệch nhau.',
+  id: 'repository', name: 'Repository: gom việc lấy và lưu dữ liệu vào một nơi', sum: 'Server đổi JSON mà chỉ sửa một tệp, mất mạng vẫn xem được danh sách cũ, và hai màn hình không lệch nhau.',
   goals: ['Viết được repository giấu cách lấy và lưu dữ liệu, kèm bài test', 'Cho màn hình hiện dữ liệu đã lưu trước, rồi thay bằng bản mới', 'Chỉ ra được nơi giữ bản đúng của một loại dữ liệu, và biết lúc nào chưa cần repository'],
   mine: 'Chọn một loại dữ liệu trong app, như đơn hàng hay hồ sơ. Đếm xem bao nhiêu tệp tự gọi server hoặc tự đọc database để lấy nó, và bao nhiêu màn hình đang giữ một bản sao riêng. Mỗi bản sao là một nơi có thể hiện sai.',
   steps: [
@@ -1101,7 +1101,7 @@ ${grid('Tên|Trả lời câu hỏi nào|Ví dụ trong khoá', [
   ['Facade', 'Làm trọn một việc thì cần những bước nào?', '«BookingDesk», chương 11'],
   ['Repository', 'Dữ liệu loại này đang ở đâu, bản nào đúng?', '«CachedRooms», chương này']], 'Phân biệt gateway, facade và repository')}
 
-! Repository mà trả về «RoomDTO» thì coi như chưa có. Màn hình lại phải biết «room_no» là gì, và lần tới server đổi tên trường thì năm màn lại cùng hỏng.`],
+! Repository mà trả về «RoomDTO» thì coi như chưa có. Màn hình lại phải biết «room_no» là gì, và lần tới server đổi JSON thì cả năm màn lại phải sửa theo.`],
       v: deps('Màn hình xin danh sách phòng', 'man=Danh_sách . api=RoomAPI / . kho=CachedRooms .', {
         'Lần đầu': [
           ['Màn hình gọi «rooms()». Nó không biết sau đó có gì.', 'man>kho rooms()', { hot: 'man', dim: 'api', kv: [['Đã lưu', 'chưa có']] }],
