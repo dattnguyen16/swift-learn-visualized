@@ -268,6 +268,8 @@ def upload_more(r, id):
     if at != len(have):
         raise Problem(409, "sai-vi-tri", "Vị trí không khớp với phần server đang có", have=len(have))
     have.extend(r.raw)
+    if r.broken(False):   # đã nhận đủ khúc này nhưng app không hay
+        return
     r.reply(204, None, {"Upload-Offset": len(have)})
 
 

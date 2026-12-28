@@ -58,7 +58,7 @@ const PHONE = async exec => phone ||= await exec(['xcrun', '--sdk', 'iphonesimul
 export default {
   version: [...swiftc, '--version'],
   alt: 'app mới',
-  cannot: code => os.platform() !== 'darwin' ? /^import (SwiftData|SwiftUI|UIKit|Combine|UserNotifications|CoreData|AppIntents|WidgetKit|Charts|MapKit|PhotosUI|WebKit|SafariServices|UniformTypeIdentifiers|OSLog)$/m.test(code) && 'chỉ chạy trên macOS, xem .github/workflows/mac.yml' : /^import Testing$/m.test(code) && 'tệp test chạy thử trên Linux',
+  cannot: code => os.platform() !== 'darwin' ? (/^import (SwiftData|SwiftUI|UIKit|Combine|UserNotifications|CoreData|AppIntents|WidgetKit|Charts|MapKit|PhotosUI|WebKit|SafariServices|UniformTypeIdentifiers|OSLog)$/m.test(code) || /\.background\(withIdentifier:/.test(code)) && 'chỉ chạy trên macOS, xem .github/workflows/mac.yml' : /^import Testing$/m.test(code) && 'tệp test chạy thử trên Linux',
   async build(dir, code, { exec, alt, lib }) {
     const files = [`${dir}/main.swift`], tests = /^import Testing$/m.test(code);
     fs.writeFileSync(files[0], (/URLSession|URLError/.test(code) ? NET : '') + code + '\n');
