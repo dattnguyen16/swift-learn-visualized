@@ -1,6 +1,6 @@
 #!/bin/bash
-# Đo PostgreSQL cho phần V, VI và VIII của khoá System design.
-# Chạy:  ./database.sh muc-luc | ket-noi | ghi | ban-sao | o-gan | tim-mon | hang-doi | doi-bang | chep-cu      (mỗi phần dưới một phút)
+# Đo PostgreSQL cho phần V, VI, VIII và IX của khoá System design.
+# Chạy:  ./database.sh muc-luc | ket-noi | ghi | ban-sao | o-gan | tim-mon | hang-doi | doi-bang | chep-cu | bang-tin | voucher      (mỗi phần dưới một phút)
 # Cần Linux và PostgreSQL 16 kèm contrib (pgbench, pg_trgm, unaccent, pageinspect). PGBIN nếu cài ở thư mục khác.
 # Script dựng một cụm database tạm trong /tmp, đo xong thì tắt và xoá, không đụng tới database đang có trên máy.
 set -e
@@ -121,5 +121,34 @@ chep-cu)
   for ((i = 0; i < 2000000; i += 5000)); do echo "update orders set region = 'hcm' where id > $i and id <= $((i + 5000)) and region is null;"; done > b.sql
   { a=$(date +%s%3N); $P/psql -qtAX -f b.sql > /dev/null; echo "   chia 400 lô, mỗi lô 5.000 đơn: $(( $(date +%s%3N) - a )) ms"; } & p=$!; m=0; n=0
   while kill -0 $p 2> /dev/null; do x=$(took "update orders set shop = 7 where id = $((RANDOM * 60 + 1))"); n=$((n + 1)); [ "$x" -gt $m ] && m=$x; done; wait $p; echo "   khách sửa $n đơn trong lúc đó: lần đợi lâu nhất $m ms" ;;
+bang-tin)
+  q "create table bai(id bigint generated always as identity primary key, nguon int not null, chu text)"
+  q "insert into bai(nguon, chu) select random()*100000, 'x' from generate_series(1,2000000)"; q "create index on bai(nguon, id desc)"
+  q "create table theo_doi(nguon int, khach int, primary key (nguon, khach))"
+  q "insert into theo_doi select distinct (random()*100000)::int, k from generate_series(1,5000) k, generate_series(1,200)"
+  q "insert into theo_doi select 100001, k from generate_series(1,500000) k"; q "create index on theo_doi(khach)"
+  q "create table bang_tin(khach int, bai bigint, primary key (khach, bai))"
+  q "insert into bang_tin select k, b*7 + k % 7 from generate_series(1,500000) k, generate_series(1,10) b"; q "vacuum analyze"
+  G="select b.id from theo_doi t cross join lateral (select id from bai where nguon = t.nguon order by id desc limit 20) b where t.khach = K order by b.id desc limit 20"
+  S="select bai from bang_tin where khach = K order by bai desc limit 20"
+  echo "20 bài mới nhất cho một khách theo dõi 200 nơi"
+  echo "   gộp lúc đọc:  $(ms "${G//K/4242}")"; how "${G//K/4242}" 4
+  echo "   đã chép sẵn:  $(ms "${S//K/4242}")"; how "${S//K/4242}" 1
+  printf '\\set k random(1, 5000)\n%s;\n' "${G//K/:k}" > g.sql; printf '\\set k random(1, 5000)\n%s;\n' "${S//K/:k}" > s.sql
+  echo "mỗi dòng của danh sách chép sẵn nặng $(q "select pg_total_relation_size('bang_tin') / 5000000") byte, tính cả index"
+  echo "gộp lúc đọc:"; bench 16 6 g.sql; echo "đã chép sẵn:"; bench 16 6 s.sql
+  for n in 200 500000; do q "delete from theo_doi where nguon = 100002; insert into theo_doi select 100002, k from generate_series(1,$n) k"; echo "chép một bài cho $n người: $(took "insert into bang_tin select khach, 9000000 + $n from theo_doi where nguon = 100002") ms"; done ;;
+voucher)
+  q "create table voucher(id int, phan int, con int not null, primary key (id, phan)) with (fillfactor=50); insert into voucher select 1, p, 100000000 from generate_series(0, 9) p"
+  q "create table da_nhan(voucher int, khach bigint, luc timestamptz default now(), primary key (voucher, khach))"
+  echo "update voucher set con = con - 1 where id = 1 and phan = 0 and con > 0;" > a.sql
+  printf '\\set p random(0, 9)\nupdate voucher set con = con - 1 where id = 1 and phan = :p and con > 0;\n' > b.sql
+  printf '\\set k random(1, 1000000000)\nwith moi as (insert into da_nhan(voucher, khach) values (1, :k) on conflict do nothing returning 1)\nupdate voucher set con = con - 1 where id = 1 and phan = 0 and con > 0 and exists (select 1 from moi);\n' > c.sql
+  printf 'begin;\nupdate voucher set con = con - 1 where id = 1 and phan = 0 and con > 0;\n\\sleep 5 ms\ncommit;\n' > d.sql
+  echo "mọi người trừ cùng một dòng"; for c in 1 16 64; do bench $c 4 a.sql; done
+  echo "chia số voucher thành 10 dòng"; bench 64 4 b.sql
+  echo "ghi tên người nhận rồi trừ, trong cùng một câu"; for c in 16 64; do bench $c 4 c.sql; done
+  echo "giữ khoá thêm 5 ms để đợi một lời gọi khác"; bench 64 4 d.sql
+  q "update voucher set con = 0"; echo "voucher đã hết, câu trừ không khớp dòng nào"; bench 64 4 a.sql ;;
 *) echo "không có phần $WHAT"; exit 1 ;;
 esac

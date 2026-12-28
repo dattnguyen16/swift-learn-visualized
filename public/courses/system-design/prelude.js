@@ -63,3 +63,13 @@ const RUBRIC = [
   ['Khi hỏng', ['Chưa nghĩ tới.', 'Có hiện báo lỗi.', 'Nói được app làm gì khi mất mạng và khi server chậm.', 'Nói được từng khối hỏng thì phần nào vẫn chạy, và hệ thống hồi lại ra sao.']],
   ['Nói ra đánh đổi', ['Chỉ nêu tên công nghệ.', 'Có nói ưu điểm của cách mình chọn.', 'Nói được cả điều phải chịu khi chọn cách đó.', 'Nói được khi nào thì sẽ đổi sang cách khác.']]
 ];
+
+// Dùng chung cho các đề từ chương 44: năm đoạn của buổi thiết kế, đồng hồ, và phiếu chấm có ba mục riêng của từng đề
+const PACE = [
+  ['Hỏi và chốt yêu cầu', 5, 'Ai dùng, dùng ở đâu, ba việc quan trọng nhất là gì? Viết ra hai con số phải đạt và một dòng “để ngoài”.'],
+  ['Dữ liệu và API', 7, 'Kể tên các loại dữ liệu. Mỗi việc phải làm có một lời gọi, nói rõ gửi gì và nhận gì.'],
+  ['Bản vẽ chung', 10, 'Lần theo một cú bấm từ ngón tay tới database rồi quay về. Đừng quên phần nằm trong app.'],
+  ['Đào sâu', 18, 'Chọn hai phần. Phần nào cũng nói vấn đề, hai cách làm, con số, lựa chọn, và lúc nó hỏng.'],
+  ['Nhìn lại', 5, 'Khối nào sẽ hỏng trước? Có thêm một tuần thì bạn làm gì tiếp?']];
+const examClock = id => ['clock', { title: '45 phút cho đề này', id, phases: PACE }];
+const examSheet = (id, own, say) => ['grade', { title: 'Chấm bản vẽ của bạn', id, hint: 'Đọc kỹ từng mức rồi bấm mức khớp với bản vẽ, đừng chấm theo cảm giác. Điểm được lưu trong trình duyệt này.', rows: [RUBRIC[0], ...own, RUBRIC[4], RUBRIC[5]], say: n => say[n < 8 ? 0 : n < 13 ? 1 : 2] }];

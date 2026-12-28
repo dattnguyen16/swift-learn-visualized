@@ -11,6 +11,7 @@ sources({
   'msd-qos': ['https://github.com/weeeBox/mobile-system-design/blob/master/topics/quality-of-service.md', 'weeeBox, Quality of Service'],
   'msd-upload': ['https://github.com/weeeBox/mobile-system-design/blob/master/topics/resumable-uploads.md', 'weeeBox, Resumable Uploads'],
   'msd-prefetch': ['https://github.com/weeeBox/mobile-system-design/blob/master/topics/prefetching.md', 'weeeBox, Prefetching'],
+  'hi-intro': ['https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction', 'Hello Interview, Introduction'],
   'hi-delivery': ['https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery', 'Hello Interview, Delivery Framework'],
   'hi-assess': ['https://www.hellointerview.com/learn/system-design/in-a-hurry/how-to-prepare', 'Hello Interview, How to Prepare'],
   'hi-numbers': ['https://www.hellointerview.com/learn/system-design/core-concepts/numbers-to-know', 'Hello Interview, Numbers to Know (phần đọc tự do)'],
@@ -310,5 +311,12 @@ sources({
   'stripe-migr': ['https://stripe.com/blog/online-migrations', 'Stripe, Online Migrations at Scale'],
   'gh-scientist': ['https://github.com/github/scientist', 'GitHub, Scientist'],
   'pg-alter': ['https://github.com/postgres/postgres/blob/REL_16_STABLE/doc/src/sgml/ref/alter_table.sgml', 'PostgreSQL 16, ALTER TABLE'],
-  'pg-cridx': ['https://github.com/postgres/postgres/blob/REL_16_STABLE/doc/src/sgml/ref/create_index.sgml', 'PostgreSQL 16, CREATE INDEX']
+  'pg-cridx': ['https://github.com/postgres/postgres/blob/REL_16_STABLE/doc/src/sgml/ref/create_index.sgml', 'PostgreSQL 16, CREATE INDEX'],
+  'msd-de': ['https://github.com/weeeBox/mobile-system-design/blob/master/exercises/README.md', 'weeeBox, Exercises'],
+  'hi-de': ['https://www.hellointerview.com/learn/system-design/in-a-hurry/problem-breakdowns', 'Hello Interview, Common Problems'],
+  'gh-tw': ['https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/twitter/README.md', 'System Design Primer, Design the Twitter Timeline'],
+  'fb-multifeed': ['https://engineering.fb.com/2015/03/10/production-engineering/serving-facebook-multifeed-efficiency-performance-gains-through-redesign/', 'Engineering at Meta, Serving Facebook Multifeed'],
+  'fb-explore': ['https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/', 'Engineering at Meta, Scaling the Instagram Explore Recommendations System'],
+  'x-algo': ['https://github.com/twitter/the-algorithm', 'X, the-algorithm'],
+  'fb-e2ee': ['https://engineering.fb.com/2023/12/06/security/building-end-to-end-security-for-messenger/', 'Engineering at Meta, Building End-to-End Security for Messenger']
 });
