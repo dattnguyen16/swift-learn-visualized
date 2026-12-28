@@ -7,6 +7,8 @@ export const SITE = path.resolve(import.meta.dirname, '../public');
 export const IDS = fs.readdirSync(`${SITE}/courses`).filter(d => fs.existsSync(`${SITE}/courses/${d}/index.html`)).sort();
 // địa chỉ công khai: ảnh khi chia sẻ link phải ghi địa chỉ đầy đủ. Đổi tên miền thì sửa ở đây rồi chạy node tools/check.mjs --fix
 export const WEB = 'https://swift-learn-visualized.dattnguyen16.workers.dev/';
+// tên trang và dòng giới thiệu, lấy từ lib/core.js. Đổi ở đó thì chạy lại node tools/check.mjs --fix và node tools/covers.mjs
+export const [, NAME, MOTTO] = fs.readFileSync(`${SITE}/lib/core.js`, 'utf8').match(/const SITE = '([^']+)', MOTTO = '([^']+)'/);
 // các khoá theo thứ tự trên trang chủ
 export const order = () => [...fs.readFileSync(`${SITE}/index.html`, 'utf8').matchAll(/courses\/([^/]+)\/course\.js/g)].map(m => m[1]);
 

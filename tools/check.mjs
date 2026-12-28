@@ -3,7 +3,7 @@
 //   node tools/check.mjs <mã khoá>       một khoá
 //   thêm --fix                           ghi lại dòng size trong course.js cho đúng số chương, bước, bài tập, và phần <head> của index.html
 import fs from 'node:fs';
-import { SITE, IDS, loadCourse, head } from './load.mjs';
+import { SITE, IDS, NAME, loadCourse, head } from './load.mjs';
 
 const args = process.argv.slice(2), fix = args.includes('--fix'), pick = args.filter(a => a[0] !== '-');
 const home = fs.readFileSync(`${SITE}/index.html`, 'utf8');
@@ -16,7 +16,7 @@ function page(dir, title, sum, say) {
   if (!src.includes('<noscript>')) say('index.html', 'thiếu <noscript> cho người tắt JavaScript');
   if (!fs.existsSync(`${SITE}/${dir}cover.jpg`)) say('cover.jpg', `thiếu ảnh hiện ra khi chia sẻ link, vẽ bằng node tools/covers.mjs ${dir.split('/')[1] || ''}`);
 }
-if (!pick.length) page('', 'Tự học trực quan', 'Các khoá tự học lập trình miễn phí bằng tiếng Việt, mỗi bài có một hình để bấm thử và code đã chạy thật.', (w, what) => { bad++; console.log(`HỎNG trang chủ, ${w}: ${what}`); });
+if (!pick.length) page('', NAME, 'Các khoá tự học lập trình miễn phí bằng tiếng Việt, mỗi bài có một hình để bấm thử và code đã chạy thật.', (w, what) => { bad++; console.log(`HỎNG trang chủ, ${w}: ${what}`); });
 
 // Safari cũ (đã gặp ở 15.4 và 16.4) không cho hàm khai báo trong một khối { } đọc biến let của khối đó: trang trắng trơn, mà Chromium vẫn chạy tốt
 for (const f of [...fs.readdirSync(`${SITE}/lib`).map(x => `lib/${x}`), ...(pick.length ? pick : IDS).flatMap(id => fs.readdirSync(`${SITE}/courses/${id}`).map(x => `courses/${id}/${x}`))].filter(f => f.endsWith('.js'))) {
@@ -39,7 +39,7 @@ for (const id of pick.length ? pick : IDS) {
   if (INFO.icons?.length !== COURSE.length) say('course.js', `có ${COURSE.length} phần nhưng khai báo ${INFO.icons?.length || 0} biểu tượng (icons)`);
   for (const i of [...(INFO.icons || []), INFO.story?.icon].filter(Boolean)) if (!ICON[i]) say('course.js', `không có biểu tượng "${i}"`);
 
-  page(`courses/${id}/`, `${INFO.title} | Tự học trực quan`, `Khoá tự học ${INFO.title} bằng tiếng Việt. ${INFO.sum}`, say);
+  page(`courses/${id}/`, `${INFO.title} | ${NAME}`, `Khoá tự học ${INFO.title} bằng tiếng Việt. ${INFO.sum}`, say);
 
   const draw = (where, f) => { let s; try { s = f(); } catch (e) { return say(where, `hình bị lỗi: ${e.message}`); } const t = JSON.stringify(s ?? 'undefined'); if (/NaN|undefined|\[object/.test(t)) say(where, `hình có ${t.match(/NaN|undefined|\[object/)[0]}`); };
   const shot = (w, n) => { if (!fs.existsSync(`${SITE}/courses/${id}/shots/${n}.webp`)) say(w, `thiếu ảnh shots/${n}.webp, chụp bằng tools/shots.mjs`); };
