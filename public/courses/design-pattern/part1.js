@@ -46,8 +46,11 @@ Khoá này nói về cách sắp xếp code, nên coi như bạn đã viết đ�
 - «protocol», «struct», «class» và «enum» có giá trị đi kèm.
 - Closure, tức là truyền một hàm như truyền một biến.
 - Vài màn hình SwiftUI có «@State», và biết sơ «async/await».
+- Một bài test nhỏ viết bằng «@Test» và «#expect».
 
-<p>Phần nào còn lạ thì ghé khoá ${over('swift', 'protocol-1', 'Swift')} hoặc ${over('swiftui', 'state-1', 'SwiftUI')} trước. Bạn chưa cần biết UIKit. Chỗ nào nhắc tới nó, bài sẽ giải thích đủ để bạn đọc được dự án cũ.</p>
+<p>Phần nào còn lạ thì ghé khoá ${over('swift', 'protocol-1', 'Swift')} hoặc ${over('swiftui', 'state-1', 'SwiftUI')} trước. Chưa viết test bao giờ thì xem ${over('swift', 'package-4', 'chương 32 khoá Swift')}. Chương 7 có nhắc tới «actor» và «Sendable», bạn chưa học thì xem khoá ${over('swift-concurrency', 'actor-1', 'Swift Concurrency')}.</p>
+
+Bạn chưa cần biết UIKit. Đoạn nào nhắc tới nó, bài sẽ giải thích đủ để bạn đọc được dự án cũ.
 
 Thử năm câu trong hình. Sai một hai câu cũng không sao, bạn chỉ cần xem lại đúng phần đó.`],
       v: ['sorter', { title: 'Bạn đã sẵn sàng chưa?', ask: 'Câu này đúng hay sai?', yes: 'Đúng', no: 'Sai', items: [
@@ -65,13 +68,15 @@ print(a.price)  // in ra 800000`, yes: true, why: '«struct» được chép khi
     { t: 'Chuẩn bị để chạy code trong khoá', s: 'Chuẩn bị máy', g: 'm', src: ['chay'], d: [`
 Hầu hết code trong khoá là chương trình ngắn chạy được ngay. Kết quả in dưới mỗi đoạn là kết quả thật, bấm Sao chép rồi chạy là thấy giống. Có ba kiểu:
 
-- **Chương trình thường**: tạo một dự án Command Line Tool trong Xcode, rồi dán vào «main.swift».
-- **Test**, là đoạn có dòng «import Testing»: gõ «swift package init» ở một thư mục trống, dán vào thư mục «Tests» rồi gõ «swift test».
-- **Màn hình**, là đoạn có «View» hoặc «App»: dán vào một dự án app iOS.`, swift({ title: 'main.swift', run: 'Phòng đôi 800.000đ một đêm' })`
+- **Chương trình thường**: tạo một dự án Command Line Tool trong Xcode, vào Build Settings đổi **Swift Language Version** thành **Swift 6**, rồi dán vào «main.swift».
+- **Test**, là đoạn có dòng «import Testing»: gõ «swift package init» ở một thư mục trống, dán đè lên tệp có sẵn trong «Tests», rồi gõ «swift test».
+- **Màn hình**, là đoạn có «View» hoặc «App»: dán vào một dự án app iOS. Đoạn nào có «@main» thì dán đè lên tệp App mà Xcode viết sẵn, vì một app chỉ có một «@main».`, swift({ title: 'main.swift', run: 'Phòng đôi 800.000đ một đêm' })`
 print("Phòng đôi \(vnd(800_000)) một đêm")`, `
 Hàm «vnd» để viết tiền cho dễ đọc. Nó không có sẵn trong Swift, nên nút Sao chép tự chép kèm. Mọi hàm phụ khác trong khoá cũng vậy.
 
-! Dự án app mới tạo từ Xcode 26 trở đi đặt mọi kiểu vào «MainActor» theo mặc định, còn Command Line Tool cũ thì không. Có vài đoạn chạy khác nhau giữa hai kiểu dự án. Gặp những đoạn đó, bài ghi thêm một dòng **Trong app mới** ngay dưới kết quả.`],
+! Đừng bỏ qua bước đổi sang Swift 6. Xcode 27 vẫn tạo dự án mới ở Swift 5, và khi đó nhiều đoạn về sau, nhất là ở chương 7, cho kết quả ngược với bài.
+
+# Dự án app mới tạo từ Xcode 26 trở đi đặt mọi kiểu vào «MainActor» theo mặc định, còn Command Line Tool và package thì không. Vài đoạn vì vậy chạy khác nhau giữa hai bên. Gặp những đoạn đó, bài ghi thêm một dòng **Trong app mới** ngay dưới kết quả.`],
       v: flowOf('Ba kiểu dự án để chạy code: Command Line Tool với tệp main.swift, package chạy bằng swift test, và dự án app iOS cho đoạn có View.', [['Command Line Tool', 'main.swift', C.amber], ['Package', 'swift test', C.sage], ['Dự án app iOS', 'View, App', C.lav]], []) },
     { t: 'Soi thử một màn hình trước khi học', s: 'Soi thử trước', g: 'q', src: ['chay'], d: [`
 Đây là một màn hình đặt phòng rút gọn. Nó chạy đúng, và rất giống những gì ta viết khi đang vội:`, swift({ title: 'Màn hình đặt phòng', run: 'GỬI https://api.example.com/bookings 1632000\nTổng cộng 1.632.000đ' })`
@@ -123,8 +128,8 @@ Những vấn đề kiểu này không mới. Người đi trước đã gặp c
       v: seq('Cùng một buổi xem code', 'khach=Bạn khach2=Đồng_nghiệp', {
         'Chưa có tên chung': [['0>1 ask xem giúp phần tính giá', 'Bạn nhờ đồng nghiệp xem phần tính giá vừa viết.', [['Đã mất', '0 phút']]], ['1>0 bad sao có bốn kiểu này?', 'Đồng nghiệp thấy bốn kiểu lạ, phải hỏi từng kiểu để làm gì.', [['Đã mất', '10 phút']]], ['0>1 data giải thích từng kiểu', 'Bạn kể lại từ đầu: kiểu này giữ công thức, kiểu kia chọn công thức…', [['Đã mất', '25 phút', 1]]], ['1>0 ask vậy sửa ở đâu?', 'Hiểu xong rồi mới bàn được tới chỗ cần góp ý.', [['Đã mất', '40 phút', 1]]]],
         'Có tên chung': [['0>1 ask phần giá dùng Strategy', 'Một câu đã nói xong cách chia code.', [['Đã mất', '0 phút']]], ['1 amber biết phải nhìn vào đâu', 'Đồng nghiệp biết sẽ có một protocol, vài kiểu làm theo, và một nơi chọn.', [['Đã mất', '1 phút']]], ['1>0 ans ai chọn công thức?', 'Câu hỏi đi thẳng vào điểm yếu của cách này: người chọn phải biết các công thức khác nhau ra sao.', [['Đã mất', '5 phút', 1]]]] }) },
-    { t: 'Một pattern gồm bốn phần', s: 'Bốn phần', g: 'c', src: ['rg-la-gi', 'chay'], d: [`
-Một pattern luôn có **tên**, **vấn đề** mà nó giải, **cách giải** nói những phần nào biết những phần nào, và **cái giá** phải trả. Thiếu phần vấn đề thì tên pattern chỉ còn là tiếng lóng.
+    { t: 'Bốn phần cần nhớ của một pattern', s: 'Bốn phần', g: 'c', src: ['wiki-pattern', 'rg-la-gi', 'chay'], d: [`
+Sách về pattern thường tả mỗi cái bằng hơn mười mục. Bạn chỉ cần nhớ bốn, là **tên**, **vấn đề** mà nó giải, **cách giải** nói những phần nào biết những phần nào, và **cái giá** phải trả. Thiếu phần vấn đề thì tên pattern chỉ còn là tiếng lóng.
 
 Lấy Strategy làm ví dụ. Vấn đề là giá phòng tính theo nhiều công thức, mà công thức thì thay đổi theo mùa. Cách giải là để màn hình chỉ biết “một cách tính giá”, còn tính thế nào thì mỗi công thức tự lo:`, swift({ title: 'Strategy ở dạng ngắn nhất', run: '5.600.000đ\n5.040.000đ' })`
 protocol PriceRule {
@@ -166,12 +171,12 @@ ${grid('Nhóm|Trả lời câu hỏi|Gồm những pattern', [
   ['**Behavioral**, chia việc', 'Việc này ai làm, làm xong báo cho ai?', 'Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor']], 'Ba nhóm pattern, câu hỏi mỗi nhóm trả lời và tên các pattern')}
 
 Những tên bạn hay nghe trong nghề iOS như MVC, MVVM, Coordinator, Repository hay dependency injection **không nằm trong 23 pattern này**. Chúng ra đời ở nơi khác, và được dạy ở phần II và phần V.`],
-      v: mix_('Vấn đề này nên tìm trong nhóm nào?', [['Vấn đề', ['Server gửi về nhiều loại phòng', 'SDK trả tiền đổi tên hàm', 'Ba màn hình cần biết đơn vừa đổi', 'Bốn dịch vụ tuỳ khách chọn thêm', 'Cách tính giá đổi theo mùa']]], k => {
-        const at_ = [0, 1, 2, 1, 2][k], why = ['Phải chọn đúng kiểu để tạo từ dữ liệu server, nên tìm trong nhóm **creational**. Chương 8 dạy Factory.', 'Hai bên không khớp nhau, phải có một phần đứng giữa để nối. Đó là việc của nhóm **structural**, cụ thể là Adapter ở chương 10.', 'Đây là chuyện báo tin giữa các object, thuộc nhóm **behavioral**. Chương 18 dạy Observer.', 'Bọc thêm từng dịch vụ quanh một phòng là ghép, nên thuộc nhóm **structural**. Chương 12 dạy Decorator.', 'Cùng một việc có nhiều cách làm và phải đổi qua lại, thuộc nhóm **behavioral**. Chương 15 dạy Strategy.'][k];
+      v: mix_('Vấn đề này nên tìm trong nhóm nào?', [['Vấn đề', ['Server gửi về nhiều loại phòng', 'SDK trả tiền đổi tên hàm', 'Ba màn hình cần biết đơn vừa đổi', 'Lời gọi API nào cũng cần ghi log', 'Cách tính giá đổi theo mùa']]], k => {
+        const at_ = [0, 1, 2, 1, 2][k], why = ['Phải chọn đúng kiểu để tạo từ dữ liệu server, nên tìm trong nhóm **creational**. Chương 8 dạy Factory.', 'Hai bên không khớp nhau, phải có một phần đứng giữa để nối. Đó là việc của nhóm **structural**, cụ thể là Adapter ở chương 10.', 'Đây là chuyện báo tin giữa các object, thuộc nhóm **behavioral**. Chương 18 dạy Observer.', 'Thêm việc quanh một object có sẵn là ghép, nên thuộc nhóm **structural**. Chương 12 dạy Decorator.', 'Cùng một việc có nhiều cách làm và phải đổi qua lại, thuộc nhóm **behavioral**. Chương 15 dạy Strategy.'][k];
         return { defs: [['Creational', () => DEV.works(at_ ? C.stone : C.peach), 0, at_ === 0], ['Structural', () => at(-20, 0, 0, zoom(.8, DEV.plug(at_ === 1 ? C.sage : C.stone))) + at(26, 0, 0, zoom(.8, DEV.socket())), 0, at_ === 1], ['Behavioral', () => at_ === 2 ? DEV.horn() : ghost(DEV.horn(), .5), 0, at_ === 2]], rods: [], n: why };
       }) },
     { t: 'Swift đã làm sẵn nhiều pattern', s: 'Swift làm sẵn', g: 'c', src: ['norvig', 'rg-che', 'chay'], d: [`
-Cuốn sách năm 1994 viết cho C++ thời đó, khi ngôn ngữ này chưa có closure. Hai năm sau, Peter Norvig thử làm lại 23 pattern bằng Lisp và Dylan. Ông thấy **16 trong 23 pattern** trở nên đơn giản hơn hẳn, hoặc biến mất vì ngôn ngữ đã lo.
+Cuốn sách năm 1994 lấy ví dụ chủ yếu bằng C++, mà C++ thời đó chưa có closure. Hai năm sau, Peter Norvig thử làm lại 23 pattern bằng Lisp và Dylan. Ông thấy **16 trong 23 pattern** trở nên đơn giản hơn hẳn, hoặc biến mất vì ngôn ngữ đã lo.
 
 Swift cũng vậy. Đoạn dưới đây dùng Strategy mà không cần một protocol hay class nào, vì closure đã là “một cách làm đưa từ ngoài vào”:`, swift({ title: 'Strategy chỉ bằng một closure', run: '["500.000đ", "800.000đ", "2.000.000đ"]\n["2.000.000đ", "800.000đ", "500.000đ"]' })`
 let prices = [800_000, 2_000_000, 500_000]
@@ -194,7 +199,7 @@ ${grid('Pattern|Swift đã có', [['Iterator', '«for-in» và «Sequence»'], [
     { t: 'Khi nào viết thẳng tốt hơn', s: 'Khi nào viết thẳng', g: 'm', src: ['yagni', 'rg-che', 'chay'], new: { YAGNI: 'Viết tắt của “You Aren’t Gonna Need It”, nhắc đừng làm trước phần chưa cần tới.' }, d: [`
 Pattern nào cũng thêm kiểu, thêm tệp, và thêm một lần nhảy khi đọc code. Cái giá đó trả ngay hôm nay, còn cái lợi thì chỉ có khi thay đổi thật sự xảy ra.
 
-Người ta gọi lời nhắc này là **YAGNI**, tức là đừng xây trước phần chưa cần. Theo Martin Fowler, làm trước một tính năng tốn ba lần: công viết nó, công của việc khác bị lùi lại, và công **mang nó theo**, vì phần thừa làm mọi lần sửa sau này khó hơn.
+Người ta gọi lời nhắc này là **YAGNI**, tức là đừng xây trước phần chưa cần. Theo Martin Fowler, làm trước một tính năng thì phải trả ba khoản. Đó là công viết nó, công của việc khác bị lùi lại, và công **mang nó theo**, vì phần thừa làm mọi lần sửa sau này khó hơn.
 
 App chỉ có một cách tính giá thì đây là đủ:`, swift({ title: 'Đủ dùng khi chỉ có một công thức', run: '1.600.000đ' })`
 func total(nightly: Int, nights: Int) -> Int {
@@ -207,7 +212,7 @@ Hai trường hợp đáng tách ngay từ đầu là khi đã có **hai cách l
 
 ! Người mới học pattern hay thấy chỗ nào cũng dùng được. Có câu nói vui là khi trong tay chỉ có cái búa thì nhìn gì cũng ra cái đinh. Hãy bắt đầu từ vấn đề, đừng bắt đầu từ pattern.`],
       v: ['decide', { title: 'Có cần pattern không?', nodes: {
-        start: { q: 'Vấn đề này đã xảy ra thật trong app, hay mới chỉ là lo xa?', y: 'swift', n: 'thang' },
+        start: { q: 'Vấn đề này có đang xảy ra thật trong app không?', y: 'swift', n: 'thang' },
         thang: { r: 'Viết thẳng', d: 'Để code ngắn và dễ đọc. Khi vấn đề tới, bạn sẽ biết rõ hơn cần tách ở đâu.' },
         swift: { q: 'Swift có sẵn cách làm ngắn hơn không, như closure, «enum» hay «struct»?', y: 'san', n: 'hai' },
         san: { r: 'Dùng cách có sẵn của Swift', d: 'Bạn vẫn gọi tên pattern khi trao đổi với nhóm, chỉ là không phải viết thêm kiểu.' },
@@ -267,7 +272,7 @@ Có nhóm chia một màn hình thành tám tệp cho gọn, rồi phát hiện 
 
 Robert C. Martin gói hai ý ấy vào một câu: gom những gì thay đổi vì cùng lý do, tách những gì thay đổi vì lý do khác nhau.
 
-Dưới đây là một kiểu dính chặt rất hay gặp. Dòng in đầu tiên biết tên khoá trong JSON của server, dòng sau thì không:`, swift({ title: 'Ai phải biết tên khoá JSON?', run: 'Phòng 201\nPhòng 201' })`
+Dưới đây là một cách viết dính chặt rất hay gặp. Dòng in đầu tiên biết tên khoá trong JSON của server, dòng sau thì không:`, swift({ title: 'Ai phải biết tên khoá JSON?', run: 'Phòng 201\nPhòng 201' })`
 let json = ["room_no": "201", "price_vnd": "800000"]
 
 // dính chặt: nơi hiển thị biết cả tên khoá của server
@@ -282,11 +287,11 @@ func parse(_ json: [String: String]) -> Room? {
     return Room(number: number, price: price)
 }
 if let room = parse(json) { print("Phòng", room.number) }`, `
-Một ngày server đổi «room_no» thành «number». Ở kiểu trên, mọi màn hình đọc JSON đều hỏng. Ở kiểu dưới, bạn chỉ sửa «parse».
+Một ngày server đổi «room_no» thành «number». Với cách đầu, mọi màn hình đọc JSON đều hỏng. Với cách sau, bạn chỉ sửa «parse».
 
 ! Coupling thấp không có nghĩa là bằng không. Hai phần không biết gì về nhau thì cũng không làm được việc chung. Điều ta muốn là chúng biết về nhau **ít và rõ ràng**, như «Room» ở trên chỉ có hai thuộc tính.`],
       v: deps('Server đổi tên khoá thì ai hỏng?', 'man1=Chi_tiết man2=Giỏ thu=Email / api=JSON tep=parse .', {
-        'Dính chặt': [['Ba nơi cùng đọc thẳng JSON của server. Mỗi mũi tên đỏ là một nơi phải nhớ đúng tên khoá.', 'man1!api; man2!api; thu!api', { gone: 'tep', kv: [['Nơi biết tên khoá', '3']] }], ['Server đổi «room_no» thành «number». Cả ba nơi cùng hiện dấu hỏi thay cho số phòng.', 'man1!api; man2!api; thu!api', { gone: 'tep', hot: 'api', tag: { man1: ['hỏng', 'bad'], man2: ['hỏng', 'bad'], thu: ['hỏng', 'bad'] }, kv: [['Nơi phải sửa', '3', 1]] }]],
+        'Dính chặt': [['Ba nơi cùng đọc thẳng JSON của server, nên cả ba đều phải nhớ đúng tên khoá.', 'man1!api; man2!api; thu!api', { gone: 'tep', kv: [['Nơi biết tên khoá', '3']] }], ['Server đổi «room_no» thành «number». Cả ba nơi cùng hiện dấu hỏi thay cho số phòng.', 'man1!api; man2!api; thu!api', { gone: 'tep', hot: 'api', tag: { man1: ['hỏng', 'bad'], man2: ['hỏng', 'bad'], thu: ['hỏng', 'bad'] }, kv: [['Nơi phải sửa', '3', 1]] }]],
         'Rời ra': [['Chỉ «parse» biết tên khoá. Ba nơi kia nhận «Room» đã đọc xong.', 'man1>tep; man2>tep; thu>tep; tep>api', { kv: [['Nơi biết tên khoá', '1']] }], ['Server đổi tên khoá thì chỉ «parse» hỏng, và bạn sửa đúng một hàm.', 'man1>tep; man2>tep; thu>tep; tep>api', { hot: 'api', tag: { tep: ['sửa ở đây', 'act'] }, kv: [['Nơi phải sửa', '1', 1]] }]] }) },
     { t: 'Một tệp mà yêu cầu nào cũng đụng tới', s: 'Một tệp ôm hết', g: 'c', src: ['sm-divergent', 'sm-large', 'chay'], new: { 'divergent change': 'Nhiều yêu cầu chẳng liên quan gì nhau cùng phải sửa vào một kiểu.' }, d: [`
 Không ai chủ ý viết một màn hình 900 dòng. Mỗi lần có việc mới, thêm 30 dòng vào tệp đang mở luôn dễ hơn tạo tệp mới, nên nó cứ dài ra. Tới lúc ba người cùng sửa một tệp trong một tuần thì ngày nào cũng có xung đột khi gộp code.
@@ -315,7 +320,7 @@ Trên dự án thật, lệnh «git log --name-only» cho bạn danh sách này.
         ['**Tháng 1.** Màn hình chỉ hiện danh sách phòng. Đọc hai phút là hiểu.', 'BookingScreen 80 sage', [['Lý do phải sửa', '1']]],
         ['**Tháng 2.** Thêm gọi API và đọc JSON, viết ngay trong màn hình cho nhanh.', 'BookingScreen 260 amber', [['Lý do phải sửa', '2']]],
         ['**Tháng 4.** Thêm tính giá, phí quẹt thẻ, lưu đơn đang điền dở.', 'BookingScreen 610 peach', [['Lý do phải sửa', '4']]],
-        ['**Tháng 6.** 900 dòng. Sửa màu nút cũng phải cuộn qua công thức tính tiền.', 'BookingScreen 900 coral', [['Lý do phải sửa', '6', 1]]],
+        ['**Tháng 6.** Thêm kiểm số thẻ là đủ 900 dòng. Sửa màu nút cũng phải cuộn qua công thức tính tiền.', 'BookingScreen 900 coral', [['Lý do phải sửa', '5', 1]]],
         ['Cùng bằng ấy việc, chia theo **lý do thay đổi**. Mỗi tệp giờ chỉ đổi vì một chuyện.', 'Màn_hình 210 sage; Giá 160 amber; Gọi_API 220 peach; Đơn_dở 130 lav; Kiểm_thẻ 120 cream', [['Lý do phải sửa mỗi tệp', '1', 1]]]]) },
     { t: 'Cùng một switch chép ở bốn nơi', s: 'switch lặp lại', g: 'c', src: ['sm-switch', 'sb-enum', 'chay'], d: [`
 Khách sạn mở thêm phòng gia đình. Bạn thêm «family» vào «RoomKind», sửa hết những nơi compiler báo lỗi, build xong và phát hành. Khách đặt phòng gia đình rồi thấy app ghi “Phòng suite”:`, swift({ title: 'Một switch có default', run: 'Phòng suite 1.200.000đ' })`
@@ -339,7 +344,7 @@ func title(of kind: RoomKind) -> String {
 print(title(of: .family), vnd(price(of: .family)))`, `
 Có hai chuyện chồng lên nhau. Cùng một «switch» bị chép ở nhiều nơi, nên thêm một loại phòng là phải đi tìm cho hết. Và nơi nào viết «default» thì compiler im lặng, vì với nó mọi trường hợp đều đã có đường đi.
 
-Cách chữa gọn nhất trong Swift là đưa câu trả lời vào chính «enum» và bỏ «default». Mỗi câu hỏi như tên, giá hay hình chỉ còn đúng một «switch», nằm cạnh danh sách loại phòng. Thiếu một nhánh thì build không qua:`, swift({ title: 'Để compiler nhắc', bad: 'switch must be exhaustive' })`
+Cách chữa gọn nhất trong Swift là đưa câu trả lời vào chính «enum» và bỏ «default». Mỗi câu hỏi như tên hay số khách tối đa chỉ còn đúng một «switch», nằm cạnh danh sách loại phòng. Phần thuộc về giao diện như hình và màu thì viết trong một «extension RoomKind» ở tệp giao diện, cũng đủ mọi nhánh. Thiếu một nhánh thì build không qua:`, swift({ title: 'Để compiler nhắc', bad: 'switch must be exhaustive' })`
 enum RoomKind {
     case single, double, suite, family
 
@@ -493,7 +498,7 @@ ${grid('Ai xin sửa|Họ hay xin gì|Nên nằm ở', [
     { t: 'Thêm ví điện tử mà không sửa phần đang chạy đúng', s: 'Thêm không sửa', g: 'c', src: ['ocp', 'sb-protocol', 'chay'], new: { 'open-closed principle': 'Thêm được hành vi mới cho hệ thống mà không phải sửa phần đang chạy đúng.' }, d: [`
 Hàm tính phí quẹt thẻ đã chạy đúng một năm. Giờ app nhận thêm ví điện tử, và bạn mở chính hàm đó ra để chèn một nhánh «if». Từ lúc ấy, mọi cách trả tiền cũ đều phải kiểm lại, vì bạn vừa sửa vào code mà chúng đang dùng.
 
-Chữ O là **open-closed principle**, do Bertrand Meyer đặt tên năm 1988. Martin tóm lại rằng bạn nên mở rộng được hành vi của hệ thống mà không phải sửa hệ thống. Trong Swift, cách làm quen nhất là để phần chung chỉ biết một protocol:`, swift({ title: 'Thêm một kiểu, không mở lại Checkout', run: 'Thẻ 816.000đ\nTiền mặt 800.000đ\nVí điện tử 805.000đ' })`
+Chữ O là **open-closed principle**, do Bertrand Meyer đặt tên năm 1988. Martin tóm lại rằng bạn nên mở rộng được hành vi của hệ thống mà không phải sửa hệ thống. Phần không phải mở ra sửa khi có loại mới thì gọi là đã **đóng** với kiểu thay đổi đó. Trong Swift, cách làm quen nhất là để phần chung chỉ biết một protocol:`, swift({ title: 'Thêm một kiểu, không mở lại Checkout', run: 'Thẻ 816.000đ\nTiền mặt 800.000đ\nVí điện tử 805.000đ' })`
 protocol PaymentMethod {
     var name: String { get }
     func fee(for amount: Int) -> Int
@@ -525,12 +530,12 @@ let checkout = Checkout(methods: [Card(), Cash(), Wallet()])
 checkout.show(800_000)`, `
 Vẫn có một dòng phải sửa, là nơi lập danh sách «methods». Điều đó chấp nhận được, vì danh sách ấy chỉ nói app đang bật những gì, còn phần tính tiền thì không ai đụng vào.
 
-~ Quầy lễ tân có một ổ cắm trên tường. Khách mang máy sấy, sạc điện thoại hay máy là tới đều dùng được, và khách sạn không phải đục tường đi lại dây mỗi khi có loại máy mới.`],
+~ Phòng nào cũng có một ổ cắm trên tường. Khách mang máy sấy, sạc điện thoại hay máy là tới đều dùng được, và khách sạn không phải đục tường đi lại dây mỗi khi có loại máy mới.`],
       v: ripple('Thêm ví điện tử thì phải mở lại tệp nào?', ['Thêm ví điện tử', 'Thêm trả góp', 'Tắt tiền mặt'], {
         'Một hàm nhiều if': ['Checkout Biên_lai Hoàn_tiền', ['0 1 2', '0 1 2', '0 1 2'], ['Ba tệp đều có nhánh «if» theo cách trả tiền, nên cả ba phải mở ra. Thẻ và tiền mặt cũng phải kiểm lại.', 'Thêm ba nhánh nữa. Mỗi hàm lại dài thêm và khó đọc hơn lần trước.', 'Xoá nhánh ở ba nơi. Sót một nơi thì vẫn còn đường trả tiền mặt.']],
         'Mỗi cách trả một kiểu': ['Danh_sách Checkout Thẻ Ví Trả_góp', ['0 +3', '0 +4', '0'], ['Viết thêm một tệp và ghi nó vào danh sách. «Checkout» và thẻ không ai động tới.', 'Lại thêm đúng một tệp. Công sức của lần thứ mười cũng bằng lần đầu.', 'Bỏ một phần tử khỏi danh sách.']] }) },
     { t: 'Sắp thêm loại mới hay việc mới?', s: 'enum hay protocol', g: 'c', src: ['ocp', 'sb-enum', 'sb-protocol', 'chay'], d: [`
-Nghe tới đây, nhiều người đổi mọi «enum» thành protocol. Tuần sau, bộ phận chăm sóc khách xin thêm điểm thưởng cho từng cách trả tiền. Với protocol, bạn phải mở **từng kiểu** ra để thêm một hàm. Với «enum» thì chỉ viết một hàm mới:`, swift({ title: 'Thêm việc mới bằng enum', run: '16000\n80' })`
+Nghe tới đây, nhiều người đổi mọi «enum» thành protocol. Tuần sau, bộ phận chăm sóc khách xin thêm điểm thưởng cho từng cách trả tiền. Với protocol, bạn phải viết thêm hàm đó cho **từng kiểu**. Với «enum» thì chỉ viết một hàm mới:`, swift({ title: 'Thêm việc mới bằng enum', run: '16000\n80' })`
 enum Payment { case card, cash, transfer }
 
 extension Payment {  // việc cũ
@@ -556,16 +561,16 @@ Không đoạn code nào đóng được với mọi kiểu thay đổi. Mỗi c
 
 ${grid('App sắp thêm|Viết bằng «enum»|Viết bằng protocol', [
   ['Loại mới, như ví điện tử', 'Sửa mọi «switch», compiler chỉ ra từng nơi', 'Thêm một kiểu, không sửa gì'],
-  ['Việc mới, như tính điểm thưởng', 'Thêm một hàm, không sửa gì', 'Sửa mọi kiểu đang có']], 'So enum và protocol khi thêm loại mới hoặc việc mới')}
+  ['Việc mới, như tính điểm thưởng', 'Thêm một hàm, không sửa gì', 'Viết thêm cho mọi kiểu đang có, compiler chỉ ra kiểu còn thiếu']], 'So enum và protocol khi thêm loại mới hoặc việc mới')}
 
 Trong app thật, bạn chọn theo câu hỏi **ai nắm danh sách**. Danh sách do chính bạn nắm và gần như cố định, như trạng thái đơn hay loại phòng, thì «enum» hợp hơn vì compiler nhắc đủ mọi nhánh. Danh sách do nơi khác thêm vào dần, như cổng thanh toán hay cách đăng nhập, thì protocol hợp hơn.`],
       v: ripple('Thêm loại, hay thêm việc?', ['Thêm loại: ví điện tử', 'Thêm việc: điểm thưởng'], {
         'enum': ['Phí Biên_lai Hoàn_tiền Điểm_thưởng', ['0 1 2', '+3'], ['Mỗi việc là một «switch», nên thêm một loại là phải sửa cả ba. May là compiler chỉ ra đủ.', 'Viết đúng một hàm mới. Ba việc cũ không ai đụng vào.']],
-        'protocol': ['Thẻ Tiền_mặt Chuyển_khoản Ví', ['+3', '0 1 2'], ['Viết đúng một kiểu mới. Ba kiểu cũ không ai đụng vào.', 'Protocol có thêm một hàm, nên kiểu nào cũng phải mở ra viết thêm.']] }) },
+        'protocol': ['Thẻ Tiền_mặt Chuyển_khoản Ví', ['+3', '0 1 2'], ['Viết đúng một kiểu mới. Ba kiểu cũ không ai đụng vào.', 'Protocol có thêm một hàm, nên kiểu nào cũng phải viết thêm hàm đó.']] }) },
     { t: 'Test danh sách phòng mà phải giả mười hai hàm', s: 'Protocol vừa đủ', g: 'c', src: ['isp', 'solid', 'chay'], new: { 'interface segregation principle': 'Đừng bắt code phụ thuộc vào những hàm mà nó không dùng tới.' }, d: [`
 Màn hình danh sách chỉ cần hỏi còn phòng nào. Nhưng nó nhận cả «HotelService», một protocol mười hai hàm gồm đặt phòng, huỷ, hoàn tiền và gửi ảnh hộ chiếu. Muốn test màn hình này, bạn phải viết bản giả đủ mười hai hàm, trong đó mười một hàm chỉ có «fatalError()».
 
-Chữ I là **interface segregation principle**, nói rằng đừng bắt code phụ thuộc vào những hàm nó không dùng. Mỗi hàm thừa là thêm một lý do để màn hình này phải sửa hay build lại, dù việc của nó không đổi.
+Chữ I là **interface segregation principle**, nói rằng đừng bắt code phụ thuộc vào những hàm nó không dùng. Cứ protocol có thêm một hàm là mọi bản giả phải viết thêm, và màn hình này phải build lại, dù việc của nó không đổi.
 
 Cách làm là chia protocol **theo nơi dùng**. Kiểu thật vẫn là một, chỉ có cửa vào là chia nhỏ:`, swift({ title: 'Nơi dùng chỉ xin đúng phần nó cần', run: 'Còn 3 phòng\nCòn 2 phòng' })`
 protocol RoomListing { func rooms() -> [String] }
@@ -588,7 +593,7 @@ print(RoomList(source: HotelAPI()).title)
 print(RoomList(source: TwoRooms()).title)`, `
 Màn hình nào cần cả hai thì ghi «any RoomListing & RoomBooking». Dấu «&» ghép hai protocol lại ngay tại nơi dùng, nên không cần tạo thêm cái tên thứ ba.
 
-! Đừng chẻ tới mức protocol nào cũng một hàm. Những hàm luôn được gọi cùng nhau thì nên ở chung, như «login» và «logout».
+! Đừng chẻ tới mức protocol nào cũng một hàm. Những hàm luôn được dùng cùng nhau thì nên ở chung, như «save» và «load» của nơi lưu đơn.
 
 ~ Người dọn phòng chỉ cần thẻ mở cửa phòng khách. Nếu ai cũng được phát cả chùm chìa khoá có két sắt và phòng máy, thì mỗi lần thay ổ khoá phòng máy lại phải thu chùm của cả mười người.`],
       v: deps('Màn hình danh sách phụ thuộc vào gì?', 'man=RoomList o1=HotelService that=HotelAPI / gia=TwoRooms o2=RoomListing .', {
@@ -614,8 +619,8 @@ Không kể ra được thì chưa cần tách. Bạn thử với năm tình hu�
   quiz: [
     { q: 'Marketing xin đổi lời chào trong email xác nhận. Bạn sửa «Booking.summary()», và hoá đơn gửi kế toán cũng đổi theo. Gốc của lỗi nằm ở đâu?', a: ['Hai nhóm người dùng chung một hàm', 'Hàm «summary()» viết quá dài', 'Email và hoá đơn nằm ở hai tệp'], c: 0, g: 0, at: 1, w: 'Hàm ngắn hay dài thì chuyện này vẫn xảy ra. Cho email và hoá đơn mỗi bên một hàm dựng chữ riêng, cùng đọc từ dữ liệu của «Booking», là hết.' },
     { q: 'Đơn đặt phòng có năm trạng thái cố định. Tháng nào cũng có việc mới cần làm với trạng thái, như đổi màu thẻ, gửi tin nhắn, tính phí huỷ. Nên biểu diễn trạng thái bằng gì?', a: ['Một protocol và năm struct', 'Một class cha và năm class con', 'Một «enum» có năm trường hợp'], c: 2, g: 1, at: 4, w: 'App này hay thêm việc chứ ít thêm loại. Với «enum», mỗi việc mới là một hàm mới, và nếu một ngày có trạng thái thứ sáu thì compiler chỉ ra đủ những nơi phải bổ sung.' },
-    { q: 'Để test màn hình danh sách, bạn phải viết một bản giả mười hai hàm mà mười một hàm chỉ có «fatalError()». Nên sửa gì trước?', a: ['Dùng thư viện tự sinh bản giả', 'Chia protocol theo nơi dùng', 'Gọi thẳng server trong test'], c: 1, g: 2, at: 5, w: 'Mười một hàm thừa cho biết màn hình đang phụ thuộc nhiều hơn nó cần. Thư viện sinh bản giả chỉ che dấu hiệu đó đi, còn màn hình vẫn phải biết đủ mười hai hàm.' },
-    { q: 'Vì sao không viết được một đoạn code “đóng” với mọi kiểu thay đổi? Bạn kể bằng ví dụ các cách trả tiền.', g: 1, at: 4, own: 'Viết bằng protocol thì thêm một cách trả tiền chỉ là thêm một kiểu, nhưng thêm một việc như tính điểm thưởng thì phải sửa mọi kiểu. Viết bằng «enum» thì ngược lại. Mỗi cách chỉ đóng theo một chiều, nên phải đoán xem app sắp thêm loại hay thêm việc rồi mới chọn.' },
+    { q: 'Màn cài đặt chỉ bật tắt thông báo, nhưng nhận cả «AppServices», một protocol có đủ phần đặt phòng và trả tiền. Đội trả tiền thêm một hàm là bài test của màn cài đặt không build được. Nên sửa gì trước?', a: ['Dùng thư viện tự sinh bản giả', 'Chia protocol theo nơi dùng', 'Gọi thẳng server trong test'], c: 1, g: 2, at: 5, w: 'Bài test hỏng vì một việc mà màn cài đặt không hề dùng, tức là màn này đang phụ thuộc nhiều hơn nó cần. Cho nó một protocol chỉ có phần thông báo là hết. Thư viện sinh bản giả giúp build qua, còn màn hình vẫn phải biết đủ mọi hàm.' },
+    { q: 'Vì sao không viết được một đoạn code “đóng” với mọi kiểu thay đổi? Bạn kể bằng ví dụ các cách trả tiền.', g: 1, at: 4, own: 'Viết bằng protocol thì thêm một cách trả tiền chỉ là thêm một kiểu, nhưng thêm một việc như tính điểm thưởng thì phải viết thêm cho mọi kiểu. Viết bằng «enum» thì ngược lại. Mỗi cách chỉ đóng theo một chiều, nên phải đoán xem app sắp thêm loại hay thêm việc rồi mới chọn.' },
     { q: 'Tổng tiền đang được tính ở bốn tệp, và tháng nào cũng có một tệp bị quên. Nên bắt đầu sửa từ đâu?', old: 'code-kho-sua', at: 1, a: ['Viết danh sách nhắc việc cho mỗi lần đổi giá', 'Đưa công thức về một kiểu, các nơi khác hỏi', 'Gộp cả bốn màn hình vào chung một tệp lớn'], c: 1, w: 'Danh sách nhắc việc vẫn cần có người nhớ mở ra. Còn gộp bốn màn hình thì đổi từ một yêu cầu chạy ra nhiều tệp sang nhiều yêu cầu dồn vào một tệp.' }
   ]
 },
@@ -654,7 +659,7 @@ Hàm «cheapest» không sai. Nó tin vào dòng chú thích “xếp từ thấ
         ['Thêm «PartnerStore». Tên hàm khớp, kiểu trả về khớp, nên build vẫn xanh.', 'man>o lấy phần tử đầu; that~o; that2~o', { hot: 'that2', o: '500.000đ', tag: { that: ['đã xếp', 'fin'] } }],
         ['Lúc chạy mới lộ ra: danh sách chưa xếp, nên phần tử đầu không phải rẻ nhất.', 'man>o lấy phần tử đầu; that~o; that2~o', { hot: 'man that2', o: '900.000đ', tag: { that: ['đã xếp', 'fin'], that2: ['chưa xếp', 'bad'] } }]]) },
     { t: 'Ba điều một kiểu thay thế phải giữ', s: 'Ba điều phải giữ', g: 'c', src: ['lsp', 'chay'], d: [`
-Phần tên hàm và kiểu dữ liệu đã có compiler lo. Người viết kiểu mới phải tự giữ ba điều còn lại. Bảng này là danh sách để soát mỗi khi viết thêm một kiểu cho protocol có sẵn:
+Phần tên hàm và kiểu dữ liệu đã có compiler lo. Người viết kiểu mới phải tự giữ phần còn lại, và ba điều dưới đây hay bị phạm nhất. Bạn dùng bảng này để soát mỗi khi viết thêm một kiểu cho protocol có sẵn:
 
 ${grid('Điều phải giữ|Ví dụ làm hỏng|Nơi gọi gặp chuyện gì', [
   ['Không **đòi hỏi thêm** ở nơi gọi', 'Nguồn cũ nhận từ 1 đêm, nguồn mới đòi ít nhất 3 đêm', 'Đơn 2 đêm vốn chạy được giờ bị từ chối'],
@@ -700,6 +705,11 @@ protocol RefundPolicy: Sendable {
 struct Flexible: RefundPolicy {
     func refund(paid: Int, daysLeft: Int) -> Int { paid }
 }
+struct Saver: RefundPolicy {  // báo trước 7 ngày thì hoàn một nửa
+    func refund(paid: Int, daysLeft: Int) -> Int {
+        daysLeft >= 7 ? paid / 2 : 0
+    }
+}
 struct VoucherBack: RefundPolicy {
     func refund(paid: Int, daysLeft: Int) -> Int {
         paid * 110 / 100
@@ -707,16 +717,17 @@ struct VoucherBack: RefundPolicy {
 }
 
 @Test("Tiền hoàn từ 0 tới số đã trả",
-      arguments: [Flexible(), VoucherBack()] as [any RefundPolicy])
+      arguments: [Flexible(), Saver(), VoucherBack()]
+          as [any RefundPolicy])
 func staysInRange(policy: any RefundPolicy) {
     let back = policy.refund(paid: 800_000, daysLeft: 7)
     #expect((0...800_000).contains(back))
 }`, `
 Test hỏng và chỉ đúng tên «VoucherBack». Người viết cách hoàn tiền thứ năm chỉ cần thêm nó vào danh sách, không phải nghĩ lại từ đầu xem cần kiểm những gì.
 
-Protocol phải kèm «Sendable» vì Swift Testing chạy các lượt test song song, nên giá trị trong «arguments» được chuyển qua lại giữa các nhánh chạy.
+Protocol phải kèm «Sendable» vì Swift Testing chạy các lượt test song song, và mỗi giá trị trong «arguments» được đưa sang một tác vụ khác.
 
-! Bộ test này không thay cho test riêng của từng kiểu. Nó chỉ kiểm điều mọi kiểu phải giống nhau, còn “hoàn một nửa nếu báo trước 7 ngày” thì vẫn cần test riêng cho kiểu đó.`],
+! Bộ test này không thay cho test riêng của từng kiểu. Nó chỉ kiểm điều mọi kiểu phải giống nhau, còn luật 7 ngày của «Saver» thì vẫn cần một bài test cho riêng nó.`],
       v: mix_('Chạy bộ test chung cho', [['Cách hoàn tiền', ['Flexible', 'Saver', 'VoucherBack'], [0, 1, 2]]], k => {
         const T = [['Flexible', 800, 1], ['Saver', 400, 1], ['VoucherBack', 880, 0]], list = k.map(i => T[i]), bad = list.filter(x => !x[2]);
         return { defs: list.length ? list.map(([n, v, ok]) => [n, ok ? '✔ đạt' : '✘ hỏng', ok ? C.sage : C.red, 1]) : [['Chưa chọn', null]], rods: [], kv: [['Số lượt test', String(list.length)], ['Lượt hỏng', String(bad.length), 1]],
@@ -741,7 +752,7 @@ Ta gọi phần giữ luật là **tầng cao**, vì nó quyết định app là
 
 @ Bạn thấy vấn đề này rõ nhất lúc viết test. Test một phép so sánh với số 7 mà phải dựng server giả, thì phần luật đang nằm sai nơi.`],
       v: deps('Tầng cao dính vào tầng thấp', 'test=Test luat=Luật_huỷ . / . api=URLSession tep=Khoá_JSON', [
-        ['Luật huỷ phòng gọi thẳng «URLSession» và nhớ tên khoá JSON. Hai mũi tên đỏ đều đi từ luật xuống chi tiết.', 'luat!api; luat!tep', { gone: 'test' }],
+        ['Luật huỷ phòng gọi thẳng «URLSession» và nhớ tên khoá JSON. Cả hai mũi tên đều đi từ luật xuống chi tiết.', 'luat!api; luat!tep', { gone: 'test' }],
         ['Server đổi tên khoá. Tệp chứa luật phải mở ra sửa, dù luật không đổi.', 'luat!api; luat!tep', { gone: 'test', hot: 'tep luat', tag: { luat: ['phải sửa', 'bad'] } }],
         ['Test muốn kiểm con số 7 ngày thì kéo theo cả phần gọi mạng.', 'test>luat; luat!api; luat!tep', { hot: 'test api', tag: { test: ['cần mạng', 'bad'] } }]]) },
     { t: 'Đặt một protocol ở phía luật để đảo mũi tên', s: 'Đảo mũi tên', g: 'c', src: ['dip', 'solid', 'chay'], new: { 'dependency inversion principle': 'Phần quyết định và phần chi tiết cùng dựa vào một protocol, và phần quyết định là bên đặt ra protocol đó.', container: 'Thư viện tự tạo object và đưa vào đúng nơi cần, dựa trên những gì bạn đăng ký trước.' }, d: [`
@@ -797,25 +808,27 @@ struct StayPrice {
 print(StayPrice(nightly: 800_000).total(nights: 3) == 2_400_000)`, `
 Protocol đáng công khi có một trong hai điều sau:
 
-- Phần đó **ra khỏi app**, như gọi mạng, đọc đĩa, xem đồng hồ, lấy vị trí hay gọi SDK. Test không điều khiển được chúng nên cần bản giả.
+- Phần đó **ra khỏi app**, như gọi mạng, đọc đĩa, lấy vị trí hay gọi SDK. Test không điều khiển được chúng nên cần bản giả.
 - Đã có **hai cách làm thật**, như hai nguồn phòng ở bước 1.
 
-# Kiểu dữ liệu như «Room» và «Stay», cùng các kiểu tính toán thuần, thì cứ dùng thẳng struct. Khi nào có cách làm thứ hai, Xcode giúp bạn tách protocol ra trong vài phút.`],
+Nếu chỉ cần đúng một hàm, như đọc giờ trên máy, thì đưa vào một closure là đủ. Bài tập 1 của chương 6 làm theo cách đó.
+
+# Kiểu dữ liệu như «Room» và «Stay», cùng các kiểu tính toán thuần, thì cứ dùng thẳng struct. Khi nào có cách làm thứ hai, bạn viết thêm một protocol cho cả hai cùng làm theo, cũng chỉ mất vài phút.`],
       v: ['decide', { title: 'Kiểu này có cần protocol không?', nodes: {
         start: { q: 'Kiểu này có chạm tới mạng, đĩa, đồng hồ, cảm biến hay SDK ngoài không?', y: 'ngoai', n: 'hai' },
-        ngoai: { r: 'Cần một protocol, đặt ở phía dùng nó', d: 'Đặt tên theo việc nơi dùng cần, như «RefundSending», đừng đặt theo tên thư viện.' },
+        ngoai: { r: 'Cần một protocol, đặt ở phía dùng nó', d: 'Đặt tên theo việc nơi dùng cần, như «RefundSending», đừng đặt theo tên thư viện. Chỉ cần đúng một hàm thì một closure cũng đủ.' },
         hai: { q: 'Đã có hai kiểu thật cùng làm việc này, hoặc sắp có trong đợt này?', y: 'co', n: 'cham' },
         co: { r: 'Cần một protocol, kèm bộ test chung', d: 'Ghi rõ những điều mọi kiểu phải giữ, rồi viết test như bước 3.' },
-        cham: { q: 'Phép tính bên trong có chậm hoặc cho kết quả ngẫu nhiên, làm test khó lặp lại không?', y: 'dua', n: 'thang' },
+        cham: { q: 'Phép tính bên trong có cho kết quả ngẫu nhiên, làm test khó lặp lại không?', y: 'dua', n: 'thang' },
         dua: { r: 'Đưa phần ngẫu nhiên vào từ ngoài', d: 'Thường chỉ cần một closure hoặc một tham số, chưa cần tới protocol.' },
         thang: { r: 'Dùng thẳng struct', d: 'Test gọi thẳng nó. Thêm protocol lúc này chỉ thêm một tệp phải đọc.' } } }] }
   ],
   quiz: [
     { q: 'Bạn thêm một nguồn phòng mới. Build xanh, nhưng màn hình báo “hết phòng” với mọi đơn 1 đêm. Kiểu mới đã phạm điều gì?', a: ['Đòi hỏi nhiều hơn kiểu cũ', 'Quên khai báo «associatedtype»', 'Dùng struct thay cho class'], c: 0, g: 0, at: 2, w: 'Nguồn cũ nhận đơn từ 1 đêm, nguồn mới âm thầm đòi nhiều hơn. Nơi gọi không sửa gì mà tự nhiên hỏng, nên rất khó đoán nếu chưa nghĩ tới chữ L.' },
     { q: 'App có bốn cách hoàn tiền và tháng sau có cách thứ năm do người khác viết. Cách nào giúp bắt lỗi sớm nhất?', a: ['Nhắc người đó đọc kỹ chú thích', 'Xem lại khi khách báo số tiền lạ', 'Đưa kiểu mới vào bộ test chung'], c: 2, g: 1, at: 3, w: 'Bộ test chung đã ghi sẵn những điều mọi cách hoàn tiền phải giữ. Người viết cách thứ năm chỉ thêm một dòng vào «arguments» là được kiểm đủ.' },
-    { q: 'Hàm tính phí huỷ đang gọi thẳng «URLSession». Bạn muốn test nó mà không cần mạng. Nên làm gì?', a: ['Chuyển phép tính sang lớp gọi API', 'Để hàm tính phí đặt ra một protocol', 'Dựng một server riêng cho việc test'], c: 1, g: 2, at: 5, w: 'Phía tính phí nói nó cần gì, còn lớp gọi API làm theo. Khi đó test đưa vào một bản giả ghi lại số tiền. Chuyển phép tính sang lớp API thì luật lại càng dính vào mạng hơn.' },
+    { q: 'Phần huỷ phòng tính phí rồi gọi thẳng «URLSession» để gửi đi. Bạn muốn test rằng đúng số tiền ấy được gửi, mà không cần mạng. Nên làm gì?', a: ['Chuyển phép tính sang lớp gọi API', 'Để phần huỷ phòng đặt ra một protocol', 'Dựng một server riêng cho việc test'], c: 1, g: 2, at: 5, w: 'Phần huỷ phòng nói nó cần gửi gì, còn lớp gọi API làm theo. Khi đó test đưa vào một bản giả ghi lại số tiền rồi so. Nếu chỉ muốn kiểm phép tính thì còn gọn hơn, bạn tách nó thành một hàm trả về con số rồi gọi thẳng. Chuyển phép tính sang lớp API thì luật càng dính vào mạng.' },
     { q: 'Trong cụm dependency inversion, cái gì bị đảo ngược? Bạn nói bằng ví dụ huỷ phòng.', g: 2, at: 5, own: 'Chiều của mũi tên phụ thuộc bị đảo. Trước đây luật huỷ phòng biết về server, nên server đổi là luật phải sửa. Sau khi luật tự đặt ra protocol “gửi tiền hoàn”, phần gọi server mới là bên phải biết và làm theo protocol đó, còn luật không biết gì về server nữa.' },
-    { q: 'Protocol «HotelService» có mười hai hàm, và widget chỉ dùng một. Tuần nào widget cũng phải sửa vì protocol thêm hàm mới. Nên làm gì?', old: 'solid-soi', at: 5, a: ['Tách phần widget cần thành protocol riêng', 'Cho widget gọi thẳng kiểu «HotelAPI» thật', 'Thêm bản mặc định trống cho mọi hàm mới'], c: 0, w: 'Gọi thẳng «HotelAPI» thì widget lại biết còn nhiều hơn. Bản mặc định trống giúp build qua, nhưng khi có người gọi nhầm thì hàm im lặng không làm gì, rất khó tìm.' }
+    { q: 'Protocol «HotelService» có mười hai hàm, và widget chỉ dùng một. Cứ protocol thêm hàm mới là bản giả trong test của widget phải sửa theo. Nên làm gì?', old: 'solid-soi', at: 5, a: ['Tách phần widget cần thành protocol riêng', 'Cho widget gọi thẳng kiểu «HotelAPI» thật', 'Thêm bản mặc định trống cho mọi hàm mới'], c: 0, w: 'Gọi thẳng «HotelAPI» thì widget lại biết còn nhiều hơn. Bản mặc định trống giúp build qua, nhưng khi có người gọi nhầm thì hàm im lặng không làm gì, rất khó tìm.' }
   ]
 },
 {
@@ -849,7 +862,7 @@ print(rooms[0].guest ?? "trống")`, `
 Các sách không hoàn toàn thống nhất danh sách này, nhưng bốn tên dưới đây là hay gặp nhất. Bảng chỉ ra mỗi tên nằm ở dòng nào:
 
 ${grid('Tính chất|Nghĩa là|Trong đoạn code', [
-  ['Encapsulation', 'Giấu dữ liệu, chỉ cho đổi qua hàm', '«private(set)» chặn việc gán thẳng tên khách, nên Minh không đè lên Lan được'],
+  ['Encapsulation', 'Giấu dữ liệu, chỉ cho đổi qua hàm', '«private(set)» buộc ai cũng phải đi qua «book», và «guard» trong đó không cho Minh đè lên Lan'],
   ['Abstraction', 'Biết làm được gì, không cần biết cách làm', 'Người gọi «book» không biết bên trong kiểm tra những gì'],
   ['Inheritance', 'Class con dùng lại phần của class cha', '«Suite» có sẵn «number», «guest» và «book»'],
   ['Polymorphism', 'Một lời gọi, mỗi kiểu một bản', '«room.price» ra hai giá khác nhau trong cùng một vòng «for»']], 'Bốn tính chất của OOP và dòng code tương ứng')}
@@ -865,7 +878,7 @@ Khách sạn bán thêm phòng kèm ăn sáng, nên bạn viết «RoomBreakfast
 
 Mỗi dịch vụ mới có thể đi cùng hoặc không đi cùng mọi tổ hợp đã có, nên số class **nhân đôi** sau mỗi lần thêm. Bốn dịch vụ là ${calc('2 * 2 * 2 * 2', '16')} class. Mười dịch vụ là ${calc('2 ** 10', '1.024')} class.
 
-Gốc của chuyện này là một class Swift chỉ có đúng một class cha. Cây kế thừa chỉ mô tả được một cách phân loại, mà phòng khách sạn thì phân loại theo nhiều chiều cùng lúc, như hạng phòng, dịch vụ và chính sách huỷ. Cố nhét mọi chiều vào một cây thì chỉ còn cách nhân các chiều với nhau.
+Gốc của chuyện này là mỗi object chỉ thuộc đúng một class, và class đó phải viết sẵn từ trước. Vì vậy tổ hợp dịch vụ nào cũng cần một class riêng. Cây kế thừa chỉ mô tả được một cách phân loại, mà phòng khách sạn thì phân loại theo nhiều chiều cùng lúc, như hạng phòng, dịch vụ và chính sách huỷ. Cố nhét mọi chiều vào một cây thì chỉ còn cách nhân các chiều với nhau.
 
 ~ Lễ tân in sẵn một mẫu phiếu cho từng tổ hợp, là phòng không, phòng kèm ăn sáng, phòng kèm đón sân bay, rồi phòng kèm cả hai. Mỗi lần khách sạn có thêm một dịch vụ, xấp mẫu phiếu lại dày gấp đôi, và lục mãi mới thấy mẫu đúng.`],
       v: mix_('Khách sạn có những dịch vụ nào?', [['Dịch vụ khách được chọn thêm', ['Ăn sáng', 'Đón sân bay', 'Spa', 'Trả muộn'], [0, 1]]], k => {
@@ -1015,7 +1028,7 @@ Ngoài ba trường hợp đó, muốn dùng lại code thì ghép hoặc viết
   ],
   quiz: [
     { q: 'Hôm qua có người sửa phần ruột của class cha. Hôm nay class con đếm mỗi dòng hai lần, dù không ai động vào nó. Giải thích nào đúng?', a: ['Class cha giờ gọi qua hàm đã bị ghi đè', 'Class con quên gọi «super» trong «init»', 'Hai class dùng chung một biến «static»'], c: 0, g: 1, at: 3, w: 'Hàm của class được tìm theo object thật lúc chạy, nên lời gọi bên trong class cha vẫn rơi vào bản của class con. Đổi sang ghép thì ruột của class cha không còn với tới được.' },
-    { q: 'Phòng có năm dịch vụ tuỳ chọn, khách chọn bao nhiêu cũng được. Cách nào cần ít kiểu nhất mà vẫn thêm được dịch vụ thứ sáu dễ dàng?', a: ['Mỗi tổ hợp dịch vụ viết thành một class con', 'Phòng giữ một danh sách dịch vụ', 'Một class cha có năm biến «Bool» cho năm dịch vụ'], c: 1, g: 2, at: 4, w: 'Năm biến «Bool» thì gọn lúc đầu, nhưng thêm dịch vụ thứ sáu là phải sửa class phòng và mọi nơi tính tiền. Với danh sách, dịch vụ mới chỉ là một kiểu mới.' },
+    { q: 'Phòng có năm dịch vụ tuỳ chọn, khách chọn bao nhiêu cũng được, và khách sạn sắp có dịch vụ thứ sáu. Cách viết nào để lần thêm đó chỉ tốn một kiểu mới, còn code đang chạy giữ nguyên?', a: ['Mỗi tổ hợp dịch vụ viết thành một class con', 'Phòng giữ một danh sách dịch vụ', 'Một class cha có năm biến «Bool» cho năm dịch vụ'], c: 1, g: 2, at: 4, w: 'Năm biến «Bool» thì gọn lúc đầu, nhưng thêm dịch vụ thứ sáu là phải sửa class phòng và mọi nơi tính tiền. Với danh sách, dịch vụ mới chỉ là một kiểu mới.' },
     { q: '«Parking» có «label» riêng, in thẳng thì đúng, nhưng in qua mảng «[any Extra]» lại ra chữ mặc định. Sửa ở đâu?', a: ['Thêm «override» vào «label» của «Parking»', 'Đổi «Parking» từ struct sang class', 'Khai báo «label» trong protocol «Extra»'], c: 2, g: 2, at: 5, w: '«label» chỉ nằm trong extension nên được chọn lúc build theo kiểu «any Extra». Có tên trong protocol rồi thì Swift mới tìm bản của kiểu thật lúc chạy.' },
     { q: 'Người phỏng vấn hỏi encapsulation và abstraction khác nhau thế nào. Bạn trả lời trong ba câu, lấy ví dụ từ app đặt phòng.', g: 0, at: 1, own: 'Encapsulation bảo vệ dữ liệu bên trong, như tên khách của phòng chỉ đổi được qua hàm «book», nên không ai đặt đè lên phòng đã có người. Abstraction giảm những gì bên ngoài phải biết, như màn hình chỉ thấy protocol «RoomStore» mà không biết dữ liệu tới từ đâu. Một bên lo sửa sai, một bên lo biết thừa.' },
     { q: 'Bạn viết thêm một nguồn phòng, khớp hết tên hàm của protocol, nhưng trả danh sách chưa xếp theo giá. Chuyện gì xảy ra ở màn hình “rẻ nhất trước”?', old: 'solid-ld', at: 1, a: ['Build đỏ ở kiểu mới viết', 'Build xanh, thứ tự hiện sai', 'Build xanh, app văng lúc mở'], c: 1, w: 'Compiler chỉ kiểm tên hàm và kiểu trả về. Thứ tự là điều ghi bằng lời trong chú thích, nên phải có bộ test chung mới bắt được.' }
@@ -1172,8 +1185,10 @@ Hàm «key» nhận chuỗi nào cũng chạy, nên tên khách cũng mở đư�
 
 - Chỉ tạo được từ chuỗi có đúng ba chữ số, sai thì «init» trả về «nil».
 - «key» chỉ nhận «RoomNumber», nên bên trong không phải kiểm lại gì nữa.`,
-    'Dùng «init?(_ text: String)» và «text.allSatisfy(\\.isNumber)».', `
-Luật ba chữ số giờ được kiểm đúng một lần, ở cửa vào. Có trong tay một «RoomNumber» nghĩa là nó đã hợp lệ, nên mọi hàm phía sau đều bớt được một lần kiểm. Người ta hay gọi cách này là kiểm ở biên rồi tin ở bên trong.`,
+    'Dùng «init?(_ text: String)», rồi kiểm từng ký tự bằng «allSatisfy». Nhớ rằng «isNumber» nhận cả “½”.', `
+Luật ba chữ số giờ được kiểm đúng một lần, ở cửa vào. Có trong tay một «RoomNumber» nghĩa là nó đã hợp lệ, nên mọi hàm phía sau đều bớt được một lần kiểm. Người ta hay gọi cách này là kiểm ở biên rồi tin ở bên trong.
+
+Một mình «isNumber» còn nhận cả “½” và “二”, nên lời giải kèm thêm «isASCII».`,
     swift({ title: 'Đề bài', run: 'Mở cửa 201\nMở cửa Lan' })`
 func key(for room: String) -> String { "Mở cửa \(room)" }
 
@@ -1184,7 +1199,8 @@ for text in ["201", "Lan"] {
 struct RoomNumber {
     let value: String
     init?(_ text: String) {
-        guard text.count == 3, text.allSatisfy(\.isNumber)
+        guard text.count == 3,
+              text.allSatisfy({ $0.isASCII && $0.isNumber })
         else { return nil }
         value = text
     }
@@ -1259,7 +1275,7 @@ let methods: [any PaymentMethod] = [
 ]
 Checkout(methods: methods).show(800_000)`),
   ex('Chia nhỏ protocol nhân viên', [MID, 2], `
-«HotelStaff» bắt ai cũng phải làm đủ ba việc, nên người dọn phòng có hai hàm chỉ để văng app. Quầy lễ tân gọi nhầm một lần là app dừng. Bạn chia protocol sao cho không còn «fatalError», và «openDesk» chỉ nhận người biết đón khách.`,
+«HotelStaff» bắt ai cũng phải làm đủ hai việc, nên người dọn phòng có một hàm chỉ để văng app. Quầy lễ tân gọi nhầm một lần là app dừng. Bạn chia protocol sao cho không còn «fatalError», và «openDesk» chỉ nhận người biết đón khách.`,
     'Mỗi việc một protocol. Kiểu nào làm được nhiều việc thì ghi nhiều protocol, cách nhau bằng dấu phẩy.', `
 Trước đây, đưa người dọn phòng ra quầy là lỗi lúc chạy. Bây giờ đó là lỗi lúc build, vì «Cleaner» không phải «CheckingIn». Protocol nhỏ hơn đã biến một lỗi khách gặp thành một lỗi bạn gặp.`,
     swift({ title: 'Đề bài', crash: 'Không biết đón khách' })`
@@ -1301,7 +1317,7 @@ openDesk(Receptionist())
 // openDesk(Cleaner())  không build được nữa
 Cleaner().clean("201")`),
   ex('Tách hoá đơn theo người xin sửa', [HARD, 0], `
-«Receipt» đang chiều ba nhóm người là kế toán (công thức), marketing (lời văn) và đội kỹ thuật (nơi lưu). Bạn tách thành ba phần, sao cho mỗi nhóm xin sửa thì chỉ mở một phần. Kết quả in ra phải y như cũ.`,
+«Receipt» đang chiều ba nhóm người là kế toán (công thức), marketing (lời văn) và đội kỹ thuật (nơi lưu). Bạn tách thành ba phần, sao cho mỗi nhóm xin sửa thì chỉ mở một phần. Dòng «LƯU:» phải y như cũ. Bạn in thêm một dòng «true» để thấy phần tính tiền kiểm riêng được.`,
     'Phần tính tiền trả về một con số. Phần lời văn nhận con số đó và trả về chuỗi. Phần lưu nhận chuỗi.', `
 Dữ liệu đi một chiều, từ số tiền sang lời văn rồi tới nơi lưu, và mỗi phần không biết phần sau dùng kết quả của mình làm gì. Nhờ vậy phần tính tiền test được bằng một phép so sánh, không cần đọc chữ in ra.`,
     swift({ title: 'Đề bài', run: 'LƯU: Bạn ở 7 đêm, hết 5.040.000đ' })`
@@ -1492,7 +1508,7 @@ for extra in extras { print(extra.label, vnd(extra.price)) }`),
   ex('Đổi cây kế thừa thành ghép', [MID, 1], `
 Ba class này mới có hai dịch vụ mà đã thừa một class chỉ để ghép đôi. Khách sạn sắp thêm spa. Bạn viết lại bằng cách ghép, giữ nguyên tổng tiền của phòng có cả ăn sáng và đón sân bay, rồi in thêm tổng khi có cả spa giá 450.000đ.`,
     'Mỗi dịch vụ một struct có «price». Phòng giữ mảng «[any Extra]» và cộng lại.', `
-Thêm spa chỉ mất một struct. Với cây kế thừa cũ, thêm spa phải viết bốn class nữa, vì spa có thể đi cùng cả bốn tổ hợp đang có.`,
+Thêm spa chỉ mất một struct. Với cây kế thừa cũ, thêm spa thì số tổ hợp tăng từ bốn lên tám, mà mỗi tổ hợp cần một class.`,
     swift({ title: 'Đề bài', run: '1.220.000đ' })`
 class Room {
     init() {}
@@ -1526,7 +1542,11 @@ print(vnd(stay.total))`),
   ex('Đếm đúng dù class cha viết kiểu gì', [HARD, 1], `
 «CountingBill» đếm sai vì class cha gọi ngược vào hàm đã ghi đè. Bạn viết lại bằng cách **giữ** một «Bill» bên trong thay vì kế thừa nó, sao cho bộ đếm luôn đúng, kể cả khi mai này «Bill» đổi cách viết bên trong. Không được sửa «Bill».`,
     'Kiểu mới có một thuộc tính «bill», tự đếm rồi chuyển việc cho nó. «Bill» không biết kiểu mới tồn tại.', `
-«Bill» gọi «add» của chính nó, vì không còn ai ghi đè. Bộ đếm chỉ phụ thuộc vào những gì «CountedBill» tự làm. Cách bọc một object lại để thêm việc như thế này có tên là Decorator, chương 12 sẽ dạy kỹ.`,
+«Bill» gọi «add» của chính nó, vì không còn ai ghi đè. Bộ đếm chỉ phụ thuộc vào những gì «CountedBill» tự làm.
+
+Kiểu bọc cũng là class. Nếu nó là struct thì chép ra hai bản là cả hai giữ chung một «Bill», mà mỗi bản lại đếm riêng.
+
+Cách bọc này gần giống Decorator ở chương 12. Decorator còn làm theo cùng protocol với object bên trong, nên nơi gọi không biết là đã có lớp bọc.`,
     swift({ title: 'Đề bài', run: '2 dòng, đếm được 4' })`
 class Bill {
     private(set) var lines: [Int] = []
@@ -1559,21 +1579,21 @@ class Bill {
         for amount in amounts { add(amount) }
     }
 }
-struct CountedBill {
+final class CountedBill {
     private let bill = Bill()
     private(set) var count = 0
     var lines: [Int] { bill.lines }
 
-    mutating func add(_ amount: Int) {
+    func add(_ amount: Int) {
         count += 1
         bill.add(amount)
     }
-    mutating func addAll(_ amounts: [Int]) {
+    func addAll(_ amounts: [Int]) {
         count += amounts.count
         bill.addAll(amounts)
     }
 }
-var bill = CountedBill()
+let bill = CountedBill()
 bill.addAll([800_000, 120_000])
 print("\(bill.lines.count) dòng, đếm được \(bill.count)")`)]
 });

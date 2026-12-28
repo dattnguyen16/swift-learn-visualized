@@ -13,20 +13,21 @@ course({
   // chế độ kiểm chặt: bước nào cũng có nguồn, thuật ngữ được dạy trước khi dùng, hình nào cũng có lời tả (tools/strict.mjs)
   strict: 1,
   deep: [1, 2, 3, 4],
+  feedback: 'https://github.com/dattnguyen16/swift-learn-visualized/issues/new',   // dòng góp ý ở cuối mỗi trang
   // những từ tiếng Anh coi như người học đã biết sau khoá Swift và SwiftUI, cùng tên của 23 pattern để kể ra được trước khi dạy
   known: `app api server json url http https get post id ui code swift swiftui uikit xcode apple google ios ipados android iphone ipad mac macos linux github foundation internet web website wifi
     struct class enum protocol extension closure optional self init let var switch case default if else for async await task actor main thread sendable compiler package module framework library sdk
     object view button text list sheet tab menu app store test preview bug crash log demo click like video file email sms camera pin gb mb kb ms byte
     dev team sprint review senior junior freelance kotlin java python javascript c++ objective c smalltalk lisp dylan combine rxswift swiftdata core data keychain facebook stripe momo wwdc
     design pattern patterns singleton factory method abstract builder prototype adapter facade decorator proxy composite bridge flyweight strategy template state delegate observer command memento chain of responsibility iterator visitor mediator interpreter
-    mvc mvp mvvm viper redux tca clean architecture coordinator repository suite spa combo minibar hotel online offline a b x y property taxi database static func shared booking viewbuilder urlcomponents bool weak observable link qr buffet mainactor concurrency cache session massive build widget designer marketing token form line tool testing iv solid gof dependency injection christopher alexander erich gamma richard helm ralph johnson john vlissides peter norvig martin fowler kent beck robert sandi metz michael feathers john gossman microsoft soroush khanlou bluetooth zalo bertrand meyer barbara gerard meszaros mark seemann use entities drivers mutual mobile new libraries and embedded content commit storyboard hacking with viblo notification pdf excel lru least recently used ice cubes kickstarter isowords guru system`,
+    mvc mvp mvvm viper redux tca clean architecture coordinator repository suite spa combo minibar hotel online offline a b x y property taxi database static func shared booking viewbuilder urlcomponents bool weak observable link qr buffet mainactor concurrency cache session massive build widget designer marketing token form line tool testing iv solid gof dependency injection christopher alexander erich gamma richard helm ralph johnson john vlissides peter norvig martin fowler kent beck robert sandi metz michael feathers john gossman microsoft soroush khanlou bluetooth zalo bertrand meyer barbara gerard meszaros mark seemann use entities drivers mutual mobile new libraries and embedded content commit storyboard hacking with viblo notification pdf excel lru least recently used ice cubes kickstarter isowords guru system swinject needle simple settings language version`,
   path: { name: 'đường ôn phỏng vấn', ids: ['giup-gi', 'solid-soi', 'solid-ld', 'dependency-injection', 'singleton', 'factory', 'adapter', 'facade', 'decorator', 'strategy', 'state', 'delegate', 'observer', 'mvc', 'mvvm', 'coordinator', 'clean-viper', 'phong-van'] },
   howto: `
-<p>Mỗi bài là một chương trình hoàn chỉnh. Bấm Sao chép, dán vào «main.swift» của một dự án Command Line Tool trong Xcode rồi chạy (<a href="#bat-dau-4">cách tạo ở chương 0</a>). Không dùng Xcode thì lưu thành «bai.swift», mở Terminal ở thư mục đó và gõ:</p>
+<p>Mỗi bài là một chương trình hoàn chỉnh. Bấm Sao chép, dán vào «main.swift» của một dự án Command Line Tool đã đổi sang Swift 6 rồi chạy (<a href="#bat-dau-4">cách tạo ở chương 0</a>). Không dùng Xcode thì lưu thành «bai.swift», mở Terminal ở thư mục đó và gõ:</p>
 
 - «swiftc -swift-version 6 bai.swift -o bai && ./bai»
 
-<p>Bài nào có «import Testing» là tệp test. Bạn dán nó vào thư mục «Tests» của một package rồi gõ «swift test».</p>
+<p>Bài nào có «import Testing» là tệp test. Bạn dán đè lên tệp có sẵn trong thư mục «Tests» của một package rồi gõ «swift test».</p>
 
 Đoạn có «View» hoặc «App» thì dán vào một dự án app iOS. Một số đề bài cố ý chưa đạt, vì còn thiếu phần bạn phải viết.`,
   size: { chapters: 33, steps: 202, sims: 201, ex: 97, learn: 234 },
