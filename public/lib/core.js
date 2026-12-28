@@ -72,7 +72,7 @@ const codeLines = n => {
    Mỗi đoạn code chỉ kéo theo những khối mà nó thật sự dùng tới */
 const STUBS = {};
 const prelude = (lang, text) => STUBS[lang] = text.trim().split(/\n\n+/).map(code => ({ code, names: [...code.matchAll(LANGS[lang].decl || DECL)].map(m => m[1]) }));
-const bare = (s, lang) => s.replace(new RegExp(`${LANGS[lang].rem || '//'}.*|"(?:\\\\.|[^"\\\\\\n])*"`, 'g'), '');   // bỏ chú thích và chuỗi
+const bare = (s, lang) => s.replace(new RegExp(`${LANGS[lang].rem || '//'}.*|"(?:\\\\.|[^"\\\\\\n])*"`, 'g'), m => m[0] === '"' ? (m.match(/\\\(.*?\)/g) || []).join(' ') : '');   // bỏ chú thích và chuỗi, giữ phần \(…) chèn trong chuỗi
 const uses = (text, name) => new RegExp(`\\b${name}\\b`).test(text);
 function stubsFor(code, lang) {
   const all = STUBS[lang] || [], own = new Set([...code.matchAll(OWN)].map(m => m[1])), need = new Set();
