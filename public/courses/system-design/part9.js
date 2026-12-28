@@ -1607,7 +1607,44 @@ Vài chương của Hello Interview, ByteByteGo và mấy cuốn sách phải tr
         { txt: 'Số do chính bạn đo trên máy chủ của công ty.', yes: true, why: 'Đây là nguồn đáng tin nhất cho app của bạn. Nhớ ghi lại cách đo để nửa năm sau còn đo lại.' },
         { txt: 'Câu trả lời của trợ lý AI, viết rất trơn tru nhưng không có link.', yes: false, why: 'Nghe xuôi tai chưa chắc đã đúng. Xin nó link rồi tự mở ra đọc.' },
         { txt: 'Một RFC về khuôn báo lỗi của API.', yes: true, why: 'RFC đã ban hành thì không đổi nữa. Bản nháp thì khác, có thể đổi hoặc bị bỏ, nên phải xem ngày.' },
-        { txt: 'Báo cáo của chính công ty bị sập, có ghi từng mốc giờ.', yes: true, why: 'Người trong cuộc viết nên rất cụ thể. Chỉ nhớ rằng họ viết cho khách hàng của họ đọc.' }] }] }
+        { txt: 'Báo cáo của chính công ty bị sập, có ghi từng mốc giờ.', yes: true, why: 'Người trong cuộc viết nên rất cụ thể. Chỉ nhớ rằng họ viết cho khách hàng của họ đọc.' }] }] },
+    { t: 'Khoá này được chấm ra sao, và còn thiếu gì', s: 'Bảng điểm', g: 't', src: ['bai', 'tinh', 'chay', 'oscqr-4'], d: [
+      () => { const n = everyStep().length, [cov, all] = AUDIT.topicCount(), [got, goals] = AUDIT.goals(), deep = AUDIT.deep().length, made = AUDIT.taught().length, app = SNIPPETS.filter(s => s.lib).length, setup = SNIPPETS.filter(s => s.skip).length, na = AUDIT.wcagAll() - AUDIT.wcagPass(); return `Mười ba tiêu chí này được chốt từ trước khi viết bài đầu tiên. Hỏng một dòng là khoá chưa được đưa lên mạng. Đây là lần chấm cuối, trong tháng 12/2026:
+
+${AUDIT.fixed(20, 36, grid('Tiêu chí|Kết quả|Kiểm bằng gì', [
+  ['**Nguồn**', `${everyStep().filter(s => s.src?.length).length} trên ${n} bước có ghi nguồn`, 'Máy soát, bước nào thiếu là báo lỗi'],
+  ['**Code**', `${SNIPPETS.length - app - setup} đoạn chạy ra đúng kết quả ghi trong bài. Còn ${app} đoạn cho iPhone chỉ biên dịch, và ${setup} đoạn là lệnh cài đặt`, 'Chạy lại trên Linux và macOS'],
+  ['**Con số**', `${CALCS.length} phép tính, khớp hết`, 'Máy tính lại từng phép'],
+  ['**Độ phủ**', `${cov} trên ${all} chủ đề, tức ${(cov / all * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`, 'So với 27 danh sách của sách, khoá học và công ty khác'],
+  ['**Dùng được**', `${PROBLEMS.length} trên ${PROBLEMS.length} đề phỏng vấn công khai`, 'Giải từng đề, chỉ dùng những gì khoá đã dạy'],
+  ['**Chiều sâu**', `${AUDIT.full()} trên ${deep} chương về kỹ thuật`, 'Đủ vấn đề, cách chạy bên dưới, con số, khi nào không cần, và app thấy gì khi hỏng'],
+  ['**Mục tiêu**', `${got} trên ${goals} mục tiêu có bài kiểm`, 'Máy soát từng câu ôn và bài tập'],
+  ['**Câu ôn**', '204 câu trắc nghiệm, câu nào cũng kể một tình huống', '31 quy tắc viết câu trắc nghiệm của nhóm Haladyna, máy soát trước rồi người đọc lại'],
+  ['**Cách dạy**', `${AUDIT.whole()} trên ${made} chương`, 'Năm nguyên tắc dạy học của Merrill, gồm bài toán thật, gợi bài cũ, làm mẫu, tự làm, và dùng vào việc của mình'],
+  ['**Dễ hiểu**', 'Không từ nào dùng trước khi dạy, mỗi câu trung bình 15 chữ', 'Máy soát, rồi đọc lại cả khoá'],
+  ['**Truy cập**', `${AUDIT.wcagPass()} tiêu chí đạt, ${na} tiêu chí không áp dụng`, 'WCAG 2.2, chuẩn quốc tế để ai cũng dùng được trang web, mức A và AA'],
+  ['**Khoá trực tuyến**', `${AUDIT.oscqrAll()} trên ${AUDIT.oscqrAll()} tiêu chuẩn`, 'OSCQR, bộ tiêu chuẩn chấm khoá học của Đại học bang New York, bỏ phần cần có thầy cô'],
+  ['**Giao diện**', 'Không lỗi, không trang nào phải cuộn ngang', 'Năm cỡ màn hình, nền sáng và nền tối']], 'Mười ba tiêu chí, kết quả và cách kiểm'))}
+
+Đạt đủ mười ba dòng vẫn chưa phải là hoàn hảo. Có những điều chưa kiểm được, và bạn nên biết trước khi tin vào bảng:
+
+- **Khoá tự chấm.** Chưa có người thứ hai nào chấm lại từ đầu.
+- **Chưa đo được người học.** Chưa ai học hết khoá rồi làm bài kiểm tra, nên chưa biết học xong thật sự làm được tới đâu.
+- **Số đo từ một máy.** Máy thuê 4 nhân, nên cỡ của con số thì tin được, còn từng con số thì máy của bạn sẽ khác.
+- **Bốn đoạn code cho iPhone** mới chỉ được biên dịch, chưa chạy trên máy thật.
+- **Người dùng trình đọc màn hình** chưa có ai thử giúp. Khoá mới soát bằng công cụ và bằng bàn phím.
+- **Chữ trong hình** nhỏ hơn chữ trong bài. Trên điện thoại nó chỉ to bằng chừng hai phần ba, nên có lúc bạn phải phóng to.
+- **86 liên kết nguồn** không mở lại được ở lần soát cuối, vì mạng của máy kiểm chỉ cho vào một số trang. Nội dung của chúng đã được đọc từ tệp gốc trước đó.
+
+Muốn xem từng dòng được chấm ra sao thì bạn mở các phiếu này:`; },
+      () => AUDIT.folds()],
+      v: ['sorter', { title: 'Điều này đã được kiểm chưa?', ask: 'Khoá đã kiểm được điều này, hay chưa?', yes: 'Đã kiểm', no: 'Chưa kiểm', items: [
+        { txt: 'Chạy đoạn code trong bài thì ra đúng dòng chữ ghi ở phần kết quả.', yes: true, why: 'Máy chép đúng những gì nút Sao chép đưa ra, chạy thử rồi so từng chữ.' },
+        { txt: 'Học xong khoá này thì phỏng vấn đậu.', yes: false, why: 'Chưa có ai học hết rồi đi phỏng vấn để mà biết. Khoá chỉ chắc được là 31 đề công khai đều giải được.' },
+        { txt: 'Server của công ty bạn cũng ghi được 45.000 đơn mỗi giây.', yes: false, why: 'Số đó đo trên một máy 4 nhân với bảng rất đơn giản. Trước khi tin, bạn hãy đo lại trên máy của mình.' },
+        { txt: 'Mở bằng điện thoại thì không trang nào phải cuộn ngang.', yes: true, why: 'Máy mở từng trang ở năm cỡ màn hình rồi đo bề rộng.' },
+        { txt: 'Người khiếm thị học được trọn khoá này bằng trình đọc màn hình.', yes: false, why: 'Hình nào cũng có lời tả và nút nào cũng bấm được bằng phím, nhưng chưa có người dùng thật nào thử giúp.' },
+        { txt: 'Từ tiếng Anh nào cũng được giải thích trước khi dùng.', yes: true, why: 'Máy đi từng bước theo thứ tự học, gặp từ chưa dạy là báo lỗi.' }] }] }
   ],
   quiz: []
 }

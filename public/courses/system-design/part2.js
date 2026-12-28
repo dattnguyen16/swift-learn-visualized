@@ -322,8 +322,8 @@ Ba điều cần chốt với backend:
   goals: ['Chỉ ra được vì sao đánh số trang làm danh sách bị trùng hoặc bị sót dòng', 'Thiết kế được lời gọi lấy trang sau bằng cursor, kể cả khi nhiều dòng cùng một thời điểm', 'Viết được phần tải thêm trong app, không gọi trùng và không mất danh sách khi lỗi'],
   mine: 'Mở một danh sách dài trong app của bạn, tải trang đầu, rồi nhờ đồng nghiệp thêm một dòng mới từ máy khác. Kéo xuống trang hai và xem có dòng nào lặp lại không. Sau đó tắt mạng giữa lúc đang tải thêm, và xem các dòng đang có còn nguyên không.',
   steps: [
-    { t: 'Kéo xuống mà thấy lại đơn vừa xem', s: 'Trùng và sót dòng', g: 'v', src: ['slack-page', 'msd-trang', 'chay'], new: { offset: 'Số dòng server phải bỏ qua trước khi bắt đầu lấy.' }, d: [`
-Trang lịch sử của một quán có hàng nghìn đơn, nên API chỉ trả mỗi lần một phần. Cách dễ nghĩ ra nhất là đánh số trang: trang 1 lấy ba đơn đầu, trang 2 bỏ qua ba đơn rồi lấy ba đơn kế. Số dòng phải bỏ qua đó gọi là **offset**.
+    { t: 'Kéo xuống mà thấy lại đơn vừa xem', s: 'Trùng và sót dòng', g: 'v', src: ['slack-page', 'msd-trang', 'chay', 'tinh'], new: { offset: 'Số dòng server phải bỏ qua trước khi bắt đầu lấy.' }, d: [`
+Một đơn nặng 2 KB như đã tính ở chương 3, mà quán đông có tới 3.000 đơn cũ. Gửi hết một lần là ${calc('3000 * 2 / 1000', '6')} MB, nên API chỉ trả mỗi lần một phần. Cách dễ nghĩ ra nhất là đánh số trang: trang 1 lấy ba đơn đầu, trang 2 bỏ qua ba đơn rồi lấy ba đơn kế. Số dòng phải bỏ qua đó gọi là **offset**.
 
 Cách này đúng khi danh sách đứng yên, mà danh sách trong app thì hiếm khi đứng yên. Bạn xem trang 1 xong thì có khách đặt thêm đơn 89:`, swift({ title: 'Có đơn mới chen vào giữa hai lần tải', run: `trang 1: [88, 87, 86]
 trang 2: [86, 85, 84]` })`
@@ -470,7 +470,7 @@ Khi khách đang đọc giữa chừng thì cũng đừng chèn dòng mới lên
   mine: 'Tìm trong code của bạn mọi nơi hiện câu “Có lỗi xảy ra” hoặc câu tương tự. Với mỗi nơi, ghi ra ba nguyên nhân có thể có, và xem khách có biết phải làm gì trong từng trường hợp không. Chọn một nơi tệ nhất để sửa trước.',
   steps: [
     { t: 'Câu “Có lỗi xảy ra” không giúp được ai', s: 'Một câu cho mọi lỗi', g: 'v', src: ['aip-error', 'rfc-problem'], d: [`
-Khách bấm “Đặt đơn” và thấy hộp thoại “Có lỗi xảy ra, vui lòng thử lại”. Đằng sau câu đó có thể là bốn chuyện chẳng liên quan gì tới nhau. Điện thoại mất sóng, quán vừa đóng cửa, server đang quá tải, hoặc bản app này đã quá cũ.
+Chương 1 đã tách được “chưa biết” ra khỏi “hỏng”. Nhưng riêng chuyện hỏng cũng có nhiều kiểu. Khách bấm “Đặt đơn” và thấy hộp thoại “Có lỗi xảy ra, vui lòng thử lại”. Đằng sau câu đó có thể là bốn chuyện chẳng liên quan gì tới nhau. Điện thoại mất sóng, quán vừa đóng cửa, server đang quá tải, hoặc bản app này đã quá cũ.
 
 Bấm thử lại chỉ có ích trong hai trường hợp. Quán đóng cửa thì bấm tới tối cũng vậy, còn app quá cũ thì phải cập nhật. Khách không biết điều đó nên cứ bấm mãi, rồi gọi tổng đài. Tổng đài cũng không biết gì hơn, vì khách chỉ đọc lại được đúng câu ấy.
 
@@ -759,7 +759,7 @@ Phần khó hơn là quyết định lúc nào thì đăng xuất. Bị đá ra 
   mine: 'Tìm một «enum» trong app của bạn được đọc thẳng từ JSON. Thử đưa vào một giá trị chưa có trong «enum» và xem màn hình ra sao. Rồi hỏi backend xem hiện có bao nhiêu phiên bản app đang gọi tới API.',
   steps: [
     { t: 'Backend đổi tên một trường, app cũ hiện màn hình trắng', s: 'App cũ bị hỏng', g: 'v', src: ['stripe-ver', 'aip-compat', 'chay'], d: [`
-Một buổi chiều, backend thấy trường «status» đặt tên chưa khéo nên đổi thành «state». Trang web được sửa cùng lúc, thử thấy ổn, và mọi người ra về. Tối đó tổng đài nhận hàng trăm cuộc gọi báo màn hình đơn hàng trắng trơn.`, swift({ title: 'Bản app cũ đọc phản hồi mới', run: `trước khi đổi → moi
+Từ chương 6 tới giờ, bạn và backend đã chốt xong cách gọi, cách phân trang và cách báo lỗi. Rồi một buổi chiều, backend thấy trường «status» đặt tên chưa khéo nên đổi thành «state». Trang web được sửa cùng lúc, thử thấy ổn, và mọi người ra về. Tối đó tổng đài nhận hàng trăm cuộc gọi báo màn hình đơn hàng trắng trơn.`, swift({ title: 'Bản app cũ đọc phản hồi mới', run: `trước khi đổi → moi
 sau khi đổi → thiếu trường status` })`
 struct Order: Decodable { let id: Int; let status: String }
 

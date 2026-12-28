@@ -181,7 +181,7 @@ Vẽ xong, bạn kể lần lượt một lượt đọc và một lượt ghi, 
   mine: 'Mở công cụ xem mạng của app rồi vào một màn hình hai lần liên tiếp. Lần thứ hai có lời gọi nào tải lại nguyên vẹn dữ liệu cũ không? Ghi lại số byte đã tải thừa và header «Cache-Control» mà server gửi về.',
   steps: [
     { t: 'Quán đã tăng giá mà app vẫn hiện giá cũ', s: 'Bản cũ gây hại', g: 'v', src: ['msd-cache', 'bl-cache', 'tinh'], d: [`
-Khách thấy tô phở 45.000 đồng, bấm đặt thì bị tính 50.000. Quán đã đổi giá từ sáng, nhưng menu trong máy là bản của hôm qua. Họ nghĩ app gian lận và gọi tổng đài.
+Từ chương 12, màn hình đọc thẳng từ kho trong máy nên mở ra là có ngay. Đổi lại, bản trong máy có lúc đã cũ. Khách thấy tô phở 45.000 đồng, bấm đặt thì bị tính 50.000. Quán đã đổi giá từ sáng, nhưng menu trong máy là bản của hôm qua. Họ nghĩ app gian lận và gọi tổng đài.
 
 Phản xạ đầu tiên là bỏ cache, lần nào mở menu cũng tải lại. Thử nhân ra xem sao. Hai triệu người, mỗi người mở menu năm lần một ngày, mỗi menu 50 KB:
 
@@ -467,7 +467,7 @@ Nhờ vậy, khách đi vào hầm thì hình mờ đi chứ không đứng lạ
   mine: 'Tìm một nơi trong app của bạn có gửi ảnh, video hoặc tệp. Bắt đầu gửi rồi tắt mạng giữa chừng, bật lại, và thoát hẳn app. Ghi lại xem lần nào phải gửi lại từ đầu và lần nào thì mất luôn.',
   steps: [
     { t: 'Gửi được 90% thì rớt mạng, rồi lại từ đầu', s: 'Gửi lại từ đầu', g: 'v', src: ['msd-upload', 'dr-upload', 'chay', 'tinh'], d: [`
-Món giao tới bị đổ, khách quay một đoạn video 100 MB để khiếu nại. Mạng 4G gửi lên được 5 Mbps, nên cần ${calc('100 * 8 / 5', '160')} giây liền mạch. Khách đang đi xe buýt, cứ trung bình 60 giây lại rớt một lần. Mỗi lần rớt, app gửi lại từ đầu.
+Món giao tới bị đổ, khách quay một đoạn video 100 MB để khiếu nại. Mạng 4G gửi lên được 5 Mbps, tính như ở chương 3 thì cần ${calc('100 * 8 / 5', '160')} giây liền mạch. Khách đang đi xe buýt, cứ trung bình 60 giây lại rớt một lần. Mỗi lần rớt, app gửi lại từ đầu.
 
 Bạn thử đoán xem bao lâu thì xong. Đoạn code này gửi thử 2.000 lần rồi lấy trung bình:`, swift({ title: 'Gửi lại từ đầu và gửi nối tiếp', run: `từ đầu: 13.1 phút
 nối tiếp: 2.7 phút` })`
@@ -925,7 +925,7 @@ server = shop                           // quán lưu sau
 print("\(server.dish), ghi chú: \(server.note)")`, `
 Quán không hề xoá ghi chú. App của quán chỉ gửi lại nguyên bản mà nó đang giữ, trong đó ghi chú còn trống. Server làm đúng những gì được bảo, và ghi chú của khách mất mà không có lỗi nào được báo ra.
 
-Chuyện này xảy ra nhiều hơn khi app dùng được lúc mất mạng. Khách sửa đơn trong thang máy, ba phút sau mới gửi, và ba phút đó đủ cho quán làm bao nhiêu việc khác. Cứ cho là 1.000 đơn mới có một đơn bị sửa chồng lên nhau, thì với 500.000 đơn vẫn là ${calc('500000 / 1000', '500')} lần mỗi ngày.
+Chuyện này xảy ra nhiều hơn khi app dùng được lúc mất mạng, nhờ hàng chờ gửi ở chương 16. Khách sửa đơn trong thang máy, ba phút sau mới gửi, và ba phút đó đủ cho quán làm bao nhiêu việc khác. Cứ cho là 1.000 đơn mới có một đơn bị sửa chồng lên nhau, thì với 500.000 đơn vẫn là ${calc('500000 / 1000', '500')} lần mỗi ngày.
 
 Cách để ai ghi sau thì thắng gọi là **last write wins**, và nhiều hệ thống dùng nó làm mặc định.`],
       v: seq('Hai người cùng mở đơn 88', 'app1=Khách api=Server app2=Quán', [

@@ -20,7 +20,8 @@ course({
     dropbox uber twitter whatsapp youtube instagram tiktok netflix microsoft azure firebase redis kafka spotify shopify android studio x docker homebrew
     view viewmodel button menu tab enter copy log bug crash test mobile shipper command line tool ctrl v c km singapore mega cent robot
     swiftdata core data meta voucher main thread
-    jpeg png webp logo exoplayer mbps 3x firestore docs game icloud form coroutine cpu router marketing marathon ph pdf safari chrome edge ii iii iv vi vii viii ix module package widget camera c++ link urlsession taxi yoga hello interview gym covid tv kingfisher glide hz bytebytego weeebox concurrency martin kleppmann chris riccomini`,
+    jpeg png webp logo exoplayer mbps 3x firestore docs game icloud form coroutine cpu router marketing marathon ph pdf safari chrome edge ii iii iv vi vii viii ix module package widget camera c++ link urlsession taxi yoga hello interview gym covid tv kingfisher glide hz bytebytego weeebox concurrency martin kleppmann chris riccomini
+    haladyna merrill wcag oscqr new york`,
   feedback: 'https://github.com/dattnguyen16/swift-learn-visualized/issues/new',   // dòng góp ý ở cuối mỗi trang
   path: { name: 'đường ôn phỏng vấn', ids: ['mot-cu-bam', 'hoi-yeu-cau', 'uoc-luong', 'do-tre', 've-so-do', 'dat-mot-don', 'phan-trang', 'bao-loi', 'nguon-du-lieu', 'cache-trong-app', 'mat-mang', 'dong-bo', 'nhan-tin', 'push', 'mot-may', 'cache-server', 'chia-du-lieu', 'hang-doi', 'tranh-nhau', 'thu-lai', 'qua-tai', 'phong-van', 'bang-tin', 'chat', 'thu-vien-anh'] },
   howto: `
@@ -33,7 +34,7 @@ course({
 <p><b>Bài viết bằng SQL.</b> Lưu thành «bai.sql» rồi gõ lệnh dưới đây. Đoạn có dòng «-- máy A» và «-- máy B» thì mở hai cửa sổ «psql», mỗi máy gõ ở một cửa sổ theo đúng thứ tự trong bài.</p>
 
 - «psql -qtA -F ' | ' -d tap -f bai.sql»`,
-  size: { chapters: 52, steps: 319, sims: 315, ex: 182, learn: 370 },
+  size: { chapters: 52, steps: 320, sims: 316, ex: 182, learn: 371 },
   // hình bìa tự vẽ đủ thiết bị, vì trang chủ không nạp lib/net.js
   cover: () => { const M = [0, 6], A = [-204, 10], B = [-96, -118], D = [104, -118], E = [208, 10], F = [104, 124], G = [-96, 124];
     const rack = c => box(-17, -17, 0, 34, 34, 52, c) + [0, 1, 2].map(i => on('L', 0, 17, 0, `<rect x="-13" y="${-46 + i * 14}" width="26" height="9" rx="2" fill="#2a231f"/><circle cx="-8" cy="${-41.5 + i * 14}" r="1.900" fill="#9cdc9c"/>`)).join('');

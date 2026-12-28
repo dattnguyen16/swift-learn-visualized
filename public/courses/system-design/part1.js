@@ -266,7 +266,7 @@ Khi phân vân, bạn cứ xếp vào “chưa rõ”. Nhầm một đơn chưa 
 
 Với một quán phở của nhà, cả ngày có 60 đơn. Một server nhỏ là thừa sức, và điều đáng lo là chủ quán có nghe tiếng báo đơn mới không. Với chuỗi 50 cửa hàng, mỗi nơi 300 đơn, thì có ${calc('50 * 300', '15.000')} đơn một ngày, và chuyện khó là menu mỗi nơi một khác. Còn sàn giao đồ ăn cả nước thì có nửa triệu đơn, và lúc đó mới phải lo tới giờ cao điểm, bản đồ và hàng chục nghìn shipper.
 
-Nếu vẽ trước rồi mới hỏi, bạn rất dễ vẽ đúng cho một hệ thống không ai cần. Người phỏng vấn cũng cố ý nói thiếu, vì họ muốn xem bạn có nhận ra không.
+Nhớ lại lần vẽ thử ở chương 0 xem bạn đã hỏi câu nào trước khi đặt bút chưa. Vẽ trước rồi mới hỏi thì rất dễ vẽ đúng cho một hệ thống không ai cần. Người phỏng vấn cũng cố ý nói thiếu, vì họ muốn xem bạn có nhận ra không.
 
 ! Lỗi hay gặp nhất là nghe xong đề thì vẽ ngay, vì sợ hỏi nhiều bị coi là không biết. Thực tế thì ngược lại, hỏi đúng câu là phần đầu tiên được chấm.`],
       v: ['tabs', { title: '“Làm app đặt đồ ăn” cho ai?', tabs: [
@@ -366,7 +366,7 @@ ${grid('Về|Mức', [
   mine: 'Lấy app của bạn và tính ba số: mỗi ngày có bao nhiêu request, giờ đông nhất là bao nhiêu mỗi giây, và một lần mở màn hình chính tải bao nhiêu KB. Số cuối bạn đo được ngay bằng Network trong Instruments hoặc Network Inspector của Android Studio.',
   steps: [
     { t: 'Chỉ cần đúng cỡ, không cần đúng số', s: 'Đúng cỡ là đủ', g: 'k', src: ['srw-nalsd', 'tinh'], d: [`
-Câu hỏi cần trả lời là “một máy hay một trăm máy”. Server nhận 463 hay 500 request mỗi giây thì bản vẽ vẫn vậy. Còn nếu là 500 hay 50.000 thì mọi thứ đều khác. Vì thế ước lượng chỉ cần đúng cỡ, sai vài chục phần trăm không sao.
+Tờ yêu cầu ở chương 2 ghi hai triệu người và nửa triệu đơn mỗi ngày. Câu hỏi tiếp theo là “một máy hay một trăm máy”. Server nhận 463 hay 500 request mỗi giây thì bản vẽ vẫn vậy. Còn nếu là 500 hay 50.000 thì mọi thứ đều khác. Vì thế ước lượng chỉ cần đúng cỡ, sai vài chục phần trăm không sao.
 
 Nhẩm nhanh thì bạn nhớ một con số: một ngày có ${calc('24 * 3600', '86.400')} giây, làm tròn thành 100.000. Từ đó, **một triệu mỗi ngày là khoảng ${calc('1e6 / 86400', '12')} mỗi giây**.
 
@@ -486,7 +486,7 @@ Tính xong, bạn thử nhìn ngược lại xem có hợp lý không. Nếu k�
   mine: 'Chọn màn hình được mở nhiều nhất trong app của bạn. Bạn có biết p95 thời gian từ lúc chạm tới lúc hiện nội dung là bao nhiêu không? Nếu chưa, hãy ghi lại số đo đó ở app trong một tuần, vì số đo ở server không thay được.',
   steps: [
     { t: 'Số trung bình giấu mất người chờ lâu nhất', s: 'Trung bình giấu gì', g: 'v', src: ['sre-slo', 'tinh'], new: { latency: 'Độ trễ, là thời gian từ lúc gửi yêu cầu tới lúc nhận xong câu trả lời.' }, d: [`
-Bảng theo dõi ghi “thời gian phản hồi trung bình 95 ms”, ai nhìn cũng yên tâm. Cùng lúc đó, khách nhắn vào trang của bạn rằng app quay mãi không xong. Cả hai đều đúng.
+Chương 3 đếm xem có bao nhiêu request, còn chương này xem mỗi request bắt khách đợi bao lâu. Bảng theo dõi ghi “thời gian phản hồi trung bình 95 ms”, ai nhìn cũng yên tâm. Cùng lúc đó, khách nhắn vào trang của bạn rằng app quay mãi không xong. Cả hai đều đúng.
 
 Trong hình là 100 lần gọi API, xếp từ nhanh tới chậm. Có 95 lần chỉ mất khoảng 50 ms, còn 5 lần mất cả giây. Cộng hết lại rồi chia cho 100 thì được 95 ms, một con số **không giống với bất cứ ai**. Người nhanh thì nhanh hơn số đó một nửa, người chậm thì chậm gấp mười.
 
@@ -599,7 +599,7 @@ Khi bàn về mục tiêu với cả nhóm, bạn nói “**p95 đo ở app** c�
   mine: 'Vẽ hệ thống mà app của bạn đang chạy, chỉ dùng năm loại hình ở bước 1. Rồi hỏi đồng nghiệp backend xem vẽ vậy có đúng không. Gần như chắc chắn sẽ có một khối mà bạn không biết là nó tồn tại.',
   steps: [
     { t: 'Năm loại hình là đủ để vẽ', s: 'Cách vẽ', g: 'k', src: ['msd', 'hi-delivery'], d: [`
-Bản vẽ trong một buổi thiết kế là để **nói chuyện**, nên người nghe phải hiểu trong vài giây. Bạn không cần bộ ký hiệu chuẩn nào, năm loại hình là đủ:
+Tờ yêu cầu đã có từ chương 2, con số cũng đã tính ở chương 3 và chương 4. Giờ là lúc vẽ ra cho người khác xem. Bản vẽ trong một buổi thiết kế là để **nói chuyện**, nên người nghe phải hiểu trong vài giây. Bạn không cần bộ ký hiệu chuẩn nào, năm loại hình là đủ:
 
 - **App**, tức phần chạy trên máy người dùng.
 - **Server**, nơi có code của mình chạy.
