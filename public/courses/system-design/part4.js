@@ -527,7 +527,8 @@ App của shipper mở lên nên có sẵn đơn mới. Ta xin iOS cho chạy m�
 import SwiftUI
 import BackgroundTasks
 
-let refresh = "lam-moi-don"          // khai báo cả trong Info.plist
+// tên này khai báo cả trong Info.plist
+nonisolated let refresh = "lam-moi-don"
 
 // Apple dặn đừng xin từ main thread, nên có @concurrent
 @concurrent func askForNextRun() async {
