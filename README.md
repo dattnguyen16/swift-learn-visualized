@@ -12,6 +12,7 @@ Học tại: https://swift-learn-visualized.dattnguyen16.workers.dev
 | [Swift Concurrency](public/courses/swift-concurrency) | Chạy nhiều việc cùng lúc mà app không đơ, tránh data race, đọc câu lỗi và chuyển dự án cũ sang Swift 6, Swift 6.4, 23 chương | Đã viết Swift cơ bản |
 | [SwiftUI](public/courses/swiftui) | Từ một dòng `Text` tới app nhiều màn hình, có ảnh chụp từ iPhone giả lập, iOS 27, 32 chương | Swift cơ bản |
 | [SwiftData](public/courses/swiftdata) | Lưu, tìm, chạy nền, đồng bộ iCloud và đổi cấu trúc mà không mất dữ liệu cũ, iOS 27, 29 chương | Swift cơ bản và từng dựng một màn hình SwiftUI |
+| [Design pattern trong Swift](public/courses/design-pattern) | Nhận ra code sắp khó sửa, đủ 23 pattern của Gang of Four, rồi MVVM, Coordinator, Repository, TCA và Clean Architecture, cuối khoá làm một app có test, Swift 6.4, 33 chương | Protocol, closure, enum và vài màn hình SwiftUI |
 
 ### Computer Science
 

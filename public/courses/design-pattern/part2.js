@@ -309,9 +309,9 @@ print("app mở")
 SessionStore.shared.guest = "Lan"
 print(SessionStore.shared.guest ?? "chưa đăng nhập")
 print(SessionStore.shared === SessionStore.shared)`, frames: [
-        { l: [3], s: { shared: 'nil', guest: 'nil' }, n: 'App mở, nhưng «shared» chưa có gì. Swift mới chỉ biết cách tạo nó.' },
-        { l: [7], s: { shared: 'nil', guest: 'nil', dem: '0 lần' }, o: 'app mở', n: 'Dòng này chạy mà chưa đụng tới «SessionStore», nên chưa object nào được tạo.' },
-        { l: [8, 4], s: { shared: 'object', guest: 'nil', dem: '1 lần' }, o: 'tạo SessionStore', n: 'Lần đầu có người hỏi «shared». Swift chạy «init» và giữ object lại.' },
+        { l: [3], s: { dem: 'chưa chạy' }, n: 'App mở, nhưng «shared» chưa có gì. Swift mới chỉ biết cách tạo nó.' },
+        { l: [7], s: { dem: '0 lần' }, o: 'app mở', n: 'Dòng này chạy mà chưa đụng tới «SessionStore», nên chưa object nào được tạo.' },
+        { l: [8, 4], s: { shared: 'object', guest: 'là nil', dem: '1 lần' }, o: 'tạo SessionStore', n: 'Lần đầu có người hỏi «shared». Swift chạy «init» và giữ object lại.' },
         { l: [8, 5], s: { shared: 'object', guest: 'Lan', dem: '1 lần' }, n: 'Tên khách được ghi vào object vừa tạo.' },
         { l: [9], s: { shared: 'object', guest: 'Lan', dem: '1 lần' }, o: 'Lan', n: 'Hỏi lại lần nữa. «init» không chạy, bạn nhận đúng object cũ.' },
         { l: [10], s: { shared: 'object', guest: 'Lan', dem: '1 lần' }, o: 'true', n: 'Dấu «===» so hai nơi có phải cùng một object không. Kết quả là đúng.' }] }] },

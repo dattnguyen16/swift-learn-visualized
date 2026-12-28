@@ -151,7 +151,7 @@ Hình vẽ trong `lib/iso.js`: bệ `pad` và `pads`, nối bằng `rod` hoặc 
 
 ### Khoá kiểm chặt
 
-Khai báo `strict: 1` trong `course.js` thì `check.mjs` soát thêm theo `tools/strict.mjs`. Khoá `system-design` dùng chế độ này, và khoá mới cũng nên dùng. Người viết phải ghi thêm:
+Khai báo `strict: 1` trong `course.js` thì `check.mjs` soát thêm theo `tools/strict.mjs`. Khoá `system-design` và `design-pattern` dùng chế độ này, và khoá mới cũng nên dùng. Người viết phải ghi thêm:
 
 - **Nguồn.** `sources.js` gọi `sources({ mã: ['https://…', 'Tên nguồn'] })`, mỗi bước ghi `src: ['mã', …]` và nguồn hiện ở cuối bài. Có sẵn `tinh` (phép tính trong bài) và `chay` (kết quả chạy code trong bài). Lời giải bài tập ghi nguồn bằng `${srcLine(['mã'])}`. Chỉ liệt kê nguồn đã đọc bản gốc, và mỗi link một mã.
 - **Phép tính.** Số nào nhân chia ra được thì viết `${calc('2e6 * 20 / 86400', '463')}`, máy sẽ tính lại và so.

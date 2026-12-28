@@ -1098,7 +1098,7 @@ actor SpyBooking: BookingService {
     #expect(trips.all.count == 1)
 }`, `
 ! Khoá nút bấm trên màn hình cũng nên làm, nhưng đừng chỉ dựa vào nó. Màn hình phải vẽ lại thì nút mới khoá, còn «phase» đổi ngay trong lần bấm đầu tiên.`],
-      v: fsm('Bấm thử theo kiểu vội vàng', 'Khách đang chọn số đêm. Bạn thử bấm Đặt liền hai lần.', { editing: [-196, -96, 'Đang điền', C.cream], sending: [0, -96, 'Đang gửi', C.amber], done: [196, -96, 'Đã xong', C.sage], failed: [0, 92, 'Gửi hỏng', C.coral] },
+      v: fsm('Bấm thử theo kiểu vội vàng', 'Khách đang chọn số đêm. Bạn thử bấm Đặt liền hai lần.', { editing: [-196, -96, 'Đang điền', C.cream], sending: [0, -96, 'Đang gửi', C.amber], done: [196, -96, 'Đã xong', C.sage], failed: [0, 92, 'Gửi hỏng', C.peach] },
         'editing tap sending; sending ok done; sending bad failed; failed tap sending', { tap: 'Bấm Đặt', ok: 'Server nhận', bad: 'Rớt mạng' },
         { 'editing tap': 'Đơn bắt đầu gửi. Giờ bấm Đặt thêm lần nữa xem sao.', 'sending ok': 'Đơn được ghi vào «Trips», màn hình nào đang đọc nó cũng tự vẽ lại.', 'sending bad': 'Không có chuyến đi nào được ghi. Khách bấm lại được.', 'failed tap': 'Gửi lại đúng đơn đó, khách không phải điền gì thêm.' },
         (at_, e) => `Đơn đang là “${at_.toLowerCase()}” nên việc “${e.toLowerCase()}” bị bỏ qua. Không có lời gọi nào đi tới server.`) },

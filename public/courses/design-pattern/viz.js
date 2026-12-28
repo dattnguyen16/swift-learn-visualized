@@ -56,7 +56,7 @@ const depDraw = (c, f) => {
   const at_ = k => c.nodes[k].slice(0, 2), E = edgesOf(f.e), hot = (f.hot || '').split(' '), dim = (f.dim || '').split(' '), gone = (f.gone || '').split(' ');
   const L = E.map(x => ({ ...x, ...arrowOf(at_(x.a), at_(x.b), c.size, x.k, E.some(y => y.a === x.b && y.b === x.a) ? 1 : 0) }));
   return gone.filter(k => c.nodes[k]).map(k => ghost(slot(0, 0, c.size[0] - 8, c.size[1] - 8), .6).replace('fill="#fff"', 'fill="none"').replace('<g ', `<g transform="translate(${at_(k).join(' ')})" `)).join('') + L.map(x => x.line).join('') +
-    pads(...Object.entries(c.nodes).filter(([k]) => !gone.includes(k)).map(([k, [X, Y, kind, label, col]]) => pad(X, Y, ...c.size, f.name?.[k] || label, dim.includes(k) ? ghost(DEV[kind](c.nodes[k].tint), .3) : DEV[kind](c.nodes[k].tint), { hot: hot.includes(k), c: col }))) +
+    pads(...Object.entries(c.nodes).filter(([k]) => !gone.includes(k)).map(([k, [X, Y, kind, label, col]]) => pad(X, Y, ...c.size, f.name?.[k] || label, dim.includes(k) ? ghost(DEV[kind](c.nodes[k].tint).replace(/<text[\s\S]*?<\/text>/g, ''), .3) : DEV[kind](c.nodes[k].tint), { hot: hot.includes(k), c: col }))) +
     L.filter(x => x.t).map(x => { const k = K() * .8, [X, Y] = x.label(pillW(x.t, {}) * k); return `<g transform="translate(${r1(X)} ${r1(Y)})">${pill(x.t, { k: .8, c: x.k === '!' ? 'bad' : x.k === '~' ? 'fin' : x.k === '%' ? 'idle' : 'act' })}</g>`; }).join('') +
     Object.entries(f.tag || {}).map(([k, s]) => { const [X, Y] = at_(k), t = [s].flat(); return tag(X, Y - 74, t[0], { c: t[1] || 'amber' }); }).join('');
 };
