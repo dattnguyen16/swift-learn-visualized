@@ -1250,6 +1250,208 @@ Mức mid nói được CDN, nhiều mức nét và tải trước video kế. M
     { q: 'Người hỏi nói: “Đang lướt thì vào thang máy, mất mạng một phút. Người xem thấy gì?”', g: 0, at: 6, own: 'Video đang xem còn chừng 5 giây đệm nên vẫn chạy tiếp. Vuốt lên thì video kế có sẵn hai giây đầu, sau đó sẽ đứng. Lúc đó app giữ khung hình cuối, hiện một vòng xoay nhỏ và một dòng báo mất mạng, chứ không về màn hình đen. Vuốt ngược thì xem lại được những video còn nằm trên ổ đĩa. Lượt xem trong lúc này được ghi vào kho trong máy, có mạng lại thì gửi chung một lô. Vừa có mạng thì ưu tiên tải tiếp video đang đứng trước, rồi mới tới phần tải trước cho video kế.' },
     { q: 'Bản thử tải trước năm video thay vì hai. Nhóm dùng bản này có 1.000 người, sau một ngày thì xem lâu hơn 3%. Trưởng nhóm muốn bật cho tất cả. Bạn nói gì?', old: 'phat-hanh', at: 5, a: ['Nhóm còn nhỏ, chênh 3% có thể chỉ là tình cờ, nên chạy thêm rồi xem cả lượng 4G', 'Xem lâu hơn tức là người dùng thích, nên bật cho tất cả ngay trong hôm nay', 'Đợi đủ 5 triệu người dùng thử qua rồi mới đọc kết quả thì mới chắc chắn'], c: 0, w: 'Hai nhóm dùng cùng một bản cũng có lúc chênh nhau vài phần trăm. Ngoài con số muốn tăng, hãy nhìn cả con số không được xấu đi, ở đây là số MB mỗi người tốn.' }]
 }
+,
+{
+  id: 'thu-vien-anh', name: 'Thiết kế thư viện tải ảnh', sum: 'Đề này không có server. Người hỏi muốn xem bạn chia khối ra sao, và thư viện chạy thế nào khi người dùng cuộn thật nhanh.',
+  goals: ['Viết được cách gọi thư viện trước khi viết phần bên trong, sao cho một dòng là chạy và khó gọi sai', 'Quyết định được ảnh nào tải trước, ảnh nào huỷ khi danh sách đang cuộn nhanh', 'Đặt hạn mức bộ nhớ theo byte, và chọn tên cất để không bao giờ hiện nhầm bản'],
+  mine: 'Tìm trong app của bạn xem đang dùng thư viện ảnh nào, nó được giữ bao nhiêu MB trong bộ nhớ, và khi ô ảnh cuộn đi thì việc tải có bị huỷ không. App có hai thư viện ảnh cùng lúc thì đây là dịp bỏ bớt một.',
+  steps: [
+    { t: 'Đề bài, rồi bấm giờ 45 phút', s: 'Đề bài', g: 'q', src: ['msd-de', 'hi-de'], d: [`
+**“Công ty có năm app, app nào cũng tự viết phần tải ảnh, và app nào cũng có lỗi riêng. Em thiết kế một thư viện tải ảnh dùng chung cho cả năm, kiểu như Kingfisher hay Glide. Danh sách phải cuộn mượt, và app không được tự thoát vì hết bộ nhớ. Server với kho ảnh có sẵn rồi, em không phải lo.”**
+
+Dạng đề này hay gặp khi phỏng vấn dev mobile. Cả buổi chỉ nói về phần nằm trong điện thoại, nên đừng mất thời gian vẽ server. Lần này “khách hàng” của bạn là những lập trình viên khác, còn “API” là những dòng code mà họ sẽ gõ.
+
+Bạn đã tập chia lại giờ cho kiểu đề này ở bài tập cuối của chương 44. Đoạn dữ liệu và API dài thêm một chút, vì cách gọi thư viện mà dở thì bên trong có hay tới đâu cũng không ai muốn dùng.
+
+! Câu đầu tiên nên hỏi là “sao mình không dùng luôn một thư viện có sẵn?”. Người hỏi thường đáp là cứ coi như chưa có, nhưng họ sẽ nhớ là bạn có hỏi.`],
+      v: examClock('thu-vien-anh') },
+    { t: 'Cuộn nhanh là 30 ảnh mỗi giây', s: 'Yêu cầu và con số', g: 'm', src: ['msd-anh', 'and-size', 'do-anh', 'tinh'], d: [`
+${grid('Bạn hỏi|Người hỏi đáp|Bản vẽ đổi ra sao', [
+  ['Ảnh lấy từ đâu?', 'Từ mạng, sau này có thể thêm ảnh trong máy', 'Phần tải là một mảnh thay được'],
+  ['Có cần sửa ảnh không?', 'Có, app thì bo góc, app thì làm mờ', 'Cách sửa cũng nằm trong tên cất'],
+  ['Năm app viết bằng gì?', 'Có app UIKit, có app SwiftUI', 'Phần lõi không biết gì về màn hình'],
+  ['Thư viện được nặng bao nhiêu?', 'Dưới 500 KB, không kéo theo thư viện khác', 'Dùng bộ giải nén có sẵn của hệ điều hành']], 'Bốn câu hỏi về thư viện tải ảnh, câu trả lời và ảnh hưởng tới bản vẽ')}
+
+Câu cuối hay bị quên. Google nhận thấy nhiều người bỏ qua những app trông quá nặng, nhất là ở nơi mạng yếu hoặc gói dữ liệu có hạn. Một thư viện vài MB thì cả năm app cùng nặng thêm.
+
+Khi cuộn nhanh, danh sách trôi qua chừng 10 hàng mỗi giây. Mỗi hàng ba ảnh thì thư viện nhận ${calc('10 * 3', '30')} lời xin trong một giây, mà phần lớn những ô đó chỉ hiện ra trong chốc lát.
+
+<p>Nặng nhất là việc giải nén. Trên máy đo, <a href="do/giai-nen.py">một tấm ảnh chụp 12 triệu điểm</a> mất 48 ms. Ba mươi tấm như vậy cần ${calc('30 * 48', '1.440')} ms, tức là một giây làm không xong việc của một giây. Còn màn hình 120 Hz thì cứ ${calc('1000 / 120', '8,3')} ms lại vẽ một lần, nên chỉ một tấm giải nén trên main thread là đã lỡ gần sáu khung hình.</p>`],
+      v: ['sum', { title: 'Mỗi giây thư viện phải làm bao nhiêu việc?', in: [['Cuộn', [2, 5, 10, 20], 2, x => `${x} hàng/giây`], ['Mỗi hàng', [1, 2, 3, 4], 2, x => `${x} ảnh`], ['Giải nén', [2, 8, 21, 48], 3, x => `${x} ms/ảnh`]],
+        out: (r, k, ms) => { const all = r * k * ms, lost = Math.ceil(ms / (1000 / 120)) - 1; return [['Lời xin', `${r * k} ảnh/giây`, C.lav], ['Giải nén hết', `${all.toLocaleString('vi-VN')} ms/giây`, all > 1000 ? C.coral : all > 300 ? C.amber : C.sage], ['Ở main thread', lost ? `lỡ ${lost} khung` : 'vẫn kịp', lost ? C.coral : C.sage]]; },
+        say: (r, k, ms) => { const all = r * k * ms; return all > 1000 ? 'Một luồng không làm xuể. Ảnh phải nhỏ lại trước, và ô nào cuộn qua rồi thì thôi, đừng giải nén nữa.' : ms > 8 ? 'Tổng thì kịp, nhưng từng tấm vẫn dài hơn một khung hình, nên **phải làm ở luồng nền**.' : 'Tới mức này thì danh sách cuộn mượt, kể cả khi người dùng vuốt thật mạnh.'; } }] },
+    { t: 'Viết đoạn code của người gọi trước', s: 'Cách gọi và bản vẽ', g: 'm', src: ['msd-lib', 'chay'], d: [`
+Một thư viện dễ dùng thì một dòng là chạy, vì những lựa chọn còn lại đã có sẵn giá trị hợp lý. Còn khó dùng sai nghĩa là gọi thiếu thì trình biên dịch báo ngay. Hãy viết đoạn code của người gọi trước, rồi mới nghĩ tới bên trong:`, swift({ title: 'Bộ khung của thư viện', run: `ảnh giả, rộng 400
+ảnh giả, rộng 1600
+cùng một tên cất: false` })`
+// lời xin cũng là tên cất trong cache
+struct ImageRequest: Hashable {
+  let url: String
+  var width = 400
+  var edits: [String] = []
+}
+
+protocol Fetcher: Sendable {
+  func load(_ url: String) async throws -> String
+}
+
+struct ImageLoader {
+  let fetcher: any Fetcher
+  var memoryMB = 24
+
+  func image(_ request: ImageRequest)
+    async throws -> String {
+    let file = try await fetcher.load(request.url)
+    return "\(file), rộng \(request.width)"
+  }
+}
+
+// trong bài thử thì thay phần tải, khỏi cần mạng
+struct FakeFetcher: Fetcher {
+  func load(_ url: String) async throws -> String { "ảnh giả" }
+}
+
+let loader = ImageLoader(fetcher: FakeFetcher())
+let small = ImageRequest(url: "/pho.jpg")
+let large = ImageRequest(url: "/pho.jpg", width: 1600)
+print(try await loader.image(small))
+print(try await loader.image(large))
+print("cùng một tên cất:", small == large)
+`, `
+«ImageRequest» gói lại mọi điều làm tấm ảnh khác đi, gồm địa chỉ, bề rộng và cách sửa. Hai lời xin khác nhau một chi tiết là ra hai tấm ảnh khác nhau, nên lấy luôn nó làm tên cất.
+
+Bạn nên nói thêm ba quyết định sau:
+
+- **Cấu hình một lần lúc tạo.** Nếu có biến toàn cục sửa được giữa chừng, nhóm này chỉnh cho màn hình của mình thì màn hình của nhóm khác hỏng theo.
+- **Phần tải thay được.** Khi viết bài thử, bạn đưa bản giả vào. Sau này đổi cách gọi mạng thì năm app cũng không phải sửa dòng nào.
+- **Phần vẽ là một lớp mỏng nằm ngoài**, một bản cho SwiftUI và một bản cho UIKit.
+
+Bên trong có năm mảnh như trong hình. Mảnh điều phối nhớ những ảnh đang tải dở, nên ba ô cùng xin một tấm vẫn chỉ tải một lần, như ở chương 14.`],
+      v: sys('Một lời xin đi qua thư viện', 'ui=Ô_ảnh wire=Điều_phối cache=Bộ_nhớ / net=Phần_tải turn=Giải_nén file=Ổ_đĩa', 'ui-wire wire-cache wire-net wire-turn wire-file', {
+        'Có trong bộ nhớ': [['Ô ảnh vừa hiện ra và xin tấm phở rộng 400.', 'ui>wire ask phở 400', { dim: 'net turn file' }], ['Bộ nhớ có đúng bản đó, đã giải nén sẵn. Ô ảnh vẽ được ngay, không chớp lần nào.', 'cache>wire ans ảnh; wire>ui ans', { hot: 'cache', dim: 'net turn file' }]],
+        'Có trên ổ đĩa': [['Bộ nhớ không có, nên tìm tiếp trên ổ đĩa.', 'wire>file ask phở', { hot: 'file', dim: 'net turn' }], ['Ổ đĩa giữ tệp còn nén. Nó được thu nhỏ và giải nén ở luồng nền.', 'file>wire data tệp; wire>turn data', { hot: 'turn', dim: 'net' }], ['Bản đã giải nén vào bộ nhớ, để lần cuộn ngược khỏi phải làm lại.', 'wire>cache data ảnh 400; wire>ui ans', { hot: 'cache', dim: 'net' }]],
+        'Phải ra mạng': [['Cả hai nơi đều không có. Lời xin đứng vào hàng chờ của phần tải.', 'wire>net ask phở', { hot: 'net', dim: 'cache file turn' }], ['Tệp về tới. Nó được cất xuống ổ đĩa trước, còn nguyên dạng nén.', 'net>wire data 40 KB; wire>file data', { hot: 'file', dim: 'cache' }], ['Rồi giải nén ra đúng cỡ và đưa cho ô ảnh, nếu ô đó vẫn còn đợi.', 'turn>wire ans ảnh 400; wire>ui ans', { hot: 'ui', dim: 'net' }]] }) },
+    { t: 'Ô vừa hiện ra thì được tải trước', s: 'Khi cuộn nhanh', g: 'c', src: ['ap-colfetch', 'msd-qos', 'chay', 'tinh'], d: [`
+Người dùng cuộn một mạch qua 20 hàng rồi dừng. Lúc này hàng chờ còn đầy những ô đã khuất từ lâu, và chúng đứng trước vì xin trước. Người dùng nhìn 18 ô xám, trong khi app cặm cụi tải ảnh cho những ô không ai thấy:`, swift({ title: 'Dừng cuộn rồi phải đợi bao lâu', run: `xin trước tải trước: đợi 4.0 giây, tải 60 ảnh
+ô mới nhất trước: đợi 1.2 giây, tải 60 ảnh
+thêm việc huỷ: đợi 1.2 giây, tải 32 ảnh` })`
+// mỗi nhịp 0,1 giây: hiện thêm ba ô, tải được một ảnh
+// cuộn 20 hàng thì dừng, màn hình thấy 18 ô cuối
+func scroll(newestFirst: Bool, cancel: Bool) -> String {
+  var waiting: [Int] = [], loaded: Set<Int> = []
+  var tick = 0, ready = 0
+
+  while tick < 20 || !waiting.isEmpty {
+    tick += 1
+    let last = min(tick, 20) * 3        // ô mới nhất
+    if tick <= 20 { waiting += (last - 2)...last }
+    if cancel { waiting.removeAll { $0 <= last - 18 } }
+    if waiting.isEmpty { continue }
+
+    let next = newestFirst ? waiting.count - 1 : 0
+    loaded.insert(waiting.remove(at: next))
+    if ready == 0, loaded.isSuperset(of: 43...60) {
+      ready = tick
+    }
+  }
+  let wait = Double(ready - 20) / 10
+  return "đợi \(wait) giây, tải \(loaded.count) ảnh"
+}
+
+print("xin trước tải trước:",
+      scroll(newestFirst: false, cancel: false))
+print("ô mới nhất trước:",
+      scroll(newestFirst: true, cancel: false))
+print("thêm việc huỷ:",
+      scroll(newestFirst: true, cancel: true))
+`, `
+Cho ô mới nhất lên trước thì hết phải đợi lâu, nhưng app vẫn tải đủ 60 ảnh. Phải thêm việc huỷ mới bớt được ${calc('60 - 32', '28')} ảnh không ai nhìn. Mỗi ảnh 40 KB thì một lần vuốt mạnh đỡ được ${calc('28 * 40 / 1000', '1,1')} MB.
+
+Việc huỷ có một cái bẫy. Hai ô có khi cùng đợi một tấm, như logo của một chuỗi quán. Ô trên cuộn đi mà huỷ luôn việc tải thì ô dưới không bao giờ có ảnh. Vì vậy phải đếm xem còn mấy ô đang đợi, và chỉ huỷ khi không còn ô nào.
+
+Ảnh tải sẵn thì đứng ở một hàng riêng, chỉ được tải khi hàng của những ô đang thấy đã trống. Trên iOS, «UICollectionView» báo trước những ô sắp hiện, và báo cả lúc không cần chúng nữa.`],
+      v: strips('Màn hình thấy bốn ô, mười hai ô vừa trôi qua', 'Hàng_chờ Đã_tải', {
+        'Xin trước tải trước': [['Vừa mở màn hình, bốn ô đầu cùng xin ảnh.', ['=1 =2 =3 =4', '_'], [['Đang thấy', 'ô 1 tới 4']]], ['Cuộn một mạch thì màn hình hiện ô 9 tới 12, nhưng những ô đã khuất vẫn đứng trước.', ['3 4 5 6 7 8 =9 =10 =11 =12', '1 2'], [['Đang thấy', 'ô 9 tới 12']]], ['App tải tiếp ô 3, 4, 5. Người dùng dừng lại rồi mà vẫn nhìn bốn ô xám.', ['6 7 8 =9 =10 =11 =12', '1 2 !3 !4 !5'], [['Đang thấy', 'ô 9 tới 12'], ['Có ảnh', '0 trong 4', 1]]]],
+        'Mới nhất trước': [['Lần này ô nào vừa hiện ra thì đứng lên đầu hàng.', ['=12 =11 =10 =9 7 6 5 3 2 1', '4 8'], [['Đang thấy', 'ô 9 tới 12']]], ['Bốn ô đang thấy có ảnh trước tiên.', ['7 6 5 3 2 1', '4 8 +12 +11 +10 +9'], [['Đang thấy', 'ô 9 tới 12'], ['Có ảnh', '4 trong 4']]], ['Nhưng hàng vẫn chưa trống, nên app tải tiếp cho những ô không ai nhìn.', ['3 2 1', '4 8 12 11 10 9 !7 !6 !5'], [['Tải phí', '3 ảnh', 1]]]],
+        'Thêm việc huỷ': [['Ô nào vừa khuất thì rút lời xin của nó ra khỏi hàng.', ['=12 =11 =10 =9 -7 -6 -5 -3 -2 -1', '4 8'], [['Đang thấy', 'ô 9 tới 12']]], ['Tải xong bốn ô đang thấy là hết việc. Mạng rảnh để tải sẵn vài ô sắp tới.', ['+13 +14', '4 8 +12 +11 +10 +9'], [['Đang thấy', 'ô 9 tới 12'], ['Có ảnh', '4 trong 4']]]] }) },
+    { t: 'Thu nhỏ ngay lúc giải nén, rồi giữ vừa hai màn hình', s: 'Giữ bao nhiêu', g: 'c', src: ['do-anh', 'libjpeg', 'and-bitmap', 'ap-thumb', 'ap-nscache', 'tinh'], d: [`
+Không phải lúc nào kho ảnh cũng có sẵn cỡ mình cần, nhất là với ảnh người dùng vừa chụp. Đừng giải nén cả tấm rồi mới thu nhỏ. Bộ giải nén JPEG nhận được lời dặn “chỉ lấy một phần tám” ngay từ đầu, và đo ra thì khác nhau rất xa:
+
+${grid('Cách làm|Mất|Chiếm nhiều nhất', [
+  ['Cả tấm, rồi thu nhỏ', '70 ms', `${calc('4032 * 3024 * 4 / 1e6', '48,8')} MB`],
+  ['Thu nhỏ khi giải nén', '21 ms', `${calc('504 * 378 * 4 / 1e6', '0,8')} MB`]], 'So hai cách lấy ảnh nhỏ từ một tệp JPEG 12 triệu điểm')}
+
+Android làm việc này bằng «inSampleSize», còn iOS bằng hàm sau:`, swift({ title: 'Lấy thẳng bản nhỏ từ tệp', lib: 1 })`
+import ImageIO
+
+func thumbnail(_ file: URL, size: Int) -> CGImage? {
+  guard let source = CGImageSourceCreateWithURL(
+    file as CFURL, nil) else { return nil }
+  let options: [CFString: Any] = [
+    kCGImageSourceCreateThumbnailFromImageAlways: true,
+    // xoay ảnh theo đúng chiều lúc chụp
+    kCGImageSourceCreateThumbnailWithTransform: true,
+    kCGImageSourceThumbnailMaxPixelSize: size,
+  ]
+  return CGImageSourceCreateThumbnailAtIndex(
+    source, 0, options as CFDictionary)
+}
+`, `
+Còn giữ bao nhiêu thì Android khuyên lấy đủ cho **hai màn hình**, một đang thấy và một sắp cuộn tới. Màn hình 1179 × 2556 cần ${calc('1179 * 2556 * 4 / 1e6', '12')} MB, nên hai màn hình là chừng 24 MB. Giữ thêm nữa cũng ít khi nhanh hơn, vì ổ đĩa của máy đời mới đọc rất nhanh.
+
+Hạn mức phải tính theo byte. Đặt “200 tấm” thì với ô nhỏ là ${calc('200 * 518 / 1000', '104')} MB, còn với ảnh phủ kín màn hình là ${calc('200 * 12 / 1000', '2,4')} GB. «NSCache» của iOS nhận hạn mức này qua «totalCostLimit», nhưng Apple nói rõ đó không phải giới hạn chặt, và cũng không hứa bỏ tấm nào trước.
+
+App xuống nền thì trả lại hết phần bộ nhớ này. Tệp vẫn còn trên ổ đĩa, nên mở lại chỉ chậm hơn một chút.
+
+~ Mặt bàn của người chia thư chỉ để vừa hai khay, một khay đang chia và một khay kế tiếp. Chất thêm khay lên bàn không làm họ chia nhanh hơn, mà chỉ vướng tay. Những khay khác nằm trên kệ, với tay là tới.`],
+      v: ['sum', { title: 'Đặt hạn mức bao nhiêu thì vừa?', in: [['Màn hình', [0, 1, 2], 1, i => ['720 × 1600', '1179 × 2556', '2064 × 2752'][i]], ['Giữ đủ cho', [1, 2, 4, 8], 1, x => `${x} màn hình`], ['Mỗi ảnh', [0, 1, 2], 0, i => ['360 × 360', 'kín màn hình', '4032 × 3024'][i], true]],
+        out: (s, k, i) => { const one = [720 * 1600, 1179 * 2556, 2064 * 2752][s] * 4, all = one * k, img = [360 * 360 * 4, one, 4032 * 3024 * 4][i], n = Math.floor(all / img); return [['Hạn mức', bytes(all), all > 1e8 ? C.coral : all > 5e7 ? C.amber : C.sage], ['Mỗi ảnh chiếm', bytes(img), i === 2 ? C.coral : C.cream], ['Giữ được', `${n} tấm`, n ? C.lav : C.coral]]; },
+        say: (s, k, i) => { const one = [720 * 1600, 1179 * 2556, 2064 * 2752][s] * 4, all = one * k, img = [360 * 360 * 4, one, 4032 * 3024 * 4][i]; return all < img ? 'Hạn mức không chứa nổi một tấm ảnh gốc. Tấm nào cất vào cũng bị bỏ ra ngay, nên coi như không có cache.' : k > 2 ? 'Nhiều hơn hai màn hình thì tốn bộ nhớ thêm mà ít khi nhanh hơn, vì đọc từ ổ đĩa cũng đã nhanh.' : i === 0 ? 'Ảnh vừa đúng ô thì hạn mức này đủ cho vài lượt cuộn tới cuộn lui.' : 'Mỗi tấm phủ kín màn hình nên chỉ giữ được vài tấm. Vậy là đủ để vuốt qua lại giữa hai ảnh.'; } }] },
+    { t: 'Mỗi loại lỗi chữa một cách', s: 'Khi tải lỗi', g: 'm', src: ['msd-lib', 'srw-canary', 'ap-asyncimg'], d: [`
+Người dùng app chỉ thấy một ô trống, lỗi nào trông cũng giống nhau. Thư viện thì phải phân biệt cho được. Làm sai là hoặc xin mãi một tấm không tồn tại, hoặc bỏ cuộc trong khi chỉ cần đợi thêm vài giây. Các câu hỏi trong hình đi qua đủ năm trường hợp.
+
+Với người gọi, thư viện trả về một kiểu lỗi có sẵn vài trường hợp, và mỗi trường hợp nói luôn là có nên thử lại không. Đừng im lặng trả về ảnh rỗng, vì người gọi sẽ không biết hỏng ở đâu mà sửa.
+
+Thư viện cũng nên tự đo ba con số rồi đưa cho app ghi lại. Ảnh hiện ra sau bao lâu, bao nhiêu phần trăm lấy được ngay trong máy, và bao nhiêu lời xin bị huỷ hay bị lỗi. Thiếu chúng thì không ai chứng minh được thư viện mới tốt hơn thư viện cũ.
+
+@ Một lỗi trong thư viện là lỗi của cả năm app, mà app nào muốn sửa cũng phải đợi bản phát hành của riêng mình. Vì vậy bản mới nên đi qua từng app, app ít người dùng đi trước. Thư viện cũ để lại thêm vài tuần sau một công tắc như ở chương 42, có chuyện thì tắt bản mới ngay trong ngày.
+
+# App chỉ có vài tấm ảnh mỗi màn hình thì «AsyncImage» hay một thư viện có sẵn là đủ. Tự viết chỉ đáng khi nhiều app cùng dùng, và có người lo cho nó lâu dài.`],
+      v: ['decide', { title: 'Tải ảnh lỗi thì làm gì?', nodes: {
+        start: { q: 'Ô ảnh còn trên màn hình không?', y: 'net', n: 'quit' },
+        quit: { r: 'Dừng, không báo lỗi', d: 'Người dùng đã cuộn đi nên đây là lời xin bị huỷ. Ghi nó vào nhật ký lỗi thì biểu đồ sẽ đỏ rực mà chẳng có gì hỏng.' },
+        net: { q: 'Máy đang có mạng không?', y: 'reply', n: 'wait' },
+        wait: { r: 'Đợi có mạng rồi tải', d: 'Thử lại lúc này chỉ tốn pin. Hệ điều hành báo có mạng thì tải lại những ô đang thấy trước.' },
+        reply: { q: 'Server có trả lời không?', y: 'gone', n: 'retry' },
+        retry: { r: 'Thử lại tối đa hai lần', d: 'Hết giờ đợi hoặc rớt giữa chừng thường chỉ là nhất thời. Mỗi lần đợi lâu hơn một chút và lệch nhau ngẫu nhiên, để cả danh sách không cùng xin lại một lúc.' },
+        gone: { q: 'Server nói là không có ảnh này?', y: 'note', n: 'whole' },
+        note: { r: 'Nhớ lại trong 10 phút', d: 'Mã 404 thì hỏi nữa cũng vậy. Không nhớ lại thì cứ mỗi lần ô đó hiện ra là app lại hỏi.' },
+        whole: { q: 'Tệp về đủ mà không giải nén được?', y: 'drop', n: 'retry' },
+        drop: { r: 'Xoá tệp, tải lại một lần', d: 'Tệp trên ổ đĩa đã hỏng. Không xoá thì ô này trống mãi, kể cả sau khi mở lại app.' } } }] },
+    { t: 'Chấm bản vẽ, và những câu người ta hỏi thêm', s: 'Chấm và hỏi thêm', g: 'q', src: ['msd-lib', 'and-bmcache', 'tinh'], d: [`
+Che cột giữa lại rồi thử trả lời trước:
+
+${grid('Người hỏi nói|Ý chính nên có|Xem lại', [
+  ['“Có thêm ảnh động thì sao?”', 'Ảnh động là nhiều khung hình, nên chỉ giải nén vài khung sắp chiếu. Dài quá thì đổi sang video cho nhẹ', to('video-ngan-5', 'chương 50')],
+  ['“Ảnh riêng tư phải kèm token?”', 'Phần tải nhận một hàm lấy token. Ảnh cất theo từng tài khoản, đăng xuất là xoá', to('cache-trong-app-5', 'chương 13')],
+  ['“Quán đổi ảnh mà app hiện ảnh cũ?”', 'Địa chỉ chứa đoạn mã tính từ nội dung, nên ảnh mới có địa chỉ mới', to('anh-video-2', 'chương 14')],
+  ['“Sao em biết bản mới tốt hơn?”', 'Bật cho 1% số máy, so thời gian hiện ảnh và số lần app bị tắt vì hết bộ nhớ', to('phat-hanh-5', 'chương 42')]], 'Bốn câu hỏi thêm về thư viện tải ảnh, ý trả lời và chương xem lại')}
+
+Mức mid chia được các mảnh và nói tới hai tầng cache. Mức senior viết cách gọi trước, lo được lúc cuộn nhanh, và đặt hạn mức theo byte. Mức staff thì nghĩ cho cả năm app cùng lúc. Ai được sửa thư viện, bản mới thử ở đâu trước, và làm sao bỏ hẳn thư viện cũ mà không nhóm nào phải viết lại màn hình.
+
+! Đừng để một app chạy lâu với hai thư viện ảnh. Google nhắc rằng mỗi thư viện giữ một phần bộ nhớ riêng, nên cùng một tấm ảnh có khi nằm ở cả hai nơi.`],
+      v: examSheet('thu-vien-anh', [
+        ['Cách gọi', ['Vẽ luôn các khối bên trong, không nói người khác gọi ra sao.', 'Có hàm lấy ảnh, nhưng phải cấu hình dài dòng mới dùng được.', 'Một dòng là chạy, cỡ ảnh và cách sửa nằm trong lời xin.', 'Thay được phần tải khi viết bài thử, và kiểu lỗi nói rõ có nên thử lại không.']],
+        ['Lúc cuộn nhanh', ['Không nhắc tới.', 'Có giới hạn số ảnh tải cùng lúc.', 'Ô đang thấy được tải trước, ô đã khuất thì huỷ.', 'Nói thêm được lúc hai ô đợi chung một ảnh, và lúc ảnh về muộn.']],
+        ['Bộ nhớ', ['Giữ lại mọi ảnh đã tải.', 'Có bỏ bớt, nhưng giới hạn theo số tấm.', 'Thu nhỏ khi giải nén, và hạn mức tính theo byte.', 'Tính được hạn mức từ cỡ màn hình, và trả lại khi app xuống nền.']]],
+        ['Làm lại sau ba ngày. Lần này hãy viết năm dòng code của người gọi trước khi vẽ khối nào.', 'Cách gọi đã ổn. Thử kể lại chuyện gì xảy ra khi người dùng vuốt thật mạnh rồi dừng.', 'Rất tốt. Thử đổi đề thành thư viện tải tệp hay thư viện gọi mạng, xem mảnh nào dùng lại được.']) }],
+  quiz: [
+    { q: 'Nhóm Tìm kiếm sửa biến toàn cục của thư viện thành 200 MB cho màn hình của họ cuộn mượt. Từ đó màn hình của nhóm khác hay bị tự thoát. Nên đổi thư viện thế nào?', a: ['Khoá biến đó lại, để hai nhóm không thể cùng sửa trong một lúc', 'Viết thêm tài liệu, dặn các nhóm báo cho nhau trước khi sửa biến', 'Đặt hạn mức một lần lúc tạo, màn hình chỉ được chọn cỡ ảnh cần xin'], c: 2, g: 0, at: 3, w: 'Hạn mức là chuyện của cả app nên phải quyết ở một nơi. Khoá biến chỉ ngăn hai luồng ghi cùng lúc, còn con số 200 MB thì vẫn nằm đó.' },
+    { q: 'Vuốt mạnh rồi dừng, các ô đang thấy phải đợi gần bốn giây mới có ảnh, dù mạng không tệ. Chữa đúng gốc là làm gì?', a: ['Cho ô đang thấy lên đầu hàng chờ, và rút lời xin của những ô đã khuất', 'Mở thêm kết nối, để tải cả sáu mươi tấm ảnh trong cùng một lúc', 'Đợi người dùng dừng hẳn rồi mới bắt đầu tải tấm ảnh đầu tiên'], c: 0, g: 1, at: 4, w: 'Mở thêm kết nối thì sáu mươi tấm chia nhau cùng một đường mạng, tấm nào cũng chậm. Đợi dừng hẳn thì cuộn chậm cũng chỉ thấy ô xám.' },
+    { q: 'Cache được giữ 200 tấm. Danh sách quán chạy tốt, nhưng mở màn hình xem ảnh phủ kín thì vuốt vài chục tấm là app tự thoát. Sai ở đâu?', a: ['Con số 200 nhỏ quá, nên ảnh cứ bị bỏ ra rồi giải nén lại liên tục', 'Giới hạn theo số tấm, trong khi mỗi tấm ở đây nặng gấp hai mươi lần', 'Ảnh phủ kín màn hình không được cất vào bộ nhớ, chỉ được để ở ổ đĩa'], c: 1, g: 2, at: 5, w: 'Cùng là một tấm, ô nhỏ chiếm nửa MB còn ảnh kín màn hình chiếm 12 MB. Đếm theo byte thì cache tự giữ ít tấm lại khi ảnh to ra.' },
+    { q: 'Người hỏi nói: “Bản 2.0 của thư viện ra buổi sáng, tới trưa một app báo là ảnh chụp dọc bị xoay ngang. Hôm nay em làm gì, và sau đó làm gì để khỏi lặp lại?”', g: 0, at: 6, own: 'Hôm nay thì tắt bản mới bằng công tắc để app đó quay về thư viện cũ, và báo bốn app còn lại khoan nâng lên. Sau đó tìm lỗi. Nhiều khả năng bản 2.0 thu nhỏ khi giải nén mà quên xoay theo chiều lúc chụp. Để khỏi lặp lại, tôi thêm một bộ ảnh mẫu chạy tự động mỗi lần sửa, có ảnh dọc, ảnh ngang, ảnh xoay ngược, ảnh trong suốt và tệp hỏng. Bản mới từ nay đi qua app ít người dùng nhất trước một tuần, và số ảnh lỗi được xem riêng theo từng phiên bản của thư viện.' },
+    { q: 'Kho ảnh chập chờn mười phút. Ô ảnh nào lỗi cũng tự thử lại ba lần, nên kho vừa sống dậy đã nghẽn tiếp. Thư viện nên đổi gì?', old: 'thu-lai', at: 4, a: ['Tăng lên năm lần thử, để ảnh nào cũng có thêm cơ hội tải xong', 'Cho mọi ô đợi đúng một giây rồi cùng thử lại cho đều nhau', 'Đặt một hạn mức thử lại chung cho cả app, hết hạn mức thì dừng'], c: 2, w: 'Cùng đợi đúng một giây thì mọi máy vẫn gọi lại cùng lúc. Hạn mức chung làm tổng số lời gọi chỉ tăng thêm một ít, dù bao nhiêu ô đang lỗi.' }]
+}
 );
 
 three('phong-van-5', 'Bản vẽ', 'Lúc trục trặc', 'Quanh bản vẽ');
@@ -2318,5 +2520,171 @@ Một cách làm:
 - **Chống bơm lượt xem.** Mỗi tài khoản xem một video chỉ tính vài lượt mỗi giờ, và lượt dưới hai giây thì bỏ.
 
 Người chấm muốn nghe hai điều. Con số cho thấy một máy là đủ để bắt đầu, và khi phải chia thì chia theo mã video để kết quả vẫn đúng.`),
+],
+'thu-vien-anh': [
+  ex('Mở trang chi tiết thì ảnh bị mờ', [EASY, 2], `
+Ảnh trong danh sách rõ nét, nhưng bấm vào trang chi tiết thì đúng tấm đó lại mờ. Tắt app, mở thẳng trang chi tiết thì ảnh nét. Hãy tìm xem cache nhầm ở đâu và sửa lại.`,
+    'Hai màn hình xin cùng một địa chỉ nhưng khác bề rộng. Hãy xem cache đang lấy gì làm tên cất.', `
+Cache chỉ dùng địa chỉ làm tên, nên bản rộng 400 cất trước bị đem ra cho cả lời xin 1600. Mọi điều làm tấm ảnh khác đi đều phải nằm trong tên, gồm cả bề rộng và cách sửa ảnh. Ở đây cả «ImageRequest» đã là «Hashable», nên dùng luôn nó.
+
+Bạn cũng có thể đi thêm một bước. Trong lúc đợi bản 1600, app hiện tạm bản 400 đang có sẵn, người dùng thấy ảnh mờ một chút rồi nét dần thay vì thấy ô xám.`,
+    swift({ now: `danh sách: ảnh rộng 400
+chi tiết: ảnh rộng 400` })`
+struct ImageRequest: Hashable { let url: String; let width: Int }
+
+struct ImageCache {
+  private var saved: [String: Int] = [:]  // tên cất: bề rộng
+
+  mutating func image(_ request: ImageRequest) -> Int {
+    if let width = saved[request.url] { return width }
+    saved[request.url] = request.width    // tải rồi cất
+    return request.width
+  }
+}
+
+var cache = ImageCache()
+let list = cache.image(ImageRequest(url: "/pho", width: 400))
+let detail = cache.image(ImageRequest(url: "/pho", width: 1600))
+print("danh sách: ảnh rộng \(list)")
+print("chi tiết: ảnh rộng \(detail)")
+`,
+    swift({ run: `danh sách: ảnh rộng 400
+chi tiết: ảnh rộng 1600` })`
+struct ImageRequest: Hashable { let url: String; let width: Int }
+
+struct ImageCache {
+  private var saved: [ImageRequest: Int] = [:]
+
+  mutating func image(_ request: ImageRequest) -> Int {
+    if let width = saved[request] { return width }
+    saved[request] = request.width        // tải rồi cất
+    return request.width
+  }
+}
+
+var cache = ImageCache()
+let list = cache.image(ImageRequest(url: "/pho", width: 400))
+let detail = cache.image(ImageRequest(url: "/pho", width: 1600))
+print("danh sách: ảnh rộng \(list)")
+print("chi tiết: ảnh rộng \(detail)")
+`),
+  ex('Ô trên cuộn đi, ô dưới mất ảnh', [MID, 1], `
+Hai ô trong danh sách cùng đợi một tấm logo. Ô trên cuộn khuất nên gọi «cancel», và ô dưới không bao giờ có ảnh. Hãy sửa để việc tải chỉ dừng khi không còn ô nào đợi.`,
+    'Cần nhớ thêm một con số cho mỗi địa chỉ, là bao nhiêu ô đang đợi. Con số đó tăng ở đâu và giảm ở đâu?', `
+Gộp nhiều lời xin thành một lần tải thì cũng phải gộp luôn việc huỷ. Mỗi ô chỉ được rút phần của mình, ô cuối cùng rút đi thì việc tải mới dừng.
+
+Cách nghĩ này dùng được ở nhiều nơi khác. Kết nối dùng chung cho ba màn hình, lần xin token dùng chung cho mười lời gọi, đều chỉ dừng khi người cuối cùng thôi cần.`,
+    swift({ now: 'ô dưới nhận: không có gì' })`
+actor ImageLoader {
+  private var running: [String: Task<String, any Error>] = [:]
+
+  func start(_ url: String) -> Task<String, any Error> {
+    if let task = running[url] { return task }
+    let task = Task {
+      try await Task.sleep(for: .milliseconds(30))
+      return "ảnh \(url)"
+    }
+    running[url] = task
+    return task
+  }
+
+  // một ô ảnh vừa cuộn ra khỏi màn hình
+  func cancel(_ url: String) {
+    running[url]?.cancel()
+    running[url] = nil
+  }
+}
+
+let loader = ImageLoader()
+let top = await loader.start("logo")
+let bottom = await loader.start("logo")
+await loader.cancel("logo")          // ô trên cuộn đi
+let image = try? await bottom.value
+print("ô dưới nhận:", image ?? "không có gì")
+`,
+    swift({ run: 'ô dưới nhận: ảnh logo' })`
+actor ImageLoader {
+  private var running: [String: Task<String, any Error>] = [:]
+  private var waiting: [String: Int] = [:]
+
+  func start(_ url: String) -> Task<String, any Error> {
+    waiting[url, default: 0] += 1
+    if let task = running[url] { return task }
+    let task = Task {
+      try await Task.sleep(for: .milliseconds(30))
+      return "ảnh \(url)"
+    }
+    running[url] = task
+    return task
+  }
+
+  // một ô ảnh vừa cuộn ra khỏi màn hình
+  func cancel(_ url: String) {
+    waiting[url, default: 1] -= 1
+    guard waiting[url] == 0 else { return }
+    running[url]?.cancel()
+    running[url] = nil
+  }
+}
+
+let loader = ImageLoader()
+let top = await loader.start("logo")
+let bottom = await loader.start("logo")
+await loader.cancel("logo")          // ô trên cuộn đi
+let image = try? await bottom.value
+print("ô dưới nhận:", image ?? "không có gì")
+`),
+  ex('Thư viện phân trang cho mọi danh sách', [MID, 0], `
+Đề phỏng vấn. “Màn hình nào trong app cũng có danh sách dài, mà nhóm nào cũng tự viết phần tải thêm. Em thiết kế một thư viện phân trang dùng chung. Cuộn gần tới cuối thì tải thêm, kéo xuống thì làm mới, và trang nào lỗi thì cho bấm thử lại.”
+
+Hãy viết cách gọi trước, rồi liệt kê mọi trạng thái mà một danh sách có thể ở vào.`,
+    'Hãy nghĩ xem người dùng kéo làm mới đúng lúc trang thứ ba đang tải dở thì chuyện gì xảy ra.', `
+Một cách làm:
+
+- **Cách gọi.** Người gọi chỉ đưa vào một hàm, nhận cursor và trả về một trang gồm các dòng cùng cursor kế tiếp. Thư viện đưa ra một luồng trạng thái cho màn hình vẽ.
+- **Trạng thái** gồm các dòng đang có, cộng với tình trạng ở cuối danh sách là đang nghỉ, đang tải, bị lỗi hoặc đã hết. Gói bốn tình trạng này vào một kiểu thì không thể vừa đang tải vừa báo lỗi.
+- **Tải thêm.** Màn hình báo dòng nào vừa hiện ra. Còn dưới mười dòng thì thư viện đi tải, và đang tải rồi thì bỏ qua mọi lời báo khác.
+- **Làm mới** thì huỷ trang đang tải dở. Mỗi lần làm mới mang một số lượt, trang về muộn mà mang số lượt cũ thì bỏ.
+- **Dòng trùng** được lọc theo mã, vì dữ liệu hay đổi giữa hai trang (chương 8).
+- **Khi lỗi.** Trang đầu lỗi thì báo giữa màn hình kèm nút thử lại. Trang sau lỗi thì chỉ hiện một dòng ở cuối, còn những dòng đã có vẫn nằm yên.
+- **Mất mạng.** Cho gắn thêm kho trong máy. Màn hình đọc từ kho, còn thư viện chỉ lo đổ trang mới vào kho (chương 12).
+- **Bài thử.** Đưa vào một hàm giả trả về trang một, rồi lỗi, rồi trang hai, và so dãy trạng thái nhận được.
+
+Người chấm muốn thấy bạn liệt kê trạng thái trước khi viết hàm. Lỗi của màn hình danh sách phần lớn là do hai việc xảy ra cùng lúc mà không ai nghĩ tới.`),
+  ex('Thư viện gọi mạng dùng chung', [HARD, 0], `
+Đề phỏng vấn. “Trong app có ba nhóm, mỗi nhóm gọi server một kiểu. Em thiết kế một thư viện gọi mạng dùng chung, để việc đăng nhập, thử lại và ghi nhật ký chỉ phải viết một lần.”
+
+Hãy viết cách gọi, rồi vẽ đường đi của một lời gọi qua từng lớp. Nói rõ lớp nào nằm ngoài, lớp nào nằm trong, và vì sao xếp như vậy.`,
+    'Hãy hình dung lời gọi đi qua một dãy trạm. Trạm nào cũng được sửa lời gọi lúc đi và xem câu trả lời lúc về. Trạm thử lại nên đứng trước hay đứng sau trạm gắn token?', `
+Một cách làm:
+
+- **Cách gọi.** Mỗi lời gọi là một giá trị, ghi đường dẫn, kiểu dữ liệu nhận về, và gọi hai lần thì có sao không. Người gọi nhận đúng kiểu đó, hoặc một trong vài loại lỗi.
+- **Dãy trạm, từ ngoài vào trong.** Giới hạn tổng thời gian, thử lại, gắn token, gắn mã theo dõi (chương 39), rồi mới ra mạng. App nào cần thì chèn thêm trạm của mình.
+- **Vì sao xếp vậy.** Trạm thử lại nằm ngoài trạm gắn token, nên lần thử sau được gắn token mới. Trạm giới hạn thời gian nằm ngoài cùng, nên thử lại mấy lần cũng không quá mức mà người dùng chịu đợi.
+- **Token hết hạn.** Mười lời gọi cùng nhận mã 401 thì chỉ một lời đi đổi token, chín lời kia đợi chung (chương 10).
+- **Thử lại** chỉ dành cho lời gọi an toàn hoặc có idempotency key. Tối đa hai lần, đợi lệch nhau ngẫu nhiên, và cả app chung một hạn mức (chương 36).
+- **Giấu phần bên trong.** «URLSession» hay OkHttp không xuất hiện trong những kiểu đưa ra ngoài, để sau này thay được mà ba nhóm không phải sửa gì.
+- **Nhật ký** ghi đường dẫn, mã trả về và thời gian, còn token với thông tin của khách thì che đi.
+- **Bài thử.** Thay trạm cuối bằng một bản giả chạy theo kịch bản, chẳng hạn lỗi hai lần rồi mới thành công.
+- **Đưa vào dùng.** Mỗi lần chuyển một nhóm, hai cách gọi sống cùng nhau một thời gian. Đếm số lời gọi còn đi đường cũ để biết khi nào xoá được nó.
+
+Người chấm muốn nghe lý do của thứ tự các trạm. Vẽ đủ trạm mà xếp sai chỗ thì token hết hạn một lần là cả app đứng hình.`),
+  ex('Thư viện cache cho mọi loại dữ liệu', [HARD, 2], `
+Đề phỏng vấn. “Em thiết kế một thư viện cache dùng chung, cất được đủ loại dữ liệu trong app, từ cấu hình vài trăm byte tới danh sách món vài MB. Tắt app mở lại vẫn còn.”
+
+Hãy viết cách gọi, nói rõ khi đầy thì bỏ gì, rồi kể ba tình huống khiến dữ liệu trong đó bị hỏng hoặc bị lộ.`,
+    'Ba tình huống đáng nghĩ là app bị tắt đúng lúc đang ghi, app lên bản mới nên kiểu dữ liệu đổi, và một người khác đăng nhập trên cùng máy.', `
+Một cách làm:
+
+- **Cách gọi.** «save(value, for: key)» và «value(for: key, maxAge: 600)». Tên cất mang theo kiểu dữ liệu, nên cất kiểu gì thì lấy ra đúng kiểu đó.
+- **Hai tầng.** Bộ nhớ giữ giá trị đã đọc sẵn, ổ đĩa giữ tệp. Cả hai cùng bỏ theo LRU và có hạn mức riêng tính theo byte.
+- **Danh mục.** Một bảng SQLite ghi tên, cỡ, lần dùng cuối và hạn dùng. Dữ liệu nhỏ nằm luôn trong bảng, dữ liệu lớn ra tệp riêng.
+- **Bị tắt giữa lúc ghi.** Ghi ra tệp tạm, xong rồi mới đổi tên. Có bị tắt giữa chừng thì chỉ mất tệp tạm, không bao giờ đọc phải nửa tệp.
+- **Lên bản mới.** Tên thư mục có số phiên bản của kiểu dữ liệu. Tệp nào đọc không được thì coi như không có, rồi xoá đi.
+- **Đổi người dùng.** Mỗi tài khoản một thư mục, đăng xuất là xoá cả thư mục. Token và số thẻ thì không nằm ở đây, mà ở Keychain hay Keystore.
+- **Hai nơi cùng ghi.** Mọi thao tác xếp hàng qua một nơi, trong Swift là một «actor», nên danh mục không bị hai luồng cùng sửa.
+- **Đo.** Ghi lại tỉ lệ trúng của từng loại dữ liệu. Loại nào hiếm khi trúng thì thôi, đừng cất nữa.
+
+Người chấm muốn nghe một câu, là cache chỉ là bản chép nên mất lúc nào cũng được. Chấp nhận điều đó thì mọi lỗi đều có chung một cách chữa, là xoá đi rồi tải lại.`),
 ],
 });

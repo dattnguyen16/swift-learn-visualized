@@ -336,5 +336,14 @@ sources({
   'and-plcreate': ['https://developer.android.com/media/media3/exoplayer/preloading-media/preloadmanager/create', 'Android Developers, Create a DefaultPreloadManager'],
   'and-codec': ['https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities', 'Android Developers, MediaCodecInfo.CodecCapabilities'],
   'ap-buffer': ['https://developer.apple.com/documentation/avfoundation/avplayeritem/preferredforwardbufferduration', 'Apple, preferredForwardBufferDuration'],
-  'ap-peak': ['https://developer.apple.com/documentation/avfoundation/avplayeritem/preferredpeakbitrate', 'Apple, preferredPeakBitRate']
+  'ap-peak': ['https://developer.apple.com/documentation/avfoundation/avplayeritem/preferredpeakbitrate', 'Apple, preferredPeakBitRate'],
+  'do-anh': ['do/giai-nen.py', 'số đo trên Python 3 và Pillow, mở script này để đo lại'],
+  'and-size': ['https://developer.android.com/topic/performance/reduce-apk-size', 'Android Developers, Reduce your app size'],
+  'and-bitmap': ['https://developer.android.com/topic/performance/graphics/load-bitmap', 'Android Developers, Loading Large Bitmaps Efficiently'],
+  'and-bmcache': ['https://developer.android.com/topic/performance/memory/bitmaps', 'Android Developers, Manage bitmap memory'],
+  'ap-nscache': ['https://developer.apple.com/documentation/foundation/nscache/totalcostlimit', 'Apple, NSCache totalCostLimit'],
+  'ap-thumb': ['https://developer.apple.com/documentation/imageio/cgimagesourcecreatethumbnailatindex(_:_:_:)', 'Apple, CGImageSourceCreateThumbnailAtIndex'],
+  'ap-colfetch': ['https://developer.apple.com/documentation/uikit/uicollectionviewdatasourceprefetching', 'Apple, UICollectionViewDataSourcePrefetching'],
+  'ap-asyncimg': ['https://developer.apple.com/documentation/swiftui/asyncimage', 'Apple, AsyncImage'],
+  'libjpeg': ['https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/doc/libjpeg.txt', 'libjpeg-turbo, Using the IJG JPEG library']
 });
