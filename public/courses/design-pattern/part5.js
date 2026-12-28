@@ -752,7 +752,7 @@ struct RoomScreen: View {
     let number: String
     let onBook: () -> Void
     var body: some View {
-        Button("Đặt phòng \(number)", action: onBook)
+        Button("Đặt phòng \(number)") { onBook() }
     }
 }`, `
 Khi bạn thêm một phần tử, «NavigationStack» đẩy thêm một màn lên. Khi khách vuốt lùi, nó bỏ phần tử cuối khỏi mảng. Vì vậy «path» luôn khớp với những gì khách đang thấy, mà bạn không phải viết dòng nào cho nút Quay lại.
