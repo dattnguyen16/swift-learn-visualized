@@ -12,7 +12,7 @@ const within = (ms, work) => Promise.race([work, new Promise((_, no) => setTimeo
 
 /* Trả lời trang. Trang nào đã phải lấy từ máy thì các tệp đi kèm cũng lấy từ máy, để không phải đợi từng tệp và không lẫn hai bản.
    Còn mở sang trang khác thì luôn hỏi lại mạng, nên có mạng trở lại là thấy bài mới.
-   Phông không bao giờ đổi nội dung nên lấy luôn từ máy. Safari 16.4 còn hay sập cả trang nếu phông đi qua fetch ở đây */
+   Riêng phông không bao giờ đổi nội dung nên lấy luôn từ máy */
 const local = new Set();
 const find = url => caches.match(url, { ignoreSearch: true, ignoreVary: true }).catch(() => {});   // kho trong máy mà hỏng thì coi như chưa lưu gì, trang vẫn mở bằng mạng
 addEventListener('fetch', e => { if (e.request.method === 'GET' && new URL(e.request.url).origin === location.origin) e.respondWith(answer(e)); });
