@@ -10,8 +10,8 @@ import { SITE, loadCourse } from './load.mjs';
 
 const args = process.argv.slice(2), only = args.includes('--only') && args[args.indexOf('--only') + 1], id = args.find((a, i) => a[0] !== '-' && args[i - 1] !== '--only');
 if (!process.env.AXE || !id) { console.error('Cách dùng: AXE=<axe.min.js> node tools/check-a11y.mjs <mã khoá> [--only <mã chương>]'); process.exit(2); }
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
-const server = http.createServer((q, r) => { let f = path.join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(f)] || 'text/plain' }); r.end(d); }); });
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const server = http.createServer((q, r) => { let f = path.join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(f)] || 'text/plain', ...(/woff2$/.test(f) && { 'cache-control': 'max-age=31536000' }) }); r.end(d); }); });
 await new Promise(r => server.listen(0, r));
 const base = `http://localhost:${server.address().port}/courses/${id}/`, browser = await createRequire(import.meta.url)('playwright').chromium.launch(), axe = fs.readFileSync(process.env.AXE, 'utf8');
 const { chapters, INFO } = loadCourse(id), pages = chapters.filter(c => !only || c.id === only).flatMap(c => Array.from({ length: c.steps.length + (c.quiz.length ? 1 : 0) + (c.ex.length ? 1 : 0) }, (_, k) => `${c.id}-${k + 1}`)).concat(only ? [] : 'bai-tap');
@@ -19,7 +19,7 @@ const bad = new Map(), add = (what, where) => bad.set(what, [...(bad.get(what) |
 
 async function scan(list, dark, [width, height]) {
   const p = await (await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce' })).newPage();
-  await p.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ contentType: 'text/css', body: '' })); await p.goto(base + '#' + list[0]); await p.evaluate(axe);
+  await p.goto(base + '#' + list[0]); await p.evaluate(() => document.fonts.ready); await p.evaluate(axe);
   const look = async where => {
     count++;
     const r = await p.evaluate(async () => { const r = await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'], rules: { 'target-size': { enabled: true }, 'label-content-name-mismatch': { enabled: true } } });

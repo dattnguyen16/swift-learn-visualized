@@ -7,6 +7,8 @@ public/index.html          trang chủ, mỗi khoá một thẻ <script src="cou
 public/lib/                khung dùng chung cho mọi khoá
 public/courses/<mã>/       một khoá học
 public/404.html            hiện ra khi địa chỉ sai (khai báo trong wrangler.jsonc)
+public/sw.js               lưu bài vào máy người học, xem mục "Học lúc mất mạng"
+public/_headers            header mà Cloudflare gửi kèm, hiện chỉ để trình duyệt giữ phông lâu dài
 templates/course/          khoá mẫu, chạy được, có đủ các loại bước
 tools/                     tạo khoá, kiểm tra, vẽ ảnh chia sẻ link
 ```
@@ -17,7 +19,7 @@ tools/                     tạo khoá, kiểm tra, vẽ ảnh chia sẻ link
 2. **Tra nguồn gốc** (tài liệu chính thức, đặc tả, mã nguồn), nhất là những gì đổi theo phiên bản. Ghi các nguồn chính vào chương `tra-cuu`.
 3. `node tools/new-course.mjs <mã> "<Tên khoá>" "<Nhóm>"`, rồi thay hết nội dung mẫu.
 4. Viết từng phần. Xong phần nào chạy kiểm tra phần đó, đừng dồn tới cuối.
-5. Chạy đủ ba bộ kiểm tra bên dưới, rồi tự xem ảnh chụp của từng bước (`--shot`), cả bản điện thoại và nền tối. Vẽ ảnh chia sẻ link bằng `node tools/covers.mjs <mã>` (vẽ lại khi đổi tên, `sum` hoặc hình bìa).
+5. Chạy ba bộ kiểm tra đầu tiên bên dưới, rồi tự xem ảnh chụp của từng bước (`--shot`), cả bản điện thoại và nền tối. Vẽ ảnh chia sẻ link bằng `node tools/covers.mjs <mã>` (vẽ lại khi đổi tên, `sum` hoặc hình bìa).
 6. Thêm khoá vào bảng trong `README.md`, commit và đẩy lên nhánh đang làm. Nhánh `main` là bản đang chạy công khai, chỉ đưa lên khi người dùng đồng ý.
 
 ## Cách viết
@@ -61,10 +63,15 @@ node tools/check-ui.mjs <mã> --shot <thư mục nháp>
 AXE=<đường dẫn>/axe.min.js node tools/check-a11y.mjs <mã>
 ```
 
-- `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, độ dài đáp án câu ôn. Thêm `--fix` thì ghi lại `size` trong `course.js` và phần `<head>` của `index.html` (tên, lời tả, ảnh chia sẻ, lấy từ `course.js`). Chạy vài giây.
+```bash
+node tools/check-offline.mjs
+```
+
+- `check.mjs`: cấu trúc, liên kết, số chương được nhắc, hình lỗi, độ dài đáp án câu ôn. Thêm `--fix` thì ghi lại `size` trong `course.js`, phần `<head>` của `index.html` (tên, lời tả, ảnh chia sẻ, lấy từ `course.js`), `app.webmanifest` và `files.json`. Chạy vài giây. Sửa bất cứ tệp nào trong `public/` thì chạy lại với `--fix` trước khi commit, vì `files.json` giữ mã băm của từng tệp.
 - `check-code.mjs`: chạy đúng những gì nút Sao chép đưa ra, so với `run`, `bad`, `crash`, `hang`. `--only 9` là chỉ chương 9, `--alt` là môi trường thứ hai của ngôn ngữ. Đoạn nào bị bỏ qua phải nói lại cho người dùng.
 - `check-ui.mjs`: mở mọi trang ở năm cỡ màn hình, bấm thử mô phỏng, trả lời câu ôn, mở lời giải, bắt lỗi JS, tràn ngang và trang máy tính cao hơn cửa sổ, rồi thử lúc mạng yếu làm thiếu một tệp. `--only <mã chương>` là một chương. Mặc định chạy bằng Chromium, thêm `--browser webkit` là bộ máy của Safari. Máy đám mây chỉ cài sẵn Chromium, muốn có WebKit thì lấy trong image `mcr.microsoft.com/playwright`: thẻ `v1.20.0-focal` có Safari 15.4 và Chrome 101, `v1.33.0-jammy` có Safari 16.4 và Chrome 113.
 - `check-a11y.mjs`: soát mọi trang bằng axe-core (WCAG 2.2 mức A và AA) ở nền sáng và tối, đi hết trang bằng phím Tab, trả lời câu ôn chỉ bằng bàn phím, giãn chữ và thu còn 320px. Với khoá `strict` thì thêm lời tả hình (phải đổi khi bấm sang bước khác), độ tương phản của chữ trong hình và nhãn đè lên nhau. Bộ `axe.min.js` lấy trong gói npm `axe-core`, tải về thư mục nháp.
+- `check-offline.mjs`: cài thành app và học lúc mất mạng. Nó giả làm mạng đứt, mạng treo, máy chủ lỗi và bản web mới vừa đưa lên, rồi xem bài có mở được và có đúng bản mới không. Cũng nhận `--browser webkit` và `firefox`. Chạy lại khi sửa `sw.js`, `shell.js`, `home.js`, `load.mjs`, hoặc khi khoá có thêm loại tệp mới.
 - Sửa gì trong `public/lib/` thì kiểm tra lại **mọi** khoá (bỏ mã khoá đi).
 
 Swift thường không có sẵn trên máy đám mây: tải bộ công cụ Linux từ download.swift.org vào thư mục nháp rồi đặt `SWIFTC=<đường dẫn>/usr/bin/swiftc`. Ngôn ngữ khác xem `tools/langs/index.mjs`. Kotlin mới có phần tô màu, chưa có cách chạy thử.
@@ -170,12 +177,28 @@ Khai báo `strict: 1` trong `course.js` thì `check.mjs` soát thêm theo `tools
 - Khoá học dở gần nhất đứng trên cùng, bên dưới là các nhóm. Thứ tự nhóm và thứ tự khoá trong nhóm theo thứ tự thẻ `<script>` trong `public/index.html`, nên xếp khoá cần học trước lên trước.
 - Tiến độ nằm trong `localStorage` của người học. Không có tài khoản hay máy chủ, nên đổi máy thì bắt đầu lại.
 
+## Học lúc mất mạng
+
+Web cài được thành app từ Chrome, Edge, Safari và iPhone. Tên, biểu tượng và trang mở đầu của app nằm trong `app.webmanifest`, sinh ra từ `tools/load.mjs`.
+
+- `sw.js` lúc nào cũng hỏi mạng trước, nên bài vừa đưa lên là người học thấy ngay. Bản lưu trong máy chỉ dùng khi mạng hỏng, máy chủ lỗi, hoặc mạng treo quá 3 giây. Đừng đổi sang lấy bản trong máy trước: khi đó quên ghi lại `files.json` một lần là người học đọc mãi bài cũ.
+- Mở khoá nào thì khoá đó được lưu. App đã cài thì lưu hết các khoá, và cuối trang chủ báo đã lưu được mấy khoá.
+- `files.json` liệt kê tệp của từng khoá kèm mã băm, để máy người học chỉ tải lại những tệp đã đổi. Loại tệp mới (ví dụ `.avif`) phải thêm vào `files()` trong `tools/load.mjs` thì mới được lưu.
+- Phông chữ nằm trong `lib/font/`, trang không gọi sang máy chủ nào khác. Giữ như vậy, vì tệp lấy từ nơi khác sẽ không có lúc mất mạng. Trình duyệt được giữ phông mãi (khai báo trong `_headers`), nên đổi phông thì phải đặt tên tệp mới.
+- **Đừng xoá hay đổi tên `sw.js`.** Máy đã lưu bài vẫn giữ bản cũ. Muốn bỏ hẳn phần này thì xoá đoạn đăng ký ở cuối `lib/shell.js`, thay cả `sw.js` bằng đoạn dưới, để vài tháng rồi mới xoá tệp:
+
+```js
+addEventListener('install', () => skipWaiting());
+addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.map(k => caches.delete(k)))).then(() => registration.unregister())));
+```
+
 ## Hay vấp
 
 - Các tệp là `<script>` thường, chung một không gian tên: tên hằng trong khoá không được trùng tên trong `lib/`. Hai khoá thì không đụng nhau vì mỗi khoá một trang.
 - `course.js` chạy trước `shell.js` và chỉ được dùng `core.js`, `iso.js`.
 - Đừng khai báo `function` trong một khối `{ }` trần: Safari cũ (đã gặp ở 15.4 và 16.4) không cho hàm đó đọc biến `let` của khối, cả trang sẽ trắng dù Chromium vẫn chạy. Viết `const tên = () => …`, hoặc bọc cả tệp trong `(() => { … })()` như `lib/app.js`. `check.mjs` bắt được lỗi này.
 - Safari 15.4 cắt chuỗi có dấu tiếng Việt bị sai: vừa `split` một chuỗi vừa dùng chính chuỗi đó làm tên khoá của một đối tượng thì phần cắt ra thành ký tự rỗng. Hãy dùng xong các phần cắt ra rồi mới lấy chuỗi gốc làm khoá. `check-ui.mjs --browser webkit` bắt được lỗi này.
+- Safari 16.4 bản chạy trên Linux thỉnh thoảng sập cả trang khi phông phải hỏi lại máy chủ ở mỗi lần mở, hoặc đi qua `fetch` trong `sw.js`. Vì vậy `_headers` cho giữ phông lâu dài, còn `sw.js` lấy luôn phông đã lưu. `check-offline.mjs --browser webkit` bắt được lỗi này.
 - Hình nào tự chuyển động cũng phải dừng trong 5 giây (`run` của `rod` và `arc` đã tự dừng), và viền của ô nhập, nút bấm dùng màu `--edge` cho đủ rõ.
 - Kiểu riêng của trang chủ đều bắt đầu bằng `.home` ở cuối `style.css`.
 - Repo và web đều công khai: không để thông tin cá nhân, khoá bí mật hay code của công ty trong bài.

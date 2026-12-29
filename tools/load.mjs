@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 
 export const SITE = path.resolve(import.meta.dirname, '../public');
 export const IDS = fs.readdirSync(`${SITE}/courses`).filter(d => fs.existsSync(`${SITE}/courses/${d}/index.html`)).sort();
@@ -12,8 +13,21 @@ export const [, NAME, MOTTO] = fs.readFileSync(`${SITE}/lib/core.js`, 'utf8').ma
 // các khoá theo thứ tự trên trang chủ
 export const order = () => [...fs.readFileSync(`${SITE}/index.html`, 'utf8').matchAll(/courses\/([^/]+)\/course\.js/g)].map(m => m[1]);
 
+export const SUM = 'Các khoá tự học lập trình miễn phí bằng tiếng Việt, mỗi bài có một hình để bấm thử và code đã chạy thật.';
+
+// Hai tệp sinh ra từ phần còn lại của web, node tools/check.mjs --fix ghi lại khi có gì đổi:
+// app.webmanifest là tên, biểu tượng và trang mở đầu khi cài web thành app
+export const manifest = () => JSON.stringify({ id: '/', name: NAME, short_name: 'Học lập trình', description: SUM, lang: 'vi', start_url: './', scope: './', display: 'standalone', background_color: '#fef4ec', theme_color: '#fef4ec',
+  icons: [[192, 'any'], [512, 'any'], [512, 'maskable']].map(([n, purpose]) => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose })) }, null, 2) + '\n';
+// files.json cho sw.js biết mỗi khoá gồm những tệp nào, kèm mã băm để chỉ tải lại tệp đã đổi. Mục '' là phần chung: trang chủ, lib/ và course.js của mọi khoá
+export function files() {
+  const hash = f => createHash('sha256').update(fs.readFileSync(`${SITE}/${f}`)).digest('hex').slice(0, 8), pack = list => Object.fromEntries(list.sort().map(f => [f, hash(f)]));
+  // ảnh chia sẻ link, server.py và do/ không hiện trên trang nên không cần lưu
+  const under = dir => fs.readdirSync(`${SITE}/${dir}`, { recursive: true }).map(f => `${dir}/${f.replaceAll('\\', '/')}`).filter(f => /\.(html|js|css|webp|png|svg|woff2)$/.test(f) && !f.startsWith(`${dir}/do/`));
+  return JSON.stringify({ '': pack(['index.html', 'offline.html', 'app.webmanifest', 'icon.svg', 'icon.png', ...under('lib'), ...order().map(id => `courses/${id}/course.js`)]), ...Object.fromEntries(order().map(id => [id, pack(under(`courses/${id}`))])) }, null, 1) + '\n';
+}
+
 // phần <head> sinh ra từ tên và lời tả của khoá, để thẻ <title>, lời tả và ảnh chia sẻ không lệch nhau.
-// Font của Google nạp kiểu media="print" để máy chủ đó có treo thì bài học vẫn mở được.
 // Đoạn <script> báo cho người học khi mạng yếu làm thiếu một tệp hoặc trình duyệt quá cũ, viết bằng cú pháp cũ để máy nào cũng chạy được. Nó phải đứng trước
 // các thẻ nạp CSS, không thì Safari và Firefox báo lỗi của CSS khi chưa có ai nghe.
 // app.js và home.js đặt window.ready sau khi vẽ xong trang.
@@ -35,6 +49,7 @@ export function head(title, sum, dir = '') {
 <link rel="canonical" href="${WEB}${dir}">
 <link rel="icon" href="${up}icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}icon.png">
+<link rel="manifest" href="${up}app.webmanifest">
 <script>
 addEventListener('error',function(e){var t=e.target;if(/^(SCRIPT|LINK)$/.test(t.tagName)&&(t.src||t.href).indexOf(location.protocol+'//'+location.host)===0)window.missing=1},true)
 addEventListener('load',function(){setTimeout(function(){
@@ -43,8 +58,6 @@ document.body.className='home'
 document.body.innerHTML='<main><header class="hello"><h1>'+(window.missing?'Trang tải chưa đủ</h1><p>Mạng có thể đang yếu nên thiếu mất một tệp. Bạn bấm tải lại là được':'Trình duyệt này không mở được trang</h1><p>Thường là do trình duyệt đã cũ. Bạn cập nhật trình duyệt, hoặc mở trang bằng một máy khác nhé')+', tiến độ của bạn vẫn còn nguyên.</p></header><div class="bar"><button type="button" class="next" style="padding:0 18px" onclick="location.reload()">Tải lại trang</button>${up && `<a class="prev" href="${up}index.html">Về trang chủ</a>`}</div></main>'
 },500)})
 </script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400..800;1,400&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="${up}lib/style.css">
 </head>`;
 }

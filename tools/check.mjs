@@ -1,9 +1,9 @@
 // Kiểm tra cấu trúc và nội dung của các khoá, chạy vài giây, không cần cài gì.
 //   node tools/check.mjs                 mọi khoá
 //   node tools/check.mjs <mã khoá>       một khoá
-//   thêm --fix                           ghi lại dòng size trong course.js cho đúng số chương, bước, bài tập, và phần <head> của index.html
+//   thêm --fix                           ghi lại dòng size trong course.js cho đúng số chương, bước, bài tập, phần <head> của index.html, app.webmanifest và files.json
 import fs from 'node:fs';
-import { SITE, IDS, NAME, loadCourse, head } from './load.mjs';
+import { SITE, IDS, NAME, SUM, loadCourse, head, manifest, files } from './load.mjs';
 import strict from './strict.mjs';
 
 const args = process.argv.slice(2), fix = args.includes('--fix'), pick = args.filter(a => a[0] !== '-');
@@ -17,7 +17,7 @@ function page(dir, title, sum, say) {
   if (!src.includes('<noscript>')) say('index.html', 'thiếu <noscript> cho người tắt JavaScript');
   if (!fs.existsSync(`${SITE}/${dir}cover.jpg`)) say('cover.jpg', `thiếu ảnh hiện ra khi chia sẻ link, vẽ bằng node tools/covers.mjs ${dir.split('/')[1] || ''}`);
 }
-if (!pick.length) page('', NAME, 'Các khoá tự học lập trình miễn phí bằng tiếng Việt, mỗi bài có một hình để bấm thử và code đã chạy thật.', (w, what) => { bad++; console.log(`HỎNG trang chủ, ${w}: ${what}`); });
+if (!pick.length) page('', NAME, SUM, (w, what) => { bad++; console.log(`HỎNG trang chủ, ${w}: ${what}`); });
 
 // Safari cũ (đã gặp ở 15.4 và 16.4) không cho hàm khai báo trong một khối { } đọc biến let của khối đó: trang trắng trơn, mà Chromium vẫn chạy tốt
 for (const f of [...fs.readdirSync(`${SITE}/lib`).map(x => `lib/${x}`), ...(pick.length ? pick : IDS).flatMap(id => fs.readdirSync(`${SITE}/courses/${id}`).map(x => `courses/${id}/${x}`))].filter(f => f.endsWith('.js'))) {
@@ -134,5 +134,11 @@ for (const id of pick.length ? pick : IDS) {
   }
   console.log(`${no.length ? 'HỎNG' : 'ĐẠT '} ${id}: ${n.chapters} chương, ${n.steps} bước, ${n.sims} mô phỏng, ${n.ex} bài tập, ${SNIPPETS.length} đoạn code${no.map(x => '\n  ' + x).join('')}`);
   bad += no.length;
+}
+// Ghi sau cùng, khi course.js và index.html đã đúng: tệp khai báo app, rồi tới danh sách tệp để học lúc mất mạng
+for (const [f, make, why] of [['app.webmanifest', manifest, 'tên hoặc biểu tượng của app chưa khớp'], ['files.json', files, 'có tệp vừa đổi, bản lưu trong máy người học sẽ cũ']]) {
+  const want = make(), now = fs.existsSync(`${SITE}/${f}`) && fs.readFileSync(`${SITE}/${f}`, 'utf8');
+  if (now === want) continue;
+  if (fix) { fs.writeFileSync(`${SITE}/${f}`, want); console.log(`Đã ghi lại ${f}`); } else { bad++; console.log(`HỎNG ${f}: ${why} (chạy lại với --fix để tự ghi)`); }
 }
 process.exit(bad ? 1 : 0);

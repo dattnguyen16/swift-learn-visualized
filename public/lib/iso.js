@@ -23,12 +23,12 @@ const on = (side, x, y, z, s) => `<g transform="matrix(${MAT[side]} ${P(x, y, z)
 const txt = (s, size, o = {}) => { if (size < 15 && !o.raw) size = r1(size * K()); const w = String(s).length * size * .6; return `<text x="${o.x || 0}" y="${o.y || 0}" font-size="${size}" font-weight="${o.b || 700}" text-anchor="${o.a || 'middle'}" ${o.w && w > o.w ? `textLength="${o.w}" lengthAdjust="spacingAndGlyphs"` : ''} style="fill:${o.c || OL}">${esc(s)}</text>`; };
 const word = (side, x, y, z, s, size = 14, o) => on(side, x, y, z, txt(s, size, o));
 
-/* Khối hộp: hai mặt bên không viền giữa, một nét sáng chạy dọc mép trên */
+/* Khối hộp: hai mặt bên không viền giữa, một nét sáng chạy dọc mép trên. Viền vẽ sau nét sáng, không thì hai đầu nét sáng đè lên viền, lộ ra khi vẽ to như ở biểu tượng app */
 const box = (x, y, z, w, d, h, c, o = {}) => {
   const r = o.r ?? 3, up = z + h, A = I(x, y, up), B = I(x + w, y, up), D = I(x, y + d, up), F = I(x + w, y + d, up), dn = p => [p[0], p[1] + h], [Le, Ri] = [o.l || deep(c), o.f || c], hi = Math.min(2, h / 3);
   return `<path d="${poly([A, B, dn(B), dn(F), dn(D), D], r)}" fill="${Le}"/><path d="${poly([F, B, dn(B), dn(F)], [0, 0, r, 0])}" fill="${Ri}"/>
-  <path d="${poly([A, B, dn(B), dn(F), dn(D), D], r)}" fill="none" stroke="${OL}" stroke-width="${o.sw || 1.5}"/>
   <path d="M${D.map(r1).join(' ')}L${F.map(r1).join(' ')}L${B.map(r1).join(' ')}" transform="translate(0 ${hi})" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="${poly([A, B, dn(B), dn(F), dn(D), D], r)}" fill="none" stroke="${OL}" stroke-width="${o.sw || 1.5}"/>
   <path d="${poly([A, B, F, D], r)}" fill="${o.t || lite(c)}" stroke="${OL}" stroke-width="${o.sw || 1.5}"/>`;
 };
 const cyl = (x, y, z, r, h, c, top) => {

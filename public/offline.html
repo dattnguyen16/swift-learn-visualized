@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Máy đang mất mạng | Học lập trình bằng hình</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fef4ec">
+<!-- sw.js đưa trang này ra khi mất mạng mà trang cần mở chưa có trong máy, ở địa chỉ nào cũng được nên đường dẫn đều tính từ gốc -->
+<base href="/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lib/style.css">
+</head>
+<body class="home">
+<noscript><p style="padding:24px">Máy đang mất mạng. <a href="/">Về trang chủ</a></p></noscript>
+<script src="lib/core.js"></script>
+<script src="lib/iso.js"></script>
+<script src="lib/shell.js"></script>
+<script>
+q$('main').innerHTML = `<header class="hello"><h1>Máy đang mất mạng</h1><p>Trang này chưa được lưu vào máy nên phải có mạng mới mở được. Những khoá bạn từng mở thì vẫn học bình thường, bạn về trang chủ rồi chọn nhé.</p></header><div class="bar"><a class="next" href="./">Về trang chủ${icon('next')}</a><button type="button" class="prev" style="padding:0 16px" onclick="location.reload()">Thử lại</button></div>`;
+</script>
+</body>
+</html>

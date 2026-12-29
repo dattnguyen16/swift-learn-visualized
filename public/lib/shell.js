@@ -27,7 +27,8 @@ q$('.skip').onclick = e => { e.preventDefault(); q$('main').focus(); };
   night.addEventListener('change', paint);
   new MutationObserver(paint).observe(root, { attributeFilter: ['data-theme'] });   // trang chứa web này cũng có thể đổi data-theme
   paint();
-  if (old) fetch(q$('link[href$="style.css"]').href).then(r => r.text()).then(t => { css = t; paint(); });
+  // bỏ phần khai báo phông, vì chép vào trang thì đường dẫn tới tệp phông tính từ trang nên sai. Bản gốc trong style.css vẫn còn tác dụng
+  if (old) fetch(q$('link[href$="style.css"]').href).then(r => r.text()).then(t => { css = t.replace(/@font-face\{[^}]*\}/g, ''); paint(); });
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('.copy');
@@ -36,4 +37,15 @@ document.addEventListener('click', async e => {
   catch { b.textContent = 'Không chép được'; }
   q$('#bao').textContent = `${b.textContent} đoạn code`;   // người dùng trình đọc màn hình không thấy chữ trên nút vừa đổi
   setTimeout(() => { b.textContent = 'Sao chép'; q$('#bao').textContent = ''; }, 1500);
+});
+
+// Nhờ sw.js lưu bài vào máy để lúc mất mạng vẫn học được: mở khoá nào thì lưu khoá đó, còn app đã cài thì lưu hết các khoá.
+// Mở bằng cách bấm đúp vào tệp thì trình duyệt không cho làm việc này
+const APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (navigator.serviceWorker && location.protocol !== 'file:') addEventListener('load', async () => {
+  try {
+    await navigator.serviceWorker.register(new URL(HOME ? 'sw.js' : '../../sw.js', document.baseURI));
+    (await navigator.serviceWorker.ready).active.postMessage(APP && !navigator.connection?.saveData ? 'all' : HOME ? [] : [INFO.id]);
+    if (APP) navigator.storage?.persist?.();   // xin trình duyệt đừng tự xoá bài đã lưu và tiến độ khi máy gần hết chỗ
+  } catch {}
 });

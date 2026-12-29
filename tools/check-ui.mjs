@@ -13,22 +13,23 @@ const args = process.argv.slice(2), opt = k => args.includes(k) ? args[args.inde
 const ids = args.filter((a, i) => a[0] !== '-' && !/^--/.test(args[i - 1] || '')), list = ids.length ? ids : IDS;
 if (shot) fs.mkdirSync(shot, { recursive: true });
 
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((q, r) => {
   let f = path.join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html';
   // địa chỉ sai thì trả trang 404.html, giống Cloudflare
-  fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': e ? 'text/html' : TYPE[path.extname(f)] || 'text/plain' }); r.end(e ? fs.readFileSync(`${SITE}/404.html`) : d); });
+  fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': e ? 'text/html' : TYPE[path.extname(f)] || 'text/plain', ...(/woff2$/.test(f) && { 'cache-control': 'max-age=31536000' }) }); r.end(e ? fs.readFileSync(`${SITE}/404.html`) : d); });
 });
 await new Promise(r => server.listen(0, r));
+// các mục dưới cố ý làm hỏng từng tệp, nên không cho sw.js lấy bản đã lưu ra thay. Phần đó có tools/check-offline.mjs lo
+const plain = ctx => ctx.addInitScript(() => Object.defineProperty(navigator, 'serviceWorker', { value: undefined }));
 const base = `http://localhost:${server.address().port}/`, browser = await createRequire(import.meta.url)('playwright')[engine].launch(), bad = [], notes = [];
 let count = 0;
 
 const open = async (size, dark, touch) => {
   const [width, height] = size.split('x').map(Number), ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', hasTouch: !!touch, ...(engine !== 'firefox' && { isMobile: !!touch }) });   // Firefox không giả làm điện thoại được
-  const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.where = size;
-  if (!shot) await p.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ contentType: 'text/css', body: '' }));
+  await plain(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.where = size;
   p.on('pageerror', e => bad.push(`${p.where}: ${e.message}`));
-  p.on('console', m => m.type() === 'error' && !/ERR_FAILED|fonts/.test(m.text()) && bad.push(`${p.where}: ${m.text()}`));
+  p.on('console', m => m.type() === 'error' && !/ERR_FAILED/.test(m.text()) && bad.push(`${p.where}: ${m.text()}`));
   return p;
 };
 const pagesOf = id => loadCourse(id).chapters.filter(c => !only || c.id === only).flatMap(c => Array.from({ length: c.steps.length + (c.quiz.length ? 1 : 0) + (c.ex.length ? 1 : 0) }, (_, k) => `${c.id}-${k + 1}`)).concat(only ? [] : 'bai-tap');
@@ -57,9 +58,11 @@ async function walk(size, dark, touch) {
     if (r.scroll > 80) notes.push(`${p.where}: phần giữa phải cuộn thêm ${r.scroll}px`);
     if (shot) await p.screenshot({ path: `${shot}/${where.replace(/\W+/g, '_')}-${size}${dark ? 'd' : ''}.png` });
   };
-  if (!only) { await p.goto(base); await look('trang chủ'); }
+  // đo khi phông đã tải xong, vì chữ bằng phông của máy có bề rộng khác
+  const go = async url => { await p.goto(url); await p.evaluate(() => document.fonts.ready); };
+  if (!only) { await go(base); await look('trang chủ'); }
   for (const id of list) {
-    await p.goto(`${base}courses/${id}/`);
+    await go(`${base}courses/${id}/`);
     for (const h of pagesOf(id)) {
       await p.evaluate(h => new Promise(r => { location.hash = h; setTimeout(r, 30); }), h);
       await look(`${id}#${h}`);
@@ -137,11 +140,11 @@ async function elder() {
   is('cặp màu nào cũng đổi được', await p.evaluate(() => ![...document.querySelectorAll('style')].some(s => /light-dark\([^)]/.test(s.textContent))));
 }
 
-// 5. Mạng yếu: thiếu một tệp, hoặc tệp đó không chạy được, thì trang phải báo, giữ nguyên chỗ đang học và tải lại là mở được. Máy chủ font treo thì bài vẫn mở
+// 5. Mạng yếu: thiếu một tệp, hoặc tệp đó không chạy được, thì trang phải báo, giữ nguyên chỗ đang học và tải lại là mở được. Tệp phông hỏng hay treo thì bài vẫn mở
 async function weak() {
   const id = IDS[0], url = `${base}courses/${id}/`, at = `#${loadCourse(id).COURSE[1].chapters[0].id}-1`, is = (what, ok) => { count++; if (!ok) bad.push(`mạng yếu: ${what}`); };
   const ctx = await browser.newContext({ viewport: { width: 375, height: 740 } });   // không dùng open() vì ở đây lỗi tải và lỗi JS là cố ý
-  const page = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(5000); await p.route(/fonts\.googleapis/, r => r.fulfill({ contentType: 'text/css', body: 'html{--font:1}' })); return p; };
+  await plain(ctx); const page = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(5000); return p; };
   const says = p => p.waitForFunction(() => document.querySelector('.bar .next')?.textContent === 'Tải lại trang' && document.querySelector('h1').textContent).then(h => h.jsonValue(), () => 'không báo gì');
   for (const [file, js] of [['core.js'], ['part2.js'], ['style.css'], ['app.js'], ['app.js', 'throw 1']]) {
     const p = await page(), what = js ? `${file} không chạy được` : `thiếu ${file}`, shown = () => p.waitForSelector('.pager').then(() => true, () => false);
@@ -151,15 +154,16 @@ async function weak() {
     is(`${what} thì mất chỗ đang học`, await p.evaluate(k => JSON.parse(localStorage.getItem(k)), `${id}-vi-tri`) === at);
     await p.unroute(`**/${file}`); await p.click('.bar .next'); is(`${what} rồi tải lại vẫn không mở được`, await shown()); await p.close();
   }
-  const ok = await page(); await ok.goto(url); is('tải đủ mà chữ không dùng font đã tải', await ok.waitForFunction(() => +getComputedStyle(document.documentElement).getPropertyValue('--font') === 1).then(() => true, () => false)); await ok.waitForTimeout(700); is('tải đủ mà vẫn báo thiếu', await ok.locator('.pager').count() === 1);
+  const ok = await page(); await ok.goto(url); is('tải đủ mà chữ không dùng phông đã tải', await ok.evaluate(() => document.fonts.ready.then(() => [...document.fonts].some(f => f.status === 'loaded')))); await ok.waitForTimeout(700); is('tải đủ mà vẫn báo thiếu', await ok.locator('.pager').count() === 1);
   const h = await page(); await h.route('**/home.js', r => r.abort()); await h.goto(base); is('trang chủ thiếu home.js mà không báo', await says(h) === 'Trang tải chưa đủ');
-  const l = await ctx.newPage(); await l.route(/fonts\.googleapis/, r => r.abort()); await l.goto(`file://${SITE}/courses/${id}/index.html`); await l.waitForTimeout(900); is('mở thẳng tệp trên máy khi không có mạng thì không vào được bài', await l.locator('.pager').count() === 1);
-  const f = await ctx.newPage(); await f.route(/fonts\.googleapis/, () => {}); await f.goto(url, { waitUntil: 'commit' }); is('máy chủ font treo thì bài không mở', await f.waitForSelector('.pager', { timeout: 5000 }).then(() => true, () => false));
+  const l = await ctx.newPage(); await l.goto(`file://${SITE}/courses/${id}/index.html`); await l.waitForTimeout(900); is('mở thẳng tệp trên máy thì không vào được bài', await l.locator('.pager').count() === 1);
+  const f = await page(); await f.route('**/*.woff2', () => {}); await f.goto(url, { waitUntil: 'commit' }); is('tệp phông treo thì bài không mở', await f.waitForSelector('.pager', { timeout: 5000 }).then(() => true, () => false));
+  const m = await page(); await m.route('**/*.woff2', r => r.abort()); await m.goto(url); await m.waitForTimeout(900); is('thiếu tệp phông thì bài không mở', await m.locator('.pager').count() === 1);
   await ctx.close();
 }
 
 const jobs = [() => walk('1440x900'), () => walk('1280x720', 1), () => walk('820x1180'), () => walk('375x740', 1, 1), () => walk('320x640', 0, 1), ...(only ? [] : [groups, elder, weak, ...list.map(id => () => flow(id))])];
-await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.shift()().catch(e => bad.push(e.message.split('\n')[0])); }));
+await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.shift()().catch(e => bad.push(`${e.message.split('\n')[0]} (dòng ${e.stack.match(/check-ui\.mjs:(\d+)/)?.[1]} của check-ui.mjs)`)); }));
 await browser.close(); server.close();
 if (notes.length) console.log('Lưu ý:\n  ' + [...new Set(notes)].join('\n  '));
 console.log(`${bad.length ? 'HỎNG' : 'ĐẠT '} ${count} lượt kiểm tra trên ${list.length} khoá${[...new Set(bad)].map(x => '\n  ' + x).join('')}`);
