@@ -1535,7 +1535,7 @@ ${grid('Nguồn|Có gì', [
 
 ${grid('Phần|Kết quả|Kiểm bằng gì', [
   ['**Nguồn**', `${all.filter(x => x.s.src?.length).length} trên ${all.length} bước có ghi nguồn`, 'Máy soát từng bước. Nguồn nào cũng được mở ra đọc trước khi ghi vào'],
-  ['**Code**', `${SNIPPETS.length - apart} trên ${SNIPPETS.length} đoạn cho đúng kết quả ghi trong bài`, 'Chạy bằng Swift 6.4 trên Linux, thử cả hai kiểu dự án là app mới và chương trình thường. Riêng gói ở bước 28.5 thì dựng tay'],
+  ['**Code**', `${SNIPPETS.length - apart} trên ${SNIPPETS.length} đoạn cho đúng kết quả ghi trong bài`, 'Chạy bằng Swift 6.4 trên cả Linux lẫn macOS, thử cả hai kiểu dự án là app mới và chương trình thường. Riêng gói ở bước 28.5 thì dựng tay'],
   ['**Mục tiêu**', `${got} trên ${goals} mục tiêu có câu ôn hoặc bài tập`, 'Máy soát từng chương'],
   ['**Từ mới**', 'Từ tiếng Anh nào cũng được dạy trước khi dùng', 'Máy đọc cả khoá theo đúng thứ tự học'],
   ['**Hình**', 'Hình nào cũng có lời tả bằng chữ', 'Máy bấm từng nút rồi xem lời tả có đổi theo'],
@@ -1544,7 +1544,7 @@ ${grid('Phần|Kết quả|Kiểm bằng gì', [
 
 Có những điều chưa kiểm được, và bạn nên biết trước khi tin hẳn:
 
-- **${apart} đoạn code chưa chạy thử được**, vì chúng cần Xcode hoặc một thư viện ngoài. Danh sách ở ngay dưới. Bạn dán vào Xcode mà thấy lỗi thì báo giúp.
+- **${apart} đoạn code chưa chạy trong app thật.** Phần lớn là màn hình SwiftUI và UIKit. Máy đã dựng thử chúng với SDK của iPhone và không thấy lỗi, nhưng chưa ai mở lên xem. Riêng đoạn viết bằng TCA thì mới được đối chiếu với tài liệu. Danh sách ở ngay dưới.
 - **Khoá tự chấm.** Bên viết cũng là bên kiểm, chưa có ai khác chấm lại từ đầu.
 - **Chưa đo được người học.** Chưa ai học hết khoá rồi đi phỏng vấn, nên chưa biết học xong thật sự làm được tới đâu.
 - **Có lời khuyên chỉ là lựa chọn của khoá**, như khi nào thì thêm repository hay coordinator. Nhiều đội giỏi làm khác, và đội bạn có quy ước rồi thì cứ theo quy ước đó.
@@ -1552,7 +1552,7 @@ Có những điều chưa kiểm được, và bạn nên biết trước khi ti
       () => AUDIT.folds()],
       v: ['sorter', { title: 'Điều này đã được kiểm chưa?', ask: 'Khoá đã kiểm được điều này, hay chưa?', yes: 'Đã kiểm', no: 'Chưa kiểm', items: [
         { txt: 'Chạy đoạn tính giá ở chương 15 thì ra đúng những dòng in dưới nó.', yes: true, why: 'Máy chép đúng những gì nút Sao chép đưa ra, chạy thử rồi so từng chữ.' },
-        { txt: 'Màn đặt phòng viết bằng SwiftUI ở chương 32 hiện đúng trên iPhone thật.', yes: false, why: 'Đoạn này mới được soát tên hàm và kiểu. Phần tính toán của app thì đã chạy, kể cả các bài test.' },
+        { txt: 'Màn đặt phòng viết bằng SwiftUI ở chương 32 hiện đúng trên iPhone thật.', yes: false, why: 'Đoạn này đã dựng được với SDK của iPhone, nhưng chưa ai mở lên xem. Phần tính toán của app thì đã chạy, kể cả các bài test.' },
         { txt: 'Câu “chép lại rẻ hơn gộp sai” đúng là ý của Sandi Metz.', yes: true, why: 'Nguồn ghi ở cuối bước đã được mở ra đọc. Bạn bấm vào đó là tới đúng bài gốc.' },
         { txt: 'Học xong khoá này thì phỏng vấn đậu.', yes: false, why: 'Chưa có ai học hết rồi đi phỏng vấn để mà biết. Máy chỉ kiểm được rằng mục tiêu nào cũng có câu ôn hoặc bài tập.' },
         { txt: 'MVVM là cách chia hợp nhất cho app của bạn.', yes: false, why: 'Khoá khuyên bắt đầu bằng MVVM vì có ít thứ phải học thêm. Hợp hay không thì phải nhìn vào những màn hay sinh lỗi của chính app đó.' },
